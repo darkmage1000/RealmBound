@@ -1,0 +1,319 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using RealmBound.Core.AI;
+using RealmBound.Core.Content;
+using RealmBound.Core.Economy;
+using RealmBound.Core.Model;
+using RealmBound.Core.Social;
+using RealmBound.Core.Util;
+
+namespace RealmBound.Core.Sim
+{
+    /// <summary>
+    /// The authoritative world. Human and AI adventurers act through the same rules here.
+    /// Unity only presents this state and forwards the human's intentions.
+    /// </summary>
+    public class Simulation
+    {
+        public const float TickSeconds = 0.6f;
+        public const int TicksPerMinute = 100;
+        public const int TicksPerHour = 6000;
+        public const int TicksPerDay = 144000;
+        public const float TravelMetersPerTick = 3.4f;
+
+        public readonly ContentDb Db;
+        public readonly WorldState State;
+        public readonly Rng Rng;
+        public readonly Brain Brain;
+        public readonly ActionRunner Actions;
+        public readonly QuestSystem Quests;
+        public readonly Exchange Exchange;
+        public readonly Shops Shops;
+        public readonly ChatSystem Chat;
+        public readonly PopulationDirector Director;
+        public readonly RelationshipSystem Social;
+        public readonly NewsSystem News;
+        public readonly HumanInterface Player;
+
+        public event Action<SimEvent> OnEvent;
+        public readonly Dictionary<int, Adventurer> ById = new Dictionary<int, Adventurer>();
+        readonly TickHeap _heap = new TickHeap();
+
+        /// <summary>Adventurers the client is rendering: stepped one unit at a time so visuals match.</summary>
+        public readonly HashSet<int> Materialized = new HashSet<int>();
+        // node occupancy: key "world|loc|node|idx" -> adventurer
+        public readonly Dictionary<string, int> NodeUsers = new Dictionary<string, int>();
+        public long WakeCount;
+
+        public long Tick => State.Tick;
+        public Adventurer Human => State.HumanId >= 0 && ById.TryGetValue(State.HumanId, out var h) ? h : null;
+
+        public Simulation(ContentDb db, WorldState state)
+        {
+            Db = db; State = state;
+            Rng = new Rng(state.RngState != 0 ? state.RngState : (ulong)state.Seed * 2654435761UL + 1);
+            foreach (var a in state.Adventurers) ById[a.Id] = a;
+            Brain = new Brain(this);
+            Actions = new ActionRunner(this);
+            Quests = new QuestSystem(this);
+            Exchange = new Exchange(this);
+            Shops = new Shops(this);
+            Chat = new ChatSystem(this);
+            Director = new PopulationDirector(this);
+            Social = new RelationshipSystem(this);
+            News = new NewsSystem(this);
+            Player = new HumanInterface(this);
+            foreach (var a in state.Adventurers)
+            {
+                if (a.IsHuman) continue;
+                if (a.NextWakeTick < state.Tick) a.NextWakeTick = state.Tick + Rng.Range(1, 50);
+                _heap.Push(a.NextWakeTick, a.Id);
+            }
+            foreach (var a in state.Adventurers)
+                if (!a.IsHuman && a.Online && a.Action.Kind == ActionKind.Gather && a.Action.NodeIndex >= 0)
+                    NodeUsers[NodeKey(a.World, a.Action.Location, a.Action.Target, a.Action.NodeIndex)] = a.Id;
+            Shops.EnsureStock();
+            Director.Refresh();
+        }
+
+        public void Publish(SimEvent e)
+        {
+            e.Tick = e.Tick == 0 ? Tick : e.Tick;
+            OnEvent?.Invoke(e);
+            Social.OnEvent(e);
+            News.OnEvent(e);
+            Chat.OnEvent(e);
+        }
+
+        // ---------------- time ----------------
+        public DateTime TimeAt(long tick) => State.EpochUtc.AddSeconds(tick * TickSeconds);
+        public DateTime Now => TimeAt(Tick);
+        public int Day => (int)(Tick / TicksPerDay);
+        public static string Duration(long ticks)
+        {
+            var s = ticks * TickSeconds;
+            if (s < 90) return $"{(int)s}s";
+            if (s < 5400) return $"{(int)(s / 60)}m";
+            if (s < 172800) return $"{s / 3600:0.#}h";
+            return $"{s / 86400:0.#}d";
+        }
+
+        // ---------------- main loop ----------------
+        public void Schedule(Adventurer a, long tick)
+        {
+            if (a.IsHuman) return;
+            a.NextWakeTick = Math.Max(tick, Tick + 1);
+            _heap.Push(a.NextWakeTick, a.Id);
+        }
+
+        public void StepTick()
+        {
+            State.Tick++;
+            long t = State.Tick;
+            while (_heap.Count > 0 && _heap.PeekTick <= t)
+            {
+                int id = _heap.Pop(out long at);
+                if (!ById.TryGetValue(id, out var a) || a.NextWakeTick != at) continue;
+                WakeCount++;
+                long next = Brain.Wake(a);
+                Schedule(a, next);
+            }
+            var h = Human;
+            if (h != null && h.Online) { Brain.Regen(h); Actions.StepHuman(h); }
+
+            Chat.Process();
+            long p = Diagnostics.Prof.Begin();
+            if (t % State.Settings.DirectorIntervalTicks == 0) { Director.Refresh(); Diagnostics.Prof.End("director", p); p = Diagnostics.Prof.Begin(); }
+            if (t % 100 == 0) { Shops.Restock(); Exchange.Housekeeping(); RespawnMonsters(); Social.Decay(); Diagnostics.Prof.End("periodic100", p); p = Diagnostics.Prof.Begin(); }
+            if (t % 500 == 0) { Chat.Ambient(); Diagnostics.Prof.End("chatAmbient", p); }
+            if (t % TicksPerDay == 0) RollDay();
+        }
+
+        public void AdvanceTicks(long ticks)
+        {
+            for (long i = 0; i < ticks; i++) StepTick();
+            State.RngState = Rng.State;
+        }
+
+        /// <summary>Elapsed-time catch-up when the game was closed. Same rules, no rendering.</summary>
+        public long CatchUp(TimeSpan elapsed, Action<float> progress = null)
+        {
+            if (!State.Settings.OfflineProgression) return 0;
+            double hours = Math.Min(elapsed.TotalHours * State.Settings.OfflineSpeed, State.Settings.MaxCatchUpHours);
+            long ticks = (long)(hours * TicksPerHour);
+            var h = Human;
+            bool wasOnline = h != null && h.Online;
+            if (h != null) h.Online = false;
+            long chunk = Math.Max(1, ticks / 100);
+            for (long done = 0; done < ticks; done += chunk)
+            {
+                AdvanceTicks(Math.Min(chunk, ticks - done));
+                progress?.Invoke((float)done / Math.Max(1, ticks));
+            }
+            if (h != null) h.Online = wasOnline;
+            return ticks;
+        }
+
+        void RollDay()
+        {
+            Exchange.RollDay();
+            News.Daily();
+            var e = State.EconomyToday;
+            e.Day = Day - 1;
+            e.CoinsTotal = State.Adventurers.Sum(x => x.Coins) + State.Orders.Where(o => o.Buy).Sum(o => (long)o.Remaining * o.Price);
+            State.EconomyHistory.Add(e);
+            if (State.EconomyHistory.Count > 400) State.EconomyHistory.RemoveAt(0);
+            State.EconomyToday = new EconomyDay { Day = Day };
+        }
+
+        // ---------------- item flow with economic accounting ----------------
+        public int Give(Adventurer a, string item, int qty, bool toBank = false)
+        {
+            if (qty <= 0) return 0;
+            int added = toBank ? a.Bank.Add(Db, item, qty) : a.Inv.Add(Db, item, qty);
+            if (added < qty && !toBank) added += a.Bank.Add(Db, item, qty - added); // overflow lands in bank only via proper channels
+            if (item != "coins" && a.CollectionLog.Add(item) && !a.IsHuman) { }
+            return added;
+        }
+
+        public void CoinsCreated(long n) => State.EconomyToday.CoinsCreated += n;
+        public void CoinsDestroyed(long n) => State.EconomyToday.CoinsDestroyed += n;
+
+        /// <summary>Takes coins from inventory first, then bank (bank only when at a bank or exchange).</summary>
+        public bool PayCoins(Adventurer a, long amount, bool allowBank)
+        {
+            if (amount <= 0) return true;
+            long inv = a.Inv.Count("coins");
+            long bank = allowBank ? a.Bank.Count("coins") : 0;
+            if (inv + bank < amount) return false;
+            long fromInv = Math.Min(inv, amount);
+            a.Inv.Remove("coins", (int)fromInv);
+            if (amount - fromInv > 0) a.Bank.Remove("coins", (int)(amount - fromInv));
+            a.CoinsSpent += amount;
+            return true;
+        }
+
+        public void ReceiveCoins(Adventurer a, long amount, bool toBank)
+        {
+            if (amount <= 0) return;
+            if (toBank) a.Bank.Add(Db, "coins", (int)amount); else Give(a, "coins", (int)amount);
+            a.CoinsEarned += amount;
+        }
+
+        public void AddXp(Adventurer a, string skill, double amount)
+        {
+            int gained = a.Skills.AddXp(skill, (long)Math.Round(amount));
+            if (gained > 0)
+            {
+                int lvl = a.Skills.Level(skill);
+                if (skill == SkillIds.Constitution) a.Hitpoints += gained;
+                Publish(new SimEvent { Type = SimEventType.LevelUp, Actor = a.Id, Skill = skill, Level = lvl, World = a.World, Location = a.Location });
+                if (lvl % 10 == 0 || lvl == 99) a.Milestone(Tick, $"Reached {lvl} {Db.Skills[skill].Name}");
+            }
+        }
+
+        // ---------------- resource node instances ----------------
+        public static string NodeKey(int world, string loc, string node, int idx) => world + "|" + loc + "|" + node + "|" + idx;
+
+        public int NodeCount(string loc, string node)
+        {
+            var l = Db.Locations[loc];
+            foreach (var n in l.Nodes) if (n.Node == node) return n.Count;
+            return 0;
+        }
+
+        public bool NodeAvailable(int world, string loc, string node, int idx) =>
+            !State.DepletedUntil.TryGetValue(NodeKey(world, loc, node, idx), out var until) || until <= Tick;
+
+        public long NodeRespawnAt(int world, string loc, string node, int idx) =>
+            State.DepletedUntil.TryGetValue(NodeKey(world, loc, node, idx), out var until) ? until : 0;
+
+        /// <summary>Find a free, non-depleted instance. Prefer instances nobody else is working.</summary>
+        public int FindNode(int world, string loc, string node, int self)
+        {
+            int count = NodeCount(loc, node);
+            int fallback = -1;
+            int start = Rng.Range(0, Math.Max(1, count));
+            for (int k = 0; k < count; k++)
+            {
+                int i = (start + k) % count;
+                if (!NodeAvailable(world, loc, node, i)) continue;
+                var key = NodeKey(world, loc, node, i);
+                if (NodeUsers.TryGetValue(key, out var u) && u != self && ById.TryGetValue(u, out var ua) && ua.Online
+                    && ua.Action.Kind == ActionKind.Gather && ua.Action.NodeIndex == i) { if (fallback < 0) fallback = i; continue; }
+                return i;
+            }
+            return fallback;
+        }
+
+        public void Deplete(int world, string loc, string node, int idx, int respawn)
+        {
+            State.DepletedUntil[NodeKey(world, loc, node, idx)] = Tick + respawn;
+        }
+
+        // ---------------- monster instances ----------------
+        public static string MonsterKey(int world, string loc, string mon, int idx) => world + "|" + loc + "|" + mon + "|" + idx;
+
+        public int MonsterCount(string loc, string mon)
+        {
+            foreach (var m in Db.Locations[loc].Monsters) if (m.Monster == mon) return m.Count;
+            return 0;
+        }
+
+        public MonsterInstance Monster(int world, string loc, string mon, int idx)
+        {
+            var key = MonsterKey(world, loc, mon, idx);
+            if (!State.MonsterStates.TryGetValue(key, out var m))
+                State.MonsterStates[key] = m = new MonsterInstance { Hp = Db.Monsters[mon].Hitpoints };
+            return m;
+        }
+
+        public int FindMonster(int world, string loc, string mon, int self)
+        {
+            int count = MonsterCount(loc, mon);
+            int start = Rng.Range(0, Math.Max(1, count));
+            for (int k = 0; k < count; k++)
+            {
+                int i = (start + k) % count;
+                var m = Monster(world, loc, mon, i);
+                if (m.RespawnTick > Tick) continue;
+                if (m.EngagedBy >= 0 && m.EngagedBy != self && ById.TryGetValue(m.EngagedBy, out var o) && o.Online
+                    && o.Action.Kind == ActionKind.Fight && o.Action.NodeIndex == i && o.Action.Target == mon && o.World == world) continue;
+                return i;
+            }
+            return -1;
+        }
+
+        void RespawnMonsters()
+        {
+            foreach (var kv in State.MonsterStates)
+            {
+                var m = kv.Value;
+                if (m.RespawnTick > 0 && m.RespawnTick <= Tick)
+                {
+                    var mon = kv.Key.Split('|')[2];
+                    m.RespawnTick = 0; m.EngagedBy = -1;
+                    if (Db.Monsters.TryGetValue(mon, out var md)) m.Hp = md.Hitpoints;
+                }
+            }
+        }
+
+        // ---------------- population ----------------
+        public Adventurer AddAdventurer(Adventurer a)
+        {
+            a.Id = State.NextAdventurerId++;
+            a.CreatedTick = Tick;
+            State.Adventurers.Add(a);
+            ById[a.Id] = a;
+            if (!a.IsHuman) Schedule(a, Tick + Rng.Range(1, 200));
+            return a;
+        }
+
+        public IEnumerable<Adventurer> OnlineIn(int world) => State.Adventurers.Where(a => a.Online && a.World == world);
+        public int OnlineCount(int world) => State.Adventurers.Count(a => a.Online && a.World == world);
+
+        public Adventurer Find(string name) =>
+            State.Adventurers.FirstOrDefault(a => string.Equals(a.Name, name, StringComparison.OrdinalIgnoreCase));
+    }
+}

@@ -1,0 +1,271 @@
+using System.Collections.Generic;
+
+namespace RealmBound.Core.Content
+{
+    // All content definitions are plain data loaded from JSON content packs.
+    // Adding content = adding JSON; the simulation, AI, director and economy pick it up automatically.
+
+    public enum SkillCategory { Combat, Gathering, Production, Support }
+    public enum EquipSlot { None, Head, Body, Legs, Feet, Hands, Weapon, Shield, Ammo, Neck, Cape }
+    public enum CombatStyle { None, Melee, Ranged, Magic }
+    public enum LocationKind { Town, Bank, Exchange, Shop, Mine, Forest, Fishing, Hunting, Station, Social, Dungeon, Landmark }
+    public enum QuestStepKind { Talk, Kill, Deliver, Visit }
+
+    public class SkillDef
+    {
+        public string Id;
+        public string Name;
+        public SkillCategory Category;
+        public string Description;
+        public string Color = "#ffffff";
+    }
+
+    public class Requirement
+    {
+        public string Skill;
+        public int Level;
+    }
+
+    public class ItemQty
+    {
+        public string Item;
+        public int Qty = 1;
+        public ItemQty() { }
+        public ItemQty(string item, int qty) { Item = item; Qty = qty; }
+    }
+
+    public class ItemDef
+    {
+        public string Id;
+        public string Name;
+        public string Examine = "";
+        public int Value = 1;
+        public bool Stackable;
+        public bool Tradeable = true;
+        public bool QuestItem;
+        public string Category = "misc";      // ore, bar, log, fish, food, weapon, armour, tool, rune, ammo, hide, misc
+        public EquipSlot Slot;
+        public List<Requirement> EquipReqs = new List<Requirement>();
+        public int AttackBonus, StrengthBonus, RangedBonus, RangedStrength, MagicBonus;
+        public int DefMelee, DefRanged, DefMagic;
+        public CombatStyle WeaponStyle;
+        public int AttackSpeed = 4;           // ticks between attacks
+        public bool TwoHanded;
+        public string AmmoClass;              // arrows: "arrow"; bows use this to say what they fire
+        public int AmmoTier;                  // arrows: tier; bows: max tier they can fire
+        public string ProvidesRune;           // elemental staffs: infinite supply of this rune
+        public string ToolType;               // pickaxe, axe, net, flyrod, pot, harpoon, hammer, knife, needle
+        public int ToolTier;
+        public int Heal;                      // food
+        public string Color = "#a0a0a0";
+        public string Model = "";             // visual archetype used by the client
+    }
+
+    public class ResourceNodeDef
+    {
+        public string Id;
+        public string Name;
+        public string Skill;
+        public int Level = 1;
+        public string ToolType;
+        public string Bait;                   // consumed per catch (feathers etc)
+        public List<string> Products = new List<string>();  // weighted by level-eligibility; first is the main product
+        public List<int> ProductLevels = new List<int>();   // level needed for each product (fishing spots give several fish)
+        public List<int> ProductXp = new List<int>();
+        public float BaseChance = 0.35f;      // chance per attempt at the level requirement with a tier-1 tool
+        public float LevelScaling = 0.01f;    // added chance per level above requirement
+        public float ToolScaling = 0.05f;     // added chance per tool tier above 1
+        public int AttemptTicks = 4;
+        public float DepleteChance = 1f;      // chance the node depletes after a success
+        public int RespawnTicks = 10;
+        public string Color = "#888888";
+        public string Model = "rock";
+    }
+
+    public class RecipeDef
+    {
+        public string Id;
+        public string Name;
+        public string Skill;
+        public int Level = 1;
+        public string Station = "none";       // furnace, anvil, range, tannery, none
+        public string Tool;                   // hammer, knife, needle
+        public List<ItemQty> Inputs = new List<ItemQty>();
+        public List<ItemQty> Outputs = new List<ItemQty>();
+        public int Xp;
+        public int Ticks = 3;
+        public int CoinCost;                  // service fee paid to the NPC economy (sink)
+        public float FailChanceAtLevel;       // e.g. burning food: chance at the level requirement
+        public int NoFailLevel;               // level where failing stops
+        public string FailItem;               // burnt food etc
+        public float SuccessChance = 1f;      // e.g. iron smelting
+    }
+
+    public class LootEntry
+    {
+        public string Item;
+        public int Min = 1;
+        public int Max = 1;
+        public int Weight = 1;
+    }
+
+    public class MonsterDef
+    {
+        public string Id;
+        public string Name;
+        public int Hitpoints = 5;
+        public int Attack = 1, Strength = 1, Defense = 1, Ranged = 1, Magic = 1;
+        public int AttackBonus, StrengthBonus;
+        public int DefMelee, DefRanged, DefMagic;
+        public CombatStyle AttackStyle = CombatStyle.Melee;
+        public int MaxHit = 1;
+        public int AttackSpeed = 4;
+        public bool Aggressive;
+        public int RespawnTicks = 25;
+        public List<LootEntry> Always = new List<LootEntry>();
+        public List<LootEntry> Drops = new List<LootEntry>();
+        public int DropRolls = 1;
+        public int NothingWeight = 10;
+        public List<LootEntry> Rare = new List<LootEntry>();
+        public int RareChance = 0;            // 1 in N
+        public string Color = "#7a9a50";
+        public string Model = "humanoid";
+        public float Scale = 1f;
+        public string Slayer;                 // future slayer category
+    }
+
+    public class SpellDef
+    {
+        public string Id;
+        public string Name;
+        public int Level = 1;
+        public List<ItemQty> Runes = new List<ItemQty>();
+        public int MaxHit = 2;
+        public int Xp = 5;
+        public string Color = "#80c0ff";
+    }
+
+    public class NodePlacement { public string Node; public int Count = 1; }
+    public class MonsterPlacement { public string Monster; public int Count = 1; }
+    public class NpcDef { public string Id; public string Name; public string Role = ""; public string Greeting = ""; }
+
+    public class LocationDef
+    {
+        public string Id;
+        public string Name;
+        public LocationKind Kind;
+        public string Region = "thornvale";
+        public float X, Z;
+        public float Radius = 8f;
+        public List<string> Links = new List<string>();
+        public List<NodePlacement> Nodes = new List<NodePlacement>();
+        public List<MonsterPlacement> Monsters = new List<MonsterPlacement>();
+        public List<string> Stations = new List<string>();
+        public string Shop;
+        public bool Bank;
+        public bool Exchange;
+        public bool Social;
+        public bool Spawn;
+        public List<NpcDef> Npcs = new List<NpcDef>();
+        public string RequiresQuest;
+        public int DangerLevel;
+        public string Description = "";
+        public string Ground = "grass";
+    }
+
+    public class ShopStock { public string Item; public int Qty = 10; }
+
+    public class ShopDef
+    {
+        public string Id;
+        public string Name;
+        public string Location;
+        public string Keeper;
+        public List<ShopStock> Stock = new List<ShopStock>();
+        public float SellMultiplier = 1.0f;   // price the shop charges = value * this
+        public float BuyMultiplier = 0.4f;    // price the shop pays = value * this
+        public bool BuysAnything;
+        public int RestockTicks = 100;        // one unit restocked per item per this many ticks
+    }
+
+    public class QuestStep
+    {
+        public QuestStepKind Kind;
+        public string Npc;
+        public string Location;
+        public string Monster;
+        public string Item;
+        public int Qty = 1;
+        public float DropChance = 1f;         // for Kill steps that drop a quest item
+        public string Journal = "";
+        public List<string> Dialogue = new List<string>();
+    }
+
+    public class QuestReward
+    {
+        public List<SkillXp> Xp = new List<SkillXp>();
+        public List<ItemQty> Items = new List<ItemQty>();
+        public int Coins;
+    }
+
+    public class SkillXp { public string Skill; public int Amount; }
+
+    public class QuestDef
+    {
+        public string Id;
+        public string Name;
+        public string Summary = "";
+        public string Difficulty = "Novice";
+        public List<Requirement> Requirements = new List<Requirement>();
+        public List<string> RequiredQuests = new List<string>();
+        public int RequiredCombat;
+        public string StartNpc;
+        public string StartLocation;
+        public List<QuestStep> Steps = new List<QuestStep>();
+        public QuestReward Reward = new QuestReward();
+        public List<string> CompletionDialogue = new List<string>();
+    }
+
+    public class WorldDef
+    {
+        public int Id;
+        public string Name;
+        public string Type = "Standard";
+        public string Activity = "";
+        public float PreferenceWeight = 1f;
+    }
+
+    /// <summary>One JSON file. Packs are merged; any array may be omitted.</summary>
+    public class ContentPack
+    {
+        public List<SkillDef> Skills = new List<SkillDef>();
+        public List<ItemDef> Items = new List<ItemDef>();
+        public List<ResourceNodeDef> Nodes = new List<ResourceNodeDef>();
+        public List<RecipeDef> Recipes = new List<RecipeDef>();
+        public List<MonsterDef> Monsters = new List<MonsterDef>();
+        public List<SpellDef> Spells = new List<SpellDef>();
+        public List<LocationDef> Locations = new List<LocationDef>();
+        public List<ShopDef> Shops = new List<ShopDef>();
+        public List<QuestDef> Quests = new List<QuestDef>();
+        public List<WorldDef> Worlds = new List<WorldDef>();
+        public List<ItemFamily> Families = new List<ItemFamily>();
+    }
+
+    /// <summary>
+    /// Authoring helper: one family entry expands into a full tier of smithable equipment
+    /// (items + anvil recipes). Lets a designer add a new metal with ~10 lines of JSON.
+    /// </summary>
+    public class ItemFamily
+    {
+        public string Metal;          // id prefix, e.g. "bronze"
+        public string Name;           // display prefix, e.g. "Bronze"
+        public string Bar;            // bar item id
+        public int SmithLevel = 1;    // base smithing level of the tier
+        public int EquipLevel = 1;    // attack/defense requirement
+        public int Power = 1;         // scales bonuses
+        public int ValueBase = 10;
+        public string Color = "#b87333";
+        public int ToolTier = 1;
+        public int AmmoTier = 1;
+    }
+}

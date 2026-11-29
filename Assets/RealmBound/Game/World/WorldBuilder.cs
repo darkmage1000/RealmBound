@@ -1,0 +1,517 @@
+using System.Collections.Generic;
+using System.Linq;
+using RealmBound.Core.Content;
+using RealmBound.Core.Sim;
+using RealmBound.Game.Characters;
+using RealmBound.Game.Render;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace RealmBound.Game.World
+{
+    /// <summary>Builds the 3D region from content data: terrain, water, roads, town, camps, scenery, interactive objects.</summary>
+    public class WorldBuilder
+    {
+        readonly Simulation _sim;
+        readonly WorldLayout _L;
+        readonly Transform _root;
+        readonly ContentDb _db;
+        public readonly List<NodeView> NodeViews = new List<NodeView>();
+        public readonly List<Light> NightLights = new List<Light>();
+        public readonly List<(Vector3 pos, string label, Color color)> MapMarkers = new List<(Vector3, string, Color)>();
+        readonly List<(Vector2 a, Vector2 b)> _roads = new List<(Vector2, Vector2)>();
+        int _seed = 1;
+
+        public WorldBuilder(Simulation sim, WorldLayout layout, Transform root)
+        {
+            _sim = sim; _L = layout; _root = root; _db = sim.Db;
+            foreach (var l in _db.LocationList)
+                foreach (var t in l.Links)
+                    if (string.CompareOrdinal(l.Id, t) < 0) { var o = _db.Locations[t]; _roads.Add((new Vector2(l.X, l.Z), new Vector2(o.X, o.Z))); }
+        }
+
+        public void Build()
+        {
+            BuildTerrain();
+            BuildWater();
+            BuildTown();
+            foreach (var l in _db.LocationList) BuildLocation(l);
+            BuildScatter();
+            BuildNodes();
+            BuildStationsAndNpcs();
+        }
+
+        Transform Group(string name) { var g = new GameObject(name).transform; g.SetParent(_root, false); return g; }
+
+        // ===================== terrain =====================
+        static readonly Dictionary<string, Color> GroundCol = new Dictionary<string, Color>
+        {
+            { "grass", MeshKit.Hex("#5c9a3c") }, { "forest", MeshKit.Hex("#4f8a38") }, { "dirt", MeshKit.Hex("#7d6244") }, { "cobble", MeshKit.Hex("#8a8378") },
+            { "rock", MeshKit.Hex("#8c8478") }, { "sand", MeshKit.Hex("#d9c792") }, { "riverbank", MeshKit.Hex("#7aa34c") }, { "autumn", MeshKit.Hex("#a3893f") },
+            { "dead", MeshKit.Hex("#6f6c56") }, { "cave", MeshKit.Hex("#55504a") }
+        };
+
+        float RoadDist(float x, float z)
+        {
+            var p = new Vector2(x, z); float best = float.MaxValue;
+            foreach (var (a, b) in _roads)
+            {
+                var ab = b - a; float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+                // gentle curve
+                var q = a + ab * t + new Vector2(-ab.y, ab.x).normalized * Mathf.Sin(t * Mathf.PI) * 3f;
+                best = Mathf.Min(best, Vector2.Distance(p, q));
+            }
+            return best;
+        }
+
+        Color GroundColor(float x, float z, float h, Vector3 n)
+        {
+            Color c = GroundCol["grass"];
+            float bestW = 0;
+            foreach (var l in _db.LocationList)
+            {
+                float d = Vector2.Distance(new Vector2(x, z), new Vector2(l.X, l.Z));
+                float r = l.Radius * (l.Ground == "forest" || l.Ground == "autumn" ? 2.6f : 1.5f);
+                if (d > r) continue;
+                float w = 1 - d / r;
+                if (w > bestW && GroundCol.TryGetValue(l.Ground, out var gc)) { c = Color.Lerp(GroundCol["grass"], gc, Mathf.SmoothStep(0, 1, w * 1.6f)); bestW = w; }
+            }
+            float town = Mathf.Clamp01(1 - (new Vector2(x, z).magnitude - 22f) / 10f);
+            if (town > 0) c = Color.Lerp(c, GroundCol["cobble"], town);
+            float rd = RoadDist(x, z);
+            if (rd < 3.2f) c = Color.Lerp(GroundCol["dirt"], c, Mathf.SmoothStep(0, 1, (rd - 1.6f) / 1.6f));
+            if (h < 0.9f) c = Color.Lerp(GroundCol["sand"], c, Mathf.Clamp01((h - 0.1f) / 0.8f));
+            if (h < -0.2f) c = Color.Lerp(MeshKit.Hex("#8a7a5a"), MeshKit.Hex("#6a6048"), Mathf.Clamp01(-h / 3));
+            float slope = 1 - n.y;
+            if (slope > 0.25f) c = Color.Lerp(c, GroundCol["rock"], Mathf.Clamp01((slope - 0.25f) * 3));
+            if (h > 13f) c = Color.Lerp(c, GroundCol["rock"], Mathf.Clamp01((h - 13f) / 6f));
+            float noise = Mathf.PerlinNoise(x * 0.15f, z * 0.15f) * 0.12f - 0.06f;
+            return new Color(Mathf.Clamp01(c.r + noise), Mathf.Clamp01(c.g + noise * 1.2f), Mathf.Clamp01(c.b + noise * 0.6f), 1);
+        }
+
+        void BuildTerrain()
+        {
+            var g = Group("Terrain");
+            const float step = 2f; const int chunk = 24;
+            var b = _L.Bounds;
+            int nx = Mathf.CeilToInt(b.width / step), nz = Mathf.CeilToInt(b.height / step);
+            for (int cx = 0; cx < nx; cx += chunk)
+                for (int cz = 0; cz < nz; cz += chunk)
+                {
+                    var mb = new MeshBuilder();
+                    int w = Mathf.Min(chunk, nx - cx), d = Mathf.Min(chunk, nz - cz);
+                    var verts = new Vector3[(w + 1) * (d + 1)];
+                    for (int i = 0; i <= w; i++)
+                        for (int j = 0; j <= d; j++)
+                        {
+                            float x = b.xMin + (cx + i) * step, z = b.yMin + (cz + j) * step;
+                            verts[i * (d + 1) + j] = new Vector3(x, _L.Sample(x, z), z);
+                        }
+                    for (int i = 0; i < w; i++)
+                        for (int j = 0; j < d; j++)
+                        {
+                            var p00 = verts[i * (d + 1) + j]; var p10 = verts[(i + 1) * (d + 1) + j];
+                            var p01 = verts[i * (d + 1) + j + 1]; var p11 = verts[(i + 1) * (d + 1) + j + 1];
+                            var n = Vector3.Cross(p01 - p00, p10 - p00).normalized;
+                            var mid = (p00 + p11) * 0.5f;
+                            var col = GroundColor(mid.x, mid.z, mid.y, n);
+                            // low-poly faceted look: one colour per quad, slight variation per triangle
+                            mb.Tri(p00, p01, p11, col);
+                            mb.Tri(p00, p11, p10, col * 0.97f + new Color(0, 0, 0, 0.03f));
+                        }
+                    var mesh = mb.Build("terrain");
+                    var go = MeshKit.Spawn("chunk", mesh, g, Vector3.zero);
+                    go.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+                    go.AddComponent<MeshCollider>().sharedMesh = mesh;
+                    go.AddComponent<Interactable>().Kind = InteractKind.Ground;
+                }
+        }
+
+        void BuildWater()
+        {
+            var g = Group("Water");
+            const float step = 4f;
+            var b = _L.Bounds;
+            var mb = new MeshBuilder();
+            for (float x = b.xMin; x < b.xMax; x += step)
+                for (float z = b.yMin; z < b.yMax; z += step)
+                {
+                    float h = Mathf.Min(Mathf.Min(_L.Sample(x, z), _L.Sample(x + step, z)), Mathf.Min(_L.Sample(x, z + step), _L.Sample(x + step, z + step)));
+                    if (h > WorldLayout.WaterLevel + 0.15f) continue;
+                    Color D(float px, float pz) => new Color(Mathf.Clamp01(-_L.Sample(px, pz) / 3f), 0, 0, 1);
+                    int s = mb.V.Count;
+                    mb.V.Add(new Vector3(x, 0, z)); mb.V.Add(new Vector3(x, 0, z + step)); mb.V.Add(new Vector3(x + step, 0, z + step)); mb.V.Add(new Vector3(x + step, 0, z));
+                    for (int i = 0; i < 4; i++) mb.N.Add(Vector3.up);
+                    mb.C.Add(D(x, z)); mb.C.Add(D(x, z + step)); mb.C.Add(D(x + step, z + step)); mb.C.Add(D(x + step, z));
+                    mb.T.Add(s); mb.T.Add(s + 1); mb.T.Add(s + 2); mb.T.Add(s); mb.T.Add(s + 2); mb.T.Add(s + 3);
+                }
+            var go = MeshKit.Spawn("water", mb.Build("water"), g, new Vector3(0, WorldLayout.WaterLevel, 0), MeshKit.Water, false);
+        }
+
+        // ===================== town =====================
+        void BuildTown()
+        {
+            var g = Group("Brackenford");
+            var mb = new MeshBuilder();
+            mb.M = Matrix4x4.Translate(_L.Ground(0, 0));
+            Props.Fountain(mb);
+            MapMarkers.Add((Vector3.zero, "Brackenford", MeshKit.Hex("#f0d080")));
+            // market stalls around the square
+            var cloth = new[] { "#b03a2e", "#2c5a8c", "#3f7d3a", "#c98a2e" };
+            for (int i = 0; i < 4; i++)
+            {
+                float a = i * Mathf.PI / 2 + Mathf.PI / 4;
+                var p = new Vector3(Mathf.Cos(a) * 10.5f, 0, Mathf.Sin(a) * 10.5f);
+                mb.M = Matrix4x4.TRS(_L.Ground(p.x, p.z), Quaternion.LookRotation(-p.normalized), Vector3.one);
+                Props.Stall(mb, MeshKit.Hex(cloth[i]), i);
+            }
+            MeshKit.Spawn("square", mb.Build("square"), g, Vector3.zero);
+            AddCollider(g, _L.Ground(0, 0) + Vector3.up, new Vector3(6, 2, 6));
+
+            // lamp posts with night lights
+            for (int i = 0; i < 8; i++)
+            {
+                float a = i * Mathf.PI / 4 + 0.2f;
+                var p = _L.Ground(Mathf.Cos(a) * 15f, Mathf.Sin(a) * 15f);
+                var lb = new MeshBuilder(); Props.LampPost(lb);
+                var lamp = MeshKit.Spawn("lamp", lb.Build("lamp"), g, p);
+                var lgo = new GameObject("light"); lgo.transform.SetParent(lamp.transform, false); lgo.transform.localPosition = new Vector3(0, 3.3f, 0);
+                var li = lgo.AddComponent<Light>(); li.type = LightType.Point; li.range = 11; li.intensity = 0; li.color = MeshKit.Hex("#ffcf80"); li.shadows = LightShadows.None;
+                NightLights.Add(li);
+            }
+
+            // shop / bank / hall buildings from the layout
+            foreach (var kv in _L.Buildings)
+            {
+                var l = _db.Locations[kv.Key];
+                var (pos, yaw, size) = kv.Value;
+                var bb = new MeshBuilder();
+                int seed = kv.Key.GetHashCode();
+                switch (l.Kind)
+                {
+                    case LocationKind.Bank: Props.Bank(bb, size.x, size.y); break;
+                    case LocationKind.Exchange: Props.Hall(bb, size.x, size.y); break;
+                    case LocationKind.Station:
+                        if (l.Stations.Contains("range")) Props.House(bb, size.x, size.y, 3.2f, Props.Plaster, Props.RoofRed, seed);
+                        else Props.Shed(bb, size.x, size.y);
+                        break;
+                    default:
+                        var roof = kv.Key == "arcanist" ? MeshKit.Hex("#5b3d8a") : kv.Key == "tailor" ? MeshKit.Hex("#8a3d6b") : kv.Key == "archery" ? MeshKit.Hex("#3d6b45") : kv.Key == "tipsy_trout" ? Props.Thatch : Props.RoofRed;
+                        Props.House(bb, size.x, size.y, kv.Key == "tipsy_trout" ? 4.2f : 3.2f, Props.Plaster, roof, seed);
+                        break;
+                }
+                var bgo = MeshKit.Spawn(l.Name, bb.Build(l.Id), g, pos);
+                bgo.transform.rotation = Quaternion.Euler(0, yaw, 0);
+                AddCollider(bgo.transform, pos + Vector3.up * 2.5f, new Vector3(size.x, 5, size.y), yaw);
+                Label(l.Name, pos + Vector3.up * (l.Kind == LocationKind.Exchange ? 10.5f : 7.5f), 0.9f, g);
+                MapMarkers.Add((pos, l.Name, l.Kind == LocationKind.Bank ? MeshKit.Hex("#f2d04a") : l.Kind == LocationKind.Exchange ? MeshKit.Hex("#4ad0f2") : MeshKit.Hex("#e8e0c8")));
+            }
+
+            // residential ring
+            var rnd = new System.Random(7);
+            int placed = 0;
+            for (int i = 0; i < 60 && placed < 14; i++)
+            {
+                float a = (float)rnd.NextDouble() * Mathf.PI * 2, r = 40 + (float)rnd.NextDouble() * 14;
+                var p = new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r);
+                if (RoadDist(p.x, p.z) < 7 || _L.IsWater(p.x, p.z) || _db.LocationList.Any(l => Vector2.Distance(new Vector2(l.X, l.Z), new Vector2(p.x, p.z)) < l.Radius + 7)) continue;
+                var hb = new MeshBuilder();
+                var walls = new[] { Props.Plaster, MeshKit.Hex("#d8c8a0"), MeshKit.Hex("#c9b8a0") };
+                var roofs = new[] { Props.RoofRed, Props.Thatch, Props.RoofSlate, Props.RoofBlue };
+                float w = 6 + (float)rnd.NextDouble() * 3, d = 5 + (float)rnd.NextDouble() * 2;
+                Props.House(hb, w, d, 3f, walls[rnd.Next(walls.Length)], roofs[rnd.Next(roofs.Length)], i);
+                var pos = _L.Ground(p.x, p.z);
+                float yaw = Mathf.Atan2(-p.x, -p.z) * Mathf.Rad2Deg;
+                var h = MeshKit.Spawn("house", hb.Build("house"), g, pos);
+                h.transform.rotation = Quaternion.Euler(0, yaw, 0);
+                AddCollider(h.transform, pos + Vector3.up * 2, new Vector3(w, 4, d), yaw);
+                placed++;
+            }
+        }
+
+        void AddCollider(Transform parent, Vector3 worldCenter, Vector3 size, float yaw = 0)
+        {
+            var go = new GameObject("col");
+            go.transform.SetParent(parent, true);
+            go.transform.position = worldCenter;
+            go.transform.rotation = Quaternion.Euler(0, yaw, 0);
+            var bc = go.AddComponent<BoxCollider>(); bc.size = size;
+            go.layer = 0;
+        }
+
+        public static TextMesh Label(string text, Vector3 pos, float scale, Transform parent, Color? color = null)
+        {
+            var go = new GameObject("label:" + text);
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            var tm = go.AddComponent<TextMesh>();
+            tm.text = text; tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center;
+            tm.fontSize = 48; tm.characterSize = 0.06f * scale; tm.color = color ?? new Color(1f, 0.92f, 0.6f);
+            tm.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            go.GetComponent<MeshRenderer>().sharedMaterial = tm.font.material;
+            go.AddComponent<Billboard>();
+            return tm;
+        }
+
+        // ===================== per-location dressing =====================
+        void BuildLocation(LocationDef l)
+        {
+            if (new Vector2(l.X, l.Z).magnitude < 45) return; // town handled
+            var g = Group(l.Name);
+            var c = _L.Center(l.Id);
+            var mb = new MeshBuilder();
+            var r = new System.Random(l.Id.GetHashCode());
+            Vector3 Around(float minR, float maxR)
+            {
+                for (int i = 0; i < 20; i++)
+                {
+                    float a = (float)r.NextDouble() * Mathf.PI * 2, d = minR + (float)r.NextDouble() * (maxR - minR);
+                    var p = new Vector3(l.X + Mathf.Cos(a) * d, 0, l.Z + Mathf.Sin(a) * d);
+                    if (!_L.IsWater(p.x, p.z) && RoadDist(p.x, p.z) > 3) return _L.Ground(p.x, p.z);
+                }
+                return c;
+            }
+            void At(Vector3 p, float yaw = 0) => mb.M = Matrix4x4.TRS(p, Quaternion.Euler(0, yaw, 0), Vector3.one);
+
+            switch (l.Id)
+            {
+                case "haverley_fields":
+                    var corners = new[] { new Vector3(-1, 0, -1), new Vector3(1, 0, -1), new Vector3(1, 0, 1), new Vector3(-1, 0, 1) }.Select(v => c + v * (l.Radius + 2)).ToArray();
+                    for (int i = 0; i < 4; i++) { if (i == 3) continue; mb.M = Matrix4x4.identity; Props.Fence(mb, _L.Ground(corners[i].x, corners[i].z), _L.Ground(corners[(i + 1) % 4].x, corners[(i + 1) % 4].z)); }
+                    At(c + new Vector3(l.Radius + 9, _L.Sample(l.X + l.Radius + 9, l.Z) - c.y, 4), -90); Props.House(mb, 9, 7, 3.4f, MeshKit.Hex("#b8483a"), Props.Thatch, 11);
+                    for (int i = 0; i < 6; i++) { At(Around(l.Radius * 0.4f, l.Radius)); mb.Cylinder(Vector3.zero, 0.7f, 0.7f, 1f, 8, Props.Thatch); }
+                    break;
+                case "mudtooth_camp":
+                    for (int i = 0; i < 5; i++) { At(Around(4, l.Radius)); Props.Tent(mb, MeshKit.Vary(MeshKit.Hex("#7a6a40"), r, 0.2f)); }
+                    At(c); Props.Campfire(mb); AddFire(g, c);
+                    break;
+                case "ravens_rest":
+                    At(Around(5, l.Radius), 30); Props.Ruin(mb, 3); At(Around(5, l.Radius), 100); Props.Ruin(mb, 4);
+                    At(c); Props.Campfire(mb); AddFire(g, c);
+                    for (int i = 0; i < 2; i++) { At(Around(4, l.Radius)); Props.Tent(mb, MeshKit.Hex("#4a3a30")); }
+                    break;
+                case "old_barrow":
+                    for (int i = 0; i < 3; i++) { At(Around(6, l.Radius + 4), r.Next(360)); Props.Mound(mb, 4 + (float)r.NextDouble() * 2); }
+                    for (int i = 0; i < 10; i++) { At(Around(2, l.Radius), r.Next(360)); Props.Grave(mb, i); }
+                    for (int i = 0; i < 6; i++) { float a = i * Mathf.PI / 3; At(_L.Ground(l.X + Mathf.Cos(a) * (l.Radius + 3), l.Z + Mathf.Sin(a) * (l.Radius + 3))); Props.StandingStone(mb, i); }
+                    for (int i = 0; i < 3; i++) { At(Around(l.Radius, l.Radius + 8)); Props.Tree(mb, "dead", i); }
+                    break;
+                case "gloomhollow_mine":
+                    At(c + new Vector3(0, 0, l.Radius), 180); Props.CaveMouth(mb);
+                    break;
+                case "gloomhollow_depths":
+                    for (int i = 0; i < 9; i++) { At(Around(3, l.Radius + 3)); Props.Crystal(mb, i); }
+                    At(c + new Vector3(-l.Radius, 0, 0), 90); Props.CaveMouth(mb);
+                    var glow = new GameObject("verdite glow"); glow.transform.SetParent(g, false); glow.transform.position = c + Vector3.up * 4;
+                    var gl = glow.AddComponent<Light>(); gl.type = LightType.Point; gl.color = MeshKit.Hex("#45d08a"); gl.range = 22; gl.intensity = 1.6f;
+                    break;
+                case "mossback_ridge":
+                    for (int i = 0; i < 8; i++) { At(Around(4, l.Radius + 6)); Props.Rock(mb, Props.Stone, i, true, 2.2f + (float)r.NextDouble() * 1.5f); }
+                    break;
+                case "thornwatch":
+                    At(c, 180); Props.Tower(mb);
+                    break;
+                case "saltmarsh_coast":
+                    At(c + new Vector3(10, 0, 4), 180); Props.House(mb, 6, 5, 2.8f, MeshKit.Hex("#9ab0b8"), Props.RoofSlate, 5);
+                    var dockStart = _L.Ground(l.X - 6, l.Z - 8);
+                    mb.M = Matrix4x4.identity;
+                    for (int i = 0; i < 9; i++) mb.Box(new Vector3(dockStart.x, 0.45f, dockStart.z - i * 1.6f), new Vector3(2.6f, 0.2f, 1.5f), MeshKit.Hex("#8a6a48"));
+                    break;
+                case "willowbend":
+                    for (int i = 0; i < 12; i++) { At(Around(l.Radius * 0.5f, l.Radius + 6)); mb.Box(new Vector3(0, 0.6f, 0), new Vector3(0.12f, 1.2f, 0.12f), MeshKit.Hex("#7a8a3a")); }
+                    break;
+                case "redstone_quarry":
+                    for (int i = 0; i < 5; i++) { At(Around(l.Radius * 0.7f, l.Radius + 5)); Props.Rock(mb, Props.Stone, 50 + i, true, 1.6f); }
+                    At(Around(3, 6), 40); mb.Box(new Vector3(0, 0.6f, 0), new Vector3(1.4f, 0.8f, 2.2f), Props.Timber);
+                    break;
+            }
+            Label(l.Name, c + Vector3.up * 6f, 1.1f, g, new Color(0.95f, 0.95f, 0.85f));
+            if (mb.V.Count > 0) MeshKit.Spawn(l.Id + "_props", mb.Build(l.Id), g, Vector3.zero);
+            MapMarkers.Add((c, l.Name, l.DangerLevel > 0 ? MeshKit.Hex("#e06050") : MeshKit.Hex("#e8e0c8")));
+        }
+
+        void AddFire(Transform g, Vector3 p)
+        {
+            var go = new GameObject("fire light"); go.transform.SetParent(g, false); go.transform.position = p + Vector3.up * 1.2f;
+            var li = go.AddComponent<Light>(); li.type = LightType.Point; li.color = MeshKit.Hex("#ff9a40"); li.range = 9; li.intensity = 1.4f;
+            go.AddComponent<Flicker>();
+        }
+
+        // ===================== scatter (merged per chunk) =====================
+        void BuildScatter()
+        {
+            var g = Group("Scenery");
+            var b = _L.Bounds;
+            const float chunk = 60f, cell = 5.5f;
+            var rnd = new System.Random(99);
+            for (float cx = b.xMin; cx < b.xMax; cx += chunk)
+                for (float cz = b.yMin; cz < b.yMax; cz += chunk)
+                {
+                    var mb = new MeshBuilder();
+                    var colliders = new List<Vector3>();
+                    for (float x = cx; x < cx + chunk; x += cell)
+                        for (float z = cz; z < cz + chunk; z += cell)
+                        {
+                            float px = x + (float)rnd.NextDouble() * cell, pz = z + (float)rnd.NextDouble() * cell;
+                            float h = _L.Sample(px, pz);
+                            if (h < 0.6f || new Vector2(px, pz).magnitude < 58) continue;
+                            if (RoadDist(px, pz) < 4f) continue;
+                            string ground = "grass"; bool inLoc = false;
+                            foreach (var l in _db.LocationList)
+                            {
+                                float d = Vector2.Distance(new Vector2(px, pz), new Vector2(l.X, l.Z));
+                                if (d < l.Radius + 3) inLoc = true;
+                                if (d < l.Radius * 2.6f && (l.Ground == "forest" || l.Ground == "autumn" || l.Ground == "dead")) ground = l.Ground;
+                            }
+                            if (inLoc) continue;
+                            double roll = rnd.NextDouble();
+                            float density = ground == "forest" ? 0.5f : ground == "autumn" ? 0.45f : h > 12 ? 0.12f : 0.1f;
+                            var pos = new Vector3(px, h, pz);
+                            mb.M = Matrix4x4.TRS(pos, Quaternion.Euler(0, (float)rnd.NextDouble() * 360, 0), Vector3.one);
+                            if (roll < density)
+                            {
+                                string kind = ground == "autumn" ? (rnd.NextDouble() < 0.6 ? "maple" : "oak") : ground == "dead" ? "dead" : h > 11 ? "pine" : rnd.NextDouble() < 0.3 ? "oak" : rnd.NextDouble() < 0.25 ? "pine" : "normal";
+                                Props.Tree(mb, kind, rnd.Next(), 1.1f);
+                                colliders.Add(pos);
+                            }
+                            else if (roll < density + 0.1) Props.Bush(mb, rnd.Next());
+                            else if (roll < density + 0.18 && ground == "grass") Props.Flowers(mb, rnd.Next());
+                            else if (roll < density + 0.21) Props.Rock(mb, Props.Stone, rnd.Next(), true, 0.6f + (float)rnd.NextDouble());
+                        }
+                    if (mb.V.Count == 0) continue;
+                    var go = MeshKit.Spawn("scatter", mb.Build("scatter"), g, Vector3.zero);
+                    foreach (var p in colliders)
+                    {
+                        var cgo = new GameObject("trunk"); cgo.transform.SetParent(go.transform, false); cgo.transform.position = p + Vector3.up * 1.5f;
+                        var cc = cgo.AddComponent<CapsuleCollider>(); cc.radius = 0.45f; cc.height = 3f;
+                    }
+                }
+        }
+
+        // ===================== interactive resources =====================
+        void BuildNodes()
+        {
+            var g = Group("Resources");
+            foreach (var l in _db.LocationList)
+                foreach (var np in l.Nodes)
+                {
+                    var nd = _db.Nodes[np.Node];
+                    for (int i = 0; i < np.Count; i++)
+                    {
+                        var pos = _L.NodePos(l.Id, nd.Id, i);
+                        var go = new GameObject($"{nd.Name} {i}");
+                        go.transform.SetParent(g, false);
+                        go.transform.position = pos;
+                        go.transform.rotation = Quaternion.Euler(0, (l.Id.GetHashCode() + i * 47) % 360, 0);
+                        var view = go.AddComponent<NodeView>();
+                        view.Init(_sim, l.Id, nd, i);
+                        NodeViews.Add(view);
+                        var it = go.AddComponent<Interactable>();
+                        it.Kind = InteractKind.Node; it.Location = l.Id; it.Id = nd.Id; it.Index = i; it.Label = nd.Name;
+                        it.Reach = nd.Model == "fishspot" ? 3.2f : nd.Model == "rock" ? 1.9f : 2.2f;
+                        if (nd.Model == "fishspot") { var sc = go.AddComponent<SphereCollider>(); sc.radius = 1.6f; sc.isTrigger = false; }
+                        else if (nd.Model == "rock") { var bc = go.AddComponent<BoxCollider>(); bc.center = new Vector3(0, 0.5f, 0); bc.size = new Vector3(2.2f, 1.2f, 2f); }
+                        else { var cc = go.AddComponent<CapsuleCollider>(); cc.center = new Vector3(0, 2f, 0); cc.radius = 0.8f; cc.height = 5f; }
+                    }
+                }
+        }
+
+        void BuildStationsAndNpcs()
+        {
+            var g = Group("Stations & NPCs");
+            foreach (var (loc, station, pos) in _L.Stations())
+            {
+                var mb = new MeshBuilder();
+                switch (station)
+                {
+                    case "furnace": Props.Furnace(mb); break;
+                    case "anvil": Props.Anvil(mb); break;
+                    case "range": Props.Range(mb); break;
+                    case "tannery": Props.TanningRack(mb); break;
+                }
+                var c = _L.Center(loc);
+                var dir = c - pos; dir.y = 0;
+                var go = MeshKit.Spawn(station, mb.Build(station), g, pos);
+                go.transform.rotation = dir.sqrMagnitude > 0.01f ? Quaternion.LookRotation(dir) : Quaternion.identity;
+                var it = go.AddComponent<Interactable>();
+                it.Kind = InteractKind.Station; it.Location = loc; it.Id = station; it.Label = char.ToUpper(station[0]) + station.Substring(1); it.Reach = 2.4f;
+                var bc = go.AddComponent<BoxCollider>(); bc.center = new Vector3(0, 0.8f, 0); bc.size = new Vector3(2f, 1.6f, 1.8f);
+                if (station == "furnace" || station == "range")
+                {
+                    var lgo = new GameObject("glow"); lgo.transform.SetParent(go.transform, false); lgo.transform.localPosition = new Vector3(0, 1, 1.2f);
+                    var li = lgo.AddComponent<Light>(); li.type = LightType.Point; li.color = MeshKit.Hex("#ff8a30"); li.range = 5; li.intensity = 1.2f; li.shadows = LightShadows.None;
+                    lgo.AddComponent<Flicker>();
+                }
+            }
+            // bank booths and Tradehall counters
+            foreach (var l in _db.LocationList.Where(x => x.Bank || x.Exchange))
+            {
+                var c = _L.Center(l.Id);
+                var toSq = (Vector3.zero - c); toSq.y = 0; var facing = toSq.sqrMagnitude < 1 ? Vector3.back : toSq.normalized;
+                var p = c - facing * 2.8f;
+                var mb = new MeshBuilder(); Props.Counter(mb, l.Exchange ? 5f : 3.5f, l.Exchange ? MeshKit.Hex("#c9a45c") : MeshKit.Hex("#7d1f1f"));
+                var go = MeshKit.Spawn(l.Exchange ? "Tradehall counter" : "Bank booth", mb.Build("counter"), g, _L.Ground(p.x, p.z));
+                go.transform.rotation = Quaternion.LookRotation(facing);
+                var it = go.AddComponent<Interactable>();
+                it.Kind = l.Exchange ? InteractKind.Exchange : InteractKind.Bank; it.Location = l.Id; it.Label = l.Exchange ? "Tradehall clerk" : "Bank booth"; it.Reach = 2.6f;
+                var bc = go.AddComponent<BoxCollider>(); bc.center = new Vector3(0, 0.5f, 0); bc.size = new Vector3(l.Exchange ? 5f : 3.5f, 1f, 0.8f);
+                var clerk = CharacterRig.Build(g, new RealmBound.Core.Model.Appearance { BodyType = 1, SkinTone = 2, HairStyle = 3, HairColor = 2, ShirtColor = l.Exchange ? 4 : 1, PantsColor = 0 }, null);
+                clerk.transform.position = _L.Ground(p.x, p.z) - facing * 0.9f;
+                clerk.transform.rotation = Quaternion.LookRotation(facing);
+            }
+            // quest-givers and shopkeepers
+            foreach (var l in _db.LocationList)
+                foreach (var npc in l.Npcs)
+                {
+                    var p = _L.NpcPos(npc.Id);
+                    var look = new RealmBound.Core.Model.Appearance { BodyType = npc.Id.Length % 3, SkinTone = npc.Id.Length % 6, HairStyle = npc.Name.Length % 7, HairColor = npc.Role.Length % 9, ShirtColor = npc.Id.GetHashCode() & 7, PantsColor = 3 };
+                    var rig = CharacterRig.Build(g, look, null);
+                    rig.transform.position = p;
+                    var c = _L.Center(l.Id); var d = c - p; d.y = 0;
+                    rig.transform.rotation = d.sqrMagnitude > 0.1f ? Quaternion.LookRotation(d) : Quaternion.identity;
+                    if (npc.Id == "smith_hilda") rig.SetWeapon("hammer", MeshKit.Hex("#7f8c8d"));
+                    if (npc.Id == "captain_aldric") { rig.SetWeapon("sword", MeshKit.Hex("#c9d1d8")); rig.SetArmour(MeshKit.Hex("#8a8d91"), true); }
+                    var it = rig.gameObject.AddComponent<Interactable>();
+                    it.Kind = InteractKind.Npc; it.Location = l.Id; it.Id = npc.Id; it.Label = npc.Name; it.Reach = 2.4f;
+                    var cc = rig.gameObject.AddComponent<CapsuleCollider>(); cc.center = new Vector3(0, 1f, 0); cc.height = 2f; cc.radius = 0.45f;
+                    var tag = Label(npc.Name, p + Vector3.up * 2.4f, 0.55f, rig.transform, new Color(1f, 1f, 0.4f));
+                }
+            // shops without a named npc get a keeper anyway (interact = trade)
+            foreach (var shop in _db.Shops.Values)
+            {
+                var l = _db.Locations[shop.Location];
+                var c = _L.Center(l.Id);
+                var toSq = (Vector3.zero - c); toSq.y = 0; var facing = toSq.sqrMagnitude < 1 ? Vector3.back : toSq.normalized;
+                var side = Vector3.Cross(Vector3.up, facing);
+                var p = _L.Ground(c.x - side.x * 2.6f - facing.x * 1.5f, c.z - side.z * 2.6f - facing.z * 1.5f);
+                var mb = new MeshBuilder(); Props.Counter(mb, 2.4f, MeshKit.Hex("#a07a4a"));
+                var counter = MeshKit.Spawn(shop.Name + " counter", mb.Build("counter"), g, p);
+                counter.transform.rotation = Quaternion.LookRotation(facing);
+                var it = counter.AddComponent<Interactable>();
+                it.Kind = InteractKind.Shop; it.Location = l.Id; it.Id = shop.Id; it.Label = shop.Name; it.Reach = 2.4f;
+                var bc = counter.AddComponent<BoxCollider>(); bc.center = new Vector3(0, 0.5f, 0); bc.size = new Vector3(2.4f, 1, 0.8f);
+                var keeper = CharacterRig.Build(g, new RealmBound.Core.Model.Appearance { BodyType = shop.Id.Length % 2, SkinTone = shop.Id.Length % 6, HairStyle = 2, HairColor = shop.Keeper.Length % 9, ShirtColor = (shop.Id.Length + 3) % 12, PantsColor = 1 }, null);
+                keeper.transform.position = p - facing * 0.9f;
+                keeper.transform.rotation = Quaternion.LookRotation(facing);
+            }
+        }
+    }
+
+    public class Billboard : MonoBehaviour
+    {
+        static Camera _cam;
+        void LateUpdate()
+        {
+            if (_cam == null) _cam = Camera.main;
+            if (_cam == null) return;
+            transform.rotation = Quaternion.LookRotation(transform.position - _cam.transform.position);
+        }
+    }
+
+    public class Flicker : MonoBehaviour
+    {
+        Light _l; float _base, _seed;
+        void Start() { _l = GetComponent<Light>(); _base = _l.intensity; _seed = Random.value * 10; }
+        void Update() { if (_l) _l.intensity = _base * (0.8f + Mathf.PerlinNoise(Time.time * 6 + _seed, 0) * 0.4f); }
+    }
+}

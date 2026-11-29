@@ -1,0 +1,38 @@
+{
+  "Skills": [
+    { "Id": "attack", "Name": "Attack", "Category": "Combat", "Color": "#c0392b", "Description": "Accuracy with melee weapons; unlocks better weapons." },
+    { "Id": "strength", "Name": "Strength", "Category": "Combat", "Color": "#27ae60", "Description": "How hard you hit in melee." },
+    { "Id": "defense", "Name": "Defense", "Category": "Combat", "Color": "#2980b9", "Description": "Avoiding hits; unlocks heavier armour." },
+    { "Id": "constitution", "Name": "Constitution", "Category": "Combat", "Color": "#e74c3c", "Description": "Your life points." },
+    { "Id": "ranged", "Name": "Ranged", "Category": "Combat", "Color": "#16a085", "Description": "Bows and arrows." },
+    { "Id": "magic", "Name": "Magic", "Category": "Combat", "Color": "#8e44ad", "Description": "Elemental spells powered by runes." },
+    { "Id": "mining", "Name": "Mining", "Category": "Gathering", "Color": "#7f8c8d", "Description": "Ore and coal from the rocks of Thornvale." },
+    { "Id": "woodcutting", "Name": "Woodcutting", "Category": "Gathering", "Color": "#6d4c2f", "Description": "Logs for fletching and trade." },
+    { "Id": "fishing", "Name": "Fishing", "Category": "Gathering", "Color": "#3498db", "Description": "From river shallows to the open coast." },
+    { "Id": "smithing", "Name": "Smithing", "Category": "Production", "Color": "#95a5a6", "Description": "Smelt bars and forge weapons, armour and tools." },
+    { "Id": "cooking", "Name": "Cooking", "Category": "Production", "Color": "#d35400", "Description": "Turn raw food into meals that heal." },
+    { "Id": "crafting", "Name": "Crafting", "Category": "Production", "Color": "#c49a6c", "Description": "Leather and hide armour." },
+    { "Id": "fletching", "Name": "Fletching", "Category": "Production", "Color": "#1e8449", "Description": "Bows, shafts and arrows." }
+  ],
+  "Worlds": [
+    { "Id": 1, "Name": "World 1", "Type": "Standard", "Activity": "Standard · Free access", "PreferenceWeight": 1.2 },
+    { "Id": 2, "Name": "World 2", "Type": "Standard", "Activity": "Standard · Free access", "PreferenceWeight": 1.0 },
+    { "Id": 3, "Name": "World 3", "Type": "Quiet", "Activity": "Low population · Free access", "PreferenceWeight": 0.5 }
+  ],
+  "Spells": [
+    { "Id": "wind_bolt", "Name": "Wind Bolt", "Level": 1, "MaxHit": 2, "Xp": 6, "Color": "#d6f5ff", "Runes": [ { "Item": "air_rune", "Qty": 1 }, { "Item": "mind_rune", "Qty": 1 } ] },
+    { "Id": "water_bolt", "Name": "Water Bolt", "Level": 5, "MaxHit": 4, "Xp": 8, "Color": "#4aa3ff", "Runes": [ { "Item": "water_rune", "Qty": 1 }, { "Item": "air_rune", "Qty": 1 }, { "Item": "mind_rune", "Qty": 1 } ] },
+    { "Id": "earth_bolt", "Name": "Earth Bolt", "Level": 9, "MaxHit": 6, "Xp": 10, "Color": "#8bc34a", "Runes": [ { "Item": "earth_rune", "Qty": 2 }, { "Item": "air_rune", "Qty": 1 }, { "Item": "mind_rune", "Qty": 1 } ] },
+    { "Id": "fire_bolt", "Name": "Fire Bolt", "Level": 13, "MaxHit": 8, "Xp": 12, "Color": "#ff7043", "Runes": [ { "Item": "fire_rune", "Qty": 3 }, { "Item": "air_rune", "Qty": 2 }, { "Item": "mind_rune", "Qty": 1 } ] },
+    { "Id": "wind_blast", "Name": "Wind Blast", "Level": 35, "MaxHit": 11, "Xp": 20, "Color": "#e0f7ff", "Runes": [ { "Item": "air_rune", "Qty": 3 }, { "Item": "chaos_rune", "Qty": 1 } ] },
+    { "Id": "water_blast", "Name": "Water Blast", "Level": 41, "MaxHit": 13, "Xp": 24, "Color": "#2196f3", "Runes": [ { "Item": "water_rune", "Qty": 3 }, { "Item": "air_rune", "Qty": 3 }, { "Item": "chaos_rune", "Qty": 1 } ] },
+    { "Id": "earth_blast", "Name": "Earth Blast", "Level": 47, "MaxHit": 15, "Xp": 28, "Color": "#689f38", "Runes": [ { "Item": "earth_rune", "Qty": 4 }, { "Item": "air_rune", "Qty": 3 }, { "Item": "chaos_rune", "Qty": 1 } ] },
+    { "Id": "fire_blast", "Name": "Fire Blast", "Level": 53, "MaxHit": 17, "Xp": 32, "Color": "#ff5722", "Runes": [ { "Item": "fire_rune", "Qty": 5 }, { "Item": "air_rune", "Qty": 4 }, { "Item": "chaos_rune", "Qty": 1 } ] }
+  ],
+  "Families": [
+    { "Metal": "bronze", "Name": "Bronze", "Bar": "bronze_bar", "SmithLevel": 1, "EquipLevel": 1, "Power": 1, "ValueBase": 12, "Color": "#b87333", "ToolTier": 1, "AmmoTier": 1 },
+    { "Metal": "iron", "Name": "Iron", "Bar": "iron_bar", "SmithLevel": 15, "EquipLevel": 10, "Power": 2, "ValueBase": 30, "Color": "#8a8d91", "ToolTier": 2, "AmmoTier": 2 },
+    { "Metal": "steel", "Name": "Steel", "Bar": "steel_bar", "SmithLevel": 30, "EquipLevel": 20, "Power": 3, "ValueBase": 75, "Color": "#c9d1d8", "ToolTier": 3, "AmmoTier": 3 },
+    { "Metal": "verdite", "Name": "Verdite", "Bar": "verdite_bar", "SmithLevel": 50, "EquipLevel": 30, "Power": 4, "ValueBase": 220, "Color": "#3fa37a", "ToolTier": 4, "AmmoTier": 4 }
+  ]
+}

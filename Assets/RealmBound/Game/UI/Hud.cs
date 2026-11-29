@@ -1,0 +1,572 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using RealmBound.Core.Content;
+using RealmBound.Core.Model;
+using RealmBound.Core.Sim;
+using RealmBound.Game.App;
+using RealmBound.Game.Audio;
+using RealmBound.Game.Player;
+using RealmBound.Game.Render;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace RealmBound.Game.UI
+{
+    /// <summary>The in-game interface. Built in code; refreshed from simulation state.</summary>
+    public partial class Hud : MonoBehaviour
+    {
+        Simulation _sim; Transform _canvas; PlayerController _player;
+        Adventurer H => _sim.Human;
+        ContentDb Db => _sim.Db;
+
+        Text _status, _hover, _clock, _worldInfo; Image _hpFill; Text _hpText;
+        RectTransform _side, _sideBody; string _tab = "inventory";
+        RectTransform _ctx;
+        Text _banner; float _bannerUntil;
+        RectTransform _xpDrops;
+        RawImage _minimap; Camera _miniCam; RenderTexture _miniRt;
+        public Action OnLogout;
+        public Func<string> PerfInfo;
+        float _nextRefresh;
+        readonly Dictionary<string, long> _xpSeen = new Dictionary<string, long>();
+
+        public void Init(Simulation sim, Transform canvas, PlayerController player)
+        {
+            _sim = sim; _canvas = canvas; _player = player;
+            foreach (var sk in Db.SkillList) _xpSeen[sk.Id] = H.Skills.GetXp(sk.Id);
+            BuildStatus();
+            BuildMinimap();
+            BuildSide();
+            BuildChat();
+            BuildMobileControls();
+            _banner = UiKit.Label(_canvas, "", 40, UiKit.Gold, TextAnchor.MiddleCenter, FontStyle.Bold);
+            _banner.rectTransform.Place(new Vector2(0.5f, 0.78f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1200, 80));
+            _xpDrops = UiKit.Rect("xpdrops", _canvas).Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-300, -40), new Vector2(160, 300));
+            _sim.OnEvent += OnSimEvent;
+            Game($"Welcome to RealmBound. {_sim.OnlineCount(H.World)} adventurers are online in World {H.World}.");
+        }
+
+        void OnDestroy()
+        {
+            if (_sim != null) { _sim.OnEvent -= OnSimEvent; _sim.Chat.OnMessage -= OnChatMessage; }
+            if (_miniRt != null) _miniRt.Release();
+        }
+
+        void OnSimEvent(SimEvent e)
+        {
+            if (e.Actor != H.Id) return;
+            switch (e.Type)
+            {
+                case SimEventType.LevelUp:
+                    Banner($"Congratulations! {Db.Skills[e.Skill].Name} level {e.Level}", UiKit.Gold);
+                    Game($"<color=#ffd060>You've just advanced a {Db.Skills[e.Skill].Name} level! You are now level {e.Level}.</color>");
+                    Sfx.Play("levelup");
+                    break;
+                case SimEventType.QuestCompleted:
+                    Banner($"Quest complete: {Db.Quests[e.Quest].Name}", UiKit.Green);
+                    Sfx.Play("quest");
+                    break;
+                case SimEventType.RareDrop:
+                    Banner($"Rare drop: {Db.ItemName(e.Item)}!", new Color(1f, 0.5f, 0.9f));
+                    break;
+            }
+        }
+
+        // ===================== status / top-left =====================
+        void BuildStatus()
+        {
+            var p = UiKit.Panel(_canvas, "status").rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(10, -10), new Vector2(380, 118));
+            _status = UiKit.Label(p, "", 18, UiKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold); _status.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(10, -32), new Vector2(-10, -6));
+            var bar = UiKit.Bar(p, new Color(0.75f, 0.15f, 0.15f), out _hpFill); bar.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(10, -56), new Vector2(-10, -36));
+            _hpText = UiKit.Label(bar.transform, "", 14, Color.white, TextAnchor.MiddleCenter); _hpText.rectTransform.Fill();
+            _worldInfo = UiKit.Label(p, "", 14, UiKit.Dim, TextAnchor.UpperLeft); _worldInfo.rectTransform.Anchor(new Vector2(0, 0), new Vector2(1, 0), new Vector2(10, 30), new Vector2(-10, 58));
+            _clock = UiKit.Label(p, "", 14, UiKit.Dim, TextAnchor.UpperLeft); _clock.rectTransform.Anchor(new Vector2(0, 0), new Vector2(1, 0), new Vector2(10, 6), new Vector2(-10, 30));
+            _hover = UiKit.Label(_canvas, "", 18, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
+            _hover.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(400, -12), new Vector2(700, 30));
+        }
+
+        // ===================== minimap =====================
+        void BuildMinimap()
+        {
+            var frame = UiKit.Panel(_canvas, "minimap", UiKit.Bg).rectTransform.Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-10, -10), new Vector2(250, 250));
+            frame.GetComponent<Image>().sprite = UiKit.Circle; frame.GetComponent<Image>().type = Image.Type.Simple;
+            var mask = UiKit.Rect("mask", frame).Fill(8);
+            var mi = mask.gameObject.AddComponent<Image>(); mi.sprite = UiKit.Circle;
+            mask.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+            _minimap = UiKit.Rect("map", mask).Fill().gameObject.AddComponent<RawImage>();
+            _miniRt = new RenderTexture(Application.isMobilePlatform ? 192 : 320, Application.isMobilePlatform ? 192 : 320, 16);
+            var camGo = new GameObject("MinimapCamera");
+            _miniCam = camGo.AddComponent<Camera>();
+            _miniCam.orthographic = true; _miniCam.orthographicSize = 38; _miniCam.targetTexture = _miniRt; _miniCam.clearFlags = CameraClearFlags.SolidColor;
+            _miniCam.backgroundColor = MeshKit.Hex("#2a4a6a"); _miniCam.farClipPlane = 200; _miniCam.depth = -10;
+            _minimap.texture = _miniRt;
+            var dot = UiKit.Panel(mask, "you", Color.white, false); dot.sprite = UiKit.Circle; dot.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10, 10));
+            var hover = _minimap.gameObject.AddComponent<UiHover>();
+            hover.OnLeft = MinimapClick;
+            var row = UiKit.Rect("mapbtns", _canvas).Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-10, -266), new Vector2(250, 34));
+            var hl = row.gameObject.AddComponent<HorizontalLayoutGroup>(); hl.spacing = 4; hl.childForceExpandWidth = true; hl.childControlWidth = true; hl.childControlHeight = true;
+            UiKit.Button(row, "Map", () => OpenMap(), null, 14);
+            UiKit.Button(row, "Inspector", () => OpenInspector(), null, 14);
+            UiKit.Button(row, "Population", () => OpenDashboard(), null, 14);
+        }
+
+        void MinimapClick()
+        {
+            var m = Pointer.current.position.ReadValue();
+            var r = _minimap.rectTransform;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(r, m, null, out var local);
+            var uv = new Vector2(local.x / r.rect.width, local.y / r.rect.height);  // -0.5..0.5
+            var world = _miniCam.transform.position + _miniCam.transform.right * uv.x * _miniCam.orthographicSize * 2 + _miniCam.transform.up * uv.y * _miniCam.orthographicSize * 2;
+            _player.WalkTo(new Vector3(world.x, 0, world.z));
+        }
+
+        // ===================== side panel tabs =====================
+        void BuildSide()
+        {
+            _side = UiKit.Panel(_canvas, "side").rectTransform.Place(new Vector2(1, 0), new Vector2(1, 0), new Vector2(-10, 10), new Vector2(330, 470));
+            var tabs = UiKit.Rect("tabs", _side).Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(6, -40), new Vector2(-6, -6));
+            var hl = tabs.gameObject.AddComponent<HorizontalLayoutGroup>(); hl.spacing = 3; hl.childControlWidth = true; hl.childForceExpandWidth = true; hl.childControlHeight = true;
+            foreach (var (id, label) in new[] { ("inventory", "Pack"), ("equipment", "Gear"), ("skills", "Skills"), ("quests", "Quests"), ("friends", "Friends"), ("settings", "Opts") })
+                UiKit.Button(tabs, label, () => { _tab = id; RefreshSide(true); }, null, 14);
+            _sideBody = UiKit.Rect("body", _side).Anchor(Vector2.zero, Vector2.one, new Vector2(8, 8), new Vector2(-8, -46));
+            RefreshSide(true);
+        }
+
+        readonly List<(Image icon, Text qty, Image bg)> _slots = new List<(Image, Text, Image)>();
+        string _builtTab;
+
+        void RefreshSide(bool rebuild)
+        {
+            if (rebuild || _builtTab != _tab) { UiKit.Clear(_sideBody); _slots.Clear(); _builtTab = _tab; }
+            switch (_tab)
+            {
+                case "inventory": InventoryTab(); break;
+                case "equipment": EquipmentTab(rebuild); break;
+                case "skills": if (rebuild || _sideBody.childCount == 0) SkillsTab(); else UpdateSkills(); break;
+                case "quests": if (rebuild || _sideBody.childCount == 0) QuestsTab(); break;
+                case "friends": if (rebuild || _sideBody.childCount == 0 || Time.frameCount % 120 == 0) { UiKit.Clear(_sideBody); FriendsTab(); } break;
+                case "settings": if (rebuild || _sideBody.childCount == 0) SettingsTab(); break;
+            }
+        }
+
+        // ---- inventory ----
+        void InventoryTab()
+        {
+            if (_slots.Count == 0)
+            {
+                var grid = UiKit.Rect("grid", _sideBody).Fill();
+                var gl = grid.gameObject.AddComponent<GridLayoutGroup>(); gl.cellSize = new Vector2(72, 54); gl.spacing = new Vector2(6, 4); gl.constraint = GridLayoutGroup.Constraint.FixedColumnCount; gl.constraintCount = 4;
+                for (int i = 0; i < Inventory.CarrySlots; i++)
+                {
+                    int idx = i;
+                    var bg = UiKit.Panel(grid, "slot", new Color(0.13f, 0.11f, 0.09f, 0.9f), false);
+                    var icon = UiKit.Rect("icon", bg.transform).Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(46, 46)).gameObject.AddComponent<Image>();
+                    icon.preserveAspect = true; icon.raycastTarget = false;
+                    var qty = UiKit.Label(bg.transform, "", 13, new Color(1f, 1f, 0.4f), TextAnchor.UpperLeft); qty.rectTransform.Fill(3);
+                    var h = bg.gameObject.AddComponent<UiHover>();
+                    h.Tip = () => idx < H.Inv.Slots.Count ? ItemTip(H.Inv.Slots[idx].Id) : null;
+                    h.OnLeft = () => InvClick(idx, false);
+                    h.OnRight = () => InvClick(idx, true);
+                    _slots.Add((icon, qty, bg));
+                }
+            }
+            for (int i = 0; i < _slots.Count; i++)
+            {
+                var (icon, qty, _) = _slots[i];
+                if (i < H.Inv.Slots.Count)
+                {
+                    var s = H.Inv.Slots[i];
+                    icon.sprite = Icons.For(Db.Item(s.Id)); icon.enabled = true;
+                    qty.text = s.Qty > 1 || Db.Item(s.Id).Stackable ? UiKit.Coins(s.Qty) : "";
+                }
+                else { icon.enabled = false; qty.text = ""; }
+            }
+        }
+
+        string ItemTip(string id)
+        {
+            var d = Db.Item(id);
+            if (d == null) return null;
+            var s = $"<b>{d.Name}</b>\n<color=#{UiKit.Hex(UiKit.Dim)}>{d.Examine}</color>";
+            if (d.Heal > 0) s += $"\nHeals {d.Heal}";
+            if (d.Slot != EquipSlot.None)
+            {
+                var b = new List<string>();
+                if (d.AttackBonus != 0) b.Add($"Att +{d.AttackBonus}"); if (d.StrengthBonus != 0) b.Add($"Str +{d.StrengthBonus}");
+                if (d.RangedBonus != 0) b.Add($"Rng +{d.RangedBonus}"); if (d.RangedStrength != 0) b.Add($"Rng str +{d.RangedStrength}");
+                if (d.MagicBonus != 0) b.Add($"Mag +{d.MagicBonus}"); if (d.DefMelee != 0) b.Add($"Def +{d.DefMelee}");
+                if (b.Count > 0) s += "\n" + string.Join("  ", b);
+                if (d.EquipReqs.Count > 0) s += "\nRequires " + string.Join(", ", d.EquipReqs.Select(r => $"{r.Level} {Db.Skills[r.Skill].Name}"));
+            }
+            if (d.Tradeable && id != "coins") s += $"\nTradehall ~{_sim.Exchange.Guide(id):N0} coins";
+            return s;
+        }
+
+        void InvClick(int idx, bool right)
+        {
+            if (idx >= H.Inv.Slots.Count) return;
+            var s = H.Inv.Slots[idx]; var d = Db.Item(s.Id);
+            if (!right && _bankOpen) { _sim.Player.Deposit(s.Id, d.Stackable ? s.Qty : 1); RefreshWindows(); return; }
+            if (!right && _shopOpen != null) { int n = _sim.Player.Sell(_shopOpen, s.Id, 1); if (n > 0) Sfx.Play("coins"); else Game("The shop won't buy that."); RefreshWindows(); return; }
+            if (!right && _exchangeOpen) { ExchangeSelect(s.Id, false); return; }
+            var opts = new List<(string, Action)>();
+            if (d.Heal > 0) opts.Add(($"Eat <color=#ff9040>{d.Name}</color>", () => { if (_sim.Player.Eat(s.Id)) Sfx.Play("eat"); Game(_sim.Player.Message); }));
+            if (d.Slot != EquipSlot.None) opts.Add(($"{(d.Slot == EquipSlot.Weapon ? "Wield" : "Wear")} <color=#ff9040>{d.Name}</color>", () => { if (!_sim.Player.Equip(s.Id)) Game(_sim.Player.Message); }));
+            var uses = _sim.Player.RecipesAt(null, s.Id);
+            if (uses.Count > 0) opts.Add(($"Use <color=#ff9040>{d.Name}</color>", () => OpenCraft(null, H.Location, s.Id)));
+            if (_bankOpen) opts.Add(($"Deposit-All <color=#ff9040>{d.Name}</color>", () => { _sim.Player.Deposit(s.Id, H.Inv.Count(s.Id)); RefreshWindows(); }));
+            opts.Add(($"Examine <color=#ff9040>{d.Name}</color>", () => Game(d.Examine.Length > 0 ? d.Examine : $"It's a {d.Name.ToLower()}.")));
+            opts.Add(($"Drop <color=#ff9040>{d.Name}</color>", () => _sim.Player.Drop(s.Id, d.Stackable ? s.Qty : 1)));
+            if (!right) { opts[0].Item2(); return; }
+            opts.Add(("Cancel", () => { }));
+            ShowContextMenu(Pointer.current.position.ReadValue(), d.Name, opts);
+        }
+
+        // ---- equipment ----
+        static readonly EquipSlot[] SlotOrder = { EquipSlot.Head, EquipSlot.Cape, EquipSlot.Neck, EquipSlot.Ammo, EquipSlot.Weapon, EquipSlot.Body, EquipSlot.Shield, EquipSlot.Legs, EquipSlot.Hands, EquipSlot.Feet };
+        Text _bonusText;
+        void EquipmentTab(bool rebuild)
+        {
+            if (_slots.Count == 0)
+            {
+                var grid = UiKit.Rect("grid", _sideBody).Anchor(new Vector2(0, 0.38f), Vector2.one);
+                var gl = grid.gameObject.AddComponent<GridLayoutGroup>(); gl.cellSize = new Vector2(94, 52); gl.spacing = new Vector2(6, 5); gl.constraint = GridLayoutGroup.Constraint.FixedColumnCount; gl.constraintCount = 3;
+                foreach (var slot in SlotOrder)
+                {
+                    var sl = slot;
+                    var bg = UiKit.Panel(grid, slot.ToString(), new Color(0.13f, 0.11f, 0.09f, 0.9f), false);
+                    var icon = UiKit.Rect("icon", bg.transform).Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 4), new Vector2(40, 40)).gameObject.AddComponent<Image>(); icon.preserveAspect = true; icon.raycastTarget = false;
+                    var lab = UiKit.Label(bg.transform, slot.ToString(), 11, UiKit.Dim, TextAnchor.LowerCenter); lab.rectTransform.Fill(1);
+                    var h = bg.gameObject.AddComponent<UiHover>();
+                    h.Tip = () => H.Gear.Get(sl) != null ? ItemTip(H.Gear.Get(sl)) : sl.ToString();
+                    h.OnLeft = () => { if (H.Gear.Get(sl) != null && !_sim.Player.Unequip(sl)) Game(_sim.Player.Message); };
+                    _slots.Add((icon, lab, bg));
+                }
+                _bonusText = UiKit.Label(_sideBody, "", 14, UiKit.TextCol, TextAnchor.UpperLeft);
+                _bonusText.rectTransform.Anchor(Vector2.zero, new Vector2(1, 0.37f), new Vector2(4, 0), new Vector2(-4, 0));
+            }
+            for (int i = 0; i < SlotOrder.Length; i++)
+            {
+                var id = H.Gear.Get(SlotOrder[i]);
+                _slots[i].icon.enabled = id != null;
+                if (id != null) _slots[i].icon.sprite = Icons.For(Db.Item(id));
+                _slots[i].qty.text = SlotOrder[i] == EquipSlot.Ammo && id != null ? H.Gear.AmmoQty.ToString() : (id == null ? SlotOrder[i].ToString() : "");
+            }
+            var g = H.Gear;
+            var style = GameRules.StyleOf(Db, H);
+            _bonusText.text = $"<b>Style:</b> {style}   <b>Max hit:</b> {GameRules.MaxHit(Db, H, style, style == CombatStyle.Magic ? GameRules.BestSpell(Db, H, true) : null)}\n" +
+                $"Attack +{g.Sum(Db, d => d.AttackBonus)}   Strength +{g.Sum(Db, d => d.StrengthBonus)}\nRanged +{g.Sum(Db, d => d.RangedBonus)}   Magic +{g.Sum(Db, d => d.MagicBonus)}\n" +
+                $"Defence: melee +{g.Sum(Db, d => d.DefMelee)}  ranged +{g.Sum(Db, d => d.DefRanged)}  magic +{g.Sum(Db, d => d.DefMagic)}\n" +
+                $"Melee training: <color=#ffd060>{Db.Skills[H.TrainingFocus].Name}</color> (click to change)";
+            if (_bonusText.GetComponent<UiHover>() == null)
+            {
+                _bonusText.raycastTarget = true;
+                _bonusText.gameObject.AddComponent<UiHover>().OnLeft = () =>
+                {
+                    H.TrainingFocus = H.TrainingFocus == SkillIds.Attack ? SkillIds.Strength : H.TrainingFocus == SkillIds.Strength ? SkillIds.Defense : SkillIds.Attack;
+                    Game($"Melee experience now goes to {Db.Skills[H.TrainingFocus].Name}.");
+                };
+            }
+        }
+
+        // ---- skills ----
+        readonly List<(string skill, Text text, Image fill)> _skillRows = new List<(string, Text, Image)>();
+        Text _totalText;
+        void SkillsTab()
+        {
+            _skillRows.Clear();
+            var grid = UiKit.Rect("grid", _sideBody).Anchor(new Vector2(0, 0.1f), Vector2.one);
+            var gl = grid.gameObject.AddComponent<GridLayoutGroup>(); gl.cellSize = new Vector2(100, 46); gl.spacing = new Vector2(4, 4); gl.constraint = GridLayoutGroup.Constraint.FixedColumnCount; gl.constraintCount = 3;
+            foreach (var sk in Db.SkillList)
+            {
+                var id = sk.Id;
+                var bg = UiKit.Panel(grid, sk.Name, new Color(0.13f, 0.11f, 0.09f, 0.9f), false);
+                var t = UiKit.Label(bg.transform, "", 14, UiKit.TextCol, TextAnchor.UpperCenter); t.rectTransform.Fill(2);
+                var bar = UiKit.Bar(bg.transform, MeshKit.Hex(sk.Color), out var fill); bar.rectTransform.Anchor(new Vector2(0, 0), new Vector2(1, 0), new Vector2(6, 4), new Vector2(-6, 12));
+                var h = bg.gameObject.AddComponent<UiHover>();
+                h.Tip = () =>
+                {
+                    long xp = H.Skills.GetXp(id); int lvl = H.Skills.Level(id);
+                    return $"<b>{sk.Name}</b> — {sk.Description}\nXP: {xp:N0}" + (lvl < 99 ? $"\nNext level at: {XpTable.XpForLevel(lvl + 1):N0}\nRemaining: {XpTable.XpForLevel(lvl + 1) - xp:N0}" : "");
+                };
+                _skillRows.Add((id, t, fill));
+            }
+            _totalText = UiKit.Label(_sideBody, "", 16, UiKit.Gold, TextAnchor.MiddleCenter, FontStyle.Bold);
+            _totalText.rectTransform.Anchor(Vector2.zero, new Vector2(1, 0.09f));
+            UpdateSkills();
+        }
+
+        void UpdateSkills()
+        {
+            foreach (var (skill, text, fill) in _skillRows)
+            {
+                int lvl = H.Skills.Level(skill);
+                text.text = $"{Db.Skills[skill].Name}\n<b>{lvl}</b>";
+                UiKit.SetFill(fill, XpTable.ProgressToNext(H.Skills.GetXp(skill)));
+            }
+            if (_totalText) _totalText.text = $"Total level: {H.Skills.Total(Db.Skills.Keys)}   Combat: {H.CombatLevel}";
+        }
+
+        // ---- quests ----
+        void QuestsTab()
+        {
+            var list = UiKit.ScrollList(_sideBody, out _);
+            list.parent.GetComponent<RectTransform>().Fill();
+            UiKit.Label(list, $"Quest points: {_sim.Quests.QuestPoints(H)} / {Db.QuestList.Count}", 15, UiKit.Gold).Size(24);
+            foreach (var q in Db.QuestList)
+            {
+                var st = _sim.Quests.Status(H, q.Id);
+                var col = st == QuestStatus.Completed ? UiKit.Green : st == QuestStatus.InProgress ? new Color(1f, 0.9f, 0.3f) : UiKit.Red;
+                var b = UiKit.Button(list, q.Name, () => ShowJournal(q), new Color(0.13f, 0.11f, 0.09f, 0.9f), 15);
+                b.GetComponentInChildren<Text>().color = col; b.GetComponentInChildren<Text>().alignment = TextAnchor.MiddleLeft;
+                b.Size(30);
+            }
+        }
+
+        void ShowJournal(QuestDef q)
+        {
+            var st = _sim.Quests.Status(H, q.Id);
+            string text = $"<b>{q.Name}</b> ({q.Difficulty})\n{q.Summary}\n\n";
+            if (st == QuestStatus.NotStarted)
+            {
+                text += $"Start by speaking to {(Db.Npcs.TryGetValue(q.StartNpc, out var n) ? n.Name : "someone")} at {Db.LocName(q.StartLocation)}.\n";
+                foreach (var r in q.Requirements) text += $"\n{(H.Skills.Level(r.Skill) >= r.Level ? "<color=#60d060>" : "<color=#d06050>")}Requires {r.Level} {Db.Skills[r.Skill].Name}</color>";
+                foreach (var rq in q.RequiredQuests) text += $"\n{(H.QuestDone(rq) ? "<color=#60d060>" : "<color=#d06050>")}Requires {Db.Quests[rq].Name}</color>";
+                if (q.RequiredCombat > 0) text += $"\n{(H.CombatLevel >= q.RequiredCombat ? "<color=#60d060>" : "<color=#d06050>")}Requires combat level {q.RequiredCombat}</color>";
+            }
+            else
+            {
+                var p = H.Quests[q.Id];
+                for (int i = 0; i < q.Steps.Count; i++)
+                {
+                    if (i < p.Step || p.Completed) text += $"<color=#7a7a7a>{q.Steps[i].Journal}</color>\n";
+                    else if (i == p.Step) { text += $"<color=#ffe060>{q.Steps[i].Journal}</color>\n"; break; }
+                }
+                if (p.Completed) text += "\n<color=#60d060>QUEST COMPLETE!</color>\nRewards: " + string.Join(", ", q.Reward.Xp.Select(x => $"{x.Amount} {Db.Skills[x.Skill].Name} xp")) + (q.Reward.Coins > 0 ? $", {q.Reward.Coins} coins" : "");
+            }
+            ShowMessageWindow(q.Name, text);
+        }
+
+        // ---- friends ----
+        void FriendsTab()
+        {
+            var list = UiKit.ScrollList(_sideBody, out _);
+            list.parent.GetComponent<RectTransform>().Fill();
+            var friends = H.Relations.Values.Where(r => r.Friend).Select(r => _sim.ById[r.Other]).OrderByDescending(f => f.Online).ThenBy(f => f.Name).ToList();
+            UiKit.Label(list, $"Friends ({friends.Count(f => f.Online)}/{friends.Count} online)", 15, UiKit.Gold).Size(24);
+            if (friends.Count == 0) UiKit.Label(list, "Right-click an adventurer or their name in chat to add them as a friend. People you spend time with may add you too.", 14, UiKit.Dim).Size(70);
+            foreach (var f in friends)
+            {
+                var ff = f;
+                string where = f.Online ? $"<color=#60d060>World {f.World}</color>" : "<color=#d06050>Offline</color>";
+                var b = UiKit.Button(list, $"{f.Name}  {where}", () => StartPrivate(ff.Id), new Color(0.13f, 0.11f, 0.09f, 0.9f), 14);
+                b.GetComponentInChildren<Text>().alignment = TextAnchor.MiddleLeft;
+                b.Size(30);
+                b.gameObject.AddComponent<UiHover>().Tip = () => ff.Online ? $"{ff.Name}: {ff.Current?.Describe(Db) ?? "online"}\nat {Db.LocName(ff.Location)}" : $"{ff.Name} was last online {Simulation.Duration(_sim.Tick - ff.LastLogoutTick)} ago";
+            }
+            var recent = _sim.OnlineIn(H.World).Where(a => !a.IsHuman && H.Rel(a.Id).Interactions > 0 && !H.Rel(a.Id).Friend).Take(8).ToList();
+            if (recent.Count > 0)
+            {
+                UiKit.Label(list, "Recently met", 15, UiKit.Gold).Size(24);
+                foreach (var a in recent) { var aa = a; UiKit.Button(list, a.Name, () => OpenInspect(aa.Id), new Color(0.13f, 0.11f, 0.09f, 0.9f), 14).Size(28); }
+            }
+        }
+
+        // ---- settings ----
+        void SettingsTab()
+        {
+            var list = UiKit.ScrollList(_sideBody, out _);
+            list.parent.GetComponent<RectTransform>().Fill();
+            UiKit.Label(list, "Performance profile", 15, UiKit.Gold).Size(22);
+            var row = UiKit.Row(list, 34);
+            foreach (PerfProfile p in Enum.GetValues(typeof(PerfProfile)))
+            {
+                var pp = p;
+                var b = UiKit.Button(row.transform, p.ToString(), () => { GameSettings.Profile = pp; GameApp.I.ApplyProfile(); RefreshSide(true); }, GameSettings.Profile == p ? UiKit.PlayCol : (Color?)null, 13);
+            }
+            UiKit.Label(list, PerfInfo?.Invoke() ?? "", 13, UiKit.Dim).Size(60);
+            Slider(list, "Music", GameSettings.Music, v => { GameSettings.Music = v; Sfx.MusicVolume = v; });
+            Slider(list, "Sound effects", GameSettings.Sound, v => { GameSettings.Sound = v; Sfx.SfxVolume = v; });
+            Slider(list, "Interface scale", (GameSettings.UiScale - 0.7f) / 1.1f, v => { GameSettings.UiScale = 0.7f + v * 1.1f; GameApp.I.ApplyUiScale(); });
+            var off = _sim.State.Settings;
+            UiKit.Button(list, $"Offline progression: {(off.OfflineProgression ? "ON" : "OFF")} (max {off.MaxCatchUpHours}h)", () => { off.OfflineProgression = !off.OfflineProgression; RefreshSide(true); }, null, 14).Size(32);
+            UiKit.Button(list, $"Touch joystick: {(GameSettings.ShowJoystick ? "ON" : "OFF")}", () => { GameSettings.ShowJoystick = !GameSettings.ShowJoystick; _joy?.gameObject.SetActive(GameSettings.ShowJoystick); RefreshSide(true); }, null, 14).Size(32);
+            UiKit.Button(list, "Save now", () => { GameApp.I.SaveWorld(); Game("World saved."); }, null, 14).Size(32);
+            UiKit.Button(list, "Log out to launcher", () => OnLogout?.Invoke(), new Color(0.45f, 0.15f, 0.12f), 15).Size(36);
+        }
+
+        void Slider(Transform parent, string label, float value, Action<float> set)
+        {
+            UiKit.Label(parent, label, 14).Size(20);
+            var bg = UiKit.Panel(parent, "slider", new Color(0.05f, 0.05f, 0.05f, 0.9f), false); bg.Size(22);
+            var s = bg.gameObject.AddComponent<Slider>();
+            var fillArea = UiKit.Rect("fillArea", bg.transform).Fill(3);
+            var fill = UiKit.Panel(fillArea, "fill", UiKit.Border, false); fill.rectTransform.Fill();
+            s.fillRect = fill.rectTransform; s.targetGraphic = fill; s.value = Mathf.Clamp01(value);
+            s.onValueChanged.AddListener(v => set(v));
+        }
+
+        // ===================== messages, banners, markers =====================
+        public void Banner(string text, Color c) { _banner.text = text; _banner.color = c; _bannerUntil = Time.time + 3.5f; }
+
+        GameObject _marker;
+        public void ClickMarker(Vector3 p, bool red)
+        {
+            if (_marker == null)
+            {
+                var b = new MeshBuilder();
+                for (int i = 0; i < 4; i++) { var r = Quaternion.Euler(0, i * 90, 0); b.M = Matrix4x4.Rotate(r); b.Box(new Vector3(0, 0.05f, 0.5f), new Vector3(0.12f, 0.05f, 0.5f), Color.white); }
+                _marker = MeshKit.Spawn("marker", b.Build("marker"), null, p, null, false);
+            }
+            _marker.transform.position = p + Vector3.up * 0.05f;
+            _marker.GetComponent<MeshRenderer>().material.SetColor("_BaseColor", red ? new Color(1, 0.2f, 0.2f) : new Color(1, 1, 0.3f));
+            _marker.SetActive(true);
+            _markerUntil = Time.time + 0.6f;
+        }
+        float _markerUntil;
+
+        // ===================== context menu =====================
+        public void ShowContextMenu(Vector2 screen, string title, List<(string label, Action act)> opts)
+        {
+            CloseContextMenu();
+            var canvas = _canvas.GetComponent<Canvas>(); float s = canvas.scaleFactor;
+            _ctx = UiKit.Panel(_canvas, "context", new Color(0.08f, 0.07f, 0.05f, 0.97f)).rectTransform;
+            float w = 300, h = 30 + opts.Count * 30;
+            var pos = screen / s;
+            var size = ((RectTransform)_canvas).rect.size;
+            pos.x = Mathf.Clamp(pos.x - w / 2, 0, size.x - w); pos.y = Mathf.Clamp(pos.y, h, size.y);
+            _ctx.anchorMin = _ctx.anchorMax = Vector2.zero; _ctx.pivot = new Vector2(0, 1); _ctx.anchoredPosition = pos; _ctx.sizeDelta = new Vector2(w, h);
+            var t = UiKit.Label(_ctx, title, 15, UiKit.Gold, TextAnchor.MiddleLeft, FontStyle.Bold); t.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(8, -28), new Vector2(-4, -2));
+            for (int i = 0; i < opts.Count; i++)
+            {
+                var o = opts[i];
+                var b = UiKit.Button(_ctx, o.label, () => { CloseContextMenu(); o.act(); }, new Color(0, 0, 0, 0.01f), 15);
+                b.GetComponentInChildren<Text>().alignment = TextAnchor.MiddleLeft;
+                Destroy(b.GetComponent<Outline>());
+                b.GetComponent<RectTransform>().Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(6, -58 - i * 30), new Vector2(-6, -30 - i * 30));
+            }
+        }
+
+        public void CloseContextMenu() { if (_ctx) Destroy(_ctx.gameObject); _ctx = null; }
+
+        // ===================== per-frame =====================
+        void Update()
+        {
+            if (_sim == null) return;
+            Tooltip.Follow();
+            if (_hover) _hover.text = _player.HoverText;
+            _banner.gameObject.SetActive(Time.time < _bannerUntil);
+            if (_marker && Time.time > _markerUntil) _marker.SetActive(false);
+            if (_miniCam && _player)
+            {
+                var cam = Camera.main;
+                float yaw = cam ? cam.transform.eulerAngles.y : 0;
+                _miniCam.transform.position = _player.transform.position + Vector3.up * 120;
+                _miniCam.transform.rotation = Quaternion.Euler(90, yaw, 0);
+                int every = GameSettings.Profile == PerfProfile.BatterySaver ? 10 : GameSettings.Profile == PerfProfile.Balanced ? 4 : 2;
+                _miniCam.enabled = Time.frameCount % every == 0;
+            }
+            Hotkeys();
+            if (Time.time >= _nextRefresh)
+            {
+                _nextRefresh = Time.time + 0.25f;
+                _status.text = $"{H.Name}  <color=#7fd0ff>Combat {H.CombatLevel}</color>  <color=#{UiKit.Hex(UiKit.Dim)}>Total {H.Skills.Total(Db.Skills.Keys)}</color>";
+                UiKit.SetFill(_hpFill, H.Hitpoints / (float)Mathf.Max(1, H.MaxHp));
+                _hpText.text = $"Life points {H.Hitpoints} / {H.MaxHp}";
+                _worldInfo.text = $"World {H.World} — {_sim.OnlineCount(H.World)} online ({_sim.State.Adventurers.Count(a => a.Online)} across all worlds)\n{ActionLine()}";
+                var t = _sim.Now;
+                _clock.text = $"{Db.LocName(H.Location)} · Realm day {_sim.Day + 1}, {((_sim.Tick % 6000) / 250):00}:{((_sim.Tick % 250) * 60 / 250):00} · {H.Coins:N0} coins";
+                RefreshSide(false);
+                RefreshWindows();
+                XpDrops();
+            }
+        }
+
+        string ActionLine()
+        {
+            var a = H.Action;
+            switch (a.Kind)
+            {
+                case ActionKind.Gather: return $"<color=#ffd060>{Db.Nodes[a.Target].Name}: {a.Done} gathered</color>";
+                case ActionKind.Craft: return $"<color=#ffd060>{Db.Pretty(Db.Recipes[a.Target])} ({a.Done}{(a.Count > 0 ? "/" + a.Count : "")})</color>";
+                case ActionKind.Fight: return $"<color=#ff8060>Fighting {Db.Monsters[a.Target].Name}</color>";
+            }
+            return "";
+        }
+
+        void XpDrops()
+        {
+            foreach (var sk in Db.SkillList)
+            {
+                long xp = H.Skills.GetXp(sk.Id);
+                if (!_xpSeen.TryGetValue(sk.Id, out var prev)) prev = xp;
+                if (xp > prev)
+                {
+                    var t = UiKit.Label(_xpDrops, $"+{xp - prev} {sk.Name} xp", 16, MeshKit.Hex(sk.Color), TextAnchor.MiddleRight, FontStyle.Bold);
+                    t.rectTransform.Anchor(new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(0, 24));
+                    t.gameObject.AddComponent<FloatUp>();
+                }
+                _xpSeen[sk.Id] = xp;
+            }
+        }
+
+        void Hotkeys()
+        {
+            var kb = Keyboard.current;
+            if (kb == null) return;
+            bool typing = UnityEngine.EventSystems.EventSystem.current?.currentSelectedGameObject?.GetComponent<InputField>() != null;
+            if (kb.enterKey.wasPressedThisFrame && !typing) { _chatInput.Select(); _chatInput.ActivateInputField(); }
+            if (typing) return;
+            if (kb.escapeKey.wasPressedThisFrame) { CloseContextMenu(); CloseAllWindows(); }
+            if (kb.iKey.wasPressedThisFrame || kb.bKey.wasPressedThisFrame) { _tab = "inventory"; RefreshSide(true); }
+            if (kb.kKey.wasPressedThisFrame) { _tab = "skills"; RefreshSide(true); }
+            if (kb.jKey.wasPressedThisFrame) { _tab = "quests"; RefreshSide(true); }
+            if (kb.gKey.wasPressedThisFrame) { _tab = "equipment"; RefreshSide(true); }
+            if (kb.fKey.wasPressedThisFrame) { _tab = "friends"; RefreshSide(true); }
+            if (kb.mKey.wasPressedThisFrame) OpenMap();
+            if (kb.f9Key.wasPressedThisFrame) OpenInspector();
+            if (kb.f10Key.wasPressedThisFrame) OpenDashboard();
+        }
+
+        // ===================== mobile controls =====================
+        RectTransform _joy;
+        void BuildMobileControls()
+        {
+            _joy = UiKit.Rect("joystick", _canvas).Place(new Vector2(0, 0), new Vector2(0, 0), new Vector2(560, 40), new Vector2(200, 200));
+            var bg = _joy.gameObject.AddComponent<Image>(); bg.sprite = UiKit.Circle; bg.color = new Color(0, 0, 0, 0.3f);
+            var knob = UiKit.Rect("knob", _joy).Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(80, 80));
+            var ki = knob.gameObject.AddComponent<Image>(); ki.sprite = UiKit.Circle; ki.color = new Color(0.93f, 0.78f, 0.42f, 0.6f);
+            var j = _joy.gameObject.AddComponent<VirtualJoystick>(); j.Knob = knob; j.OnMove = v => _player.JoystickInput = v;
+            _joy.gameObject.SetActive(GameSettings.ShowJoystick);
+        }
+    }
+
+    public class FloatUp : MonoBehaviour
+    {
+        float _t;
+        void Update()
+        {
+            _t += Time.deltaTime;
+            var r = (RectTransform)transform; r.anchoredPosition += new Vector2(0, 60 * Time.deltaTime);
+            var t = GetComponent<Text>(); if (t) { var c = t.color; c.a = Mathf.Clamp01(2.2f - _t); t.color = c; }
+            if (_t > 2.2f) Destroy(gameObject);
+        }
+    }
+
+    public class VirtualJoystick : MonoBehaviour, UnityEngine.EventSystems.IDragHandler, UnityEngine.EventSystems.IPointerUpHandler, UnityEngine.EventSystems.IPointerDownHandler
+    {
+        public RectTransform Knob; public Action<Vector2> OnMove;
+        public void OnPointerDown(UnityEngine.EventSystems.PointerEventData e) => OnDrag(e);
+        public void OnDrag(UnityEngine.EventSystems.PointerEventData e)
+        {
+            var r = (RectTransform)transform;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(r, e.position, e.pressEventCamera, out var lp);
+            var v = Vector2.ClampMagnitude(lp / (r.rect.width * 0.5f), 1f);
+            Knob.anchoredPosition = v * r.rect.width * 0.35f;
+            OnMove?.Invoke(v);
+        }
+        public void OnPointerUp(UnityEngine.EventSystems.PointerEventData e) { Knob.anchoredPosition = Vector2.zero; OnMove?.Invoke(Vector2.zero); }
+    }
+}

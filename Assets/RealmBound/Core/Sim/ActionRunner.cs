@@ -1,0 +1,489 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using RealmBound.Core.Content;
+using RealmBound.Core.Model;
+
+namespace RealmBound.Core.Sim
+{
+    public enum StepResult { Continue, Completed, Failed }
+
+    /// <summary>
+    /// Executes actions one unit at a time. Rendered ("materialized") adventurers and the human advance
+    /// per swing/attack; abstract adventurers resolve whole units at once with identical odds, costs and rewards.
+    /// </summary>
+    public class ActionRunner
+    {
+        readonly Simulation _s;
+        ContentDb Db => _s.Db;
+        public ActionRunner(Simulation s) { _s = s; }
+
+        public string LastMessage;   // for the human UI ("You need a pickaxe")
+
+        /// <summary>Runs the current unit of work. Returns ticks until the next wake.</summary>
+        public long Step(Adventurer a, out StepResult result)
+        {
+            bool fine = a.IsHuman || _s.Materialized.Contains(a.Id);
+            var act = a.Action;
+            result = StepResult.Continue;
+            switch (act.Kind)
+            {
+                case ActionKind.None: result = StepResult.Completed; return 1;
+                case ActionKind.Idle:
+                case ActionKind.Socialize:
+                    if (_s.Tick >= act.EndTick) { result = StepResult.Completed; return 1; }
+                    return Math.Min(act.EndTick - _s.Tick, 200);
+                case ActionKind.Travel: return Travel(a, out result);
+                case ActionKind.Gather: return Gather(a, fine, out result);
+                case ActionKind.Craft: return Craft(a, fine, out result);
+                case ActionKind.Fight: return Fight(a, fine, out result);
+                case ActionKind.Bank: result = DoBank(a); return 2;
+                case ActionKind.ShopBuy:
+                    result = _s.Shops.Buy(a, act.Target, act.Item, act.Count, out var msg) > 0 ? StepResult.Completed : StepResult.Failed;
+                    if (result == StepResult.Failed) Fail(a, msg);
+                    return 2;
+                case ActionKind.ShopSell:
+                    result = _s.Shops.Sell(a, act.Target, act.Item, act.Count > 0 ? act.Count : a.Inv.Count(act.Item)) > 0 ? StepResult.Completed : StepResult.Failed;
+                    return 2;
+                case ActionKind.Exchange: return _s.Exchange.StepAgent(a, out result);
+                case ActionKind.QuestTalk:
+                    result = _s.Quests.Interact(a, act.Target, out var qmsg) ? StepResult.Completed : StepResult.Failed;
+                    if (result == StepResult.Failed) Fail(a, qmsg);
+                    return 3;
+                case ActionKind.Equip:
+                    foreach (var id in (act.Item ?? "").Split(';').Where(x => x.Length > 0)) GameRules.Equip(_s, a, id);
+                    result = StepResult.Completed; return 1;
+            }
+            result = StepResult.Completed;
+            return 1;
+        }
+
+        void Fail(Adventurer a, string why)
+        {
+            a.Action.Fails++;
+            if (a.IsHuman) LastMessage = why;
+            else a.Fail(_s.Tick, $"{a.Action.Kind} {a.Action.Target}: {why}");
+        }
+
+        /// <summary>The human's action is advanced per tick by the client-facing sim loop.</summary>
+        public void StepHuman(Adventurer h)
+        {
+            if (h.Action.Kind == ActionKind.None || _s.Tick < h.NextWakeTick) return;
+            long wait = Step(h, out var r);
+            h.NextWakeTick = _s.Tick + Math.Max(1, wait);
+            if (r != StepResult.Continue) { ReleaseNode(h); h.Action = new ActionState(); }
+        }
+
+        public void ReleaseNode(Adventurer a)
+        {
+            var act = a.Action;
+            if (act.Kind == ActionKind.Gather && act.NodeIndex >= 0)
+            {
+                var key = Simulation.NodeKey(a.World, act.Location, act.Target, act.NodeIndex);
+                if (_s.NodeUsers.TryGetValue(key, out var u) && u == a.Id) _s.NodeUsers.Remove(key);
+            }
+            if (act.Kind == ActionKind.Fight && act.NodeIndex >= 0 && act.Location != null && _s.Db.Monsters.ContainsKey(act.Target ?? ""))
+            {
+                var m = _s.Monster(a.World, act.Location, act.Target, act.NodeIndex);
+                if (m.EngagedBy == a.Id) m.EngagedBy = -1;
+            }
+        }
+
+        // ---------------- travel ----------------
+        public void BeginTravel(Adventurer a, string dest, string reason)
+        {
+            var route = Db.Route(a.Location ?? Db.SpawnLocation, dest);
+            float dist = Db.Distance(a.Location ?? Db.SpawnLocation, dest);
+            a.Action = new ActionState
+            {
+                Kind = ActionKind.Travel, Location = dest, Route = route, StartTick = _s.Tick,
+                EndTick = _s.Tick + Math.Max(2, (long)(dist / Simulation.TravelMetersPerTick)), Reason = reason
+            };
+        }
+
+        long Travel(Adventurer a, out StepResult r)
+        {
+            var act = a.Action;
+            if (_s.Tick < act.EndTick) { r = StepResult.Continue; return act.EndTick - _s.Tick; }
+            if (act.Route != null) foreach (var l in act.Route) a.KnownLocations.Add(l);
+            a.Location = act.Location;
+            a.KnownLocations.Add(a.Location);
+            r = StepResult.Completed;
+            return 1;
+        }
+
+        // ---------------- gathering ----------------
+        public bool CanGather(Adventurer a, ResourceNodeDef n, out string why)
+        {
+            why = null;
+            if (a.Skills.Level(n.Skill) < n.Level) { why = $"You need level {n.Level} {Db.Skills[n.Skill].Name}."; return false; }
+            if (!string.IsNullOrEmpty(n.ToolType) && GameRules.CarriedTool(Db, a, n.ToolType) == null) { why = $"You need a {n.ToolType} you can use."; return false; }
+            if (!string.IsNullOrEmpty(n.Bait) && !a.Inv.Has(n.Bait)) { why = $"You need {Db.ItemName(n.Bait)}."; return false; }
+            if (!a.Inv.CanAdd(Db, n.Products[0], 1)) { why = "Your inventory is full."; return false; }
+            return true;
+        }
+
+        long Gather(Adventurer a, bool fine, out StepResult r)
+        {
+            var act = a.Action;
+            r = StepResult.Continue;
+            var n = Db.Nodes[act.Target];
+            if (a.Location != act.Location) { r = StepResult.Failed; Fail(a, "not at location"); return 1; }
+            if (!CanGather(a, n, out var why)) { r = act.Done > 0 ? StepResult.Completed : StepResult.Failed; if (r == StepResult.Failed) Fail(a, why); return 1; }
+
+            if (act.HumanDriven && act.NodeIndex >= 0 && !_s.NodeAvailable(a.World, act.Location, act.Target, act.NodeIndex))
+            {
+                // the player chose this rock/tree: when it's gone, they stop (like any MMO)
+                r = StepResult.Completed; LastMessage = n.Model == "rock" ? "The rock has been depleted." : "There's nothing left here.";
+                return 1;
+            }
+            if (act.NodeIndex < 0 || !_s.NodeAvailable(a.World, act.Location, act.Target, act.NodeIndex))
+            {
+                ReleaseNode(a);
+                int idx = _s.FindNode(a.World, act.Location, act.Target, a.Id);
+                if (idx < 0)
+                {
+                    act.Fails++;
+                    if (act.Fails > (a.IsHuman ? 1000000 : 6)) { r = StepResult.Failed; Fail(a, "all nodes taken or depleted"); _s.Publish(new SimEvent { Type = SimEventType.NodeContested, Actor = a.Id, Location = act.Location, Item = n.Id, World = a.World }); return 1; }
+                    act.NodeIndex = -1;
+                    return 5;
+                }
+                act.NodeIndex = idx;
+                _s.NodeUsers[Simulation.NodeKey(a.World, act.Location, act.Target, idx)] = a.Id;
+                if (fine) return 2; // walk to the rock/tree
+            }
+
+            var tool = GameRules.CarriedTool(Db, a, n.ToolType);
+            int lvl = a.Skills.Level(n.Skill);
+            float p = GameRules.GatherChance(n, lvl, tool?.ToolTier ?? 1);
+            long ticks;
+            if (fine)
+            {
+                if (!_s.Rng.Chance(p)) return n.AttemptTicks;
+                ticks = n.AttemptTicks;
+            }
+            else ticks = (long)_s.Rng.AttemptsUntilSuccess(p) * n.AttemptTicks;
+
+            int pi = GameRules.ProductIndexFor(n, lvl, _s.Rng);
+            string prod = n.Products[pi];
+            if (!string.IsNullOrEmpty(n.Bait)) a.Inv.Remove(n.Bait, 1);
+            a.Inv.Add(Db, prod, 1);
+            a.CollectionLog.Add(prod);
+            _s.State.EconomyToday.ItemsGathered++;
+            _s.AddXp(a, n.Skill, GameRules.ProductXp(n, pi));
+            act.Done++;
+            if (_s.Rng.Chance(n.DepleteChance))
+            {
+                _s.Deplete(a.World, act.Location, act.Target, act.NodeIndex, n.RespawnTicks);
+                ReleaseNode(a);
+                act.NodeIndex = -1;
+            }
+            if ((act.Count > 0 && act.Done >= act.Count) || !a.Inv.CanAdd(Db, n.Products[0], 1)) r = StepResult.Completed;
+            if (act.HumanDriven && act.NodeIndex < 0) r = StepResult.Completed;
+            if (a.IsHuman) LastMessage = $"You get some {Db.ItemName(prod).ToLower()}.";
+            return ticks;
+        }
+
+        // ---------------- crafting ----------------
+        public bool CanCraft(Adventurer a, RecipeDef rc, out string why)
+        {
+            why = null;
+            if (a.Skills.Level(rc.Skill) < rc.Level) { why = $"You need level {rc.Level} {Db.Skills[rc.Skill].Name}."; return false; }
+            if (!GameRules.HasRecipeTool(Db, a, rc)) { why = $"You need a {rc.Tool}."; return false; }
+            if (rc.Station != "none")
+            {
+                var l = Db.Locations[a.Location ?? Db.SpawnLocation];
+                if (!l.Stations.Contains(rc.Station)) { why = $"You need to be at a {rc.Station}."; return false; }
+            }
+            if (GameRules.MaxCraftable(a, rc, a.Inv) <= 0) { why = "You don't have the materials."; return false; }
+            int outSlotsNeeded = rc.Outputs.Sum(o => Db.Item(o.Item).Stackable ? (a.Inv.Has(o.Item) ? 0 : 1) : o.Qty);
+            int freed = rc.Inputs.Sum(i => Db.Item(i.Item).Stackable ? 0 : i.Qty);
+            if (a.Inv.FreeSlots + freed < outSlotsNeeded) { why = "Not enough inventory space."; return false; }
+            return true;
+        }
+
+        long Craft(Adventurer a, bool fine, out StepResult r)
+        {
+            var act = a.Action;
+            var rc = Db.Recipes[act.Target];
+            r = StepResult.Continue;
+            long total = 0;
+            int units = fine ? 1 : 28;
+            for (int u = 0; u < units; u++)
+            {
+                if (!CanCraft(a, rc, out var why))
+                {
+                    r = act.Done > 0 ? StepResult.Completed : StepResult.Failed;
+                    if (r == StepResult.Failed) Fail(a, why);
+                    return Math.Max(1, total);
+                }
+                CraftOne(a, rc);
+                act.Done++;
+                total += rc.Ticks;
+                if (act.Count > 0 && act.Done >= act.Count) { r = StepResult.Completed; break; }
+            }
+            return Math.Max(1, total);
+        }
+
+        public bool CraftOne(Adventurer a, RecipeDef rc)
+        {
+            foreach (var i in rc.Inputs) a.Inv.Remove(i.Item, i.Qty);
+            _s.State.EconomyToday.ItemsConsumed += rc.Inputs.Sum(i => i.Qty);
+            if (rc.CoinCost > 0) { a.Inv.Remove("coins", rc.CoinCost); _s.CoinsDestroyed(rc.CoinCost); a.CoinsSpent += rc.CoinCost; }
+            float fail = GameRules.CraftFailChance(rc, a.Skills.Level(rc.Skill));
+            if (_s.Rng.Chance(fail))
+            {
+                if (!string.IsNullOrEmpty(rc.FailItem)) a.Inv.Add(Db, rc.FailItem, 1);
+                _s.State.EconomyToday.ItemsDestroyed++;
+                return false;
+            }
+            foreach (var o in rc.Outputs) { a.Inv.Add(Db, o.Item, o.Qty); a.CollectionLog.Add(o.Item); }
+            _s.State.EconomyToday.ItemsCrafted += rc.Outputs.Sum(o => o.Qty);
+            _s.AddXp(a, rc.Skill, rc.Xp);
+            return true;
+        }
+
+        // ---------------- combat ----------------
+        public float EatThreshold(Adventurer a)
+        {
+            if (a.IsHuman) return 0.4f;
+            float careful = 1f - a.P.RiskTolerance;
+            float skill = a.Knowledge;
+            return 0.25f + 0.3f * careful * (0.5f + 0.5f * skill);
+        }
+
+        long Fight(Adventurer a, bool fine, out StepResult r)
+        {
+            var act = a.Action;
+            r = StepResult.Continue;
+            if (a.Location != act.Location) { r = StepResult.Failed; Fail(a, "not at location"); return 1; }
+            var md = Db.Monsters[act.Target];
+            var style = GameRules.StyleOf(Db, a);
+            SpellDef spell = null;
+            if (style == CombatStyle.Magic)
+            {
+                spell = Db.Spells.Values.FirstOrDefault(s => s.Id == a.AutoSpell && s.Level <= a.Skills.Level(SkillIds.Magic) && GameRules.HasRunesFor(Db, a, s, 1))
+                        ?? GameRules.BestSpell(Db, a, true);
+                if (spell == null) { r = act.Done > 0 ? StepResult.Completed : StepResult.Failed; Fail(a, "Out of runes."); return 1; }
+            }
+            if (style == CombatStyle.Ranged && !GameRules.CanUseRanged(Db, a)) { r = act.Done > 0 ? StepResult.Completed : StepResult.Failed; Fail(a, "No usable ammunition."); return 1; }
+
+            if (act.NodeIndex < 0 || _s.Monster(a.World, act.Location, act.Target, act.NodeIndex).RespawnTick > _s.Tick)
+            {
+                int idx = _s.FindMonster(a.World, act.Location, act.Target, a.Id);
+                if (idx < 0)
+                {
+                    act.Fails++;
+                    if (!a.IsHuman && act.Fails > 8) { r = StepResult.Failed; Fail(a, "no free monsters"); return 1; }
+                    act.NodeIndex = -1;
+                    return 5;
+                }
+                act.NodeIndex = idx;
+                _s.Monster(a.World, act.Location, act.Target, idx).EngagedBy = a.Id;
+                act.NextAttackTick = _s.Tick + (fine ? 2 : 0);
+                act.MonsterNextAttackTick = _s.Tick + (fine ? 3 : 1);
+                if (fine) return 2;
+            }
+            var mi = _s.Monster(a.World, act.Location, act.Target, act.NodeIndex);
+            mi.EngagedBy = a.Id;
+            int weaponSpeed = a.Gear.Def(Db, EquipSlot.Weapon)?.AttackSpeed ?? 4;
+            if (style == CombatStyle.Magic) weaponSpeed = 5;
+
+            long t = Math.Max(_s.Tick, Math.Min(act.NextAttackTick, act.MonsterNextAttackTick));
+            long start = _s.Tick;
+            int guard = 0;
+            while (guard++ < 2000)
+            {
+                // ---- eat ----
+                if (a.Hitpoints < a.MaxHp * EatThreshold(a))
+                {
+                    var food = GameRules.BestFood(Db, a.Inv);
+                    if (food != null)
+                    {
+                        a.Inv.Remove(food, 1);
+                        _s.State.EconomyToday.ItemsConsumed++;
+                        a.Hitpoints = Math.Min(a.MaxHp, a.Hitpoints + Db.Item(food).Heal);
+                        act.NextAttackTick = Math.Max(act.NextAttackTick, t + 2);
+                    }
+                    else if (!a.IsHuman && a.Hitpoints < a.MaxHp * 0.3f * (0.4f + a.Knowledge))
+                    {
+                        mi.EngagedBy = -1;
+                        r = StepResult.Completed; act.Reason = "retreating: out of food";
+                        a.Log(_s.Tick, $"Retreated from {md.Name} at {a.Hitpoints} hp with no food");
+                        return Math.Max(1, t - start + 1);
+                    }
+                }
+                // ---- player attacks ----
+                if (t >= act.NextAttackTick)
+                {
+                    if (style == CombatStyle.Ranged)
+                    {
+                        if (!GameRules.CanUseRanged(Db, a)) { r = StepResult.Completed; return Math.Max(1, t - start + 1); }
+                        a.Gear.AmmoQty--; _s.State.EconomyToday.ItemsConsumed++;
+                        if (a.Gear.AmmoQty <= 0) a.Gear.Worn.Remove(EquipSlot.Ammo);
+                    }
+                    if (style == CombatStyle.Magic)
+                    {
+                        if (!GameRules.HasRunesFor(Db, a, spell, 1)) { r = StepResult.Completed; return Math.Max(1, t - start + 1); }
+                        GameRules.ConsumeRunes(Db, a, spell); _s.State.EconomyToday.ItemsConsumed += spell.Runes.Count;
+                        _s.AddXp(a, SkillIds.Magic, spell.Xp);
+                    }
+                    float ph = GameRules.HitChance(GameRules.AttackRoll(Db, a, style), GameRules.MonsterDefenseRoll(md, style));
+                    int dmg = _s.Rng.Chance(ph) ? _s.Rng.Range(0, GameRules.MaxHit(Db, a, style, spell) + 1) : 0;
+                    dmg = Math.Min(dmg, mi.Hp);
+                    mi.Hp -= dmg;
+                    act.Price = dmg; // last hit, read by the client for hitsplats
+                    if (dmg > 0) GiveCombatXp(a, style, dmg);
+                    act.NextAttackTick = t + weaponSpeed;
+                    if (mi.Hp <= 0)
+                    {
+                        OnKill(a, md, mi);
+                        act.Done++;
+                        act.NodeIndex = -1;
+                        bool stop = (act.Count > 0 && act.Done >= act.Count) || (a.Inv.IsFull && !a.IsHuman) || a.IsHuman;
+                        if (!a.IsHuman && GameRules.FoodCount(Db, a.Inv) == 0 && a.Hitpoints < a.MaxHp * 0.5f) stop = true;
+                        if (stop) r = StepResult.Completed;
+                        return Math.Max(1, t - start + (fine ? 2 : 3));
+                    }
+                }
+                // ---- monster attacks ----
+                if (t >= act.MonsterNextAttackTick)
+                {
+                    float mh = GameRules.HitChance(GameRules.MonsterAttackRoll(md), GameRules.DefenseRoll(Db, a, md.AttackStyle));
+                    int dmg = _s.Rng.Chance(mh) ? _s.Rng.Range(0, md.MaxHit + 1) : 0;
+                    a.Hitpoints -= dmg;
+                    act.MonsterHp = dmg; // last monster hit (client hitsplat)
+                    act.MonsterNextAttackTick = t + md.AttackSpeed;
+                    if (a.Hitpoints <= 0) { Die(a, md); r = StepResult.Failed; return 3; }
+                }
+                long next = Math.Min(act.NextAttackTick, act.MonsterNextAttackTick);
+                if (fine) return Math.Max(1, next - _s.Tick);
+                t = Math.Max(t + 1, next);
+            }
+            return Math.Max(1, t - start);
+        }
+
+        void GiveCombatXp(Adventurer a, CombatStyle style, int dmg)
+        {
+            string skill = style == CombatStyle.Ranged ? SkillIds.Ranged : style == CombatStyle.Magic ? SkillIds.Magic : a.TrainingFocus;
+            if (style == CombatStyle.Melee && skill != SkillIds.Attack && skill != SkillIds.Strength && skill != SkillIds.Defense) skill = SkillIds.Attack;
+            _s.AddXp(a, skill, dmg * (style == CombatStyle.Magic ? 2 : 4));
+            _s.AddXp(a, SkillIds.Constitution, dmg * 1.33);
+        }
+
+        void OnKill(Adventurer a, MonsterDef md, MonsterInstance mi)
+        {
+            mi.RespawnTick = _s.Tick + md.RespawnTicks;
+            mi.EngagedBy = -1;
+            a.KillCounts[md.Id] = (a.KillCounts.TryGetValue(md.Id, out var k) ? k : 0) + 1;
+            var drops = new List<ItemQty>();
+            foreach (var l in md.Always) drops.Add(new ItemQty(l.Item, _s.Rng.Range(l.Min, l.Max + 1)));
+            for (int i = 0; i < md.DropRolls; i++)
+            {
+                if (md.Drops.Count == 0) break;
+                var weights = md.Drops.Select(d => (float)d.Weight).ToList();
+                weights.Add(md.NothingWeight);
+                int pick = _s.Rng.WeightedIndex(weights);
+                if (pick < md.Drops.Count) { var d = md.Drops[pick]; drops.Add(new ItemQty(d.Item, _s.Rng.Range(d.Min, d.Max + 1))); }
+            }
+            bool rare = false;
+            if (md.RareChance > 0 && md.Rare.Count > 0 && _s.Rng.Range(0, md.RareChance) == 0)
+            {
+                var d = md.Rare[_s.Rng.WeightedIndex(md.Rare.Select(x => (float)x.Weight).ToList())];
+                drops.Add(new ItemQty(d.Item, _s.Rng.Range(d.Min, d.Max + 1)));
+                rare = true;
+            }
+            _s.Quests.OnKill(a, md.Id, drops);
+            foreach (var d in drops)
+            {
+                int got = a.Inv.Add(Db, d.Item, d.Qty);   // loot that doesn't fit stays on the ground and is lost
+                if (got <= 0) continue;
+                if (d.Item == "coins") { _s.CoinsCreated(got); a.CoinsEarned += got; }
+                else { a.CollectionLog.Add(d.Item); _s.State.EconomyToday.ItemsGathered += got; }
+            }
+            _s.Publish(new SimEvent { Type = SimEventType.MonsterKilled, Actor = a.Id, Monster = md.Id, Location = a.Action.Location, World = a.World, Value = a.KillCounts[md.Id] });
+            if (rare)
+            {
+                var item = drops[drops.Count - 1].Item;
+                a.Milestone(_s.Tick, $"Rare drop: {Db.ItemName(item)} from {md.Name} (kc {a.KillCounts[md.Id]})");
+                _s.Publish(new SimEvent { Type = SimEventType.RareDrop, Actor = a.Id, Monster = md.Id, Item = item, World = a.World, Location = a.Location, Value = a.KillCounts[md.Id] });
+            }
+        }
+
+        void Die(Adventurer a, MonsterDef md)
+        {
+            ReleaseNode(a);
+            long lost = 0;
+            foreach (var s in a.Inv.Slots) { lost += (long)(Db.Item(s.Id)?.Value ?? 0) * s.Qty; }
+            int coinsLost = a.Inv.Count("coins");
+            _s.CoinsDestroyed(coinsLost);
+            _s.State.EconomyToday.ItemsDestroyed += a.Inv.Slots.Where(s => s.Id != "coins").Sum(s => s.Qty);
+            a.Inv.Slots.Clear();
+            a.Deaths++;
+            a.Hitpoints = a.MaxHp;
+            a.Location = Db.SpawnLocation;
+            a.Frustration = Math.Min(1f, a.Frustration + 0.35f * (1.2f - a.P.FrustrationTolerance));
+            a.Log(_s.Tick, $"Died to {md.Name}, lost items worth ~{lost:N0}");
+            a.Milestone(_s.Tick, $"Died to {md.Name}");
+            if (a.IsHuman) LastMessage = $"Oh dear, you are dead! The {md.Name} got the better of you.";
+            _s.Publish(new SimEvent { Type = SimEventType.Died, Actor = a.Id, Monster = md.Id, Value = lost, World = a.World, Location = a.Action.Location });
+        }
+
+        // ---------------- banking ----------------
+        public bool AtBank(Adventurer a) => a.Location != null && (Db.Locations[a.Location].Bank || Db.Locations[a.Location].Exchange);
+
+        StepResult DoBank(Adventurer a)
+        {
+            if (!AtBank(a)) { Fail(a, "not at a bank"); return StepResult.Failed; }
+            var keep = !string.IsNullOrEmpty(a.Action.Target) ? new HashSet<string>(a.Action.Target.Split(';')) : new HashSet<string>();
+            keep.Add("coins");
+            // the best tool of each type stays in the pack (no walking back for it); spares go in the bank
+            var bestTools = new Dictionary<string, string>();
+            foreach (var s in a.Inv.Slots)
+            {
+                var d = Db.Item(s.Id);
+                if (d?.ToolType == null || (d.Category == "tool" && !GameRules.MeetsReqs(a, d.EquipReqs))) continue;
+                if (!bestTools.TryGetValue(d.ToolType, out var cur) || Db.Item(cur).ToolTier < d.ToolTier) bestTools[d.ToolType] = s.Id;
+            }
+            var keptOnce = new HashSet<string>();
+            foreach (var s in a.Inv.Slots.ToList())
+            {
+                var d = Db.Item(s.Id);
+                if (d != null && !d.Tradeable && !d.QuestItem && d.Value <= 0 && s.Id != "coins") { a.Inv.Remove(s.Id, s.Qty); continue; } // drop junk (burnt food)
+                if (d?.ToolType != null && bestTools.ContainsValue(s.Id) && keptOnce.Add(s.Id)) continue;
+                if (keep.Contains(s.Id) && d?.ToolType == null) continue;
+                int q = a.Inv.Remove(s.Id, s.Qty);
+                a.Bank.Add(Db, s.Id, q);
+            }
+            foreach (var junk in a.Bank.Slots.Where(x => { var d = Db.Item(x.Id); return d != null && !d.Tradeable && !d.QuestItem && d.Value <= 0 && x.Id != "coins"; }).ToList())
+                a.Bank.Remove(junk.Id, junk.Qty);
+            foreach (var pair in (a.Action.Item ?? "").Split(';'))
+            {
+                if (pair.Length == 0) continue;
+                var parts = pair.Split(':');
+                string id = parts[0]; int want = parts.Length > 1 ? int.Parse(parts[1]) : 1;
+                int need = want - a.Inv.Count(id);
+                if (need <= 0) continue;
+                int canFit = Math.Min(need, a.Inv.SpaceFor(Db, id));
+                int took = a.Bank.Remove(id, Math.Min(canFit, a.Bank.Count(id)));
+                a.Inv.Add(Db, id, took);
+            }
+            return StepResult.Completed;
+        }
+
+        public bool Deposit(Adventurer a, string id, int qty)
+        {
+            int q = a.Inv.Remove(id, qty);
+            a.Bank.Add(Db, id, q);
+            return q > 0;
+        }
+
+        public bool Withdraw(Adventurer a, string id, int qty)
+        {
+            int canFit = Math.Min(qty, a.Inv.SpaceFor(Db, id));
+            int took = a.Bank.Remove(id, Math.Min(canFit, a.Bank.Count(id)));
+            a.Inv.Add(Db, id, took);
+            return took > 0;
+        }
+    }
+}

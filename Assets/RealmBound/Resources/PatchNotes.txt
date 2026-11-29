@@ -1,0 +1,29 @@
+<b><color=#e8c26a>RealmBound 0.1.0 — "First Light" (first playable milestone)</color></b>
+
+<b>The realm</b>
+• The starting region of Thornvale: the town of Brackenford (bank, Tradehall, general store, forge, cookhouse, tannery, arcanist, fletcher, tailor, the Tipsy Trout inn) and 13 wilderness areas from Haverley Fields to the sealed Gloomhollow Depths.
+• Day and night (one realm day per real hour), lamplit streets, rivers and coast, procedural stylised art and an original synthesised score.
+
+<b>Skills (13)</b>
+Attack, Strength, Defense, Constitution, Ranged, Magic, Mining, Woodcutting, Fishing, Smithing, Cooking, Crafting, Fletching — levels 1-99 with multiple training methods each.
+
+<b>Living population</b>
+• Hundreds of persistent AI adventurers with names, looks, personalities, voices, play schedules, ambitions, goals and plans.
+• They follow exactly the same rules as you: tools, levels, travel, banking, inventory space, food, deaths and real loot.
+• A population director keeps every activity in use where the population allows, by making under-served activities more appealing to people with a reason to do them — never by teleporting or spawning anyone.
+• World chat, local chat, trade adverts, help questions and answers, private messages — all about real events.
+• Friendships and rivalries form through shared time, help and trades.
+
+<b>Economy</b>
+• The Tradehall: buy and sell orders with escrow, matching, a 2% seller tax, guide prices and history charts.
+• Shops with limited stock, a general store that buys anything at a floor price, and coin and item sinks.
+
+<b>Quests (8)</b>
+Mudtooth Menace, The Smith's Apprentice, Supper at the Tipsy Trout, Tide and Tackle, Leather and Lace, Arrows for the Watch, Wolves of Ambergrove, The Barrow Whisper (unlocks Gloomhollow Depths).
+
+<b>Persistence</b>
+• Versioned, checksummed realm files with rotating backups; export/import between PC and Android.
+• The realm keeps living while the game is closed (configurable).
+
+<b>Not in this version (planned)</b>
+Clans, parties, bosses, raids, dungeons with mechanics, PvP and the wilderness, housing, minigames, Prayer/Agility/Thieving/Farming and other skills, specialised world types, the standalone Windows launcher executable and installer.

@@ -1,0 +1,408 @@
+using System.Collections.Generic;
+using System.Linq;
+using RealmBound.Core.Content;
+using RealmBound.Core.Model;
+using RealmBound.Core.Sim;
+using RealmBound.Game.Render;
+using RealmBound.Game.World;
+using UnityEngine;
+
+namespace RealmBound.Game.Characters
+{
+    /// <summary>
+    /// Simulation tier manager: adventurers and monsters near the player (in the player's world) are materialised
+    /// as animated characters and stepped per swing by the simulation; everyone else stays abstract.
+    /// </summary>
+    public class PopulationPresenter : MonoBehaviour
+    {
+        Simulation _sim; WorldLayout _L; Transform _player;
+        public float Radius = 85f;
+        public int MaxAdventurers = 120;
+        public int MaxMonsters = 60;
+        readonly Dictionary<int, AdventurerView> _views = new Dictionary<int, AdventurerView>();
+        readonly Dictionary<string, MonsterView> _monsters = new Dictionary<string, MonsterView>();
+        readonly Stack<AdventurerView> _pool = new Stack<AdventurerView>();
+        float _nextScan;
+        public int RenderedCount => _views.Count;
+        public IEnumerable<AdventurerView> Views => _views.Values;
+        public System.Func<float> SimTime;
+
+        public void Init(Simulation sim, WorldLayout layout, Transform player)
+        {
+            _sim = sim; _L = layout; _player = player;
+            _sim.Chat.OnMessage += OnChat;
+        }
+
+        void OnDestroy() { if (_sim != null) _sim.Chat.OnMessage -= OnChat; }
+
+        void OnChat(ChatMessage m)
+        {
+            if (m.From >= 0 && _views.TryGetValue(m.From, out var v) && (m.Channel == ChatChannel.Local || m.Channel == ChatChannel.World))
+                v.Say(m.Text);
+        }
+
+        public AdventurerView ViewOf(int id) => _views.TryGetValue(id, out var v) ? v : null;
+        public MonsterView MonsterAt(string loc, string mon, int idx) => _monsters.TryGetValue(Simulation.MonsterKey(1, loc, mon, idx), out var v) ? v : null;
+
+        void Update()
+        {
+            if (_sim == null || _player == null) return;
+            if (Time.time >= _nextScan) { _nextScan = Time.time + 0.5f; Scan(); }
+        }
+
+        void Scan()
+        {
+            var h = _sim.Human;
+            int world = h?.World ?? 1;
+            var p = _player.position;
+            // ---- adventurers ----
+            var want = new List<(Adventurer a, float d)>();
+            foreach (var a in _sim.State.Adventurers)
+            {
+                if (a.IsHuman || !a.Online || a.World != world) continue;
+                var pos = EstimatePos(a);
+                float d = (pos - p).sqrMagnitude;
+                if (d < Radius * Radius) want.Add((a, d));
+            }
+            var keep = new HashSet<int>(want.OrderBy(x => x.d).Take(MaxAdventurers).Select(x => x.a.Id));
+            foreach (var id in _views.Keys.ToList())
+                if (!keep.Contains(id)) { var v = _views[id]; _views.Remove(id); _sim.Materialized.Remove(id); v.Release(); _pool.Push(v); }
+            foreach (var id in keep)
+            {
+                if (_views.ContainsKey(id)) continue;
+                var a = _sim.ById[id];
+                var v = _pool.Count > 0 ? _pool.Pop() : new GameObject("adventurer").AddComponent<AdventurerView>();
+                v.transform.SetParent(transform, false);
+                v.Bind(_sim, _L, a, this);
+                v.transform.position = EstimatePos(a);
+                _views[id] = v;
+                _sim.Materialized.Add(id);
+            }
+            // ---- monsters ----
+            var wantM = new HashSet<string>();
+            foreach (var l in _sim.Db.LocationList)
+            {
+                if (l.Monsters.Count == 0) continue;
+                if ((new Vector3(l.X, p.y, l.Z) - p).sqrMagnitude > (Radius + l.Radius) * (Radius + l.Radius)) continue;
+                foreach (var mp in l.Monsters)
+                    for (int i = 0; i < mp.Count && wantM.Count < MaxMonsters; i++)
+                    {
+                        var key = Simulation.MonsterKey(world, l.Id, mp.Monster, i);
+                        wantM.Add(key);
+                        if (!_monsters.ContainsKey(key))
+                        {
+                            var mv = new GameObject("monster").AddComponent<MonsterView>();
+                            mv.transform.SetParent(transform, false);
+                            mv.Bind(_sim, _L, world, l.Id, _sim.Db.Monsters[mp.Monster], i, this);
+                            _monsters[key] = mv;
+                        }
+                    }
+            }
+            foreach (var k in _monsters.Keys.ToList()) if (!wantM.Contains(k)) { Destroy(_monsters[k].gameObject); _monsters.Remove(k); }
+        }
+
+        public MonsterView FindMonster(int world, string loc, string mon, int idx) => _monsters.TryGetValue(Simulation.MonsterKey(world, loc, mon, idx), out var v) ? v : null;
+
+        public float Now => SimTime != null ? SimTime() : _sim.Tick;
+
+        /// <summary>Where the simulation says this adventurer is right now.</summary>
+        public Vector3 EstimatePos(Adventurer a)
+        {
+            var act = a.Action;
+            if (act.Kind == ActionKind.Travel && act.Route != null && act.EndTick > act.StartTick)
+            {
+                float t = (Now - act.StartTick) / (act.EndTick - act.StartTick);
+                return _L.AlongRoute(act.Route, t, a.Id);
+            }
+            if (a.Location == null) return _L.Center(_sim.Db.SpawnLocation);
+            var c = _L.Center(a.Location);
+            switch (act.Kind)
+            {
+                case ActionKind.Gather:
+                    if (act.NodeIndex >= 0) return _L.WorkSpot(_L.NodePos(act.Location, act.Target, act.NodeIndex), c, a.Id, _sim.Db.Nodes[act.Target].Model == "fishspot" ? 3.0f : 1.5f);
+                    break;
+                case ActionKind.Fight:
+                    if (act.NodeIndex >= 0)
+                    {
+                        var style = GameRules.StyleOf(_sim.Db, a);
+                        var mpos = FindMonster(a.World, act.Location, act.Target, act.NodeIndex)?.transform.position ?? _L.MonsterHome(act.Location, act.Target, act.NodeIndex);
+                        return _L.WorkSpot(mpos, c, a.Id, style == CombatStyle.Melee ? 1.5f + _sim.Db.Monsters[act.Target].Scale * 0.4f : 6.5f);
+                    }
+                    break;
+                case ActionKind.Craft:
+                    var rc = _sim.Db.Recipes[act.Target];
+                    if (rc.Station != "none") return _L.WorkSpot(_L.StationPos(act.Location, rc.Station), c, a.Id, 1.5f);
+                    break;
+            }
+            return _L.IdleSpot(a.Location, a.Id);
+        }
+    }
+
+    public class AdventurerView : MonoBehaviour
+    {
+        Simulation _sim; WorldLayout _L; PopulationPresenter _P;
+        public Adventurer A;
+        CharacterRig _rig;
+        TextMesh _name, _bubble;
+        float _bubbleUntil;
+        string _gearSig;
+        long _lastAttack;
+        Vector3 _vel;
+        Interactable _it;
+
+        public void Bind(Simulation sim, WorldLayout layout, Adventurer a, PopulationPresenter p)
+        {
+            _sim = sim; _L = layout; A = a; _P = p;
+            gameObject.SetActive(true);
+            name = a.Name;
+            if (_rig != null) Destroy(_rig.gameObject);
+            _rig = CharacterRig.Build(transform, a.Look, "rig");
+            _gearSig = null;
+            if (_name == null)
+            {
+                _name = WorldBuilder.Label("", Vector3.zero, 0.45f, transform, new Color(1f, 1f, 1f));
+                _bubble = WorldBuilder.Label("", Vector3.zero, 0.55f, transform, new Color(1f, 1f, 0.2f));
+                var cc = gameObject.AddComponent<CapsuleCollider>(); cc.center = new Vector3(0, 1, 0); cc.height = 2; cc.radius = 0.4f;
+                _it = gameObject.AddComponent<Interactable>(); _it.Kind = InteractKind.Adventurer; _it.Reach = 2f;
+            }
+            _it.AdventurerId = a.Id; _it.Label = a.Name;
+            _name.text = $"{a.Name} <color=#7fd0ff>(lvl {a.CombatLevel})</color>";
+            _name.richText = true;
+            _bubble.text = "";
+            _lastAttack = a.Action.NextAttackTick;
+        }
+
+        public void Release() { gameObject.SetActive(false); }
+
+        public void Say(string text)
+        {
+            _bubble.text = text.Length > 60 ? text.Substring(0, 57) + "..." : text;
+            _bubbleUntil = Time.time + 4.5f;
+        }
+
+        void Update()
+        {
+            if (A == null || _rig == null) return;
+            var target = _P.EstimatePos(A);
+            var pos = transform.position;
+            float dist = Vector3.Distance(pos, target);
+            float maxSpeed = A.Action.Kind == ActionKind.Travel ? 7.5f : 3f;
+            Vector3 next;
+            if (dist > 30f) next = target;                                  // tier transition: place at the simulated spot
+            else next = Vector3.MoveTowards(pos, target, maxSpeed * Time.deltaTime * (dist > 3 ? 1.6f : 1f));
+            next.y = _L.Sample(next.x, next.z);
+            if (next.y < -0.3f) next.y = -0.3f;
+            var delta = next - pos; delta.y = 0;
+            float speed = delta.magnitude / Mathf.Max(0.0001f, Time.deltaTime);
+            _vel = Vector3.Lerp(_vel, delta / Mathf.Max(0.0001f, Time.deltaTime), 0.2f);
+            transform.position = next;
+            _rig.Speed = Mathf.Lerp(_rig.Speed, speed < 0.05f ? 0 : speed, 0.3f);
+            // facing
+            Vector3 face = _vel.sqrMagnitude > 0.2f ? _vel : FaceTarget() - transform.position;
+            face.y = 0;
+            if (face.sqrMagnitude > 0.01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(face), Time.deltaTime * 8f);
+            Animate();
+            if (_name != null)
+            {
+                _name.transform.localPosition = new Vector3(0, 2.25f * _rig.Scale, 0);
+                _bubble.transform.localPosition = new Vector3(0, 2.6f * _rig.Scale, 0);
+                if (Time.time > _bubbleUntil && _bubble.text.Length > 0) _bubble.text = "";
+            }
+            string sig = string.Join(",", A.Gear.Worn.Values) + A.CombatLevel;
+            if (sig != _gearSig) { _gearSig = sig; _rig.ApplyGear(_sim.Db, A.Gear); _name.text = $"{A.Name} <color=#7fd0ff>(lvl {A.CombatLevel})</color>"; }
+        }
+
+        Vector3 FaceTarget()
+        {
+            var act = A.Action;
+            if (act.Kind == ActionKind.Gather && act.NodeIndex >= 0) return _L.NodePos(act.Location, act.Target, act.NodeIndex);
+            if (act.Kind == ActionKind.Fight && act.NodeIndex >= 0)
+            {
+                var mv = _P.FindMonster(A.World, act.Location, act.Target, act.NodeIndex);
+                return mv != null ? mv.transform.position : _L.MonsterHome(act.Location, act.Target, act.NodeIndex);
+            }
+            if (act.Kind == ActionKind.Craft)
+            {
+                var rc = _sim.Db.Recipes[act.Target];
+                if (rc.Station != "none") return _L.StationPos(act.Location, rc.Station);
+            }
+            return transform.position + transform.forward;
+        }
+
+        void Animate()
+        {
+            var act = A.Action;
+            var db = _sim.Db;
+            RigAction ra = RigAction.Idle; string tool = null; Color toolCol = Color.gray;
+            bool arrived = _rig.Speed < 0.3f;
+            switch (act.Kind)
+            {
+                case ActionKind.Gather:
+                    if (!arrived || act.NodeIndex < 0) break;
+                    var nd = db.Nodes[act.Target];
+                    var t = GameRules.CarriedTool(db, A, nd.ToolType);
+                    toolCol = t != null ? MeshKit.Hex(t.Color) : Color.gray;
+                    if (nd.Skill == "mining") { ra = RigAction.Mine; tool = "pickaxe"; }
+                    else if (nd.Skill == "woodcutting") { ra = RigAction.Chop; tool = "axe"; }
+                    else { ra = RigAction.Fish; tool = nd.ToolType == "net" ? "net" : nd.ToolType == "harpoon" ? "spear" : "rod"; }
+                    _rig.ActionRate = 1f / (nd.AttemptTicks * Simulation.TickSeconds);
+                    break;
+                case ActionKind.Craft:
+                    if (!arrived) break;
+                    var rc = db.Recipes[act.Target];
+                    ra = rc.Station == "anvil" ? RigAction.Smith : rc.Skill == "cooking" || rc.Station == "furnace" ? RigAction.Cook : rc.Skill == "fletching" ? RigAction.Fletch : RigAction.Craft;
+                    if (ra == RigAction.Smith) { tool = "hammer"; toolCol = MeshKit.Hex("#7f8c8d"); }
+                    if (ra == RigAction.Fletch) { tool = "dagger"; toolCol = MeshKit.Hex("#bdc3c7"); }
+                    _rig.ActionRate = 1f / (rc.Ticks * Simulation.TickSeconds);
+                    break;
+                case ActionKind.Fight:
+                    if (act.NodeIndex < 0) break;
+                    var style = GameRules.StyleOf(db, A);
+                    ra = style == CombatStyle.Ranged ? RigAction.Ranged : style == CombatStyle.Magic ? RigAction.Cast : RigAction.Melee;
+                    if (act.NextAttackTick != _lastAttack)
+                    {
+                        _lastAttack = act.NextAttackTick;
+                        _rig.Strike();
+                        var mv = _P.FindMonster(A.World, act.Location, act.Target, act.NodeIndex);
+                        if (mv != null) { mv.TakeHit(act.Price); if (style != CombatStyle.Melee) Projectile.Fire(transform.position + Vector3.up * 1.4f, mv.transform.position + Vector3.up, style == CombatStyle.Magic ? MeshKit.Hex("#9ad0ff") : MeshKit.Hex("#c8a165")); }
+                    }
+                    break;
+                case ActionKind.Socialize:
+                    if (arrived && (A.Id + (int)Time.time / 6) % 9 == 0) ra = RigAction.Wave;
+                    break;
+                case ActionKind.Idle:
+                    if (arrived && act.Reason.StartsWith("resting")) ra = RigAction.Sit;
+                    break;
+            }
+            _rig.Action = ra;
+            _rig.ShowTool(tool, toolCol);
+        }
+    }
+
+    public class MonsterView : MonoBehaviour
+    {
+        Simulation _sim; WorldLayout _L; PopulationPresenter _P;
+        int _world; string _loc; MonsterDef _def; int _idx;
+        MonoBehaviour _rig; Vector3 _home, _wander; float _nextWander;
+        long _lastAttack; Transform _hpBar, _hpFill; float _hpShowUntil;
+
+        public void Bind(Simulation sim, WorldLayout layout, int world, string loc, MonsterDef def, int idx, PopulationPresenter p)
+        {
+            _sim = sim; _L = layout; _world = world; _loc = loc; _def = def; _idx = idx; _P = p;
+            name = def.Name;
+            _home = _L.MonsterHome(loc, def.Id, idx);
+            transform.position = _home; _wander = _home;
+            _rig = CreatureRig.BuildMonster(transform, def);
+            var cc = gameObject.AddComponent<CapsuleCollider>(); cc.center = new Vector3(0, 0.9f * def.Scale, 0); cc.height = 1.8f * def.Scale; cc.radius = 0.5f * def.Scale;
+            var it = gameObject.AddComponent<Interactable>();
+            it.Kind = InteractKind.Monster; it.Location = loc; it.Id = def.Id; it.Index = idx; it.Reach = 1.6f + def.Scale * 0.5f;
+            it.Label = $"{def.Name} (level {ContentDb.CombatLevelOf(def)})";
+            var bar = new GameObject("hp"); bar.transform.SetParent(transform, false); bar.transform.localPosition = new Vector3(0, 2.2f * def.Scale + 0.3f, 0);
+            bar.AddComponent<World.Billboard>();
+            _hpBar = MeshKit.Part("bg", bar.transform, MeshKit.Box(new Color(0.7f, 0.1f, 0.1f)), Vector3.zero, new Vector3(0.9f, 0.1f, 0.02f)).transform;
+            _hpFill = MeshKit.Part("fill", bar.transform, MeshKit.Box(new Color(0.2f, 0.85f, 0.2f)), new Vector3(0, 0, -0.012f), new Vector3(0.9f, 0.1f, 0.02f)).transform;
+            bar.SetActive(false);
+        }
+
+        public void TakeHit(int dmg)
+        {
+            _hpShowUntil = Time.time + 5f;
+            HitSplat.Spawn(transform.position + Vector3.up * (1.6f * _def.Scale), dmg, false);
+        }
+
+        void Update()
+        {
+            if (_sim == null) return;
+            var mi = _sim.Monster(_world, _loc, _def.Id, _idx);
+            bool dead = mi.RespawnTick > _sim.Tick;
+            Adventurer attacker = null;
+            if (mi.EngagedBy >= 0 && _sim.ById.TryGetValue(mi.EngagedBy, out var at) && at.Online && at.World == _world && at.Action.Kind == ActionKind.Fight && at.Action.NodeIndex == _idx && at.Action.Target == _def.Id && at.Action.Location == _loc)
+                attacker = at;
+            var human = _rig as CharacterRig; var creature = _rig as CreatureRig;
+            if (human) { human.Action = dead ? RigAction.Dead : attacker != null ? RigAction.Melee : RigAction.Idle; }
+            if (creature) creature.Dead = dead;
+            if (dead)
+            {
+                _hpBar.parent.gameObject.SetActive(false);
+                if (_sim.Tick - (mi.RespawnTick - _def.RespawnTicks) > 4) { foreach (Transform t in transform) if (t.name != "hp") t.gameObject.SetActive(false); }
+                return;
+            }
+            foreach (Transform t in transform) if (t.name != "hp") t.gameObject.SetActive(true);
+            Vector3 target;
+            if (attacker != null)
+            {
+                var ap = attacker.IsHuman ? (PlayerAnchor.Position ?? _home) : (_P.ViewOf(attacker.Id)?.transform.position ?? _home);
+                var dir = ap - transform.position; dir.y = 0;
+                if (dir.sqrMagnitude > 0.01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), Time.deltaTime * 8);
+                target = transform.position;
+                if (attacker.Action.MonsterNextAttackTick != _lastAttack)
+                {
+                    _lastAttack = attacker.Action.MonsterNextAttackTick;
+                    if (human) human.Strike(); if (creature) creature.Strike();
+                    HitSplat.Spawn(ap + Vector3.up * 1.8f, attacker.Action.MonsterHp, true);
+                }
+                _hpShowUntil = Time.time + 3f;
+            }
+            else
+            {
+                if (Time.time > _nextWander) { _nextWander = Time.time + Random.Range(3f, 8f); var r = Random.insideUnitCircle * 3f; _wander = _L.Ground(_home.x + r.x, _home.z + r.y); }
+                target = _wander;
+                var d = target - transform.position; d.y = 0;
+                if (d.sqrMagnitude > 0.04f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(d), Time.deltaTime * 4);
+            }
+            var prev = transform.position;
+            var np = Vector3.MoveTowards(prev, target, 1.2f * Time.deltaTime);
+            np.y = _L.Sample(np.x, np.z);
+            transform.position = np;
+            float spd = (np - prev).magnitude / Mathf.Max(0.0001f, Time.deltaTime);
+            if (human) human.Speed = spd; if (creature) creature.Speed = spd;
+            bool show = Time.time < _hpShowUntil;
+            _hpBar.parent.gameObject.SetActive(show);
+            if (show)
+            {
+                float f = Mathf.Clamp01(mi.Hp / (float)_def.Hitpoints);
+                _hpFill.localScale = new Vector3(0.9f * f, 0.1f, 0.02f);
+                _hpFill.localPosition = new Vector3(-0.45f * (1 - f), 0, -0.012f);
+            }
+        }
+    }
+
+    /// <summary>Where the player's character stands (for monsters fighting the human).</summary>
+    public static class PlayerAnchor { public static Vector3? Position; }
+
+    public class HitSplat : MonoBehaviour
+    {
+        TextMesh _t; float _life;
+        public static void Spawn(Vector3 pos, int dmg, bool onPlayer)
+        {
+            var go = new GameObject("hitsplat");
+            go.transform.position = pos + Random.insideUnitSphere * 0.2f;
+            var hs = go.AddComponent<HitSplat>();
+            hs._t = World.WorldBuilder.Label(dmg.ToString(), go.transform.position, 0.8f, go.transform, dmg > 0 ? new Color(1f, 0.25f, 0.2f) : new Color(0.4f, 0.6f, 1f));
+            hs._t.fontStyle = FontStyle.Bold;
+        }
+        void Update()
+        {
+            _life += Time.deltaTime;
+            transform.position += Vector3.up * Time.deltaTime * 0.8f;
+            if (_life > 1.1f) Destroy(gameObject);
+        }
+    }
+
+    public class Projectile : MonoBehaviour
+    {
+        Vector3 _a, _b; float _t;
+        public static void Fire(Vector3 from, Vector3 to, Color c)
+        {
+            var go = MeshKit.Spawn("projectile", MeshKit.Ball(c, 4, 6), null, from, MeshKit.Glow(c * 0.6f), false);
+            go.transform.localScale = Vector3.one * 0.18f;
+            var p = go.AddComponent<Projectile>(); p._a = from; p._b = to;
+        }
+        void Update()
+        {
+            _t += Time.deltaTime * 3f;
+            transform.position = Vector3.Lerp(_a, _b, _t) + Vector3.up * Mathf.Sin(_t * Mathf.PI) * 0.6f;
+            if (_t >= 1) Destroy(gameObject);
+        }
+    }
+}

@@ -1,0 +1,208 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using RealmBound.Core.Model;
+using RealmBound.Core.Sim;
+using RealmBound.Game.Audio;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace RealmBound.Game.UI
+{
+    public partial class Hud
+    {
+        RectTransform _chatContent; ScrollRect _chatScroll; InputField _chatInput; Text _chatTarget;
+        string _chatTab = "All";
+        int _pmTarget = -1;
+        readonly List<(ChatMessage msg, bool game)> _chatLog = new List<(ChatMessage, bool)>();
+        static readonly string[] ChatTabs = { "All", "World", "Local", "Trade", "Help", "Private", "System" };
+        readonly Dictionary<string, Button> _tabButtons = new Dictionary<string, Button>();
+        bool _chatDirty;
+
+        void BuildChat()
+        {
+            var box = UiKit.Panel(_canvas, "chat", new Color(0.06f, 0.05f, 0.04f, 0.82f)).rectTransform;
+            box.Place(new Vector2(0, 0), new Vector2(0, 0), new Vector2(10, 10), new Vector2(560, 270));
+            var tabs = UiKit.Rect("tabs", box).Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(4, -30), new Vector2(-4, -3));
+            var hl = tabs.gameObject.AddComponent<HorizontalLayoutGroup>(); hl.spacing = 2; hl.childControlWidth = true; hl.childForceExpandWidth = true; hl.childControlHeight = true;
+            foreach (var t in ChatTabs)
+            {
+                var tt = t;
+                _tabButtons[t] = UiKit.Button(tabs, t, () => { _chatTab = tt; if (tt != "Private") _pmTarget = -1; RebuildChat(); }, null, 13);
+            }
+            _chatContent = UiKit.ScrollList(box, out _chatScroll, 0);
+            ((RectTransform)_chatContent.parent).Anchor(Vector2.zero, Vector2.one, new Vector2(4, 36), new Vector2(-4, -32));
+            _chatTarget = UiKit.Label(box, "", 13, UiKit.Gold, TextAnchor.MiddleLeft);
+            _chatTarget.rectTransform.Anchor(new Vector2(0, 0), new Vector2(0, 0), new Vector2(6, 4), new Vector2(110, 32));
+            _chatInput = UiKit.Input(box, "Press Enter to chat...", Send, 15);
+            _chatInput.GetComponent<RectTransform>().Anchor(new Vector2(0, 0), new Vector2(1, 0), new Vector2(112, 4), new Vector2(-4, 32));
+            _sim.Chat.OnMessage += OnChatMessage;
+            foreach (var m in _sim.State.Chat.Where(m => m.World == 0 || m.World == H.World || m.To == H.Id).Skip(Math.Max(0, _sim.State.Chat.Count - 40))) _chatLog.Add((m, false));
+            RebuildChat();
+        }
+
+        void OnChatMessage(ChatMessage m)
+        {
+            bool mine = m.From == H.Id || m.To == H.Id;
+            if (m.Channel == ChatChannel.Private && !mine) return;              // other people's PMs are private
+            if (m.World != 0 && m.World != H.World && m.Channel != ChatChannel.Global && !mine) return;
+            if (m.Channel == ChatChannel.Local && m.Location != H.Location && !mine) return;
+            _chatLog.Add((m, false));
+            if (m.Channel == ChatChannel.Private && m.To == H.Id) Sfx.Play("pm");
+            if (_chatLog.Count > 300) _chatLog.RemoveRange(0, 60);
+            _chatDirty = true;
+        }
+
+        /// <summary>A line of game feedback (only you see it).</summary>
+        public void Game(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            _chatLog.Add((new ChatMessage { Channel = ChatChannel.System, Text = text, From = -2, Tick = _sim.Tick }, true));
+            _chatDirty = true;
+        }
+
+        void LateUpdate()
+        {
+            if (_chatDirty) { _chatDirty = false; RebuildChat(); }
+            foreach (var kv in _tabButtons) kv.Value.GetComponent<Image>().color = kv.Key == _chatTab ? UiKit.PlayCol : UiKit.ButtonCol;
+            _chatTarget.text = _pmTarget >= 0 && _sim.ById.TryGetValue(_pmTarget, out var t) ? $"To {t.Name}:" : _chatTab == "All" || _chatTab == "Private" || _chatTab == "System" ? "World:" : _chatTab + ":";
+        }
+
+        bool Visible(ChatMessage m, bool game)
+        {
+            switch (_chatTab)
+            {
+                case "All": return true;
+                case "System": return m.Channel == ChatChannel.System || game;
+                case "World": return m.Channel == ChatChannel.World || m.Channel == ChatChannel.Global;
+                case "Local": return m.Channel == ChatChannel.Local;
+                case "Trade": return m.Channel == ChatChannel.Trade;
+                case "Help": return m.Channel == ChatChannel.Help;
+                case "Private": return m.Channel == ChatChannel.Private;
+            }
+            return true;
+        }
+
+        static string ChannelColor(ChatChannel c)
+        {
+            switch (c)
+            {
+                case ChatChannel.Trade: return "#e8b060";
+                case ChatChannel.Help: return "#80e0a0";
+                case ChatChannel.Local: return "#ffff80";
+                case ChatChannel.Private: return "#ff9aff";
+                case ChatChannel.System: return "#ffb050";
+                case ChatChannel.Clan: return "#70c0ff";
+                default: return "#ffffff";
+            }
+        }
+
+        void RebuildChat()
+        {
+            UiKit.Clear(_chatContent);
+            var lines = _chatLog.Where(x => Visible(x.msg, x.game)).Skip(Math.Max(0, _chatLog.Count(x => Visible(x.msg, x.game)) - 45)).ToList();
+            foreach (var (m, game) in lines)
+            {
+                var row = UiKit.Row(_chatContent, 20, 2);
+                row.childForceExpandWidth = false;
+                if (game)
+                {
+                    var t = UiKit.Label(row.transform, m.Text, 14, new Color(0.85f, 0.82f, 0.75f));
+                    t.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                    t.horizontalOverflow = HorizontalWrapMode.Overflow;
+                    continue;
+                }
+                string tag = m.Channel == ChatChannel.World ? "" : $"<color={ChannelColor(m.Channel)}>[{m.Channel}]</color> ";
+                if (m.From < 0)
+                {
+                    var t = UiKit.Label(row.transform, $"{tag}<color=#ffb050>{m.Text}</color>", 14);
+                    t.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1; t.horizontalOverflow = HorizontalWrapMode.Overflow;
+                    continue;
+                }
+                string prefix = m.Channel == ChatChannel.Private ? (m.From == H.Id ? $"To {(_sim.ById.TryGetValue(m.To, out var to) ? to.Name : "?")}" : $"From {m.FromName}") : m.FromName;
+                var nameBtn = UiKit.Label(row.transform, $"{tag}<color=#8fd0ff>{prefix}</color>:", 14);
+                nameBtn.raycastTarget = true;
+                nameBtn.horizontalOverflow = HorizontalWrapMode.Overflow;
+                nameBtn.gameObject.AddComponent<LayoutElement>().preferredWidth = Mathf.Min(260, 9 * (prefix.Length + (tag.Length > 0 ? m.Channel.ToString().Length + 3 : 0)) + 6);
+                int fromId = m.From;
+                var h = nameBtn.gameObject.AddComponent<UiHover>();
+                h.OnLeft = () => { if (fromId != H.Id) StartPrivate(fromId); };
+                h.OnRight = () => NameMenu(fromId);
+                var txt = UiKit.Label(row.transform, $"<color={ChannelColor(m.Channel)}>{Escape(m.Text)}</color>", 14);
+                txt.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1; txt.horizontalOverflow = HorizontalWrapMode.Overflow;
+                if (m.OfferId > 0 && m.From != H.Id)
+                {
+                    var offer = _sim.State.Offers.FirstOrDefault(o => o.Id == m.OfferId);
+                    if (offer != null && !offer.Resolved)
+                    {
+                        int oid = offer.Id;
+                        string lbl = offer.Accepted ? (_sim.Chat.CanCompleteOffer(offer) ? "Trade now" : "Meeting...") : "Accept";
+                        var b = UiKit.Button(row.transform, lbl, () => OfferClick(oid), UiKit.PlayCol, 12);
+                        b.GetComponentInChildren<Text>().rectTransform.Fill(0);
+                        b.Size(20, 90);
+                        row.GetComponent<LayoutElement>().preferredHeight = 22;
+                    }
+                }
+            }
+            Canvas.ForceUpdateCanvases();
+            _chatScroll.verticalNormalizedPosition = 0;
+        }
+
+        static string Escape(string s) => s.Replace("<", "‹").Replace(">", "›");
+
+        void OfferClick(int id)
+        {
+            var o = _sim.State.Offers.FirstOrDefault(x => x.Id == id);
+            if (o == null) return;
+            if (!o.Accepted)
+            {
+                if (_sim.Chat.AcceptOffer(id, out var msg)) Game($"You agreed to meet {_sim.ById[o.From].Name} at {_sim.Db.LocName(o.MeetLocation)} to trade."); else Game(msg);
+            }
+            else if (_sim.Chat.CompleteOffer(id, out var m2)) { Game($"Trade complete: {o.Qty}x {_sim.Db.ItemName(o.Item)} for {o.Price:N0} coins."); Sfx.Play("coins"); }
+            else Game(m2);
+            _chatDirty = true;
+        }
+
+        void NameMenu(int id)
+        {
+            if (!_sim.ById.TryGetValue(id, out var a) || a.IsHuman) return;
+            var opts = new List<(string, Action)>
+            {
+                ($"Message {a.Name}", () => StartPrivate(id)),
+                ($"Inspect {a.Name}", () => OpenInspect(id)),
+                ($"Add friend {a.Name}", () => { _sim.Social.AddFriend(H, a); Game($"{a.Name} added to your friends list."); }),
+                ("Cancel", () => { })
+            };
+            ShowContextMenu(UnityEngine.InputSystem.Pointer.current.position.ReadValue(), a.Name, opts);
+        }
+
+        public void StartPrivate(int id)
+        {
+            _pmTarget = id; _chatTab = "Private"; RebuildChat();
+            _chatInput.Select(); _chatInput.ActivateInputField();
+        }
+
+        void Send(string text)
+        {
+            text = text?.Trim();
+            _chatInput.text = "";
+            if (string.IsNullOrEmpty(text)) { UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null); return; }
+            // "@Name message" sends a private message
+            if (text.StartsWith("@"))
+            {
+                int sp = text.IndexOf(' ');
+                var who = _sim.Find(sp > 0 ? text.Substring(1, sp - 1) : text.Substring(1));
+                if (who == null) { Game("Nobody by that name."); return; }
+                _pmTarget = who.Id; text = sp > 0 ? text.Substring(sp + 1) : "";
+                if (text.Length == 0) return;
+            }
+            if (_pmTarget >= 0) _sim.Player.Say(ChatChannel.Private, text, _pmTarget);
+            else
+            {
+                var ch = _chatTab == "Local" ? ChatChannel.Local : _chatTab == "Trade" ? ChatChannel.Trade : _chatTab == "Help" ? ChatChannel.Help : ChatChannel.World;
+                _sim.Player.Say(ch, text);
+            }
+            _chatInput.ActivateInputField();
+        }
+    }
+}

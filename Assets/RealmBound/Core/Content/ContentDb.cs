@@ -1,0 +1,367 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
+
+namespace RealmBound.Core.Content
+{
+    /// <summary>
+    /// Merged, indexed, validated view of every content pack, plus derived knowledge
+    /// (where items come from, travel routes, the activity registry).
+    /// </summary>
+    public class ContentDb
+    {
+        public readonly Dictionary<string, SkillDef> Skills = new Dictionary<string, SkillDef>();
+        public readonly List<SkillDef> SkillList = new List<SkillDef>();
+        public readonly Dictionary<string, ItemDef> Items = new Dictionary<string, ItemDef>();
+        public readonly Dictionary<string, ResourceNodeDef> Nodes = new Dictionary<string, ResourceNodeDef>();
+        public readonly Dictionary<string, RecipeDef> Recipes = new Dictionary<string, RecipeDef>();
+        public readonly Dictionary<string, MonsterDef> Monsters = new Dictionary<string, MonsterDef>();
+        public readonly Dictionary<string, SpellDef> Spells = new Dictionary<string, SpellDef>();
+        public readonly List<SpellDef> SpellList = new List<SpellDef>();
+        public readonly Dictionary<string, LocationDef> Locations = new Dictionary<string, LocationDef>();
+        public readonly List<LocationDef> LocationList = new List<LocationDef>();
+        public readonly Dictionary<string, ShopDef> Shops = new Dictionary<string, ShopDef>();
+        public readonly Dictionary<string, QuestDef> Quests = new Dictionary<string, QuestDef>();
+        public readonly List<QuestDef> QuestList = new List<QuestDef>();
+        public readonly List<WorldDef> Worlds = new List<WorldDef>();
+
+        // ---- derived ----
+        public readonly Dictionary<string, List<RecipeDef>> RecipesProducing = new Dictionary<string, List<RecipeDef>>();
+        public readonly Dictionary<string, List<RecipeDef>> RecipesUsing = new Dictionary<string, List<RecipeDef>>();
+        public readonly Dictionary<string, List<ResourceNodeDef>> NodesProducing = new Dictionary<string, List<ResourceNodeDef>>();
+        public readonly Dictionary<string, List<MonsterDef>> MonstersDropping = new Dictionary<string, List<MonsterDef>>();
+        public readonly Dictionary<string, List<ShopDef>> ShopsSelling = new Dictionary<string, List<ShopDef>>();
+        public readonly Dictionary<string, List<LocationDef>> NodeLocations = new Dictionary<string, List<LocationDef>>();
+        public readonly Dictionary<string, List<LocationDef>> MonsterLocations = new Dictionary<string, List<LocationDef>>();
+        public readonly Dictionary<string, List<LocationDef>> StationLocations = new Dictionary<string, List<LocationDef>>();
+        public readonly Dictionary<string, string> NpcLocation = new Dictionary<string, string>();
+        public readonly Dictionary<string, NpcDef> Npcs = new Dictionary<string, NpcDef>();
+        public readonly List<ActivityDef> Activities = new List<ActivityDef>();
+        public readonly Dictionary<string, ActivityDef> ActivityById = new Dictionary<string, ActivityDef>();
+        public List<string> BankLocations = new List<string>();
+        public string ExchangeLocation;
+        public string SpawnLocation;
+
+        int[,] _next; float[,] _dist; Dictionary<string, int> _locIndex = new Dictionary<string, int>();
+        public readonly List<string> Warnings = new List<string>();
+
+        public static JsonSerializerSettings JsonSettings()
+        {
+            var s = new JsonSerializerSettings
+            {
+                NullValueHandling = NullValueHandling.Ignore,
+                MissingMemberHandling = MissingMemberHandling.Ignore,
+                ObjectCreationHandling = ObjectCreationHandling.Replace,
+            };
+            s.Converters.Add(new StringEnumConverter());
+            return s;
+        }
+
+        public static ContentDb Load(IEnumerable<string> jsonPacks)
+        {
+            var db = new ContentDb();
+            var settings = JsonSettings();
+            foreach (var json in jsonPacks)
+            {
+                var pack = JsonConvert.DeserializeObject<ContentPack>(json, settings);
+                db.Merge(pack);
+            }
+            db.Build();
+            return db;
+        }
+
+        void Merge(ContentPack p)
+        {
+            foreach (var f in p.Families) ExpandFamily(f, p);
+            foreach (var x in p.Skills) { Skills[x.Id] = x; }
+            foreach (var x in p.Items) Items[x.Id] = x;
+            foreach (var x in p.Nodes) Nodes[x.Id] = x;
+            foreach (var x in p.Recipes) Recipes[x.Id] = x;
+            foreach (var x in p.Monsters) Monsters[x.Id] = x;
+            foreach (var x in p.Spells) Spells[x.Id] = x;
+            foreach (var x in p.Locations) Locations[x.Id] = x;
+            foreach (var x in p.Shops) Shops[x.Id] = x;
+            foreach (var x in p.Quests) Quests[x.Id] = x;
+            foreach (var x in p.Worlds) if (!Worlds.Any(w => w.Id == x.Id)) Worlds.Add(x);
+        }
+
+        // ---------------- family expansion (authoring tool) ----------------
+        void ExpandFamily(ItemFamily f, ContentPack p)
+        {
+            int pw = f.Power;
+            void Weapon(string key, string name, int atk, int str, int speed, int bars, int lvlOff, string model)
+            {
+                var id = f.Metal + "_" + key;
+                p.Items.Add(new ItemDef
+                {
+                    Id = id, Name = f.Name + " " + name, Category = "weapon", Slot = EquipSlot.Weapon,
+                    WeaponStyle = CombatStyle.Melee, AttackBonus = atk, StrengthBonus = str, AttackSpeed = speed,
+                    Value = f.ValueBase * bars + 5, Color = f.Color, Model = model,
+                    EquipReqs = new List<Requirement> { new Requirement { Skill = "attack", Level = f.EquipLevel } },
+                    Examine = "A " + name.ToLower() + " forged from " + f.Name.ToLower() + "."
+                });
+                AddSmith(id, f, bars, lvlOff, 1, p);
+            }
+            void Armour(string key, string name, EquipSlot slot, int def, int bars, int lvlOff, string model)
+            {
+                var id = f.Metal + "_" + key;
+                p.Items.Add(new ItemDef
+                {
+                    Id = id, Name = f.Name + " " + name, Category = "armour", Slot = slot,
+                    DefMelee = def, DefRanged = def, DefMagic = -Math.Max(1, def / 6),
+                    Value = f.ValueBase * bars + 5, Color = f.Color, Model = model,
+                    EquipReqs = new List<Requirement> { new Requirement { Skill = "defense", Level = f.EquipLevel } },
+                    Examine = "Protective " + name.ToLower() + " of " + f.Name.ToLower() + "."
+                });
+                AddSmith(id, f, bars, lvlOff, 1, p);
+            }
+            void Tool(string key, string name, string toolType, string skill, int lvlOff, string model)
+            {
+                var id = f.Metal + "_" + key;
+                p.Items.Add(new ItemDef
+                {
+                    Id = id, Name = f.Name + " " + name, Category = "tool", ToolType = toolType, ToolTier = f.ToolTier,
+                    Slot = EquipSlot.Weapon, WeaponStyle = CombatStyle.Melee, AttackBonus = 1 + 2 * pw, StrengthBonus = 1 + 2 * pw, AttackSpeed = 5,
+                    Value = f.ValueBase * 2 + 10, Color = f.Color, Model = model,
+                    EquipReqs = new List<Requirement> { new Requirement { Skill = skill, Level = Math.Max(1, f.EquipLevel) } },
+                    Examine = "Used for " + (toolType == "pickaxe" ? "mining" : "cutting trees") + "."
+                });
+                AddSmith(id, f, 2, lvlOff, 1, p);
+            }
+            Weapon("dagger", "dagger", 3 + 4 * pw, 2 + 3 * pw, 4, 1, 0, "dagger");
+            Weapon("sword", "sword", 5 + 6 * pw, 4 + 6 * pw, 4, 1, 4, "sword");
+            Weapon("battleaxe", "battleaxe", 4 + 7 * pw, 8 + 10 * pw, 6, 3, 10, "battleaxe");
+            Armour("helm", "helm", EquipSlot.Head, 3 + 3 * pw, 1, 3, "helm");
+            Armour("shield", "shield", EquipSlot.Shield, 6 + 5 * pw, 3, 8, "shield");
+            Armour("platelegs", "platelegs", EquipSlot.Legs, 8 + 7 * pw, 3, 12, "platelegs");
+            Armour("platebody", "platebody", EquipSlot.Body, 12 + 12 * pw, 5, 18, "platebody");
+            Tool("pickaxe", "pickaxe", "pickaxe", "mining", 6, "pickaxe");
+            Tool("axe", "axe", "axe", "woodcutting", 2, "axe");
+
+            var headId = f.Metal + "_arrowheads";
+            p.Items.Add(new ItemDef { Id = headId, Name = f.Name + " arrowheads", Category = "ammo", Stackable = true, Value = Math.Max(1, f.ValueBase / 8), Color = f.Color, Model = "arrowheads", Examine = "Needs shafts and feathers." });
+            AddSmith(headId, f, 1, 5, 15, p);
+            var arrowId = f.Metal + "_arrows";
+            p.Items.Add(new ItemDef
+            {
+                Id = arrowId, Name = f.Name + " arrows", Category = "ammo", Stackable = true, Slot = EquipSlot.Ammo,
+                AmmoClass = "arrow", AmmoTier = f.AmmoTier, RangedStrength = 5 + 7 * pw, Value = Math.Max(1, f.ValueBase / 6) + 1,
+                Color = f.Color, Model = "arrows",
+                EquipReqs = new List<Requirement> { new Requirement { Skill = "ranged", Level = f.EquipLevel } },
+                Examine = "Arrows with " + f.Name.ToLower() + " heads."
+            });
+            p.Recipes.Add(new RecipeDef
+            {
+                Id = "fletch_" + arrowId, Name = f.Name + " arrows", Skill = "fletching", Level = Math.Max(1, f.SmithLevel - 1 + (f.Power - 1) * 0),
+                Station = "none", Inputs = new List<ItemQty> { new ItemQty("arrow_shaft", 15), new ItemQty("feather", 15), new ItemQty(headId, 15) },
+                Outputs = new List<ItemQty> { new ItemQty(arrowId, 15) }, Xp = 20 + 25 * pw, Ticks = 3
+            });
+        }
+
+        static void AddSmith(string itemId, ItemFamily f, int bars, int lvlOff, int outQty, ContentPack p)
+        {
+            p.Recipes.Add(new RecipeDef
+            {
+                Id = "smith_" + itemId, Name = itemId, Skill = "smithing", Level = Math.Min(99, f.SmithLevel + lvlOff),
+                Station = "anvil", Tool = "hammer",
+                Inputs = new List<ItemQty> { new ItemQty(f.Bar, bars) },
+                Outputs = new List<ItemQty> { new ItemQty(itemId, outQty) },
+                Xp = (int)(bars * (12 + 13 * f.Power)), Ticks = 4
+            });
+        }
+
+        // ---------------- indexing ----------------
+        static void AddTo<T>(Dictionary<string, List<T>> d, string key, T v)
+        {
+            if (string.IsNullOrEmpty(key)) return;
+            if (!d.TryGetValue(key, out var l)) d[key] = l = new List<T>();
+            if (!l.Contains(v)) l.Add(v);
+        }
+
+        void Build()
+        {
+            SkillList.AddRange(Skills.Values);
+            SpellList.AddRange(Spells.Values.OrderBy(s => s.Level));
+            LocationList.AddRange(Locations.Values);
+            QuestList.AddRange(Quests.Values);
+            if (Worlds.Count == 0) Worlds.Add(new WorldDef { Id = 1, Name = "World 1" });
+
+            foreach (var r in Recipes.Values)
+            {
+                foreach (var o in r.Outputs) AddTo(RecipesProducing, o.Item, r);
+                foreach (var i in r.Inputs) AddTo(RecipesUsing, i.Item, r);
+            }
+            foreach (var n in Nodes.Values)
+                foreach (var prod in n.Products) AddTo(NodesProducing, prod, n);
+            foreach (var m in Monsters.Values)
+            {
+                foreach (var l in m.Always) AddTo(MonstersDropping, l.Item, m);
+                foreach (var l in m.Drops) AddTo(MonstersDropping, l.Item, m);
+                foreach (var l in m.Rare) AddTo(MonstersDropping, l.Item, m);
+            }
+            foreach (var s in Shops.Values)
+                foreach (var st in s.Stock) AddTo(ShopsSelling, st.Item, s);
+
+            foreach (var loc in LocationList)
+            {
+                foreach (var n in loc.Nodes) AddTo(NodeLocations, n.Node, loc);
+                foreach (var m in loc.Monsters) AddTo(MonsterLocations, m.Monster, loc);
+                foreach (var st in loc.Stations) AddTo(StationLocations, st, loc);
+                foreach (var npc in loc.Npcs) { NpcLocation[npc.Id] = loc.Id; Npcs[npc.Id] = npc; }
+                if (loc.Bank) BankLocations.Add(loc.Id);
+                if (loc.Exchange) ExchangeLocation = loc.Id;
+                if (loc.Spawn) SpawnLocation = loc.Id;
+            }
+            if (SpawnLocation == null && LocationList.Count > 0) SpawnLocation = LocationList[0].Id;
+
+            // symmetric links
+            foreach (var loc in LocationList)
+                foreach (var l in loc.Links.ToList())
+                {
+                    if (!Locations.TryGetValue(l, out var other)) { Warnings.Add($"Location {loc.Id} links to unknown {l}"); continue; }
+                    if (!other.Links.Contains(loc.Id)) other.Links.Add(loc.Id);
+                }
+            BuildRoutes();
+            BuildActivities();
+            Validate();
+        }
+
+        void BuildRoutes()
+        {
+            int n = LocationList.Count;
+            for (int i = 0; i < n; i++) _locIndex[LocationList[i].Id] = i;
+            _dist = new float[n, n]; _next = new int[n, n];
+            for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) { _dist[i, j] = i == j ? 0 : float.MaxValue / 4; _next[i, j] = i == j ? i : -1; }
+            for (int i = 0; i < n; i++)
+                foreach (var l in LocationList[i].Links)
+                    if (_locIndex.TryGetValue(l, out int j))
+                    {
+                        float d = RawDistance(LocationList[i], LocationList[j]) * 1.12f;
+                        _dist[i, j] = d; _next[i, j] = j;
+                    }
+            for (int k = 0; k < n; k++) for (int i = 0; i < n; i++) for (int j = 0; j < n; j++)
+                        if (_dist[i, k] + _dist[k, j] < _dist[i, j]) { _dist[i, j] = _dist[i, k] + _dist[k, j]; _next[i, j] = _next[i, k]; }
+        }
+
+        public static float RawDistance(LocationDef a, LocationDef b)
+        {
+            float dx = a.X - b.X, dz = a.Z - b.Z; return (float)Math.Sqrt(dx * dx + dz * dz);
+        }
+
+        public float Distance(string from, string to)
+        {
+            if (from == to) return 0;
+            if (!_locIndex.TryGetValue(from, out int i) || !_locIndex.TryGetValue(to, out int j)) return float.MaxValue / 4;
+            return _dist[i, j];
+        }
+
+        public List<string> Route(string from, string to)
+        {
+            var r = new List<string>();
+            if (!_locIndex.TryGetValue(from, out int i) || !_locIndex.TryGetValue(to, out int j)) return r;
+            if (_next[i, j] < 0) return r;
+            r.Add(from);
+            while (i != j) { i = _next[i, j]; r.Add(LocationList[i].Id); }
+            return r;
+        }
+
+        public string NearestOf(string from, IEnumerable<string> candidates)
+        {
+            string best = null; float bd = float.MaxValue;
+            foreach (var c in candidates) { float d = Distance(from, c); if (d < bd) { bd = d; best = c; } }
+            return best;
+        }
+
+        // ---------------- activity registry ----------------
+        void BuildActivities()
+        {
+            void Add(ActivityDef a) { if (ActivityById.ContainsKey(a.Id)) return; Activities.Add(a); ActivityById[a.Id] = a; }
+            foreach (var loc in LocationList)
+            {
+                foreach (var np in loc.Nodes)
+                {
+                    if (!Nodes.TryGetValue(np.Node, out var nd)) { Warnings.Add($"{loc.Id}: unknown node {np.Node}"); continue; }
+                    Add(new ActivityDef { Id = $"gather:{nd.Id}@{loc.Id}", Kind = ActivityKind.Gather, Skill = nd.Skill, Location = loc.Id, Target = nd.Id, Level = nd.Level, Name = $"{nd.Name} ({loc.Name})", MinParticipants = 1 });
+                }
+                foreach (var mp in loc.Monsters)
+                {
+                    if (!Monsters.TryGetValue(mp.Monster, out var md)) { Warnings.Add($"{loc.Id}: unknown monster {mp.Monster}"); continue; }
+                    Add(new ActivityDef { Id = $"combat:{md.Id}@{loc.Id}", Kind = ActivityKind.Combat, Skill = "attack", Location = loc.Id, Target = md.Id, Level = CombatLevelOf(md), Name = $"Fighting {md.Name} ({loc.Name})", MinParticipants = 1 });
+                }
+                if (loc.Exchange) Add(new ActivityDef { Id = $"trade@{loc.Id}", Kind = ActivityKind.Trade, Location = loc.Id, Name = $"Trading at {loc.Name}", MinParticipants = 3 });
+                if (loc.Social) Add(new ActivityDef { Id = $"social@{loc.Id}", Kind = ActivityKind.Social, Location = loc.Id, Name = $"Socialising at {loc.Name}", MinParticipants = 2 });
+            }
+            foreach (var r in Recipes.Values)
+            {
+                string loc = null;
+                if (r.Station != "none" && StationLocations.TryGetValue(r.Station, out var sl)) loc = sl[0].Id;
+                else if (r.Station != "none") Warnings.Add($"Recipe {r.Id} needs station {r.Station} which exists nowhere");
+                Add(new ActivityDef { Id = $"craft:{r.Id}", Kind = ActivityKind.Craft, Skill = r.Skill, Location = loc, Target = r.Id, Level = r.Level, Name = $"{Pretty(r)}", MinParticipants = 1 });
+            }
+            foreach (var q in QuestList)
+                Add(new ActivityDef { Id = $"quest:{q.Id}", Kind = ActivityKind.Quest, Location = q.StartLocation, Target = q.Id, Name = $"Quest: {q.Name}", MinParticipants = 1 });
+        }
+
+        public string Pretty(RecipeDef r)
+        {
+            var o = r.Outputs.Count > 0 && Items.TryGetValue(r.Outputs[0].Item, out var it) ? it.Name : r.Name;
+            string verb = r.Skill == "cooking" ? "Cooking" : r.Skill == "smithing" ? (r.Station == "furnace" ? "Smelting" : "Smithing") : r.Skill == "fletching" ? "Fletching" : "Crafting";
+            return verb + " " + o;
+        }
+
+        public static int CombatLevelOf(MonsterDef m)
+        {
+            double b = 0.25 * (m.Defense + m.Hitpoints);
+            double melee = 0.325 * (m.Attack + m.Strength);
+            double rng = 0.325 * (m.Ranged * 1.5);
+            double mag = 0.325 * (m.Magic * 1.5);
+            return Math.Max(1, (int)(b + Math.Max(melee, Math.Max(rng, mag))));
+        }
+
+        void Validate()
+        {
+            foreach (var r in Recipes.Values)
+            {
+                foreach (var i in r.Inputs) if (!Items.ContainsKey(i.Item)) Warnings.Add($"Recipe {r.Id}: unknown input {i.Item}");
+                foreach (var o in r.Outputs) if (!Items.ContainsKey(o.Item)) Warnings.Add($"Recipe {r.Id}: unknown output {o.Item}");
+                if (!Skills.ContainsKey(r.Skill)) Warnings.Add($"Recipe {r.Id}: unknown skill {r.Skill}");
+            }
+            foreach (var n in Nodes.Values) foreach (var p in n.Products) if (!Items.ContainsKey(p)) Warnings.Add($"Node {n.Id}: unknown product {p}");
+            foreach (var m in Monsters.Values)
+                foreach (var l in m.Always.Concat(m.Drops).Concat(m.Rare)) if (!Items.ContainsKey(l.Item)) Warnings.Add($"Monster {m.Id}: unknown loot {l.Item}");
+            foreach (var s in Shops.Values) foreach (var st in s.Stock) if (!Items.ContainsKey(st.Item)) Warnings.Add($"Shop {s.Id}: unknown item {st.Item}");
+            foreach (var q in QuestList)
+                foreach (var st in q.Steps)
+                {
+                    if (st.Item != null && !Items.ContainsKey(st.Item)) Warnings.Add($"Quest {q.Id}: unknown item {st.Item}");
+                    if (st.Monster != null && !Monsters.ContainsKey(st.Monster)) Warnings.Add($"Quest {q.Id}: unknown monster {st.Monster}");
+                    if (st.Npc != null && !NpcLocation.ContainsKey(st.Npc)) Warnings.Add($"Quest {q.Id}: npc {st.Npc} not placed anywhere");
+                }
+            // reachability
+            if (SpawnLocation != null)
+                foreach (var l in LocationList)
+                    if (Distance(SpawnLocation, l.Id) > 1e9f) Warnings.Add($"Location {l.Id} unreachable from spawn");
+        }
+
+        public ItemDef Item(string id) { Items.TryGetValue(id, out var d); return d; }
+        public string ItemName(string id) => Items.TryGetValue(id, out var d) ? d.Name : id;
+        public string LocName(string id) => id != null && Locations.TryGetValue(id, out var d) ? d.Name : (id ?? "somewhere");
+    }
+
+    public enum ActivityKind { Gather, Craft, Combat, Quest, Trade, Social }
+
+    /// <summary>A trackable gameplay activity generated automatically from content.</summary>
+    public class ActivityDef
+    {
+        public string Id;
+        public ActivityKind Kind;
+        public string Skill;
+        public string Location;
+        public string Target;
+        public int Level;
+        public string Name;
+        public int MinParticipants = 1;
+    }
+}

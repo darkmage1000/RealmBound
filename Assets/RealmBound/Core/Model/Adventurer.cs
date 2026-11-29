@@ -1,0 +1,247 @@
+using System;
+using System.Collections.Generic;
+using RealmBound.Core.Content;
+
+namespace RealmBound.Core.Model
+{
+    public enum Archetype
+    {
+        Beginner, Casual, Grinder, SkillSpecialist, CombatSpecialist, Merchant, QuestCompletionist,
+        Social, AchievementHunter, Ironman, Explorer, Fashionista, Competitor, Veteran, Hopper
+    }
+
+    public class Appearance
+    {
+        public int BodyType;      // 0 masculine frame, 1 feminine frame, 2 stocky
+        public int SkinTone;      // index into client palette
+        public int HairStyle;     // 0 bald .. n
+        public int HairColor;
+        public int ShirtColor;
+        public int PantsColor;
+        public float Height = 1f;
+    }
+
+    public class Personality
+    {
+        public float Ambition, Patience, Competitiveness, Curiosity, Sociability, RiskTolerance, Generosity,
+            Efficiency, Persistence, FrustrationTolerance, Spending, LearningSpeed, Cooperation, Recognition;
+    }
+
+    public class ChatStyle
+    {
+        public float Talkativeness = 0.3f;  // 0 silent .. 1 chatterbox
+        public bool Lowercase;
+        public bool Abbreviations;
+        public float TypoRate;
+        public bool Emotes;
+        public bool Formal;
+        public float Humor;
+        public bool NoPunctuation;
+        public bool ShortMessages;
+        public float Helpfulness = 0.5f;
+    }
+
+    public class PlaySession
+    {
+        public int DayMask = 127;           // bit per weekday
+        public int StartMinute;             // minute of day
+        public int LengthMinutes = 90;
+    }
+
+    public enum ActionKind { None, Idle, Travel, Gather, Craft, Fight, Bank, ShopBuy, ShopSell, Exchange, QuestTalk, Socialize, Equip }
+
+    /// <summary>Serializable action state. Execution lives in Sim.ActionRunner so saves never contain code.</summary>
+    public class ActionState
+    {
+        public ActionKind Kind;
+        public string Location;
+        public string Target;
+        public string Item;
+        public int NodeIndex = -1;
+        public int Count;
+        public int Done;
+        public int Price;
+        public long StartTick, EndTick;
+        public List<string> Route;
+        public string Reason = "";
+        public string ActivityId;
+        public int Fails;
+        public int MonsterHp;
+        public long NextAttackTick, MonsterNextAttackTick;
+        public bool HumanDriven;
+    }
+
+    public enum GoalKind
+    {
+        ReachLevel, AcquireItem, CompleteQuest, EarnCoins, CombatLevel, UpgradeGear, Merchanting, Socialize,
+        Explore, KillMonster, TotalLevel, CollectItems, Restock
+    }
+
+    public class Goal
+    {
+        public GoalKind Kind;
+        public string Skill;
+        public string Item;
+        public string Quest;
+        public string Monster;
+        public long Target;
+        public long CreatedTick;
+        public string Reason = "";
+        public int Failures;
+        public long LastProgressTick;
+        public long ProgressValue;
+        public string Method;              // chosen activity id (sticky until it fails)
+        public int Cycles;                 // completed work cycles toward this goal
+        public string Describe(ContentDb db)
+        {
+            switch (Kind)
+            {
+                case GoalKind.ReachLevel: return $"Reach level {Target} {db.Skills[Skill].Name}";
+                case GoalKind.AcquireItem: return $"Obtain {Target}x {db.ItemName(Item)}";
+                case GoalKind.CompleteQuest: return $"Complete {db.Quests[Quest].Name}";
+                case GoalKind.EarnCoins: return $"Save {Target:N0} coins";
+                case GoalKind.CombatLevel: return $"Reach combat level {Target}";
+                case GoalKind.UpgradeGear: return "Upgrade equipment";
+                case GoalKind.Merchanting: return "Flip items at the Tradehall";
+                case GoalKind.Socialize: return "Hang out in town";
+                case GoalKind.Explore: return "Explore " + db.LocName(Item);
+                case GoalKind.KillMonster: return $"Kill {Target} {db.Monsters[Monster].Name}";
+                case GoalKind.TotalLevel: return $"Reach total level {Target}";
+                case GoalKind.CollectItems: return $"Collect {Target} unique items";
+                case GoalKind.Restock: return "Restock supplies";
+            }
+            return Kind.ToString();
+        }
+    }
+
+    public enum AmbitionKind { MasterSkill, Wealth, CombatMastery, AllQuests, Collector, MasterMerchant, Helper, Casual, Explorer, Rival, TotalLevel, Fashion, IronmanSelfMade }
+
+    public class Ambition
+    {
+        public AmbitionKind Kind;
+        public string Skill;
+        public long Target;
+        public int RivalId;
+        public string Text = "";
+    }
+
+    public class QuestProgress
+    {
+        public int Step;
+        public int Count;
+        public bool Completed;
+        public long StartedTick, CompletedTick;
+    }
+
+    public class Relation
+    {
+        public int Other;
+        public float Affinity;
+        public int Interactions;
+        public bool Friend, Rival, Ignored;
+        public long LastTick;
+        public string LastShared = "";
+    }
+
+    public class LogEntry
+    {
+        public long Tick;
+        public string Text;
+        public LogEntry() { }
+        public LogEntry(long t, string s) { Tick = t; Text = s; }
+    }
+
+    public class Adventurer
+    {
+        public int Id;
+        public string Name;
+        public bool IsHuman;
+        public bool Ironman;
+        public long CreatedTick;
+        public int AccountAgeDays;             // how long they had "played" before the world began
+        public Archetype Archetype;
+        public Appearance Look = new Appearance();
+        public Personality P = new Personality();
+        public ChatStyle Chat = new ChatStyle();
+        public List<PlaySession> Schedule = new List<PlaySession>();
+        public long BreakUntilTick;
+
+        public SkillSet Skills = new SkillSet();
+        public int Hitpoints = 10;
+        public Inventory Inv = new Inventory();
+        public Inventory Bank = new Inventory { Capacity = 400, StackAll = true };
+        public Equipment Gear = new Equipment();
+        public CombatStyle PreferredStyle = CombatStyle.Melee;
+        public string TrainingFocus = SkillIds.Attack;  // which melee skill combat xp goes into
+        public string AutoSpell;
+
+        public int World = 1;
+        public string Location;
+        public bool Online;
+        public long OnlineSinceTick, SessionEndTick, LastLogoutTick;
+        public long NextWakeTick;
+        public long LastRegenTick;
+
+        public float Knowledge;                 // 0 newcomer .. 1 veteran
+        public HashSet<string> KnownLocations = new HashSet<string>();
+        public Dictionary<string, QuestProgress> Quests = new Dictionary<string, QuestProgress>();
+
+        public Ambition Ambition = new Ambition();
+        public List<Goal> Goals = new List<Goal>();
+        public Goal Current;
+        public ActionState Action = new ActionState();
+        public string PlanText = "";
+        public Dictionary<string, float> Boredom = new Dictionary<string, float>();
+        public Dictionary<string, float> Likes = new Dictionary<string, float>();   // skill ids + "quest","social","merchant","explore","combat"
+        public string LastActivity;
+        public string LastActionSig;
+        public int RepeatCount;
+        public int LastWorld = 1;
+        public float Frustration;
+        public long GoalStartedTick;
+        public Dictionary<string, float> LastUtility = new Dictionary<string, float>();
+
+        public Dictionary<int, Relation> Relations = new Dictionary<int, Relation>();
+        public int ClanId;
+        public List<LogEntry> Decisions = new List<LogEntry>();
+        public List<LogEntry> History = new List<LogEntry>();
+        public List<LogEntry> Failures = new List<LogEntry>();
+        public Dictionary<string, int> KillCounts = new Dictionary<string, int>();
+        public HashSet<string> CollectionLog = new HashSet<string>();
+        public int Deaths;
+        public long CoinsEarned, CoinsSpent;
+        public long LastChatTick;
+        public int PendingMeetWith;            // adventurer id they agreed to meet
+        public string PendingMeetLocation;
+
+        public int CombatLevel => Skills.CombatLevel();
+        public int MaxHp => Skills.Level(SkillIds.Constitution);
+        public long Coins => Inv.Count("coins") + Bank.Count("coins");
+
+        public void Log(long tick, string text)
+        {
+            Decisions.Add(new LogEntry(tick, text));
+            if (Decisions.Count > 60) Decisions.RemoveAt(0);
+        }
+
+        public void Milestone(long tick, string text)
+        {
+            History.Add(new LogEntry(tick, text));
+            if (History.Count > 120) History.RemoveAt(0);
+        }
+
+        public void Fail(long tick, string text)
+        {
+            Failures.Add(new LogEntry(tick, text));
+            if (Failures.Count > 40) Failures.RemoveAt(0);
+        }
+
+        public Relation Rel(int other)
+        {
+            if (!Relations.TryGetValue(other, out var r)) Relations[other] = r = new Relation { Other = other };
+            return r;
+        }
+
+        public bool QuestDone(string q) => Quests.TryGetValue(q, out var p) && p.Completed;
+    }
+}

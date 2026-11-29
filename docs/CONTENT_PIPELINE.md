@@ -1,0 +1,14 @@
+# Content Pipeline
+
+Content lives in `Assets/RealmBound/Resources/Content/*.json`. Every file is a `ContentPack`; any section may be omitted, and packs are merged in file-name order. On load, `ContentDb` validates references (unknown items, missing stations, NPCs not placed anywhere, unreachable locations) and lists warnings in the Unity console, in the headless runner (`--strict` fails on them) and in the `ContentLoadsWithoutWarnings` test.
+
+## Adding content
+- **Ore, tree or fish**: add an item and a node, then place the node in a location. The AI can immediately gather, sell and use it, the director tracks it, and the Tradehall prices it.
+- **Recipe**: add to `Recipes` with skill, level, station or tool, inputs, outputs and xp. Stations are placed through a location's `Stations` list.
+- **Metal tier**: one `Families` entry generates 11 items and 12 recipes (weapons, armour, tools, arrowheads, arrows).
+- **Monster**: stats and loot (`Always`, weighted `Drops`, `Rare` with `RareChance`), placed through a location's `Monsters` list.
+- **Quest**: steps of kind Talk / Visit / Kill (optionally with a quest-item drop chance) / Deliver, plus requirements, rewards and dialogue. AI adventurers complete quests through the same steps.
+- **Region**: add locations with coordinates, links, ground type and radius. The client builds terrain, roads, labels and dressing from them.
+
+## Validation tools
+`Tools/HeadlessSim`: `dotnet run -c Release -- --pop 300 --days 7 --verbose --strict` prints coverage per activity and lists activities that were never used.

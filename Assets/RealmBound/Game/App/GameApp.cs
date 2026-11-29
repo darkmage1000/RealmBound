@@ -1,0 +1,325 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using RealmBound.Core.Content;
+using RealmBound.Core.Model;
+using RealmBound.Core.Persistence;
+using RealmBound.Core.Sim;
+using RealmBound.Game.Audio;
+using RealmBound.Game.Characters;
+using RealmBound.Game.Player;
+using RealmBound.Game.UI;
+using RealmBound.Game.World;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.UI;
+
+namespace RealmBound.Game.App
+{
+    /// <summary>
+    /// Application lifecycle: content, realm files, the live simulation loop, entering/leaving the world,
+    /// autosave, Android suspend/resume, offline catch-up and performance profiles.
+    /// </summary>
+    public class GameApp : MonoBehaviour
+    {
+        public static GameApp I;
+        public const string Version = "0.1.0";
+        public ContentDb Db { get; private set; }
+        public Simulation Sim { get; private set; }
+        public WorldLayout Layout { get; private set; }
+        public string SavePath { get; private set; }
+        public string RealmName = "Thornvale";
+        public bool InWorld { get; private set; }
+        public bool Busy { get; private set; }
+        [System.NonSerialized] public string BusyText = ""; [System.NonSerialized] public float BusyProgress;
+        [System.NonSerialized] public string LastError;
+
+        public Transform UiRoot { get; private set; }
+        Canvas _canvas; CanvasScaler _scaler;
+        LauncherUI _launcher; Hud _hud;
+        Transform _worldRoot; PlayerController _player; PopulationPresenter _presenter; DayNight _dayNight; Light _sun;
+        NavMeshDataInstance _nav;
+        float _accum, _nextSave, _fpsAvg = 60; float _perfCheck;
+
+        public static string SavesDir => Path.Combine(Application.persistentDataPath, "Realms");
+        public static string ExportDir => Application.isMobilePlatform ? Path.Combine(Application.persistentDataPath, "Exports") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "RealmBound", "Exports");
+        public static string Platform => Application.isMobilePlatform ? "Android" : "Windows";
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            if (I == null && FindFirstObjectByType<GameApp>() == null) new GameObject("RealmBound").AddComponent<GameApp>();
+        }
+
+        void Awake()
+        {
+            if (I != null) { Destroy(gameObject); return; }
+            I = this;
+            DontDestroyOnLoad(gameObject);
+            Screen.sleepTimeout = SleepTimeout.SystemSetting;
+            if (Application.isMobilePlatform) Screen.orientation = ScreenOrientation.LandscapeLeft;
+            var packs = Resources.LoadAll<TextAsset>("Content").OrderBy(t => t.name).Select(t => t.text).ToList();
+            Db = ContentDb.Load(packs);
+            foreach (var w in Db.Warnings) Debug.LogWarning("[Content] " + w);
+            Sfx.Ensure(); Sfx.MusicVolume = GameSettings.Music; Sfx.SfxVolume = GameSettings.Sound;
+            BuildUiRoot();
+            ApplyProfile();
+            EnsureCamera();
+            _launcher = gameObject.AddComponent<LauncherUI>();
+            _launcher.Init(UiRoot);
+            AutoLoad();
+        }
+
+        void EnsureCamera()
+        {
+            var cam = Camera.main;
+            if (cam == null) { var go = new GameObject("Main Camera") { tag = "MainCamera" }; cam = go.AddComponent<Camera>(); go.AddComponent<AudioListener>(); }
+            cam.farClipPlane = 450; cam.nearClipPlane = 0.2f; cam.fieldOfView = 50;
+            cam.clearFlags = CameraClearFlags.Skybox;
+            var data = cam.GetComponent<UniversalAdditionalCameraData>() ?? cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
+            data.renderPostProcessing = !Application.isMobilePlatform;
+        }
+
+        void BuildUiRoot()
+        {
+            var go = new GameObject("UI", typeof(RectTransform));
+            DontDestroyOnLoad(go);
+            _canvas = go.AddComponent<Canvas>(); _canvas.renderMode = RenderMode.ScreenSpaceOverlay; _canvas.sortingOrder = 10;
+            _scaler = go.AddComponent<CanvasScaler>(); _scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; _scaler.referenceResolution = new Vector2(1920, 1080); _scaler.matchWidthOrHeight = 0.5f;
+            go.AddComponent<GraphicRaycaster>();
+            UiRoot = go.transform;
+            if (FindFirstObjectByType<EventSystem>() == null)
+            {
+                var es = new GameObject("EventSystem"); DontDestroyOnLoad(es);
+                es.AddComponent<EventSystem>(); es.AddComponent<InputSystemUIInputModule>();
+            }
+            Tooltip.Init(UiRoot);
+            ApplyUiScale();
+        }
+
+        public void ApplyUiScale()
+        {
+            if (_scaler) _scaler.referenceResolution = new Vector2(1920, 1080) / Mathf.Clamp(GameSettings.UiScale, 0.6f, 2f);
+        }
+
+        public void ApplyProfile()
+        {
+            var v = GameSettings.Values(GameSettings.Profile);
+            Application.targetFrameRate = v.Fps;
+            QualitySettings.vSyncCount = v.Fps < 0 ? 1 : 0;
+            QualitySettings.shadows = v.Shadows ? UnityEngine.ShadowQuality.All : UnityEngine.ShadowQuality.Disable;
+            QualitySettings.shadowDistance = v.ShadowDistance;
+            QualitySettings.lodBias = v.LodBias;
+            if (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp)
+            {
+                urp.shadowDistance = Mathf.Max(1, v.ShadowDistance);
+                urp.renderScale = GameSettings.Profile == PerfProfile.BatterySaver ? 0.75f : 1f;
+            }
+            if (_presenter != null) { _presenter.Radius = v.RenderRadius; _presenter.MaxAdventurers = v.MaxAdventurers; _presenter.MaxMonsters = v.MaxMonsters; }
+            if (_sun != null) _sun.shadows = v.Shadows ? LightShadows.Soft : LightShadows.None;
+        }
+
+        public string PerfSummary()
+        {
+            var v = GameSettings.Values(GameSettings.Profile);
+            return $"{(1f / Mathf.Max(0.001f, _fpsAvg) * 1000):0.0} ms/frame (~{_fpsAvg:0} fps) · target {(v.Fps < 0 ? "uncapped" : v.Fps + " fps")} · rendering up to {v.MaxAdventurers} adventurers within {v.RenderRadius:0} m · {(Sim != null ? Sim.State.Adventurers.Count : 0)} simulated";
+        }
+
+        // ===================== realm files =====================
+        public List<SaveInfo> ListRealms()
+        {
+            Directory.CreateDirectory(SavesDir);
+            return Directory.GetFiles(SavesDir, "*" + SaveSystem.Extension).Select(SaveSystem.Inspect).OrderByDescending(s => s.SavedUtc).ToList();
+        }
+
+        void AutoLoad()
+        {
+            var realms = ListRealms();
+            var last = realms.FirstOrDefault(r => r.Path == GameSettings.LastWorldFile && r.Valid) ?? realms.FirstOrDefault(r => r.Valid);
+            if (last != null) LoadRealm(last.Path);
+        }
+
+        public async void CreateRealm(string name, int population, double historyDays, long seed)
+        {
+            if (Busy) return;
+            Busy = true; BusyText = "Founding the realm..."; BusyProgress = 0; LastError = null;
+            try
+            {
+                var db = Db;
+                var sim = await Task.Run(() => WorldFactory.Create(db, seed, population, historyDays, (t, p) => { BusyText = t; BusyProgress = p; }));
+                Sim = sim; RealmName = name;
+                SavePath = Path.Combine(SavesDir, Sanitize(name) + SaveSystem.Extension);
+                int n = 1; while (File.Exists(SavePath)) SavePath = Path.Combine(SavesDir, Sanitize(name) + "_" + n++ + SaveSystem.Extension);
+                SaveWorld();
+                GameSettings.LastWorldFile = SavePath;
+                Layout = null;
+            }
+            catch (Exception e) { LastError = e.Message; Debug.LogException(e); }
+            Busy = false;
+        }
+
+        static string Sanitize(string s) => new string(s.Where(c => char.IsLetterOrDigit(c) || c == ' ' || c == '_').ToArray()).Trim().Replace(' ', '_');
+
+        public async void LoadRealm(string path)
+        {
+            if (Busy) return;
+            Busy = true; BusyText = "Opening the realm..."; BusyProgress = 0; LastError = null;
+            try
+            {
+                var db = Db;
+                string recovered = null;
+                var state = await Task.Run(() => SaveSystem.Load(path, out recovered));
+                if (recovered != null) Debug.LogWarning("Realm restored from backup " + recovered);
+                var sim = new Simulation(db, state);
+                if (sim.Human != null) sim.Human.Online = false;
+                // the realm kept living while the game was closed
+                var elapsed = DateTime.UtcNow - state.LastSavedUtc;
+                if (elapsed.TotalMinutes > 1 && state.Settings.OfflineProgression)
+                {
+                    BusyText = $"The realm lived on for {FormatSpan(elapsed)} while you were away...";
+                    await Task.Run(() => sim.CatchUp(elapsed, p => BusyProgress = p));
+                }
+                Sim = sim; SavePath = path; RealmName = Path.GetFileNameWithoutExtension(path).Replace('_', ' ');
+                GameSettings.LastWorldFile = path;
+                Layout = null;
+                if (recovered != null) LastError = "The realm file was damaged; restored from the most recent backup.";
+            }
+            catch (Exception e) { LastError = "Could not open realm: " + e.Message; Debug.LogException(e); }
+            Busy = false;
+        }
+
+        static string FormatSpan(TimeSpan t) => t.TotalDays >= 1 ? $"{t.TotalDays:0.#} days" : t.TotalHours >= 1 ? $"{t.TotalHours:0.#} hours" : $"{t.TotalMinutes:0} minutes";
+
+        public void SaveWorld()
+        {
+            if (Sim == null || SavePath == null) return;
+            try { SaveSystem.Write(SavePath, Sim.State, Platform, RealmName); }
+            catch (Exception e) { LastError = "Save failed: " + e.Message; Debug.LogException(e); }
+            _nextSave = Time.unscaledTime + 120f;
+        }
+
+        public void CreateCharacter(string name, Appearance look, bool ironman)
+        {
+            WorldFactory.CreateHuman(Sim, name, look, ironman);
+            SaveWorld();
+        }
+
+        // ===================== entering the world =====================
+        public void EnterWorld(int world)
+        {
+            if (Sim?.Human == null || InWorld) return;
+            var h = Sim.Human;
+            h.World = world; GameSettings.LastServer = world;
+            h.Online = true; h.OnlineSinceTick = Sim.Tick;
+            if (h.Location == null) h.Location = Db.SpawnLocation;
+            h.Hitpoints = Mathf.Max(h.Hitpoints, 1);
+            Layout = Layout ?? new WorldLayout(Db);
+            _worldRoot = new GameObject("World").transform;
+            var builder = new WorldBuilder(Sim, Layout, _worldRoot);
+            builder.Build();
+            _nav = NavBaker.Bake(Layout, _worldRoot);
+            // sun & sky
+            var sunGo = new GameObject("Sun"); sunGo.transform.SetParent(_worldRoot);
+            _sun = sunGo.AddComponent<Light>(); _sun.type = LightType.Directional; _sun.shadows = LightShadows.Soft; _sun.shadowStrength = 0.75f;
+            _dayNight = _worldRoot.gameObject.AddComponent<DayNight>();
+            _dayNight.Sun = _sun; _dayNight.NightLights = builder.NightLights;
+            _dayNight.DayFraction = () => ((Sim.Tick + _accum / Simulation.TickSeconds) % 6000) / 6000f;
+            // player, camera, population, hud
+            var pgo = new GameObject("Player"); pgo.transform.SetParent(_worldRoot);
+            _player = pgo.AddComponent<PlayerController>();
+            var hudGo = new GameObject("HUD", typeof(RectTransform)); hudGo.transform.SetParent(UiRoot, false); ((RectTransform)hudGo.transform).Fill();
+            _hud = hudGo.AddComponent<Hud>();
+            _player.Init(Sim, Layout, _hud);
+            var cam = Camera.main;
+            var rig = cam.GetComponent<CameraRig>() ?? cam.gameObject.AddComponent<CameraRig>();
+            rig.Target = pgo.transform; rig.Layout = Layout; rig.enabled = true;
+            var popGo = new GameObject("Population"); popGo.transform.SetParent(_worldRoot);
+            _presenter = popGo.AddComponent<PopulationPresenter>();
+            _presenter.Init(Sim, Layout, pgo.transform);
+            _presenter.SimTime = () => Sim.Tick + _accum / Simulation.TickSeconds;
+            _hud.Init(Sim, hudGo.transform, _player);
+            _hud.OnLogout = LeaveWorld;
+            _hud.PerfInfo = PerfSummary;
+            ApplyProfile();
+            _launcher.Hide();
+            InWorld = true;
+            Sim.Chat.System($"{h.Name} has logged in.", h.World);
+        }
+
+        public void LeaveWorld()
+        {
+            if (!InWorld) return;
+            Sim.Player.Stop();
+            Sim.Human.Online = false;
+            Sim.Human.LastLogoutTick = Sim.Tick;
+            foreach (var id in Sim.Materialized.ToList()) Sim.Materialized.Remove(id);
+            if (_hud) Destroy(_hud.gameObject);
+            if (_worldRoot) Destroy(_worldRoot.gameObject);
+            NavMesh.RemoveNavMeshData(_nav);
+            var rig = Camera.main?.GetComponent<CameraRig>(); if (rig) rig.enabled = false;
+            _player = null; _presenter = null; _hud = null;
+            InWorld = false;
+            SaveWorld();
+            _launcher.Show();
+        }
+
+        // ===================== main loop =====================
+        void Update()
+        {
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.25f);
+            _fpsAvg = Mathf.Lerp(_fpsAvg, 1f / Mathf.Max(0.0001f, Time.unscaledDeltaTime), 0.05f);
+            if (Sim != null && !Busy)
+            {
+                _accum += dt;
+                int steps = 0;
+                var budget = GameSettings.Values(GameSettings.Profile).SimBudgetMs;
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                while (_accum >= Simulation.TickSeconds && steps < 8)
+                {
+                    Sim.StepTick();
+                    _accum -= Simulation.TickSeconds; steps++;
+                    if (sw.Elapsed.TotalMilliseconds > budget * 4) break;
+                }
+                if (_accum > Simulation.TickSeconds * 10) _accum = Simulation.TickSeconds * 10; // never spiral
+                if (Time.unscaledTime > _nextSave && SavePath != null) SaveWorld();
+            }
+            AutoPerf();
+        }
+
+        /// <summary>Gently lowers rendered population when the frame rate stays below target.</summary>
+        void AutoPerf()
+        {
+            if (!GameSettings.AutoPerf || _presenter == null || Time.unscaledTime < _perfCheck) return;
+            _perfCheck = Time.unscaledTime + 5f;
+            var v = GameSettings.Values(GameSettings.Profile);
+            float target = v.Fps < 0 ? 55 : v.Fps;
+            if (_fpsAvg < target * 0.8f && _presenter.MaxAdventurers > 10) _presenter.MaxAdventurers = (int)(_presenter.MaxAdventurers * 0.85f);
+            else if (_fpsAvg > target * 0.97f && _presenter.MaxAdventurers < v.MaxAdventurers) _presenter.MaxAdventurers = Mathf.Min(v.MaxAdventurers, _presenter.MaxAdventurers + 5);
+        }
+
+        DateTime _pausedAt;
+        void OnApplicationPause(bool paused)
+        {
+            // Android: the app can be killed while suspended; save the living world now.
+            if (paused) { SaveWorld(); _pausedAt = DateTime.UtcNow; return; }
+            // resumed: catch up the time we were suspended (bounded so resume stays snappy)
+            if (Sim != null && _pausedAt != default)
+            {
+                var gap = DateTime.UtcNow - _pausedAt;
+                if (gap.TotalSeconds > 20) Sim.CatchUp(TimeSpan.FromHours(Math.Min(gap.TotalHours, 2)));
+                _pausedAt = default;
+            }
+        }
+
+        void OnApplicationQuit()
+        {
+            if (Sim?.Human != null) Sim.Human.Online = false;
+            SaveWorld();
+        }
+    }
+}

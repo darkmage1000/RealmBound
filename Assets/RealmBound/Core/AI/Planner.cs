@@ -1,0 +1,913 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using RealmBound.Core.Content;
+using RealmBound.Core.Model;
+using RealmBound.Core.Sim;
+
+namespace RealmBound.Core.AI
+{
+    /// <summary>
+    /// Backward-chaining planner. Every decision re-derives the next concrete action from real requirements:
+    /// "train smithing" → need bars → need ore → need a pickaxe → buy one at the smithy → need coins → withdraw.
+    /// Nothing is scripted per activity; new content is planned automatically.
+    /// </summary>
+    public partial class Brain
+    {
+        const int MaxDepth = 5;
+
+        // ===================== goal → action =====================
+        ActionState Plan(Adventurer a, Goal g, List<string> trace)
+        {
+            trace.Add(g.Describe(Db));
+            // housekeeping that any goal benefits from
+            var eq = EquipOwnedUpgrades(a, trace);
+            if (eq != null) return eq;
+            // now and then, turn stockpiles into coins (this is where most Tradehall supply comes from)
+            if (g.Kind != GoalKind.Merchanting && _s.Rng.Chance(0.04 + 0.08 * a.P.Spending + (a.Bank.UsedSlots > 40 ? 0.1 : 0)))
+            {
+                var sell = SellSurplus(a, trace, force: false);
+                if (sell != null) return sell;
+            }
+
+            switch (g.Kind)
+            {
+                case GoalKind.ReachLevel:
+                    if (a.Skills.Level(g.Skill) >= g.Target) return null;
+                    return PlanTrain(a, g.Skill, g, trace);
+                case GoalKind.CombatLevel:
+                    if (a.CombatLevel >= g.Target) return null;
+                    return PlanTrain(a, PickCombatSkill(a), g, trace);
+                case GoalKind.TotalLevel:
+                    var low = Db.SkillList.OrderBy(s => a.Skills.Level(s.Id)).First();
+                    return PlanTrain(a, low.Id, g, trace);
+                case GoalKind.CompleteQuest: return PlanQuest(a, g.Quest, trace, 0);
+                case GoalKind.EarnCoins: return PlanEarn(a, g, trace);
+                case GoalKind.AcquireItem:
+                    {
+                        var act = Obtain(a, g.Item, (int)g.Target, 0, trace, out bool imp);
+                        return imp ? null : act;
+                    }
+                case GoalKind.KillMonster:
+                    {
+                        var locs = Db.MonsterLocations.TryGetValue(g.Monster, out var l) ? l.Where(x => GameRules.LocationAccessible(Db, a, x.Id)).ToList() : null;
+                        if (locs == null || locs.Count == 0) { trace.Add("no accessible spawn"); return null; }
+                        var loc = Db.NearestOf(a.Location, locs.Select(x => x.Id));
+                        return PlanCombat(a, g.Monster, loc, 0, trace);
+                    }
+                case GoalKind.UpgradeGear:
+                    {
+                        var src = FindUpgrade(a, out var item, out _);
+                        if (src == null) { g.Cycles++; return null; }
+                        trace.Add("upgrade to " + Db.ItemName(item));
+                        if (a.Inv.Has(item)) { g.Cycles++; return new ActionState { Kind = ActionKind.Equip, Item = item, Reason = "equip upgrade" }; }
+                        var act = Obtain(a, item, 1, 0, trace, out bool imp);
+                        if (imp) { g.Cycles++; return null; }
+                        return act;
+                    }
+                case GoalKind.Merchanting:
+                    {
+                        if (a.Ironman || Db.ExchangeLocation == null) return null;
+                        var go = GoTo(a, Db.ExchangeLocation, "merchanting");
+                        if (go != null) return go;
+                        g.Cycles++;
+                        return new ActionState { Kind = ActionKind.Exchange, Target = "merchant", Location = a.Location, Reason = "flipping", ActivityId = "trade@" + Db.ExchangeLocation };
+                    }
+                case GoalKind.Socialize:
+                    {
+                        var spot = g.Item != null && Db.Locations.ContainsKey(g.Item) ? g.Item : PickSocialSpot(a);
+                        var go = GoTo(a, spot, "hanging out");
+                        if (go != null) return go;
+                        g.Cycles++;
+                        return new ActionState { Kind = ActionKind.Socialize, Location = spot, EndTick = _s.Tick + _s.Rng.Range(900, 3600), Reason = "socialising", ActivityId = "social@" + spot };
+                    }
+                case GoalKind.Explore:
+                    {
+                        var go = GoTo(a, g.Item, "exploring");
+                        if (go != null) return go;
+                        return new ActionState { Kind = ActionKind.Idle, Location = a.Location, EndTick = _s.Tick + 60, Reason = "taking in the view" };
+                    }
+            }
+            return null;
+        }
+
+        string PickSocialSpot(Adventurer a)
+        {
+            var spots = Db.LocationList.Where(l => l.Social).ToList();
+            if (spots.Count == 0) return Db.SpawnLocation;
+            // go where friends are
+            foreach (var r in a.Relations.Values.Where(r => r.Friend))
+                if (_s.ById.TryGetValue(r.Other, out var f) && f.Online && f.World == a.World && spots.Any(s => s.Id == f.Location)) return f.Location;
+            var need = spots.OrderByDescending(s => _s.Director.Deficit("social@" + s.Id)).First();
+            return _s.Director.Deficit("social@" + need.Id) > 0 ? need.Id : spots[_s.Rng.Range(0, spots.Count)].Id;
+        }
+
+        string PickCombatSkill(Adventurer a)
+        {
+            if (a.PreferredStyle == CombatStyle.Ranged) return SkillIds.Ranged;
+            if (a.PreferredStyle == CombatStyle.Magic) return SkillIds.Magic;
+            var melee = new[] { SkillIds.Attack, SkillIds.Strength, SkillIds.Defense };
+            // usually train the lowest, but strength-lovers overtrain strength
+            var pick = melee.OrderBy(s => a.Skills.Level(s) - Like(a, s) * 8).First();
+            return pick;
+        }
+
+        // ===================== training =====================
+        ActionState PlanTrain(Adventurer a, string skill, Goal g, List<string> trace)
+        {
+            ActivityDef method = null;
+            if (g.Method != null && Db.ActivityById.TryGetValue(g.Method, out var m) && MethodStillValid(a, m, skill)) method = m;
+            if (method == null)
+            {
+                method = ChooseTrainingMethod(a, skill, trace);
+                g.Method = method?.Id;
+                if (method != null) a.Log(_s.Tick, $"Training {Db.Skills[skill].Name} via {method.Name}");
+            }
+            if (method == null) { trace.Add("no known training method"); return null; }
+            trace.Add(method.Name);
+            if (Db.Skills[skill].Category == SkillCategory.Combat && skill != SkillIds.Ranged && skill != SkillIds.Magic) a.TrainingFocus = skill == SkillIds.Constitution ? SkillIds.Strength : skill;
+            var act = Execute(a, method, 0, trace, out bool impossible);
+            if (impossible) { g.Method = null; return null; }
+            return act;
+        }
+
+        bool MethodStillValid(Adventurer a, ActivityDef m, string skill)
+        {
+            if (m.Kind == ActivityKind.Combat) return m.Level >= a.CombatLevel * 0.45f && _s.Rng.Chance(0.9);   // outgrown it? re-check now and then
+            if (m.Kind == ActivityKind.Gather) return a.Skills.Level(m.Skill) >= m.Level && !BetterMethodUnlocked(a, m, skill);
+            if (m.Kind == ActivityKind.Craft) return a.Skills.Level(m.Skill) >= m.Level && !BetterMethodUnlocked(a, m, skill);
+            return true;
+        }
+
+        bool BetterMethodUnlocked(Adventurer a, ActivityDef m, string skill) =>
+            a.Knowledge > 0.3f && Db.Activities.Any(x => x.Skill == skill && x.Kind == m.Kind && x.Level > m.Level && x.Level <= a.Skills.Level(skill) && x.Level - m.Level >= 10);
+
+        /// <summary>Utility-scores every legitimate way to train a skill. Director coverage and knowledge shape it.</summary>
+        public ActivityDef ChooseTrainingMethod(Adventurer a, string skill, List<string> trace)
+        {
+            var scored = new List<(ActivityDef act, float score)>();
+            int lvl = a.Skills.Level(skill);
+            bool combat = Db.Skills[skill].Category == SkillCategory.Combat;
+            foreach (var act in Db.Activities)
+            {
+                float xpHr;
+                if (combat)
+                {
+                    if (act.Kind != ActivityKind.Combat) continue;
+                    if (!GameRules.LocationAccessible(Db, a, act.Location)) continue;
+                    var md = Db.Monsters[act.Target];
+                    GameRules.EstimateFight(Db, a, md, out float ttk, out float dmg);
+                    if (ttk > 400) continue;
+                    float danger = dmg / Math.Max(1, a.MaxHp);
+                    float tolerance = 0.25f + a.P.RiskTolerance * 0.6f + (1 - a.Knowledge) * 0.4f; // beginners misjudge danger
+                    if (danger > tolerance * 3) continue;
+                    xpHr = md.Hitpoints * 4f / (ttk + 8) * Simulation.TicksPerHour;
+                    if (danger > tolerance) xpHr *= 0.4f;
+                }
+                else
+                {
+                    if (act.Skill != skill || act.Level > lvl) continue;
+                    if (act.Location != null && !GameRules.LocationAccessible(Db, a, act.Location)) continue;
+                    if (act.Kind == ActivityKind.Gather)
+                    {
+                        var nd = Db.Nodes[act.Target];
+                        var tool = GameRules.OwnedTool(Db, a, nd.ToolType) ?? GameRules.BestUsableToolInGame(Db, a, nd.ToolType);
+                        if (!string.IsNullOrEmpty(nd.ToolType) && tool == null) continue;
+                        xpHr = GameRules.GatherXpPerHour(Db, a, nd, tool?.ToolTier ?? 1);
+                    }
+                    else if (act.Kind == ActivityKind.Craft)
+                    {
+                        var rc = Db.Recipes[act.Target];
+                        if (rc.Station != "none" && act.Location == null) continue;
+                        if (!InputsObtainable(a, rc, 0)) continue;
+                        xpHr = rc.Xp / (float)rc.Ticks * Simulation.TicksPerHour * 0.55f * (1 - GameRules.CraftFailChance(rc, lvl));
+                        float inputCost = rc.Inputs.Sum(i => _s.Exchange.Guide(i.Item) * i.Qty) + rc.CoinCost;
+                        float coinsPerXp = inputCost / Math.Max(1, rc.Xp);
+                        float affordability = a.Coins / Math.Max(1f, inputCost * 50);
+                        if (coinsPerXp > 1f && affordability < 1 && !CanSelfSupply(a, rc)) xpHr *= 0.3f + 0.7f * affordability;
+                    }
+                    else continue;
+                }
+                bool known = act.Location == null || a.KnownLocations.Contains(act.Location);
+                float score = (float)Math.Pow(Math.Max(1, xpHr), 0.5f + a.P.Efficiency * 0.8f);
+                if (!known) score *= 0.15f + 0.5f * a.P.Curiosity;
+                score *= 1f + _s.Director.Bonus(act.Id) * (0.8f + a.P.Cooperation);   // coverage: under-served activities appeal more
+                score /= 1f + _s.Director.Crowding(act.Id, a.World) * (1.2f - a.P.Sociability);
+                if (a.LastActivity == act.Id) score *= 1.15f;                         // habit
+                score *= 0.6f + 0.8f * Noise(a.Id, act.Id, a.Knowledge);
+                scored.Add((act, score));
+            }
+            if (scored.Count == 0) return null;
+            var best = scored.OrderByDescending(x => x.score).First();
+            if (!a.KnownLocations.Contains(best.act.Location ?? Db.SpawnLocation) && a.Knowledge < 0.5f)
+                _s.Publish(new SimEvent { Type = SimEventType.NeedHelp, Actor = a.Id, Skill = skill, Location = best.act.Location, Text = "where", World = a.World });
+            return best.act;
+        }
+
+        /// <summary>Deterministic per-agent noise: beginners have wildly wrong beliefs, veterans see true values.</summary>
+        static float Noise(int id, string key, float knowledge)
+        {
+            int h = Hash(id, key.GetHashCode());
+            float r = (h % 1000) / 1000f;
+            return knowledge + (1 - knowledge) * r * 1.6f;
+        }
+
+        bool CanSelfSupply(Adventurer a, RecipeDef rc) =>
+            rc.Inputs.All(i => Db.NodesProducing.TryGetValue(i.Item, out var ns) && ns.Any(n => a.Skills.Level(n.Skill) >= n.Level));
+
+        bool InputsObtainable(Adventurer a, RecipeDef rc, int depth)
+        {
+            foreach (var i in rc.Inputs)
+                if (!Obtainable(a, i.Item, depth + 1)) return false;
+            return true;
+        }
+
+        bool Obtainable(Adventurer a, string item, int depth)
+        {
+            if (depth > 3) return false;
+            if (a.Inv.Has(item) || a.Bank.Has(item)) return true;
+            if (Db.ShopsSelling.ContainsKey(item)) return true;
+            if (!a.Ironman && _s.Exchange.BestAsk(item) != null) return true;
+            if (Db.NodesProducing.TryGetValue(item, out var ns) && ns.Any(n => a.Skills.Level(n.Skill) >= n.Level && Db.NodeLocations.ContainsKey(n.Id))) return true;
+            if (Db.RecipesProducing.TryGetValue(item, out var rs) && rs.Any(r => a.Skills.Level(r.Skill) >= r.Level && InputsObtainable(a, r, depth))) return true;
+            if (Db.MonstersDropping.TryGetValue(item, out var ms) && ms.Any(m => ContentDb.CombatLevelOf(m) <= a.CombatLevel + 5)) return true;
+            if (!a.Ironman && a.Coins > _s.Exchange.Guide(item) * 2) return true; // can post a buy order and hope
+            return false;
+        }
+
+        ActionState Execute(Adventurer a, ActivityDef act, int count, List<string> trace, out bool impossible)
+        {
+            impossible = false;
+            ActionState r = null;
+            switch (act.Kind)
+            {
+                case ActivityKind.Gather: r = PlanGather(a, act.Target, act.Location, count, trace, out impossible); break;
+                case ActivityKind.Craft: r = PlanCraft(a, act.Target, count, trace, out impossible, 0); break;
+                case ActivityKind.Combat: r = PlanCombat(a, act.Target, act.Location, count, trace); impossible = r == null; break;
+            }
+            return r;
+        }
+
+        // ===================== primitives =====================
+        ActionState GoTo(Adventurer a, string loc, string reason)
+        {
+            if (loc == null || a.Location == loc) return null;
+            _s.Actions.BeginTravel(a, loc, reason);
+            var t = a.Action; a.Action = new ActionState();
+            return t;
+        }
+
+        string NearestBank(Adventurer a) => Db.NearestOf(a.Location ?? Db.SpawnLocation, Db.BankLocations.Concat(Db.ExchangeLocation != null ? new[] { Db.ExchangeLocation } : new string[0]));
+
+        ActionState BankTrip(Adventurer a, string withdraw, IEnumerable<string> keep, string reason, List<string> trace)
+        {
+            var bank = NearestBank(a);
+            if (bank == null) return null;
+            trace.Add("bank: " + reason);
+            var go = GoTo(a, bank, "banking: " + reason);
+            if (go != null) return go;
+            return new ActionState { Kind = ActionKind.Bank, Location = bank, Item = withdraw ?? "", Target = string.Join(";", keep ?? new string[0]), Reason = reason };
+        }
+
+        /// <summary>Items an adventurer wants to hold on to (not sell, not deposit when gathering).</summary>
+        public HashSet<string> KeepList(Adventurer a)
+        {
+            var keep = new HashSet<string> { "coins" };
+            // only the best usable tool of each type is worth keeping; spares can be sold
+            foreach (var tt in a.Inv.Slots.Concat(a.Bank.Slots).Select(s => Db.Item(s.Id)?.ToolType).Where(t => t != null).Distinct().ToList())
+            {
+                var best = GameRules.OwnedTool(Db, a, tt);
+                if (best != null) keep.Add(best.Id);
+            }
+            foreach (var s in a.Inv.Slots.Concat(a.Bank.Slots))
+            {
+                var d = Db.Item(s.Id);
+                if (d == null) continue;
+                if (d.QuestItem || d.Category == "cosmetic") keep.Add(s.Id);
+                if (d.Category == "rune" && a.PreferredStyle == CombatStyle.Magic) keep.Add(s.Id);
+                if (d.Category == "ammo" && d.AmmoClass != null && a.PreferredStyle == CombatStyle.Ranged) keep.Add(s.Id);
+                if (d.Slot != EquipSlot.None && GameRules.CanEquip(Db, a, d) && Brain.GearScore(d, a.PreferredStyle) > Brain.GearScore(a.Gear.Def(Db, d.Slot), a.PreferredStyle)) keep.Add(s.Id);
+            }
+            if (a.Current != null && a.Current.Method != null && Db.ActivityById.TryGetValue(a.Current.Method, out var m) && m.Kind == ActivityKind.Craft)
+                foreach (var i in Db.Recipes[m.Target].Inputs) keep.Add(i.Item);
+            foreach (var kv in a.Quests)
+            {
+                if (kv.Value.Completed) continue;
+                foreach (var st in Db.Quests[kv.Key].Steps) if (st.Item != null) keep.Add(st.Item);
+            }
+            return keep;
+        }
+
+        /// <summary>Make sure qty of item is in the inventory. Returns an action, or null when satisfied/impossible.</summary>
+        ActionState EnsureCarried(Adventurer a, string item, int qty, int depth, List<string> trace, out bool impossible, IEnumerable<string> alsoKeep = null)
+        {
+            impossible = false;
+            if (a.Inv.Count(item) >= qty) return null;
+            if (a.Inv.Count(item) + a.Bank.Count(item) >= qty)
+            {
+                var keep = new HashSet<string>(alsoKeep ?? new string[0]) { item };
+                foreach (var t in a.Inv.Slots) if (Db.Item(t.Id)?.ToolType != null) keep.Add(t.Id);
+                return BankTrip(a, $"{item}:{qty}", keep, "withdraw " + Db.ItemName(item), trace);
+            }
+            return Obtain(a, item, qty - a.Inv.Count(item) - a.Bank.Count(item), depth, trace, out impossible);
+        }
+
+        ActionState EnsureTool(Adventurer a, string toolType, List<string> trace, out bool impossible)
+        {
+            impossible = false;
+            if (string.IsNullOrEmpty(toolType) || GameRules.CarriedTool(Db, a, toolType) != null) return null;
+            var owned = GameRules.OwnedTool(Db, a, toolType);
+            if (owned != null) return EnsureCarried(a, owned.Id, 1, 1, trace, out impossible);
+            // buy/craft the best tool we can use and afford
+            var options = Db.Items.Values.Where(d => d.ToolType == toolType && (d.Category != "tool" || GameRules.MeetsReqs(a, d.EquipReqs)))
+                .OrderByDescending(d => d.ToolTier).ToList();
+            foreach (var d in options)
+            {
+                bool affordable = a.Coins >= Math.Min(_s.Exchange.Guide(d.Id), d.Value) * 1.3 || Db.RecipesProducing.ContainsKey(d.Id) && a.Skills.Level(Db.RecipesProducing[d.Id][0].Skill) >= Db.RecipesProducing[d.Id][0].Level;
+                if (!affordable && d != options.Last()) continue;
+                trace.Add("need " + Db.ItemName(d.Id));
+                var act = Obtain(a, d.Id, 1, 1, trace, out impossible);
+                if (!impossible) return act;
+            }
+            impossible = true;
+            return null;
+        }
+
+        // ===================== gathering =====================
+        ActionState PlanGather(Adventurer a, string nodeId, string loc, int count, List<string> trace, out bool impossible)
+        {
+            impossible = false;
+            var n = Db.Nodes[nodeId];
+            if (a.Skills.Level(n.Skill) < n.Level) { impossible = true; trace.Add("level too low"); return null; }
+            var tool = EnsureTool(a, n.ToolType, trace, out impossible);
+            if (impossible) { trace.Add("no " + n.ToolType); return null; }
+            if (tool != null) return tool;
+            if (!string.IsNullOrEmpty(n.Bait) && !a.Inv.Has(n.Bait))
+            {
+                int want = a.Bank.Count(n.Bait) > 0 ? Math.Min(a.Bank.Count(n.Bait), 500) : 200;
+                var b = EnsureCarried(a, n.Bait, Math.Max(1, want), 1, trace, out impossible);
+                if (impossible) return null;
+                if (b != null) return b;
+            }
+            if (!a.Inv.CanAdd(Db, n.Products[0], 1) || a.Inv.FreeSlots < 2 && !Db.Item(n.Products[0]).Stackable)
+            {
+                var keep = a.Inv.Slots.Where(s => Db.Item(s.Id)?.ToolType != null || s.Id == n.Bait || s.Id == "coins").Select(s => s.Id).ToList();
+                // money-minded players sell what they gathered instead of hoarding
+                return BankTrip(a, null, keep, "inventory full", trace);
+            }
+            var go = GoTo(a, loc, "to gather " + n.Name);
+            if (go != null) return go;
+            trace.Add("gather");
+            return new ActionState { Kind = ActionKind.Gather, Location = loc, Target = nodeId, Count = count, Reason = trace.Count > 0 ? trace[0] : "", ActivityId = $"gather:{nodeId}@{loc}" };
+        }
+
+        // ===================== crafting =====================
+        ActionState PlanCraft(Adventurer a, string recipeId, int count, List<string> trace, out bool impossible, int depth)
+        {
+            impossible = false;
+            var rc = Db.Recipes[recipeId];
+            if (a.Skills.Level(rc.Skill) < rc.Level) { impossible = true; return null; }
+            if (!string.IsNullOrEmpty(rc.Tool))
+            {
+                var t = EnsureTool(a, rc.Tool, trace, out impossible);
+                if (impossible) return null;
+                if (t != null) return t;
+            }
+            // how many units fit in one inventory?
+            int slotsPerUnit = rc.Inputs.Sum(i => Db.Item(i.Item).Stackable ? 0 : i.Qty);
+            int free = a.Inv.FreeSlots + rc.Inputs.Sum(i => Db.Item(i.Item).Stackable ? 0 : a.Inv.Count(i.Item));
+            int batch = slotsPerUnit == 0 ? 28 : Math.Max(1, (free - 1) / slotsPerUnit);
+            if (count > 0) batch = Math.Min(batch, count);
+            int carried = GameRules.MaxCraftable(a, rc, a.Inv);
+            string station = GameRules.StationLocationFor(Db, a, rc, a.Location);
+            if (rc.Station != "none" && station == null) { impossible = true; trace.Add("no station"); return null; }
+
+            if (carried >= Math.Min(batch, 1) && carried > 0 && (carried >= batch || NoMoreInputsAnywhere(a, rc, carried)))
+            {
+                var go = GoTo(a, station, "to " + rc.Station);
+                if (go != null) return go;
+                trace.Add("craft " + Db.Pretty(rc));
+                return new ActionState { Kind = ActionKind.Craft, Location = station, Target = recipeId, Count = count, Reason = trace[0], ActivityId = "craft:" + recipeId };
+            }
+            // fetch inputs (bank first, then obtain)
+            var keep = rc.Inputs.Select(i => i.Item).ToList();
+            if (rc.Tool != null) { var tl = GameRules.CarriedTool(Db, a, rc.Tool); if (tl != null) keep.Add(tl.Id); }
+            bool bankHasAll = rc.Inputs.All(i => a.Inv.Count(i.Item) + a.Bank.Count(i.Item) >= i.Qty);
+            if (bankHasAll)
+            {
+                int units = rc.Inputs.Min(i => (a.Inv.Count(i.Item) + a.Bank.Count(i.Item)) / i.Qty);
+                units = Math.Min(units, batch);
+                var withdraw = string.Join(";", rc.Inputs.Select(i => $"{i.Item}:{i.Qty * units}"));
+                if (rc.CoinCost > 0) withdraw += $";coins:{rc.CoinCost * units}";
+                keep.Add("coins");
+                return BankTrip(a, withdraw, keep, "materials for " + Db.Pretty(rc), trace);
+            }
+            foreach (var i in rc.Inputs)
+            {
+                int need = i.Qty * batch - (a.Inv.Count(i.Item) + a.Bank.Count(i.Item));
+                if (need <= 0) continue;
+                trace.Add("need " + need + "x " + Db.ItemName(i.Item));
+                var act = Obtain(a, i.Item, need, depth + 1, trace, out impossible);
+                if (impossible) return null;
+                if (act != null) return act;
+            }
+            impossible = true;
+            return null;
+        }
+
+        bool NoMoreInputsAnywhere(Adventurer a, RecipeDef rc, int carried) =>
+            GameRules.MaxCraftable(a, rc, a.Bank) == 0 || a.Inv.FreeSlots == 0;
+
+        // ===================== combat =====================
+        ActionState PlanCombat(Adventurer a, string monsterId, string loc, int count, List<string> trace)
+        {
+            var md = Db.Monsters[monsterId];
+            if (a.Hitpoints < a.MaxHp * 0.5f && GameRules.FoodCount(Db, a.Inv) == 0)
+            {
+                trace.Add("resting to recover life points");
+                int mins = Math.Min(6, a.MaxHp - a.Hitpoints);
+                return new ActionState { Kind = ActionKind.Idle, Location = a.Location, EndTick = _s.Tick + mins * Simulation.TicksPerMinute, Reason = "resting (low life points)" };
+            }
+            // style supplies
+            if (a.PreferredStyle == CombatStyle.Ranged && !GameRules.CanUseRanged(Db, a))
+            {
+                var r = PlanRangedKit(a, trace);
+                if (r != null) return r;
+                if (!GameRules.CanUseRanged(Db, a)) { a.PreferredStyle = CombatStyle.Melee; trace.Add("gave up on ranged"); }
+            }
+            if (a.PreferredStyle == CombatStyle.Magic)
+            {
+                // a caster needs empty hands or a staff
+                var wpn = a.Gear.Def(Db, EquipSlot.Weapon);
+                if (wpn != null && wpn.WeaponStyle != CombatStyle.Magic)
+                {
+                    var staff = a.Inv.Slots.Concat(a.Bank.Slots).Select(s => Db.Item(s.Id)).Where(d => d != null && d.WeaponStyle == CombatStyle.Magic && GameRules.CanEquip(Db, a, d)).OrderByDescending(d => d.MagicBonus).FirstOrDefault();
+                    if (staff != null && a.Inv.Has(staff.Id)) return new ActionState { Kind = ActionKind.Equip, Item = staff.Id, Reason = "wield staff" };
+                    if (staff != null) { var w = EnsureCarried(a, staff.Id, 1, 1, trace, out _); if (w != null) return w; }
+                    var buy = Obtain(a, "staff", 1, 1, trace, out bool noStaff);
+                    if (!noStaff && buy != null) return buy;
+                    if (noStaff && a.Inv.FreeSlots > 0) GameRules.Unequip(_s, a, EquipSlot.Weapon);
+                }
+                var spell = GameRules.BestSpell(Db, a, true);
+                if (spell == null)
+                {
+                    var want = GameRules.BestSpell(Db, a, false);
+                    if (want != null)
+                    {
+                        long perCast = want.Runes.Sum(r => (long)r.Qty * Math.Max(1, _s.Exchange.Guide(r.Item)));
+                        int casts = (int)Math.Max(20, Math.Min(200, a.Coins * 0.6 / Math.Max(1, perCast)));
+                        foreach (var rq in want.Runes)
+                        {
+                            if (rq.Item == GameRules.StaffRune(Db, a)) continue;
+                            var act = EnsureCarried(a, rq.Item, rq.Qty * casts, 1, trace, out bool imp);
+                            if (act != null) return act;
+                            if (imp) { a.PreferredStyle = CombatStyle.Melee; break; }
+                        }
+                    }
+                }
+                a.AutoSpell = GameRules.BestSpell(Db, a, true)?.Id;
+            }
+            if (a.PreferredStyle == CombatStyle.Melee && a.Gear.Def(Db, EquipSlot.Weapon)?.WeaponStyle != CombatStyle.Melee)
+            {
+                var w = a.Inv.Slots.Concat(a.Bank.Slots).Select(s => Db.Item(s.Id)).Where(d => d != null && d.Slot == EquipSlot.Weapon && d.WeaponStyle == CombatStyle.Melee && GameRules.CanEquip(Db, a, d))
+                    .OrderByDescending(d => GearScore(d, CombatStyle.Melee)).FirstOrDefault();
+                if (w != null)
+                {
+                    if (a.Inv.Has(w.Id)) return new ActionState { Kind = ActionKind.Equip, Item = w.Id, Reason = "wield melee weapon" };
+                    var r = EnsureCarried(a, w.Id, 1, 1, trace, out _);
+                    if (r != null) return r;
+                }
+            }
+            // food
+            GameRules.EstimateFight(Db, a, md, out float ttk, out float dmg);
+            int foodWanted = 0;
+            if (dmg > a.MaxHp * 0.08f) foodWanted = (int)Math.Ceiling(Math.Min(20, 4 + dmg * 6 / 8f) * (1.2f - a.P.RiskTolerance));
+            if (a.Knowledge < 0.15f && Noise(a.Id, "forgetfood", 0) > 0.7f) foodWanted = 0; // beginners forget to bring food
+            int haveFood = GameRules.FoodCount(Db, a.Inv);
+            if (foodWanted > 0 && haveFood < Math.Max(1, foodWanted / 3))
+            {
+                string food = PickFood(a);
+                if (food != null)
+                {
+                    trace.Add($"need food ({foodWanted}x {Db.ItemName(food)})");
+                    var keepCombat = a.Inv.Slots.Where(s => (Db.Item(s.Id)?.Heal ?? 0) > 0 || Db.Item(s.Id)?.Category == "rune").Select(s => s.Id).ToList();
+                    var act = EnsureCarried(a, food, foodWanted, 1, trace, out bool imp, keepCombat);
+                    if (act != null) return act;
+                }
+            }
+            if (a.Inv.FreeSlots < 4)
+            {
+                var keep = a.Inv.Slots.Where(s => (Db.Item(s.Id)?.Heal ?? 0) > 0 || Db.Item(s.Id)?.Category == "rune" || s.Id == "coins").Select(s => s.Id).ToList();
+                return BankTrip(a, null, keep, "make room for loot", trace);
+            }
+            var go = GoTo(a, loc, "to fight " + md.Name);
+            if (go != null) return go;
+            trace.Add("fight " + md.Name);
+            return new ActionState { Kind = ActionKind.Fight, Location = loc, Target = monsterId, Count = count, Reason = trace[0], ActivityId = $"combat:{monsterId}@{loc}" };
+        }
+
+        ActionState PlanRangedKit(Adventurer a, List<string> trace)
+        {
+            var bow = a.Gear.Def(Db, EquipSlot.Weapon);
+            if (bow == null || bow.WeaponStyle != CombatStyle.Ranged)
+            {
+                var owned = a.Inv.Slots.Concat(a.Bank.Slots).Select(s => Db.Item(s.Id)).Where(d => d != null && d.WeaponStyle == CombatStyle.Ranged && GameRules.CanEquip(Db, a, d))
+                    .OrderByDescending(d => d.RangedBonus).FirstOrDefault();
+                if (owned != null)
+                {
+                    if (a.Inv.Has(owned.Id)) return new ActionState { Kind = ActionKind.Equip, Item = owned.Id, Reason = "wield bow" };
+                    return EnsureCarried(a, owned.Id, 1, 1, trace, out _);
+                }
+                var best = Db.Items.Values.Where(d => d.WeaponStyle == CombatStyle.Ranged && GameRules.CanEquip(Db, a, d)).OrderBy(d => d.Value).FirstOrDefault();
+                if (best == null) return null;
+                var act = Obtain(a, best.Id, 1, 1, trace, out bool imp);
+                return imp ? null : act;
+            }
+            var ammo = Db.Items.Values.Where(d => d.AmmoClass == bow.AmmoClass && d.Slot == EquipSlot.Ammo && d.AmmoTier <= bow.AmmoTier && GameRules.CanEquip(Db, a, d))
+                .OrderByDescending(d => a.Inv.Count(d.Id) + a.Bank.Count(d.Id) > 0 ? 1000 + d.AmmoTier : d.AmmoTier).FirstOrDefault();
+            if (ammo == null) return null;
+            if (a.Inv.Has(ammo.Id)) return new ActionState { Kind = ActionKind.Equip, Item = ammo.Id, Reason = "equip arrows" };
+            var r2 = EnsureCarried(a, ammo.Id, 150, 1, trace, out bool imp2);
+            return imp2 ? null : r2;
+        }
+
+        string PickFood(Adventurer a)
+        {
+            // prefer what we already own, then cheapest heal-per-coin we can get
+            var owned = a.Bank.Slots.Select(s => Db.Item(s.Id)).Where(d => d != null && d.Heal > 0).OrderByDescending(d => d.Heal).FirstOrDefault();
+            if (owned != null) return owned.Id;
+            return Db.Items.Values.Where(d => d.Heal > 0 && Obtainable(a, d.Id, 1))
+                .OrderBy(d => (float)_s.Exchange.Guide(d.Id) / d.Heal + (Db.ShopsSelling.ContainsKey(d.Id) ? -0.5f : 0)).Select(d => d.Id).FirstOrDefault();
+        }
+
+        ActionState EquipOwnedUpgrades(Adventurer a, List<string> trace)
+        {
+            var style = a.PreferredStyle == CombatStyle.None ? CombatStyle.Melee : a.PreferredStyle;
+            var list = new List<string>();
+            foreach (var s in a.Inv.Slots)
+            {
+                var d = Db.Item(s.Id);
+                if (d == null || d.Slot == EquipSlot.None || d.Slot == EquipSlot.Ammo || d.Category == "tool") continue;
+                if (d.Slot == EquipSlot.Weapon && d.WeaponStyle != style) continue;
+                if (!GameRules.CanEquip(Db, a, d)) continue;
+                if (GearScore(d, style) > GearScore(a.Gear.Def(Db, d.Slot), style) && !list.Contains(d.Id)) list.Add(d.Id);
+            }
+            if (list.Count == 0) return null;
+            trace.Add("equip " + string.Join(", ", list.Select(Db.ItemName)));
+            _s.Publish(new SimEvent { Type = SimEventType.EquipmentUpgraded, Actor = a.Id, Item = list[0], World = a.World });
+            return new ActionState { Kind = ActionKind.Equip, Item = string.Join(";", list), Reason = "equip upgrades" };
+        }
+
+        // ===================== obtaining items =====================
+        float CoinsPerTick(Adventurer a) => 0.15f + a.Skills.Total(Db.Skills.Keys) * 0.004f + a.CombatLevel * 0.01f;
+
+        /// <summary>
+        /// Chooses the cheapest legitimate way to obtain an item: shop, Tradehall, gathering, crafting or looting.
+        /// </summary>
+        int _obtainDepth;
+        readonly HashSet<string> _obtaining = new HashSet<string>();
+
+        public ActionState Obtain(Adventurer a, string item, int qty, int depth, List<string> trace, out bool impossible)
+        {
+            impossible = false;
+            if (qty <= 0) return null;
+            // cycle / depth guard: "food → cook fish → fight for fish → need food" must terminate
+            if (_obtainDepth >= MaxDepth || _obtaining.Contains(item)) { impossible = true; trace.Add("circular need: " + Db.ItemName(item)); return null; }
+            _obtainDepth++; _obtaining.Add(item);
+            try { return ObtainInner(a, item, qty, depth, trace, out impossible); }
+            finally { _obtainDepth--; _obtaining.Remove(item); }
+        }
+
+        ActionState ObtainInner(Adventurer a, string item, int qty, int depth, List<string> trace, out bool impossible)
+        {
+            impossible = false;
+            var d = Db.Item(item);
+            float cpt = CoinsPerTick(a);
+            var opts = new List<(string kind, string target, float cost)>();
+            float thrift = 1.4f - a.P.Spending;
+
+            var shop = _s.Shops.CheapestSelling(item, out int shopPrice);
+            if (shop != null && a.KnownLocations.Contains(shop.Location) | a.Knowledge > 0.2f)
+                opts.Add(("shop", shop.Id, shopPrice * qty * thrift / cpt + Db.Distance(a.Location, shop.Location) / 3f));
+
+            if (!a.Ironman && Db.ExchangeLocation != null && a.KnownLocations.Contains(Db.ExchangeLocation) && d.Tradeable)
+            {
+                int price = ExchangeBuyPrice(a, item, qty);
+                bool supply = _s.Exchange.AskQtyAtOrBelow(item, price) > 0 || _s.Exchange.Market(item).TotalVolume > 0;
+                if (price > 0) opts.Add(("exchange", null, (long)price * qty * thrift / cpt + Db.Distance(a.Location, Db.ExchangeLocation) / 3f + (supply ? 50 : 900)));
+            }
+            if (Db.NodesProducing.TryGetValue(item, out var nodes))
+                foreach (var n in nodes)
+                {
+                    if (a.Skills.Level(n.Skill) < n.Level || !Db.NodeLocations.TryGetValue(n.Id, out var nl)) continue;
+                    var loc = Db.NearestOf(a.Location, nl.Where(l => GameRules.LocationAccessible(Db, a, l.Id)).Select(l => l.Id));
+                    if (loc == null) continue;
+                    var tool = GameRules.OwnedTool(Db, a, n.ToolType);
+                    float rate = GameRules.GatherChance(n, a.Skills.Level(n.Skill), tool?.ToolTier ?? 1) / n.AttemptTicks;
+                    float cost = qty / Math.Max(0.001f, rate) * 1.2f + Db.Distance(a.Location, loc) / 3f + (tool == null && !string.IsNullOrEmpty(n.ToolType) ? 300 : 0);
+                    cost *= 0.8f + 0.4f * (1 - Like(a, n.Skill));
+                    opts.Add(("gather", n.Id + "@" + loc, cost));
+                }
+            if (Db.RecipesProducing.TryGetValue(item, out var recipes))
+                foreach (var rc in recipes)
+                {
+                    if (a.Skills.Level(rc.Skill) < rc.Level || !InputsObtainable(a, rc, depth)) continue;
+                    int perCraft = rc.Outputs.First(o => o.Item == item).Qty;
+                    int crafts = (qty + perCraft - 1) / perCraft;
+                    float inputs = rc.Inputs.Sum(i => (a.Inv.Count(i.Item) + a.Bank.Count(i.Item) >= i.Qty * crafts) ? 0 : _s.Exchange.Guide(i.Item) * i.Qty * crafts / cpt);
+                    opts.Add(("craft", rc.Id, crafts * rc.Ticks * 1.3f + inputs + rc.CoinCost * crafts / cpt));
+                }
+            if (Db.MonstersDropping.TryGetValue(item, out var mons))
+                foreach (var m in mons)
+                {
+                    if (!Db.MonsterLocations.TryGetValue(m.Id, out var ml)) continue;
+                    var loc = Db.NearestOf(a.Location, ml.Where(l => GameRules.LocationAccessible(Db, a, l.Id)).Select(l => l.Id));
+                    if (loc == null) continue;
+                    GameRules.EstimateFight(Db, a, m, out float ttk, out float dmg);
+                    if (dmg > a.MaxHp * 1.5f || ttk > 300) continue;
+                    float p = DropRate(m, item);
+                    if (p <= 0) continue;
+                    opts.Add(("loot", m.Id + "@" + loc, qty / p * (ttk + 10) + Db.Distance(a.Location, loc) / 3f));
+                }
+            if (opts.Count == 0) { impossible = true; trace.Add("can't obtain " + d.Name); return null; }
+            long needCoins = 0;
+
+            foreach (var o in opts.OrderBy(o => o.cost * (0.7f + 0.6f * Noise(a.Id, o.kind + item, a.Knowledge))))
+            {
+                bool imp;
+                ActionState act = null;
+                switch (o.kind)
+                {
+                    case "shop":
+                        {
+                            var sh = Db.Shops[o.target];
+                            int canBuy = Math.Min(qty, _s.Shops.Stock(sh.Id, item));
+                            long cost = (long)_s.Shops.SellPrice(sh, item) * canBuy;
+                            if (a.Coins < cost) { if (a.Coins >= _s.Shops.SellPrice(sh, item)) canBuy = (int)(a.Coins / _s.Shops.SellPrice(sh, item)); else { needCoins = Math.Max(needCoins, cost); break; } cost = (long)_s.Shops.SellPrice(sh, item) * canBuy; }
+                            canBuy = Math.Min(canBuy, a.Inv.SpaceFor(Db, item));
+                            if (canBuy <= 0)
+                            {
+                                if (a.Inv.FreeSlots == 0) return BankTrip(a, null, new[] { "coins" }, "space to shop", trace);
+                                break;
+                            }
+                            if (a.Inv.Count("coins") < cost)
+                            {
+                                trace.Add("withdraw coins");
+                                return BankTrip(a, $"coins:{cost}", a.Inv.Slots.Where(s => Db.Item(s.Id)?.ToolType != null).Select(s => s.Id), "coins for shopping", trace);
+                            }
+                            var go = GoTo(a, sh.Location, "shopping at " + sh.Name);
+                            if (go != null) { trace.Add("go to " + sh.Name); return go; }
+                            trace.Add($"buy {canBuy}x {d.Name} from {sh.Name}");
+                            return new ActionState { Kind = ActionKind.ShopBuy, Target = sh.Id, Item = item, Count = canBuy, Location = sh.Location, Reason = trace[0] };
+                        }
+                    case "exchange":
+                        {
+                            int price = ExchangeBuyPrice(a, item, qty);
+                            int maxQty = (int)Math.Min(qty, a.Coins / Math.Max(1, price));
+                            if (maxQty <= 0) { needCoins = Math.Max(needCoins, (long)price * qty); break; }
+                            var go = GoTo(a, Db.ExchangeLocation, "buying " + d.Name);
+                            if (go != null) { trace.Add("go to Tradehall"); return go; }
+                            trace.Add($"bid {maxQty}x {d.Name} @ {price}");
+                            return new ActionState { Kind = ActionKind.Exchange, Target = "buy", Item = item, Count = maxQty, Price = price, Location = a.Location, Reason = trace[0], ActivityId = "trade@" + Db.ExchangeLocation };
+                        }
+                    case "gather":
+                        {
+                            var p = o.target.Split('@');
+                            act = PlanGather(a, p[0], p[1], qty, trace, out imp);
+                            if (!imp) return act;
+                            break;
+                        }
+                    case "craft":
+                        act = PlanCraft(a, o.target, qty, trace, out imp, depth);
+                        if (!imp) return act;
+                        break;
+                    case "loot":
+                        {
+                            var p = o.target.Split('@');
+                            act = PlanCombat(a, p[0], p[1], 0, trace);
+                            if (act != null) return act;
+                            break;
+                        }
+                }
+            }
+            if (needCoins > 0 && _obtainDepth <= 2)
+            {
+                // can't afford it: go make the money (sell surplus or do a money-making activity), then come back
+                trace.Add($"need {needCoins:N0} coins for {d.Name}");
+                var earn = PlanEarn(a, new Goal { Kind = GoalKind.EarnCoins, Target = needCoins }, trace);
+                if (earn != null) return earn;
+            }
+            impossible = true;
+            trace.Add("no affordable way to get " + d.Name);
+            if (a.Knowledge < 0.4f) _s.Publish(new SimEvent { Type = SimEventType.NeedHelp, Actor = a.Id, Item = item, Text = "obtain", World = a.World });
+            return null;
+        }
+
+        int ExchangeBuyPrice(Adventurer a, string item, int qty)
+        {
+            int guide = _s.Exchange.Guide(item);
+            // walk the ask book to find a price covering qty, capped by willingness to pay
+            int acc = 0, price = 0;
+            foreach (var o in _s.Exchange.OrdersFor(item, false).OrderBy(o => o.Price))
+            {
+                acc += o.Remaining; price = o.Price;
+                if (acc >= qty) break;
+            }
+            float willing = guide * (1.02f + 0.25f * (1 - a.P.Patience) * (1 - a.Knowledge) + 0.08f * a.P.Spending);
+            if (acc > 0 && price <= willing) return price;
+            return Math.Max(1, (int)Math.Round(guide * (1.0f + 0.05f * (1 - a.P.Patience))));
+        }
+
+        static float DropRate(MonsterDef m, string item)
+        {
+            if (m.Always.Any(l => l.Item == item)) return m.Always.First(l => l.Item == item).Min;
+            float total = m.Drops.Sum(l => l.Weight) + m.NothingWeight;
+            var e = m.Drops.FirstOrDefault(l => l.Item == item);
+            if (e != null) return m.DropRolls * e.Weight / total * (e.Min + e.Max) / 2f;
+            var r = m.Rare.FirstOrDefault(l => l.Item == item);
+            if (r != null && m.RareChance > 0) return 1f / m.RareChance;
+            return 0;
+        }
+
+        // ===================== earning =====================
+        ActionState PlanEarn(Adventurer a, Goal g, List<string> trace)
+        {
+            var sell = SellSurplus(a, trace, force: true);
+            if (sell != null) return sell;
+            // choose the best coins/hour activity we can do
+            ActivityDef best = null; float bestRate = 0;
+            foreach (var act in Db.Activities)
+            {
+                float rate = 0;
+                if (act.Location != null && !GameRules.LocationAccessible(Db, a, act.Location)) continue;
+                if (act.Kind == ActivityKind.Gather)
+                {
+                    var n = Db.Nodes[act.Target];
+                    if (a.Skills.Level(n.Skill) < n.Level) continue;
+                    var tool = GameRules.OwnedTool(Db, a, n.ToolType);
+                    if (tool == null && !string.IsNullOrEmpty(n.ToolType)) continue;
+                    float p = GameRules.GatherChance(n, a.Skills.Level(n.Skill), tool?.ToolTier ?? 1);
+                    rate = p / n.AttemptTicks * SaleValue(a, n.Products[0]) - (n.Bait != null ? p / n.AttemptTicks * _s.Exchange.Guide(n.Bait) : 0);
+                }
+                else if (act.Kind == ActivityKind.Combat)
+                {
+                    var m = Db.Monsters[act.Target];
+                    GameRules.EstimateFight(Db, a, m, out float ttk, out float dmg);
+                    if (dmg > a.MaxHp * 0.6f || ttk > 200) continue;
+                    float loot = m.Always.Sum(l => SaleValue(a, l.Item) * (l.Min + l.Max) / 2f);
+                    float tot = m.Drops.Sum(x => x.Weight) + m.NothingWeight;
+                    loot += m.Drops.Sum(l => SaleValue(a, l.Item) * (l.Min + l.Max) / 2f * l.Weight / tot) * m.DropRolls;
+                    rate = loot / (ttk + 10);
+                }
+                else continue;
+                rate *= 0.6f + 0.8f * Noise(a.Id, "money" + act.Id, a.Knowledge);
+                rate *= 1f + _s.Director.Bonus(act.Id) * 0.5f;
+                if (rate > bestRate) { bestRate = rate; best = act; }
+            }
+            if (best == null) { trace.Add("no money method"); return null; }
+            trace.Add($"money: {best.Name} (~{bestRate * Simulation.TicksPerHour:N0}/h)");
+            g.Method = best.Id;
+            var r = Execute(a, best, 0, trace, out bool imp);
+            return imp ? null : r;
+        }
+
+        int StoreFloor(string item)
+        {
+            var gs = _s.Shops.GeneralStore();
+            return gs == null ? 0 : (int)Math.Floor(Db.Item(item).Value * gs.BuyMultiplier);
+        }
+
+        int SaleValue(Adventurer a, string item)
+        {
+            if (item == "coins") return 1;
+            var gs = _s.Shops.GeneralStore();
+            int store = gs != null ? (int)(Db.Item(item).Value * gs.BuyMultiplier) : 0;
+            if (a.Ironman || !a.KnownLocations.Contains(Db.ExchangeLocation ?? "")) return store;
+            return Math.Max(store, (int)(_s.Exchange.Guide(item) * 0.95f));
+        }
+
+        /// <summary>Lists unneeded bank items for sale. Real supply only: everything listed is owned.</summary>
+        public ActionState SellSurplus(Adventurer a, List<string> trace, bool force)
+        {
+            var keep = KeepList(a);
+            var surplus = a.Bank.Slots.Concat(a.Inv.Slots)
+                .Where(s => s.Id != "coins" && (Db.Item(s.Id)?.Tradeable ?? false))
+                .GroupBy(s => s.Id).Select(gr => (id: gr.Key, qty: gr.Sum(x => x.Qty)))
+                // kept equipment/tools: hold on to one, the rest are spares
+                .Select(s => (id: s.id, qty: !keep.Contains(s.id) ? s.qty : (Db.Item(s.id).Slot != EquipSlot.None || Db.Item(s.id).ToolType != null ? s.qty - 1 : 0)))
+                .Where(s => s.qty > 0).ToList();
+            // keep a working stock of materials for skills we enjoy; sell the excess
+            for (int i = 0; i < surplus.Count; i++)
+            {
+                var s = surplus[i];
+                if (Db.RecipesUsing.TryGetValue(s.id, out var uses) && uses.Any(r => Like(a, r.Skill) > 0.5f && a.Skills.Level(r.Skill) >= r.Level))
+                    surplus[i] = (s.id, Math.Max(0, s.qty - (Db.Item(s.id).Stackable ? 600 : 56)));
+            }
+            surplus = surplus.Where(s => s.qty > 0 && SaleValue(a, s.id) > 0).ToList();
+            long value = surplus.Sum(s => (long)SaleValue(a, s.id) * s.qty);
+            if (surplus.Count == 0 || (!force && value < 120)) return null;
+            bool canExchange = !a.Ironman && Db.ExchangeLocation != null && a.KnownLocations.Contains(Db.ExchangeLocation) && a.Knowledge > 0.08f;
+            // items nobody trades go to the general store (that's where new coins enter the economy)
+            // a sensible seller never takes less than the general store pays: that is the market's price floor
+            var forExchange = canExchange ? surplus.Where(s => (_s.Exchange.HasAnyOrders(s.id) || _s.Exchange.Market(s.id).TotalVolume > 0 || Db.Item(s.id).Value >= 12 || _s.Rng.Chance(0.3 + a.Knowledge * 0.4))
+                                                                && (_s.Exchange.Guide(s.id) >= StoreFloor(s.id) * 1.1f || _s.Exchange.BestBid(s.id)?.Price >= StoreFloor(s.id) || a.Knowledge < 0.3f)).ToList()
+                                          : new List<(string id, int qty)>();
+            bool impatient = a.P.Patience < 0.3f || a.Knowledge < 0.2f;
+            if (forExchange.Count > 0 && !(impatient && _s.Rng.Chance(0.5)))
+            {
+                surplus = forExchange;
+                var go = GoTo(a, Db.ExchangeLocation, "selling loot");
+                if (go != null) { trace.Add("take surplus to Tradehall"); return go; }
+                int slots = Economy.Exchange.MaxOrdersPerAgent - _s.Exchange.OrdersOf(a.Id).Count();
+                var list = new List<string>();
+                foreach (var s in surplus.OrderByDescending(s => (long)_s.Exchange.Guide(s.id) * s.qty).Take(Math.Max(2, slots)))
+                {
+                    int guide = _s.Exchange.Guide(s.id);
+                    var bid = _s.Exchange.BestBid(s.id);
+                    float undercut = 0.9f + 0.1f * a.P.Patience + 0.04f * a.Knowledge;   // impatient sellers dump
+                    int price = Math.Max(1, (int)Math.Round(guide * (undercut + _s.Rng.Range(-0.03f, 0.04f))));
+                    if (a.Knowledge >= 0.3f) price = Math.Max(price, (int)Math.Ceiling(StoreFloor(s.id) * (1.05f + 0.1f * a.Knowledge)));
+                    if (bid != null && bid.Price >= price * 0.97f) price = bid.Price;
+                    list.Add($"{s.id}:{s.qty}:{price}");
+                }
+                if (list.Count == 0) return null;
+                trace.Add($"list {list.Count} items for sale");
+                return new ActionState { Kind = ActionKind.Exchange, Target = "sell", Item = string.Join(";", list), Location = a.Location, Reason = "selling surplus", ActivityId = "trade@" + Db.ExchangeLocation };
+            }
+            var store = _s.Shops.GeneralStore();
+            if (store == null) return null;
+            var sellable = surplus.Where(s => _s.Shops.WillBuy(store, s.id)).ToList();
+            var first = sellable.FirstOrDefault(s => a.Inv.Has(s.id));          // sell what we're carrying first
+            if (first.id == null) first = sellable.FirstOrDefault();
+            if (first.id == null) return null;
+            if (a.Inv.Count(first.id) == 0)
+                return BankTrip(a, $"{first.id}:{Math.Min(first.qty, Db.Item(first.id).Stackable ? first.qty : 27)}", new[] { "coins" }, "sell at general store", trace);
+            var go2 = GoTo(a, store.Location, "selling at the general store");
+            if (go2 != null) return go2;
+            trace.Add("sell to " + store.Name);
+            return new ActionState { Kind = ActionKind.ShopSell, Target = store.Id, Item = first.id, Count = a.Inv.Count(first.id), Location = store.Location, Reason = "raising coins" };
+        }
+
+        // ===================== quests =====================
+        ActionState PlanQuest(Adventurer a, string qid, List<string> trace, int depth)
+        {
+            var q = Db.Quests[qid];
+            if (a.QuestDone(qid)) return null;
+            trace.Add(q.Name);
+            if (depth > 3) return null;
+            var status = _s.Quests.Status(a, qid);
+            if (status == QuestStatus.NotStarted && !_s.Quests.MeetsRequirements(a, q, out var why))
+            {
+                trace.Add(why);
+                foreach (var rq in q.RequiredQuests) if (!a.QuestDone(rq)) return PlanQuest(a, rq, trace, depth + 1);
+                foreach (var r in q.Requirements)
+                    if (a.Skills.Level(r.Skill) < r.Level)
+                    {
+                        var tmp = new Goal { Kind = GoalKind.ReachLevel, Skill = r.Skill, Target = r.Level };
+                        var m = a.Current?.Kind == GoalKind.CompleteQuest && a.Current.Quest == qid ? a.Current : tmp;
+                        return PlanTrain(a, r.Skill, m, trace);
+                    }
+                if (a.CombatLevel < q.RequiredCombat) return PlanTrain(a, PickCombatSkill(a), a.Current ?? new Goal(), trace);
+                return null;
+            }
+            string loc = _s.Quests.StepLocation(a, qid);
+            if (status == QuestStatus.NotStarted)
+            {
+                var go = GoTo(a, loc, "to start " + q.Name);
+                if (go != null) return go;
+                return new ActionState { Kind = ActionKind.QuestTalk, Target = qid, Location = loc, Reason = "start quest", ActivityId = "quest:" + qid };
+            }
+            var st = _s.Quests.CurrentStep(a, qid);
+            if (st == null) return new ActionState { Kind = ActionKind.QuestTalk, Target = qid, Location = a.Location, Reason = "finish quest", ActivityId = "quest:" + qid };
+            trace.Add(st.Journal);
+            switch (st.Kind)
+            {
+                case QuestStepKind.Talk:
+                case QuestStepKind.Visit:
+                    {
+                        var go = GoTo(a, loc, st.Journal);
+                        if (go != null) { go.ActivityId = "quest:" + qid; return go; }
+                        return new ActionState { Kind = ActionKind.QuestTalk, Target = qid, Location = loc, Reason = st.Journal, ActivityId = "quest:" + qid };
+                    }
+                case QuestStepKind.Deliver:
+                    {
+                        var e = EnsureCarried(a, st.Item, st.Qty, 1, trace, out bool imp);
+                        if (imp) return null;
+                        if (e != null) return e;
+                        var go = GoTo(a, loc, st.Journal);
+                        if (go != null) return go;
+                        return new ActionState { Kind = ActionKind.QuestTalk, Target = qid, Location = loc, Reason = st.Journal, ActivityId = "quest:" + qid };
+                    }
+                case QuestStepKind.Kill:
+                    {
+                        if (loc == null) return null;
+                        var p = a.Quests[qid];
+                        var c = PlanCombat(a, st.Monster, loc, Math.Max(1, st.Qty - p.Count), trace);
+                        if (c != null && c.Kind == ActionKind.Fight) c.ActivityId = "quest:" + qid;
+                        return c;
+                    }
+            }
+            return null;
+        }
+    }
+}

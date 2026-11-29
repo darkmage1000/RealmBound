@@ -1,0 +1,491 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+using RealmBound.Core.Content;
+using RealmBound.Core.Model;
+using RealmBound.Core.Sim;
+
+namespace RealmBound.Core.Social
+{
+    public enum IntentKind { None, Greeting, Directions, Advice, Price, Buy, Sell, Quest, Activity, Recruit, Duel, Clan, Thanks, Casual }
+
+    public class Intent
+    {
+        public IntentKind Kind;
+        public string Item, Skill, Location, Quest, Monster;
+        public int Qty, Price;
+        public string Raw;
+    }
+
+    public partial class ChatSystem
+    {
+        // ===================== ambient conversations =====================
+        public void Ambient()
+        {
+            foreach (var w in Db.Worlds)
+            {
+                var online = OnlineIn(w.Id).ToList();
+                if (online.Count < 2) continue;
+                // small talk between people standing in the same place
+                foreach (var group in online.GroupBy(o => o.Location).Where(gr => gr.Count() >= 2).OrderBy(_ => _s.Rng.Value()).Take(2))
+                {
+                    var a = group.OrderByDescending(o => o.Chat.Talkativeness * _s.Rng.Value()).First();
+                    if (!Speaks(a, 0.5f) || !Budget(w.Id)) continue;
+                    var b = group.Where(o => o.Id != a.Id).OrderByDescending(o => a.Rel(o.Id).Affinity + _s.Rng.Value()).First();
+                    SmallTalk(a, b);
+                }
+                // someone mentions what they're actually doing
+                var talker = online[_s.Rng.Range(0, online.Count)];
+                if (Speaks(talker, 0.25f) && Budget(w.Id)) Musing(talker);
+            }
+            ContactHuman();
+            ExpireOffers();
+        }
+
+        void SmallTalk(Adventurer a, Adventurer b)
+        {
+            var rel = a.Rel(b.Id);
+            string loc = Db.LocName(a.Location);
+            if (rel.Rival && _s.Rng.Chance(0.6))
+            {
+                var sk = Db.SkillList.OrderByDescending(s => a.Skills.Level(s.Id) - b.Skills.Level(s.Id)).First();
+                if (a.Skills.Level(sk.Id) > b.Skills.Level(sk.Id))
+                {
+                    Post(a, ChatChannel.Local, $"still behind me in {sk.Name}, {b.Name}? {a.Skills.Level(sk.Id)} vs {b.Skills.Level(sk.Id)}", 2);
+                    Post(b, ChatChannel.Local, ChatStyler.Pick(_s.Rng, new[] { "not for long", "enjoy it while it lasts", "whatever, watch this week" }), Delay(b, 20, 60));
+                    return;
+                }
+            }
+            if (!Cooldown("st" + b.Id, Simulation.TicksPerHour * 2) || !Cooldown("st" + a.Id, Simulation.TicksPerHour / 2)) return;
+            if (b.Current != null && b.Online)
+            {
+                var g = b.Current;
+                string skillName = g.Skill != null ? Skill(g.Skill).ToLower() : null;
+                Post(a, ChatChannel.Local, skillName != null
+                    ? ChatStyler.Pick(_s.Rng, new[] { $"how's the {skillName} going {b.Name}?", $"{b.Name} what's your {skillName} at now?", $"still grinding {skillName} {b.Name}?", $"you've been at it a while {b.Name}, what's the goal?" })
+                    : ChatStyler.Pick(_s.Rng, new[] { $"what are you up to {b.Name}?", $"{b.Name} what's the plan today?", $"hey {b.Name}, busy?" }), 2);
+                int lv = g.Skill != null ? b.Skills.Level(g.Skill) : 0;
+                string reply = g.Kind == GoalKind.ReachLevel ? ChatStyler.Pick(_s.Rng, new[] { $"{lv} now, going for {g.Target}", $"{lv}. want {g.Target} before I log", $"slowly, {lv}/{g.Target}", $"{lv}, this is taking forever", $"{lv}! {g.Target - lv} more to go" })
+                    : g.Kind == GoalKind.EarnCoins ? $"saving up, got {b.Coins:N0} so far"
+                    : g.Kind == GoalKind.CompleteQuest ? $"working on {Db.Quests[g.Quest].Name}"
+                    : g.Kind == GoalKind.CombatLevel ? $"combat {b.CombatLevel}, trying for {g.Target}"
+                    : g.Describe(Db).ToLower();
+                if (_s.Rng.Chance(0.3) && b.PlanText.Contains("need")) reply += ", " + b.PlanText.Split('→').Select(s => s.Trim()).FirstOrDefault(s => s.StartsWith("need")) ;
+                Post(b, ChatChannel.Local, reply, Delay(b, 20, 60));
+                _s.Social.Interact(a, b, 0.04f, "chatted at " + loc);
+                return;
+            }
+            if (!string.IsNullOrEmpty(rel.LastShared) && rel.Friend)
+            {
+                Post(a, ChatChannel.Local, $"remember when we {rel.LastShared}? good times", 2);
+                Post(b, ChatChannel.Local, ChatStyler.Pick(_s.Rng, new[] { "haha yeah", "how could I forget", "lol that was something" }), Delay(b, 15, 50));
+            }
+        }
+
+        void Musing(Adventurer a)
+        {
+            var act = a.Action;
+            string line = null;
+            switch (act.Kind)
+            {
+                case ActionKind.Gather:
+                    var n = Db.Nodes[act.Target];
+                    int users = OnlineNear(a.World, act.Location).Count(o => o.Action.Kind == ActionKind.Gather && o.Action.Target == act.Target);
+                    line = users > Math.Max(2, _s.NodeCount(act.Location, act.Target))
+                        ? $"{Db.LocName(act.Location)} is packed, can't get a single {n.Name.ToLower()}"
+                        : ChatStyler.Pick(_s.Rng, new[] { $"{n.Name.ToLower()}s at {Db.LocName(act.Location)}, peaceful", $"{Skill(n.Skill)} {a.Skills.Level(n.Skill)}, slowly getting there", $"anyone else at {Db.LocName(act.Location)}?" });
+                    break;
+                case ActionKind.Fight:
+                    int kc = a.KillCounts.TryGetValue(act.Target, out var k) ? k : 0;
+                    line = ChatStyler.Pick(_s.Rng, new[] { $"{kc} {Db.Monsters[act.Target].Name} kills so far", $"{Db.Monsters[act.Target].Name}s hit harder than I thought", "anyone selling food?" });
+                    if (line == "anyone selling food?" && GameRules.FoodCount(Db, a.Inv) > 5) line = null;
+                    break;
+                case ActionKind.Craft:
+                    line = $"{Db.Pretty(Db.Recipes[act.Target]).ToLower()}, {Skill(Db.Recipes[act.Target].Skill)} is {a.Skills.Level(Db.Recipes[act.Target].Skill)}";
+                    break;
+                case ActionKind.Socialize:
+                    if (a.Ambition != null && _s.Rng.Chance(0.5)) line = AmbitionLine(a);
+                    break;
+            }
+            if (line != null) Post(a, ChatChannel.World, line, Delay(a));
+        }
+
+        string AmbitionLine(Adventurer a)
+        {
+            switch (a.Ambition.Kind)
+            {
+                case AmbitionKind.MasterSkill: return $"one day I'll have 99 {Skill(a.Ambition.Skill)}. currently {a.Skills.Level(a.Ambition.Skill)}";
+                case AmbitionKind.Wealth: return $"{a.Coins:N0} coins and counting";
+                case AmbitionKind.AllQuests: return $"{a.Quests.Values.Count(q => q.Completed)}/{Db.QuestList.Count} quests done";
+                case AmbitionKind.Explorer: return $"I've been to {a.KnownLocations.Count} of {Db.LocationList.Count} places so far";
+                case AmbitionKind.Casual: return "just here to relax tbh";
+                case AmbitionKind.Rival: return _s.ById.TryGetValue(a.Ambition.RivalId, out var r) ? $"{r.Name} won't stay ahead of me forever" : null;
+            }
+            return null;
+        }
+
+        // ===================== AI reaching out to the human =====================
+        void ContactHuman()
+        {
+            var h = _s.Human;
+            if (h == null || !h.Online) return;
+            if (!Cooldown("pm-human", Simulation.TicksPerHour / 3)) return;
+            var friend = OnlineIn(h.World).Where(o => o.Rel(h.Id).Affinity > 0.3f && _s.Tick - o.Rel(h.Id).LastTick > Simulation.TicksPerHour)
+                .OrderByDescending(o => o.Rel(h.Id).Affinity * (0.5f + o.P.Sociability) * _s.Rng.Value()).FirstOrDefault();
+            if (friend == null) return;
+            var rel = friend.Rel(h.Id);
+            rel.LastTick = _s.Tick;
+            var lastMilestone = friend.History.LastOrDefault(m => m.Tick > _s.Tick - Simulation.TicksPerDay);
+            var hq = h.Quests.FirstOrDefault(q => !q.Value.Completed).Key;
+            var options = new List<string>();
+            if (lastMilestone != null) options.Add($"hey! {lastMilestone.Text.ToLower()} today");
+            if (hq != null) options.Add($"did you ever finish {Db.Quests[hq].Name}?");
+            if (friend.Current?.Kind == GoalKind.ReachLevel && h.Skills.Level(friend.Current.Skill) > 1)
+                options.Add($"want to train {Skill(friend.Current.Skill).ToLower()} together? I'm at {Db.LocName(friend.Location)}");
+            if (!string.IsNullOrEmpty(rel.LastShared)) options.Add($"hey, good seeing you again. still thinking about when we {rel.LastShared}");
+            if (options.Count == 0) options.Add("hey, how's it going?");
+            Post(friend, ChatChannel.Private, ChatStyler.Pick(_s.Rng, options), 5, h.Id);
+        }
+
+        void MaybeGreetHuman(Adventurer a)
+        {
+            var h = _s.Human;
+            if (h == null || !h.Online || a.World != h.World) return;
+            if (a.Rel(h.Id).Friend && _s.Rng.Chance(0.5))
+                Post(a, ChatChannel.Private, ChatStyler.Pick(_s.Rng, new[] { "o/ just logged in", "hey hey", "back on, what are you doing today?" }), 60, h.Id);
+        }
+
+        // ===================== the human talks =====================
+        public void HumanSays(ChatChannel ch, string text, int toId = -1)
+        {
+            var h = _s.Human;
+            if (h == null || string.IsNullOrWhiteSpace(text)) return;
+            Post(h, ch, text.Trim(), 0, toId, styled: false);
+            var intent = Parse(text);
+            var responders = PickResponders(h, ch, toId, intent);
+            int answered = 0;
+            foreach (var r in responders)
+            {
+                if (answered >= (intent.Kind == IntentKind.Buy || intent.Kind == IntentKind.Sell ? 2 : 1)) break;
+                if (Respond(r, h, intent, ch == ChatChannel.Private ? ChatChannel.Private : (ch == ChatChannel.Local ? ChatChannel.Local : ch), answered)) answered++;
+            }
+            if (answered == 0 && toId >= 0 && _s.ById.TryGetValue(toId, out var target))
+            {
+                if (!target.Online) System($"{target.Name} is offline.");
+                else Post(target, ChatChannel.Private, ChatStyler.Pick(_s.Rng, new[] { "?", "not sure what you mean", "sorry, busy rn" }), Delay(target, 20, 60), h.Id);
+            }
+        }
+
+        List<Adventurer> PickResponders(Adventurer h, ChatChannel ch, int toId, Intent intent)
+        {
+            if (toId >= 0) return _s.ById.TryGetValue(toId, out var t) && t.Online ? new List<Adventurer> { t } : new List<Adventurer>();
+            IEnumerable<Adventurer> pool = ch == ChatChannel.Local ? OnlineNear(h.World, h.Location) : OnlineIn(h.World);
+            var list = pool.ToList();
+            Func<Adventurer, float> score = o => o.Chat.Helpfulness * 0.6f + o.Chat.Talkativeness * 0.4f + o.Rel(h.Id).Affinity + _s.Rng.Value() * 0.6f;
+            if (intent.Kind == IntentKind.Buy && intent.Item != null)
+                score = o => (o.Inv.Count(intent.Item) + o.Bank.Count(intent.Item) > 0 && !_s.Brain.KeepList(o).Contains(intent.Item) ? 2f : 0f) + o.P.Spending * 0.2f + _s.Rng.Value();
+            if (intent.Kind == IntentKind.Sell && intent.Item != null)
+                score = o => (o.Likes.Get0("merchant") + (o.PlanText.Contains(Db.ItemName(intent.Item)) ? 2f : 0f)) + _s.Rng.Value() * 0.5f;
+            if (intent.Kind == IntentKind.Advice || intent.Kind == IntentKind.Directions || intent.Kind == IntentKind.Quest)
+                score = o => o.Knowledge + o.Chat.Helpfulness + _s.Rng.Value() * 0.4f;
+            return list.OrderByDescending(score).Take(6).ToList();
+        }
+
+        bool Respond(Adventurer r, Adventurer h, Intent it, ChatChannel ch, int nth)
+        {
+            int to = ch == ChatChannel.Private ? h.Id : -1;
+            long delay = Delay(r, 15, 60) + nth * 30;
+            void Say(string s) { Post(r, ch, s, delay, to); _s.Social.Interact(r, h, 0.05f, ""); }
+            switch (it.Kind)
+            {
+                case IntentKind.Greeting:
+                    if (!_s.Rng.Chance(0.4 + r.P.Sociability * 0.5)) return false;
+                    Say(ChatStyler.Pick(_s.Rng, new[] { $"hey {h.Name}", "hi!", "o/", "hello", "yo" })); return true;
+                case IntentKind.Thanks:
+                    if (to < 0) return false;
+                    Say(ChatStyler.Pick(_s.Rng, new[] { "np", "anytime", "no problem!", "gl!" })); return true;
+                case IntentKind.Activity:
+                    Say(r.Current != null ? $"{DescribeAction(r)}. {r.Current.Describe(Db).ToLower()} is the plan" : DescribeAction(r)); return true;
+                case IntentKind.Directions:
+                    {
+                        string loc = it.Location, how = null;
+                        if (loc == null && it.Item != null) loc = WhereToGet(it.Item, out how);
+                        if (loc == null && it.Monster != null && Db.MonsterLocations.TryGetValue(it.Monster, out var ml)) loc = ml[0].Id;
+                        if (loc == null && it.Skill != null) loc = BestSpotFor(it.Skill, h.Skills.Level(it.Skill), r.Knowledge, out how);
+                        if (loc == null) return false;
+                        if (!r.KnownLocations.Contains(loc)) { Say("no idea sorry"); return true; }
+                        Say((how != null ? how + ", " : "") + $"{Db.LocName(loc)}, {Directions(loc)}");
+                        return true;
+                    }
+                case IntentKind.Advice:
+                    {
+                        if (it.Skill == null) return false;
+                        var spot = BestSpotFor(it.Skill, h.Skills.Level(it.Skill), r.Knowledge, out var how);
+                        if (spot == null) { Say($"not sure about {Skill(it.Skill)} tbh"); return true; }
+                        Say($"at {h.Skills.Level(it.Skill)} {Skill(it.Skill).ToLower()}? {how} at {Db.LocName(spot)}");
+                        return true;
+                    }
+                case IntentKind.Price:
+                    {
+                        if (it.Item == null) return false;
+                        var m = _s.Exchange.Market(it.Item);
+                        int g = _s.Exchange.Guide(it.Item);
+                        string trend = "";
+                        if (m.History.Count >= 3)
+                        {
+                            int old = m.History[Math.Max(0, m.History.Count - 7)].Avg;
+                            int pct = old > 0 ? (int)Math.Round(100.0 * (g - old) / old) : 0;
+                            trend = pct > 4 ? $", up {pct}% this week" : pct < -4 ? $", down {-pct}% this week" : ", pretty stable";
+                        }
+                        var ask = _s.Exchange.BestAsk(it.Item);
+                        Say(m.TotalVolume == 0 && ask == null ? $"haven't seen anyone trade {Item(it.Item)} yet" : $"{Item(it.Item)} goes for about {g}{trend}" + (ask != null ? $", cheapest listing is {ask.Price}" : ""));
+                        return true;
+                    }
+                case IntentKind.Buy: return OfferToSell(r, h, it, delay);
+                case IntentKind.Sell: return OfferToBuy(r, h, it, delay);
+                case IntentKind.Quest:
+                    {
+                        var q = it.Quest != null ? Db.Quests[it.Quest] : it.Location != null && Db.Locations[it.Location].RequiresQuest != null ? Db.Quests[Db.Locations[it.Location].RequiresQuest] : null;
+                        if (q == null) return false;
+                        if (r.Knowledge < 0.3f && !r.QuestDone(q.Id)) { Say("haven't done that one yet"); return true; }
+                        var npc = Db.Npcs.TryGetValue(q.StartNpc ?? "", out var nd) ? nd.Name : "the quest giver";
+                        var reqs = string.Join(", ", q.Requirements.Select(x => $"{x.Level} {Skill(x.Skill)}").Concat(q.RequiredQuests.Select(x => Db.Quests[x].Name)));
+                        string unlock = it.Location != null ? $"you need {q.Name} for that. " : "";
+                        Say($"{unlock}talk to {npc} at {Db.LocName(q.StartLocation)}" + (reqs.Length > 0 ? $", needs {reqs}" : ""));
+                        return true;
+                    }
+                case IntentKind.Recruit:
+                    {
+                        if (!_s.Rng.Chance(0.25 + r.P.Sociability * 0.5 + r.Rel(h.Id).Affinity)) return false;
+                        string skill = it.Skill;
+                        if (skill != null && Db.Skills[skill].Category != SkillCategory.Combat && r.Skills.Level(skill) >= 1)
+                        {
+                            var g = new Goal { Kind = GoalKind.ReachLevel, Skill = skill, Target = r.Skills.Level(skill) + 2, Reason = "training with " + h.Name };
+                            var act = Db.Activities.FirstOrDefault(x => x.Location == h.Location && x.Skill == skill && x.Level <= r.Skills.Level(skill));
+                            g.Method = act?.Id;
+                            r.Current = g; r.GoalStartedTick = _s.Tick; r.Goals.Add(g);
+                            r.Log(_s.Tick, $"Agreed to train {Skill(skill)} with {h.Name}");
+                            Say(ChatStyler.Pick(_s.Rng, new[] { "sure, omw", "I'm in, coming", "ok be there soon" }));
+                            _s.Social.Interact(r, h, 0.12f, $"trained {Skill(skill).ToLower()} together");
+                            return true;
+                        }
+                        if (r.Rel(h.Id).Affinity > 0.2f || r.P.Sociability > 0.6f)
+                        {
+                            r.Current = new Goal { Kind = GoalKind.Socialize, Target = 1, Item = h.Location, Reason = "meeting " + h.Name };
+                            r.GoalStartedTick = _s.Tick;
+                            r.PendingMeetWith = h.Id; r.PendingMeetLocation = h.Location;
+                            Say($"ok, heading to {Db.LocName(h.Location)}");
+                            return true;
+                        }
+                        return false;
+                    }
+                case IntentKind.Duel:
+                    Say(ChatStyler.Pick(_s.Rng, new[] { "no duel arena around here yet", "nah, there's nowhere to duel in Thornvale", "fight you where? no arena lol" }));
+                    return true;
+                case IntentKind.Clan:
+                    Say("nobody's started a clan in this world yet");
+                    return true;
+                case IntentKind.Casual:
+                    if (!_s.Rng.Chance(0.25 * r.Chat.Talkativeness + (to >= 0 ? 0.6 : 0))) return false;
+                    Say(ChatStyler.Pick(_s.Rng, new[] { "lol", "true", "haha", "fair", "yeah", DescribeAction(r).ToLower() }));
+                    return true;
+            }
+            return false;
+        }
+
+        string DescribeAction(Adventurer a)
+        {
+            var act = a.Action;
+            switch (act.Kind)
+            {
+                case ActionKind.Gather: return $"{Db.Nodes[act.Target].Skill} {Db.Nodes[act.Target].Name.ToLower()}s at {Db.LocName(act.Location)}";
+                case ActionKind.Fight: return $"killing {Db.Monsters[act.Target].Name.ToLower()}s at {Db.LocName(act.Location)}";
+                case ActionKind.Craft: return Db.Pretty(Db.Recipes[act.Target]).ToLower();
+                case ActionKind.Travel: return $"walking to {Db.LocName(act.Location)}";
+                case ActionKind.Bank: return "banking";
+                case ActionKind.Exchange: return "trading at the Tradehall";
+                case ActionKind.Socialize: return $"hanging out at {Db.LocName(a.Location)}";
+            }
+            return "not much";
+        }
+
+        /// <summary>Advice uses the responder's knowledge: veterans name the best unlocked method, beginners something they know.</summary>
+        string BestSpotFor(string skill, int level, float knowledge, out string how)
+        {
+            how = null;
+            var acts = Db.Activities.Where(a => a.Skill == skill && a.Level <= level && a.Location != null && (a.Kind == ActivityKind.Gather || a.Kind == ActivityKind.Craft)).ToList();
+            if (Db.Skills.TryGetValue(skill, out var sd) && sd.Category == SkillCategory.Combat)
+                acts = Db.Activities.Where(a => a.Kind == ActivityKind.Combat && a.Level <= Math.Max(3, level + 2)).ToList();
+            if (acts.Count == 0) return null;
+            var pick = knowledge > 0.5f ? acts.OrderByDescending(a => a.Level).First() : acts[_s.Rng.Range(0, acts.Count)];
+            how = pick.Kind == ActivityKind.Combat ? $"{Db.Monsters[pick.Target].Name}s" : pick.Name.Split('(')[0].Trim().ToLower();
+            return pick.Location;
+        }
+
+        // ===================== player-to-player trading via chat =====================
+        bool OfferToSell(Adventurer r, Adventurer h, Intent it, long delay)
+        {
+            if (it.Item == null) return false;
+            int have = r.Inv.Count(it.Item) + r.Bank.Count(it.Item);
+            if (have <= 0 || _s.Brain.KeepList(r).Contains(it.Item)) return false;
+            int qty = Math.Min(have, it.Qty > 0 ? it.Qty : have);
+            int each = (int)Math.Ceiling(_s.Exchange.Guide(it.Item) * (1.0 + 0.12 * r.P.Competitiveness - 0.05 * r.P.Generosity));
+            if (it.Price > 0 && it.Price >= each * 0.9) each = Math.Max(it.Price, (int)(each * 0.95));
+            var offer = NewOffer(r, h, it.Item, qty, each * qty, sellerIsAi: true);
+            Post(r, ChatChannel.Trade, $"I have {qty} {Item(it.Item)}, {each} each ({each * qty:N0} total). meet me at {Db.LocName(offer.MeetLocation)}?", delay, -1, offer.Id);
+            return true;
+        }
+
+        bool OfferToBuy(Adventurer r, Adventurer h, Intent it, long delay)
+        {
+            if (it.Item == null || r.Ironman) return false;
+            bool wants = r.PlanText.Contains(Db.ItemName(it.Item)) || r.Likes.Get0("merchant") > 0.5f;
+            if (!wants) return false;
+            int qty = it.Qty > 0 ? it.Qty : Math.Max(1, h.Inv.Count(it.Item) + h.Bank.Count(it.Item));
+            int each = (int)Math.Floor(_s.Exchange.Guide(it.Item) * (0.9 + 0.08 * r.P.Generosity));
+            if (it.Price > 0 && it.Price <= each * 1.1) each = it.Price;
+            long total = (long)each * qty;
+            if (r.Coins < total) { qty = (int)(r.Coins / Math.Max(1, each)); total = (long)each * qty; }
+            if (qty <= 0) return false;
+            var offer = NewOffer(r, h, it.Item, qty, (int)total, sellerIsAi: false);
+            Post(r, ChatChannel.Trade, $"I'll take {qty} {Item(it.Item)} for {each} each. meet at {Db.LocName(offer.MeetLocation)}?", delay, -1, offer.Id);
+            return true;
+        }
+
+        TradeOffer NewOffer(Adventurer ai, Adventurer h, string item, int qty, int price, bool sellerIsAi)
+        {
+            var o = new TradeOffer
+            {
+                Id = _s.State.NextOfferId++, From = ai.Id, To = h.Id, Item = item, Qty = qty, Price = price, SellerIsFrom = sellerIsAi,
+                ExpiresTick = _s.Tick + Simulation.TicksPerMinute * 15, MeetLocation = Db.ExchangeLocation ?? Db.SpawnLocation
+            };
+            _s.State.Offers.Add(o);
+            return o;
+        }
+
+        /// <summary>The human accepts: the AI walks to the meeting place (a real commitment it will honour).</summary>
+        public bool AcceptOffer(int id, out string msg)
+        {
+            var o = _s.State.Offers.FirstOrDefault(x => x.Id == id && !x.Resolved);
+            msg = null;
+            if (o == null) { msg = "That offer is no longer available."; return false; }
+            var ai = _s.ById[o.From];
+            if (!ai.Online) { msg = $"{ai.Name} has logged off."; o.Resolved = true; o.Outcome = "logged off"; return false; }
+            o.Accepted = true;
+            o.ExpiresTick = _s.Tick + Simulation.TicksPerMinute * 20;
+            ai.PendingMeetWith = o.To; ai.PendingMeetLocation = o.MeetLocation;
+            ai.Log(_s.Tick, $"Agreed to trade with {_s.ById[o.To].Name} at {Db.LocName(o.MeetLocation)}");
+            Post(ai, ChatChannel.Private, $"cool, heading to {Db.LocName(o.MeetLocation)} now", Delay(ai, 5, 20), o.To);
+            return true;
+        }
+
+        public bool CanCompleteOffer(TradeOffer o) =>
+            o != null && o.Accepted && !o.Resolved && _s.ById.TryGetValue(o.From, out var ai) && ai.Online && ai.Location == o.MeetLocation && ai.Action.Kind != ActionKind.Travel
+            && _s.Human != null && _s.Human.Location == o.MeetLocation;
+
+        /// <summary>Executes an agreed face-to-face trade. Both sides must still have what they promised.</summary>
+        public bool CompleteOffer(int id, out string msg)
+        {
+            var o = _s.State.Offers.FirstOrDefault(x => x.Id == id);
+            msg = null;
+            if (!CanCompleteOffer(o)) { msg = "You both need to be at the meeting place."; return false; }
+            var ai = _s.ById[o.From]; var h = _s.ById[o.To];
+            var seller = o.SellerIsFrom ? ai : h; var buyer = o.SellerIsFrom ? h : ai;
+            int stock = seller.Inv.Count(o.Item) + seller.Bank.Count(o.Item);
+            if (stock < o.Qty)
+            {
+                o.Resolved = true; o.Outcome = "seller no longer has the items";
+                if (seller == ai) Post(ai, ChatChannel.Private, "ah sorry, I sold them already", 3, h.Id);
+                msg = seller == ai ? $"{ai.Name} doesn't have them anymore." : "You don't have the items any more."; return false;
+            }
+            if (buyer.Coins < o.Price) { o.Resolved = true; o.Outcome = "buyer couldn't pay"; msg = "Not enough coins."; return false; }
+            _s.PayCoins(buyer, o.Price, true);
+            int fromInv = seller.Inv.Remove(o.Item, o.Qty);
+            seller.Bank.Remove(o.Item, o.Qty - fromInv);
+            int got = buyer.Inv.Add(Db, o.Item, o.Qty);
+            if (got < o.Qty) buyer.Bank.Add(Db, o.Item, o.Qty - got);
+            buyer.CollectionLog.Add(o.Item);
+            _s.ReceiveCoins(seller, o.Price, false);
+            o.Resolved = true; o.Outcome = "completed";
+            ai.PendingMeetWith = 0; ai.PendingMeetLocation = null;
+            _s.Social.Interact(ai, h, 0.2f, $"traded {Item(o.Item)}");
+            _s.Publish(new SimEvent { Type = SimEventType.TradeCompleted, Actor = buyer.Id, Other = seller.Id, Item = o.Item, Qty = o.Qty, Value = o.Price / Math.Max(1, o.Qty), World = h.World, Text = "direct" });
+            Post(ai, ChatChannel.Private, ChatStyler.Pick(_s.Rng, new[] { "ty!", "pleasure doing business", "thanks, gl!" }), 3, h.Id);
+            return true;
+        }
+
+        void ExpireOffers()
+        {
+            foreach (var o in _s.State.Offers.Where(x => !x.Resolved && x.ExpiresTick <= _s.Tick))
+            {
+                o.Resolved = true; o.Outcome = "expired";
+                if (_s.ById.TryGetValue(o.From, out var ai) && ai.PendingMeetWith == o.To) { ai.PendingMeetWith = 0; ai.PendingMeetLocation = null; if (o.Accepted) Post(ai, ChatChannel.Private, "waited a while, gotta go", 2, o.To); }
+            }
+            _s.State.Offers.RemoveAll(o => o.Resolved && _s.Tick - o.ExpiresTick > Simulation.TicksPerHour);
+        }
+
+        // ===================== intent recognition (local, no LLM) =====================
+        static readonly Regex Num = new Regex(@"(\d+)\s*(k|m)?\b", RegexOptions.Compiled);
+
+        public Intent Parse(string raw)
+        {
+            var t = " " + raw.ToLowerInvariant().Replace("?", " ?").Replace("!", " ").Replace(",", " ") + " ";
+            var it = new Intent { Raw = raw };
+            // entities (longest names first)
+            foreach (var d in Db.Items.Values.OrderByDescending(x => x.Name.Length))
+            {
+                var n = d.Name.ToLowerInvariant();
+                if (t.Contains(" " + n + " ") || t.Contains(" " + n + "s ") || t.Contains(" " + n + "es ")) { it.Item = d.Id; break; }
+            }
+            if (it.Item == null)
+                foreach (var d in Db.Items.Values.OrderByDescending(x => x.Name.Length))
+                {
+                    var words = d.Name.ToLowerInvariant().Split(' ');
+                    if (words.Length > 1 && t.Contains(" " + words[words.Length - 1] + " ") && t.Contains(" " + words[0] + " ")) { it.Item = d.Id; break; }
+                }
+            foreach (var s in Db.SkillList) if (t.Contains(" " + s.Name.ToLowerInvariant()) || t.Contains(" " + s.Id + " ")) { it.Skill = s.Id; break; }
+            if (it.Skill == null)
+            {
+                if (t.Contains(" mine ") || t.Contains(" mining")) it.Skill = SkillIds.Mining;
+                else if (t.Contains(" fish")) it.Skill = SkillIds.Fishing;
+                else if (t.Contains(" chop") || t.Contains(" wc ")) it.Skill = SkillIds.Woodcutting;
+                else if (t.Contains(" cook")) it.Skill = SkillIds.Cooking;
+                else if (t.Contains(" smith") || t.Contains(" smelt")) it.Skill = SkillIds.Smithing;
+                else if (t.Contains(" combat ") || t.Contains(" att ") || t.Contains(" str ")) it.Skill = SkillIds.Attack;
+            }
+            // "mine iron", "chop maples", "catch lobster": a skill verb plus a material names the gathered item
+            if (it.Item == null && it.Skill != null)
+                foreach (var n in Db.Nodes.Values.Where(n => n.Skill == it.Skill))
+                    foreach (var prod in n.Products)
+                    {
+                        var words = Db.ItemName(prod).ToLowerInvariant().Split(' ').Where(w => w != "raw" && w != "ore" && w != "logs" && w.Length > 2);
+                        if (words.Any(w => t.Contains(" " + w + " ") || t.Contains(" " + w + "s "))) { it.Item = prod; break; }
+                    }
+            foreach (var l in Db.LocationList.OrderByDescending(x => x.Name.Length)) if (t.Contains(" " + l.Name.ToLowerInvariant())) { it.Location = l.Id; break; }
+            foreach (var q in Db.QuestList) if (t.Contains(q.Name.ToLowerInvariant())) { it.Quest = q.Id; break; }
+            foreach (var m in Db.Monsters.Values) if (t.Contains(" " + m.Name.ToLowerInvariant())) { it.Monster = m.Id; break; }
+            var nums = Num.Matches(t).Cast<Match>().Select(m => (int)(int.Parse(m.Groups[1].Value) * (m.Groups[2].Value == "k" ? 1000 : m.Groups[2].Value == "m" ? 1000000 : 1))).ToList();
+            bool each = t.Contains(" ea ") || t.Contains(" each") || t.Contains("ea ") || t.Contains(" per ");
+            if (nums.Count >= 2) { it.Qty = nums[0]; it.Price = nums[1]; }
+            else if (nums.Count == 1) { if (each) it.Price = nums[0]; else it.Qty = nums[0]; }
+
+            bool Has(params string[] keys) => keys.Any(k => t.Contains(k));
+            if (Has(" wtb ", " buying ", " looking for ", " anyone selling ", " selling any", " want to buy ", " i need ", " need some ")) it.Kind = IntentKind.Buy;
+            else if (Has(" wts ", " selling ", " want to sell ", " anyone buying ")) it.Kind = IntentKind.Sell;
+            else if (Has(" price", " how much", " worth ", " cost ")) it.Kind = IntentKind.Price;
+            else if (Has(" quest", " unlock", " how do i start", " how do i get into ", " access ")) it.Kind = IntentKind.Quest;
+            else if (Has(" how do i train", " how to train", " best way", " fastest", " how do i level", " how to level", " good xp", " where should i train", " what should i train", " tips ")) it.Kind = it.Skill != null ? IntentKind.Advice : IntentKind.Casual;
+            else if (Has(" where ", " how do i get to", " how to get to", " how do i find", " where's ", " wheres ")) it.Kind = IntentKind.Directions;
+            else if (Has(" wanna ", " want to ", " join me", " come ", " with me", " anyone up for", " party ", " together")) it.Kind = IntentKind.Recruit;
+            else if (Has(" duel", " pvp ", " fight me")) it.Kind = IntentKind.Duel;
+            else if (Has(" clan")) it.Kind = IntentKind.Clan;
+            else if (Has(" what are you doing", " wyd ", " what r u doing", " what you doing", " whatcha ", " what are u doing")) it.Kind = IntentKind.Activity;
+            else if (Has(" thanks", " thank you", " ty ", " thx ")) it.Kind = IntentKind.Thanks;
+            else if (Has(" hi ", " hello", " hey ", " yo ", " sup ", " o/ ", " hiya ")) it.Kind = IntentKind.Greeting;
+            else it.Kind = IntentKind.Casual;
+            if ((it.Kind == IntentKind.Buy || it.Kind == IntentKind.Sell || it.Kind == IntentKind.Price) && it.Item == null) it.Kind = IntentKind.Casual;
+            return it;
+        }
+    }
+}

@@ -1,0 +1,150 @@
+using System;
+using System.Collections.Generic;
+
+namespace RealmBound.Core.Model
+{
+    public enum ChatChannel { World, Global, Local, Trade, Clan, Party, Private, Help, System }
+
+    public class ChatMessage
+    {
+        public long Tick;
+        public ChatChannel Channel;
+        public int World;
+        public int From = -1;          // -1 = system
+        public int To = -1;            // private messages
+        public string FromName = "";
+        public string Text = "";
+        public string Location;        // local chat
+        public int OfferId;            // optional trade offer attached
+    }
+
+    public class NewsItem
+    {
+        public long Tick;
+        public string Category = "";   // skill, loot, quest, economy, death, social
+        public string Text = "";
+        public int Adventurer = -1;
+        public int Importance;         // 0..3
+    }
+
+    public class MarketOrder
+    {
+        public int Id;
+        public int Owner;
+        public string Item;
+        public bool Buy;
+        public int Price;              // per unit
+        public int Qty;
+        public int Filled;
+        public long Tick;
+        public long ExpiresTick;
+        public int Remaining => Qty - Filled;
+    }
+
+    public class PricePoint
+    {
+        public int Day;
+        public int Avg;
+        public int Low;
+        public int High;
+        public long Volume;
+    }
+
+    public class MarketItemState
+    {
+        public double Guide;           // exponential moving average of trades
+        public long VolumeToday;
+        public long ValueToday;
+        public int LowToday = int.MaxValue, HighToday;
+        public List<PricePoint> History = new List<PricePoint>();
+        public long TotalVolume;
+    }
+
+    public class TradeRecord
+    {
+        public long Tick;
+        public string Item;
+        public int Qty;
+        public int Price;
+        public int Buyer, Seller;
+    }
+
+    public class MonsterInstance
+    {
+        public int Hp;
+        public long RespawnTick;       // >0 while dead
+        public int EngagedBy = -1;
+    }
+
+    public class EconomyDay
+    {
+        public int Day;
+        public long CoinsTotal;
+        public long CoinsCreated;      // monster drops, quest rewards, shop sales by players
+        public long CoinsDestroyed;    // shop purchases, fees, tax
+        public long ItemsGathered, ItemsCrafted, ItemsConsumed, ItemsDestroyed;
+        public long ExchangeVolume, ExchangeValue;
+    }
+
+    public class TradeOffer
+    {
+        public int Id;
+        public int From;               // AI offering
+        public int To;                 // usually the human
+        public string Item;
+        public int Qty;
+        public int Price;              // total coins
+        public bool SellerIsFrom = true;
+        public long ExpiresTick;
+        public bool Resolved;
+        public bool Accepted;              // human agreed; the AI is walking to the meeting place
+        public string MeetLocation;
+        public string Outcome = "";
+    }
+
+    public class SimSettings
+    {
+        public bool OfflineProgression = true;
+        public float OfflineSpeed = 1f;          // 1 = real time
+        public int MaxCatchUpHours = 72;
+        public int DecisionIntervalTicks = 100;  // how often a busy agent reconsiders (min)
+        public int DirectorIntervalTicks = 50;
+    }
+
+    /// <summary>Everything that persists. One file = one complete living world, portable between PC and Android.</summary>
+    public class WorldState
+    {
+        public int Version = SaveFormat.CurrentVersion;
+        public string SaveId = Guid.NewGuid().ToString("N");
+        public string Platform = "";
+        public long Seed;
+        public ulong RngState;
+        public long Tick;
+        public DateTime EpochUtc;                // real time at tick 0
+        public DateTime LastSavedUtc;
+        public int HumanId = -1;
+        public int NextAdventurerId = 1;
+        public int NextOrderId = 1;
+        public int NextOfferId = 1;
+        public SimSettings Settings = new SimSettings();
+
+        public List<Adventurer> Adventurers = new List<Adventurer>();
+        public Dictionary<string, long> DepletedUntil = new Dictionary<string, long>();
+        public Dictionary<string, MonsterInstance> MonsterStates = new Dictionary<string, MonsterInstance>();
+        public Dictionary<string, Dictionary<string, int>> ShopStock = new Dictionary<string, Dictionary<string, int>>();
+        public List<MarketOrder> Orders = new List<MarketOrder>();
+        public Dictionary<string, MarketItemState> Market = new Dictionary<string, MarketItemState>();
+        public List<TradeRecord> RecentTrades = new List<TradeRecord>();
+        public List<ChatMessage> Chat = new List<ChatMessage>();
+        public List<NewsItem> News = new List<NewsItem>();
+        public List<EconomyDay> EconomyHistory = new List<EconomyDay>();
+        public EconomyDay EconomyToday = new EconomyDay();
+        public List<TradeOffer> Offers = new List<TradeOffer>();
+        public Dictionary<string, int> FirstCompletions = new Dictionary<string, int>();
+    }
+
+    public static class SaveFormat
+    {
+        public const int CurrentVersion = 1;
+    }
+}

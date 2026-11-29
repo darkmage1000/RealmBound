@@ -1,0 +1,515 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using RealmBound.Core.Content;
+using RealmBound.Core.Model;
+using RealmBound.Core.Sim;
+
+namespace RealmBound.Core.AI
+{
+    /// <summary>
+    /// The autonomous player mind: play schedule, world choice, hierarchical goals (ambition → goal → plan → action),
+    /// utility scoring with personality, boredom, frustration and director coverage. Planning lives in Planner.cs.
+    /// </summary>
+    public partial class Brain
+    {
+        readonly Simulation _s;
+        ContentDb Db => _s.Db;
+        public Brain(Simulation s) { _s = s; }
+
+        // ===================== lifecycle =====================
+        public long Wake(Adventurer a)
+        {
+            if (!a.Online)
+            {
+                if (ShouldBeOnline(a, _s.Tick)) Login(a);
+                else return NextLoginTick(a);
+            }
+            if (_s.Tick >= a.SessionEndTick && a.Action.Kind != ActionKind.Fight)
+            {
+                Logout(a, "session over");
+                return NextLoginTick(a);
+            }
+            long wait = 1;
+            Regen(a);
+            if (a.Action.Kind != ActionKind.None)
+            {
+                long p0 = Diagnostics.Prof.Begin();
+                var kind = a.Action.Kind;
+                wait = _s.Actions.Step(a, out var r);
+                if (Diagnostics.Prof.Enabled) Diagnostics.Prof.End("step:" + kind, p0);
+                Tire(a, wait);
+                if (r == StepResult.Continue) return _s.Tick + Math.Max(1, wait);
+                OnActionDone(a, r);
+            }
+            long p1 = Diagnostics.Prof.Begin();
+            Decide(a);
+            Diagnostics.Prof.End("decide", p1);
+            return _s.Tick + Math.Max(1, wait);
+        }
+
+        /// <summary>Life points regenerate 1 per minute, for everyone.</summary>
+        public void Regen(Adventurer a)
+        {
+            if (a.LastRegenTick == 0) a.LastRegenTick = _s.Tick;
+            long mins = (_s.Tick - a.LastRegenTick) / Simulation.TicksPerMinute;
+            if (mins <= 0) return;
+            a.LastRegenTick += mins * Simulation.TicksPerMinute;
+            if (a.Hitpoints < a.MaxHp) a.Hitpoints = (int)Math.Min(a.MaxHp, a.Hitpoints + mins);
+        }
+
+        void OnActionDone(Adventurer a, StepResult r)
+        {
+            var act = a.Action;
+            _s.Actions.ReleaseNode(a);
+            if (a.Current != null)
+            {
+                if (r == StepResult.Failed) { a.Current.Failures++; if (act.ActivityId != null && act.ActivityId == a.Current.Method) a.Current.Method = null; }
+                else a.Current.Cycles++;
+            }
+            if (r == StepResult.Failed && act.Kind == ActionKind.Gather && act.Fails > 6) TryHop(a, "resource competition");
+            a.Action = new ActionState();
+        }
+
+        void Tire(Adventurer a, long ticks)
+        {
+            string cat = CategoryOf(a.Action);
+            if (cat == null) return;
+            float rate = ticks / (Simulation.TicksPerHour * (1.5f + 5f * a.P.Patience));
+            a.Boredom[cat] = Math.Min(1.5f, (a.Boredom.TryGetValue(cat, out var b) ? b : 0) + rate);
+            a.Frustration = Math.Max(0, a.Frustration - ticks / (float)(Simulation.TicksPerHour * 6));
+        }
+
+        string CategoryOf(ActionState act)
+        {
+            switch (act.Kind)
+            {
+                case ActionKind.Gather: return Db.Nodes[act.Target].Skill;
+                case ActionKind.Craft: return Db.Recipes[act.Target].Skill;
+                case ActionKind.Fight: return "combat";
+                case ActionKind.Socialize: return "social";
+                case ActionKind.Exchange: return act.Target == "merchant" ? "merchant" : null;
+            }
+            return null;
+        }
+
+        // ===================== schedule & worlds =====================
+        static int Hash(int a, int b) { unchecked { int h = a * 73856093 ^ b * 19349663; h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15; return h & 0x7fffffff; } }
+
+        bool ShouldBeOnline(Adventurer a, long tick)
+        {
+            if (tick < a.BreakUntilTick) return false;
+            return SessionWindow(a, tick, out _, out _);
+        }
+
+        /// <summary>Is the tick inside one of today's (jittered) play sessions?</summary>
+        bool SessionWindow(Adventurer a, long tick, out long start, out long end)
+        {
+            var now = _s.TimeAt(tick);
+            start = end = 0;
+            for (int dayBack = 0; dayBack <= 1; dayBack++)
+            {
+                var day = now.Date.AddDays(-dayBack);
+                int dayIndex = (int)(day - _s.State.EpochUtc.Date).TotalDays;
+                int wd = (int)day.DayOfWeek;
+                for (int i = 0; i < a.Schedule.Count; i++)
+                {
+                    var ps = a.Schedule[i];
+                    if ((ps.DayMask & (1 << wd)) == 0) continue;
+                    int h = Hash(a.Id * 31 + i, dayIndex);
+                    if (h % 100 < 12) continue;                     // skipped this session today
+                    int jitter = (h / 100) % 81 - 40;
+                    float lenScale = 0.65f + ((h / 8100) % 70) / 100f;
+                    var s = day.AddMinutes(ps.StartMinute + jitter);
+                    var e = s.AddMinutes(ps.LengthMinutes * lenScale);
+                    if (now >= s && now < e)
+                    {
+                        start = TickAt(s); end = TickAt(e);
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        long TickAt(DateTime t) => (long)((t - _s.State.EpochUtc).TotalSeconds / Simulation.TickSeconds);
+
+        long NextLoginTick(Adventurer a)
+        {
+            long t = Math.Max(_s.Tick + 50, a.BreakUntilTick);
+            // probe forward in 10 minute steps for up to 8 days
+            for (int i = 0; i < 8 * 24 * 6; i++)
+            {
+                long probe = t + i * 1000L;
+                if (SessionWindow(a, probe, out _, out _)) return probe;
+            }
+            return _s.Tick + Simulation.TicksPerDay;
+        }
+
+        public void Login(Adventurer a)
+        {
+            a.Online = true;
+            a.OnlineSinceTick = _s.Tick;
+            SessionWindow(a, _s.Tick, out _, out long end);
+            a.SessionEndTick = end > _s.Tick ? end : _s.Tick + Simulation.TicksPerHour;
+            a.World = ChooseWorld(a);
+            a.LastWorld = a.World;
+            if (a.Location == null) a.Location = Db.SpawnLocation;
+            a.Hitpoints = Math.Max(a.Hitpoints, a.MaxHp);
+            bool returning = a.LastLogoutTick > 0 && _s.Tick - a.LastLogoutTick > Simulation.TicksPerDay * 4;
+            a.Log(_s.Tick, $"Logged in to World {a.World}" + (returning ? " after a long break" : ""));
+            _s.Publish(new SimEvent { Type = SimEventType.LoggedIn, Actor = a.Id, World = a.World, Location = a.Location, Value = returning ? 1 : 0 });
+        }
+
+        public void Logout(Adventurer a, string why)
+        {
+            _s.Actions.ReleaseNode(a);
+            a.Online = false;
+            a.LastLogoutTick = _s.Tick;
+            a.Action = new ActionState();
+            a.Log(_s.Tick, "Logged out: " + why);
+            _s.Publish(new SimEvent { Type = SimEventType.LoggedOut, Actor = a.Id, World = a.World });
+            // occasionally take a multi-day break (less persistent players more often)
+            if (_s.Rng.Chance(0.015 * (1.5 - a.P.Persistence) + a.Frustration * 0.05))
+            {
+                int days = _s.Rng.Range(2, 15);
+                a.BreakUntilTick = _s.Tick + days * (long)Simulation.TicksPerDay;
+                a.Log(_s.Tick, $"Taking a {days}-day break");
+            }
+        }
+
+        int ChooseWorld(Adventurer a)
+        {
+            var worlds = Db.Worlds;
+            if (worlds.Count == 1) return worlds[0].Id;
+            var w = new List<float>();
+            foreach (var wd in worlds)
+            {
+                float score = wd.PreferenceWeight;
+                if (wd.Id == a.LastWorld) score *= 2.5f;
+                int friendsThere = a.Relations.Values.Count(r => r.Friend && _s.ById.TryGetValue(r.Other, out var f) && f.Online && f.World == wd.Id);
+                score *= 1f + friendsThere * (0.6f + a.P.Sociability);
+                int pop = _s.OnlineCount(wd.Id);
+                score *= wd.Type == "Quiet" ? (1.2f - a.P.Sociability) : (0.7f + a.P.Sociability * 0.6f);
+                score /= 1f + pop / 150f;
+                w.Add(score);
+            }
+            return worlds[_s.Rng.WeightedIndex(w)].Id;
+        }
+
+        public void TryHop(Adventurer a, string why)
+        {
+            if (Db.Worlds.Count < 2 || a.IsHuman) return;
+            int from = a.World;
+            var options = Db.Worlds.Where(w => w.Id != from && w.Type != "Ironman").ToList();
+            if (options.Count == 0) return;
+            var to = options.OrderBy(w => _s.OnlineCount(w.Id) + _s.Rng.Range(0, 30)).First();
+            a.World = to.Id; a.LastWorld = to.Id;
+            a.Log(_s.Tick, $"Hopped World {from} → {to.Id} ({why})");
+            _s.Publish(new SimEvent { Type = SimEventType.WorldHopped, Actor = a.Id, World = to.Id, Value = from, Text = why });
+        }
+
+        // ===================== decisions =====================
+        public void Decide(Adventurer a)
+        {
+            // frustration can end a session early
+            if (a.Frustration > 0.85f && _s.Rng.Chance(0.3))
+            {
+                a.Publish(_s, SimEventType.Frustrated);
+                Logout(a, "frustrated");
+                a.Frustration *= 0.5f;
+                return;
+            }
+            // promises made in chat are kept: walk to the meeting place and wait
+            if (a.PendingMeetWith != 0 && a.PendingMeetLocation != null)
+            {
+                bool offerPending = _s.State.Offers.Any(o => o.From == a.Id && o.Accepted && !o.Resolved);
+                if (a.Location != a.PendingMeetLocation) { _s.Actions.BeginTravel(a, a.PendingMeetLocation, "meeting " + (_s.ById.TryGetValue(a.PendingMeetWith, out var who) ? who.Name : "a friend")); return; }
+                if (offerPending) { a.Action = new ActionState { Kind = ActionKind.Idle, Location = a.Location, EndTick = _s.Tick + 20, Reason = "waiting to trade" }; return; }
+                a.PendingMeetWith = 0; a.PendingMeetLocation = null;
+            }
+            if (NeedsReconsider(a)) ChooseGoal(a);
+            for (int attempt = 0; attempt < 4; attempt++)
+            {
+                if (a.Current == null) ChooseGoal(a);
+                if (a.Current == null) break;
+                var trace = new List<string>();
+                var act = Plan(a, a.Current, trace);
+                a.PlanText = string.Join(" → ", trace);
+                if (act != null)
+                {
+                    // loop guard: the same instantaneous action over and over means the plan isn't progressing
+                    string sig = act.Kind + "|" + act.Target + "|" + act.Item + "|" + act.Location;
+                    bool instant = act.Kind == ActionKind.Bank || act.Kind == ActionKind.Equip || act.Kind == ActionKind.ShopBuy || act.Kind == ActionKind.ShopSell || act.Kind == ActionKind.QuestTalk;
+                    if (instant && sig == a.LastActionSig) a.RepeatCount++; else a.RepeatCount = 0;
+                    a.LastActionSig = sig;
+                    if (a.RepeatCount >= 3)
+                    {
+                        a.Fail(_s.Tick, $"Stuck repeating {act.Kind} ({a.PlanText})");
+                        a.RepeatCount = 0;
+                        if (a.Current != null) { a.Current.Method = null; a.Current.Failures += 2; }
+                        Abandon(a, "plan was going in circles", soft: a.Current != null && a.Current.Failures < 3);
+                        continue;
+                    }
+                    a.Action = act;
+                    if (Diagnostics.Prof.Enabled && act.Kind == ActionKind.Bank) Diagnostics.Prof.Tally("bank: " + a.PlanText);
+                    if (act.ActivityId != null) a.LastActivity = act.ActivityId;
+                    return;
+                }
+                if (IsComplete(a, a.Current))
+                {
+                    a.Log(_s.Tick, "Achieved goal: " + a.Current.Describe(Db));
+                    _s.Publish(new SimEvent { Type = SimEventType.GoalCompleted, Actor = a.Id, Text = a.Current.Describe(Db), World = a.World });
+                    a.Goals.Remove(a.Current);
+                    a.Current = null;
+                    continue;
+                }
+                a.Current.Failures++;
+                a.Fail(_s.Tick, $"No viable plan for '{a.Current.Describe(Db)}': {a.PlanText}");
+                if (a.Current.Failures >= 3) Abandon(a, "no viable plan");
+                else a.Current = null;
+            }
+            // nothing workable right now: hang around town (and chat) for a bit
+            string social = Db.LocationList.Where(l => l.Social).Select(l => l.Id).FirstOrDefault() ?? Db.SpawnLocation;
+            if (a.Location != social) { _s.Actions.BeginTravel(a, social, "nothing planned"); return; }
+            a.Action = new ActionState { Kind = ActionKind.Socialize, Location = social, EndTick = _s.Tick + _s.Rng.Range(600, 2400), Reason = "idle", ActivityId = "social@" + social };
+        }
+
+        bool NeedsReconsider(Adventurer a)
+        {
+            if (a.Current == null) return true;
+            if (IsComplete(a, a.Current)) return true;
+            string cat = GoalCategory(a.Current);
+            float bored = cat != null && a.Boredom.TryGetValue(cat, out var b) ? b : 0;
+            long spent = _s.Tick - a.GoalStartedTick;
+            if (bored > 0.8f + 0.5f * a.P.Persistence && spent > Simulation.TicksPerHour / 2) { Abandon(a, "got bored", soft: true); return true; }
+            if (a.Frustration > 0.6f && cat == "combat") { Abandon(a, "frustrated with combat", soft: true); return true; }
+            if (spent > Simulation.TicksPerHour * (2 + 6 * a.P.Persistence) && _s.Rng.Chance(0.15 * (1.2f - a.P.Persistence))) { Abandon(a, "fancied a change", soft: true); return true; }
+            return false;
+        }
+
+        void Abandon(Adventurer a, string why, bool soft = false)
+        {
+            if (a.Current == null) return;
+            a.Log(_s.Tick, $"{(soft ? "Set aside" : "Abandoned")} goal '{a.Current.Describe(Db)}': {why}");
+            _s.Publish(new SimEvent { Type = SimEventType.GoalAbandoned, Actor = a.Id, Text = why, World = a.World });
+            if (!soft) a.Goals.Remove(a.Current);
+            a.Current = null;
+        }
+
+        public bool IsComplete(Adventurer a, Goal g)
+        {
+            switch (g.Kind)
+            {
+                case GoalKind.ReachLevel: return a.Skills.Level(g.Skill) >= g.Target;
+                case GoalKind.CombatLevel: return a.CombatLevel >= g.Target;
+                case GoalKind.CompleteQuest: return a.QuestDone(g.Quest);
+                case GoalKind.EarnCoins: return a.Coins >= g.Target;
+                case GoalKind.AcquireItem: return a.Inv.Count(g.Item) + a.Bank.Count(g.Item) + (a.Gear.Worn.ContainsValue(g.Item) ? 1 : 0) >= g.Target;
+                case GoalKind.KillMonster: return (a.KillCounts.TryGetValue(g.Monster, out var k) ? k : 0) >= g.Target;
+                case GoalKind.Explore: return a.KnownLocations.Contains(g.Item) && a.Location == g.Item;
+                case GoalKind.TotalLevel: return a.Skills.Total(Db.Skills.Keys) >= g.Target;
+                case GoalKind.UpgradeGear: return g.Cycles > 0 && FindUpgrade(a, out _, out _) == null;
+                case GoalKind.Merchanting: return g.Cycles >= g.Target;
+                case GoalKind.Socialize: return g.Cycles >= g.Target;
+                case GoalKind.Restock: return g.Cycles > 0;
+            }
+            return false;
+        }
+
+        string GoalCategory(Goal g)
+        {
+            switch (g.Kind)
+            {
+                case GoalKind.ReachLevel: return Db.Skills[g.Skill].Category == SkillCategory.Combat ? "combat" : g.Skill;
+                case GoalKind.CombatLevel: case GoalKind.KillMonster: return "combat";
+                case GoalKind.Merchanting: return "merchant";
+                case GoalKind.Socialize: return "social";
+                case GoalKind.CompleteQuest: return "quest";
+            }
+            return null;
+        }
+
+        float Like(Adventurer a, string key) => a.Likes.TryGetValue(key, out var v) ? v : 0.2f;
+        float Bored(Adventurer a, string key) => key != null && a.Boredom.TryGetValue(key, out var v) ? v : 0f;
+
+        /// <summary>Generate candidate goals from ambition + needs, score them, pick one with personality-weighted randomness.</summary>
+        public void ChooseGoal(Adventurer a)
+        {
+            // boredom of other categories recovers when we switch
+            foreach (var k in a.Boredom.Keys.ToList()) a.Boredom[k] = Math.Max(0, a.Boredom[k] - 0.25f);
+            var cands = new List<(Goal g, float score, string why)>();
+            void Add(Goal g, float score, string why)
+            {
+                if (IsComplete(a, g)) return;
+                string cat = GoalCategory(g);
+                score *= 1f - Math.Min(0.9f, Bored(a, cat) * 0.8f);
+                if (a.Frustration > 0.4f && cat == "combat") score *= 0.4f;
+                score *= 0.75f + 0.5f * _s.Rng.Value() * (1.3f - a.P.Efficiency);
+                cands.Add((g, score, why));
+            }
+            AmbitionGoals(a, Add);
+
+            // ---- general wants every player has ----
+            foreach (var sk in Db.SkillList)
+            {
+                int lvl = a.Skills.Level(sk.Id);
+                if (lvl >= 99) continue;
+                if (sk.Category == SkillCategory.Combat) continue; // combat handled as combat level
+                int step = lvl < 10 ? 5 : lvl < 40 ? 3 + (int)(a.P.Ambition * 5) : 2 + (int)(a.P.Ambition * 4);
+                float s = 0.5f + Like(a, sk.Id) * 1.6f;
+                s += _s.Director.SkillNeed(sk.Id, a) * 1.2f;           // coverage: someone should be doing this
+                Add(new Goal { Kind = GoalKind.ReachLevel, Skill = sk.Id, Target = Math.Min(99, lvl + step) }, s, "trains " + sk.Name);
+            }
+            int cb = a.CombatLevel;
+            Add(new Goal { Kind = GoalKind.CombatLevel, Target = cb + (cb < 20 ? 3 : 2) }, 0.9f + Like(a, "combat") * 1.9f + _s.Director.CombatNeed(a) * 1.2f, "wants to get stronger");
+            foreach (var q in Db.QuestList)
+            {
+                if (a.QuestDone(q.Id)) continue;
+                bool ready = _s.Quests.MeetsRequirements(a, q, out _);
+                float s = (ready ? 0.9f : 0.25f) + Like(a, "quest") * 1.4f + _s.Director.QuestNeed(q.Id) * 1.0f;
+                if (a.Quests.ContainsKey(q.Id)) s += 0.6f;  // already started: wants to finish
+                Add(new Goal { Kind = GoalKind.CompleteQuest, Quest = q.Id }, s, ready ? "quest available" : "working toward quest requirements");
+            }
+            if (FindUpgrade(a, out var upItem, out _) != null) Add(new Goal { Kind = GoalKind.UpgradeGear }, 0.9f + a.P.Spending * 0.8f + Like(a, "combat") * 0.5f, "can afford better gear: " + Db.ItemName(upItem));
+            Add(new Goal { Kind = GoalKind.Socialize, Target = 1 + _s.Rng.Range(0, 2) }, 0.3f + a.P.Sociability * 1.3f + Like(a, "social") * 1.0f + _s.Director.SocialNeed(a) * 0.9f, "feels like chatting");
+            if (!a.Ironman && a.Coins > 300 && a.KnownLocations.Contains(Db.ExchangeLocation ?? ""))
+                Add(new Goal { Kind = GoalKind.Merchanting, Target = 3 + _s.Rng.Range(0, 6) }, 0.05f + Like(a, "merchant") * 1.8f + _s.Director.TradeNeed() * 0.8f, "sees margins at the Tradehall");
+            var unknown = Db.LocationList.Where(l => !a.KnownLocations.Contains(l.Id) && GameRules.LocationAccessible(Db, a, l.Id) && l.DangerLevel <= a.CombatLevel + 10).ToList();
+            if (unknown.Count > 0)
+            {
+                var l = unknown[_s.Rng.Range(0, unknown.Count)];
+                Add(new Goal { Kind = GoalKind.Explore, Item = l.Id }, 0.1f + a.P.Curiosity * 0.8f + Like(a, "explore") * 0.8f, "curious about " + l.Name);
+            }
+            // keep earlier, still valid goals (resume ambitions after a detour)
+            foreach (var g in a.Goals.ToList())
+            {
+                if (IsComplete(a, g)) { a.Goals.Remove(g); continue; }
+                cands.Add((g, 1.0f + a.P.Persistence * 0.8f, "resuming"));
+            }
+            if (cands.Count == 0) { a.Current = null; return; }
+
+            float temp = 0.25f + 0.6f * (1 - a.P.Efficiency);
+            var weights = cands.Select(c => (float)Math.Exp(c.score / temp)).ToList();
+            int pick = _s.Rng.WeightedIndex(weights);
+            var chosen = cands[pick];
+            a.LastUtility.Clear();
+            foreach (var c in cands.OrderByDescending(c => c.score).Take(10)) a.LastUtility[c.g.Describe(Db)] = (float)Math.Round(c.score, 2);
+            a.Current = chosen.g;
+            if (!a.Goals.Contains(chosen.g)) { a.Goals.Add(chosen.g); if (a.Goals.Count > 8) a.Goals.RemoveAt(0); }
+            chosen.g.CreatedTick = chosen.g.CreatedTick == 0 ? _s.Tick : chosen.g.CreatedTick;
+            chosen.g.Reason = chosen.why;
+            a.GoalStartedTick = _s.Tick;
+            a.Log(_s.Tick, $"New goal: {chosen.g.Describe(Db)} ({chosen.why}, utility {chosen.score:0.00})");
+            _s.Publish(new SimEvent { Type = SimEventType.GoalChosen, Actor = a.Id, Text = chosen.g.Describe(Db), World = a.World });
+        }
+
+        void AmbitionGoals(Adventurer a, Action<Goal, float, string> add)
+        {
+            var am = a.Ambition;
+            const float W = 2.2f;
+            switch (am.Kind)
+            {
+                case AmbitionKind.MasterSkill:
+                    add(new Goal { Kind = GoalKind.ReachLevel, Skill = am.Skill, Target = Math.Min(99, a.Skills.Level(am.Skill) + 4) }, W + a.P.Ambition, "ambition: master " + Db.Skills[am.Skill].Name);
+                    break;
+                case AmbitionKind.TotalLevel:
+                case AmbitionKind.IronmanSelfMade:
+                    var low = Db.SkillList.Where(s => s.Category != SkillCategory.Combat).OrderBy(s => a.Skills.Level(s.Id)).First();
+                    add(new Goal { Kind = GoalKind.ReachLevel, Skill = low.Id, Target = a.Skills.Level(low.Id) + 3 }, W, "ambition: raise total level");
+                    break;
+                case AmbitionKind.Wealth:
+                case AmbitionKind.Fashion:
+                    add(new Goal { Kind = GoalKind.EarnCoins, Target = Math.Max(500, (long)(a.Coins * 1.4 + 1000)) }, W, am.Kind == AmbitionKind.Fashion ? "saving for cosmetics" : "ambition: wealth");
+                    if (am.Kind == AmbitionKind.Fashion)
+                    {
+                        var cosmetic = Db.Items.Values.Where(i => i.Category == "cosmetic" && !a.CollectionLog.Contains(i.Id)).OrderBy(i => i.Value).FirstOrDefault();
+                        if (cosmetic != null && a.Coins > cosmetic.Value * 1.2f)
+                            add(new Goal { Kind = GoalKind.AcquireItem, Item = cosmetic.Id, Target = 1 }, W + 0.8f, "ambition: fashion");
+                    }
+                    break;
+                case AmbitionKind.CombatMastery:
+                    add(new Goal { Kind = GoalKind.CombatLevel, Target = a.CombatLevel + 3 }, W + a.P.Competitiveness, "ambition: combat mastery");
+                    break;
+                case AmbitionKind.AllQuests:
+                    foreach (var q in Db.QuestList.Where(q => !a.QuestDone(q.Id)).Take(2))
+                        add(new Goal { Kind = GoalKind.CompleteQuest, Quest = q.Id }, W, "ambition: complete every quest");
+                    break;
+                case AmbitionKind.Collector:
+                    var target = Db.Monsters.Values.Where(m => m.Rare.Count > 0 && ContentDb.CombatLevelOf(m) <= a.CombatLevel + 5)
+                        .OrderByDescending(m => ContentDb.CombatLevelOf(m)).FirstOrDefault();
+                    if (target != null)
+                    {
+                        int kc = a.KillCounts.TryGetValue(target.Id, out var k) ? k : 0;
+                        add(new Goal { Kind = GoalKind.KillMonster, Monster = target.Id, Target = kc + 40 }, W, "ambition: hunting rare drops");
+                    }
+                    else add(new Goal { Kind = GoalKind.CombatLevel, Target = a.CombatLevel + 3 }, W, "ambition: strong enough to hunt rares");
+                    break;
+                case AmbitionKind.MasterMerchant:
+                    if (a.Coins > 200 && !a.Ironman) add(new Goal { Kind = GoalKind.Merchanting, Target = 6 }, W + 0.5f, "ambition: master merchant");
+                    else add(new Goal { Kind = GoalKind.EarnCoins, Target = 1500 }, W, "raising merchant capital");
+                    break;
+                case AmbitionKind.Helper:
+                case AmbitionKind.Casual:
+                    add(new Goal { Kind = GoalKind.Socialize, Target = 2 }, 1.2f + a.P.Sociability, "enjoys the community");
+                    var fav = a.Likes.Where(kv => Db.Skills.ContainsKey(kv.Key)).OrderByDescending(kv => kv.Value).Select(kv => kv.Key).FirstOrDefault() ?? SkillIds.Fishing;
+                    if (Db.Skills[fav].Category != SkillCategory.Combat)
+                        add(new Goal { Kind = GoalKind.ReachLevel, Skill = fav, Target = a.Skills.Level(fav) + 2 }, 1.6f, "relaxing with " + Db.Skills[fav].Name);
+                    break;
+                case AmbitionKind.Explorer:
+                    var unk = Db.LocationList.FirstOrDefault(l => !a.KnownLocations.Contains(l.Id) && GameRules.LocationAccessible(Db, a, l.Id));
+                    if (unk != null) add(new Goal { Kind = GoalKind.Explore, Item = unk.Id }, W, "ambition: see every corner of the realm");
+                    break;
+                case AmbitionKind.Rival:
+                    if (_s.ById.TryGetValue(am.RivalId, out var rival))
+                    {
+                        var gap = Db.SkillList.Where(s => s.Category != SkillCategory.Combat)
+                            .OrderByDescending(s => rival.Skills.Level(s.Id) - a.Skills.Level(s.Id)).First();
+                        add(new Goal { Kind = GoalKind.ReachLevel, Skill = gap.Id, Target = Math.Min(99, Math.Max(a.Skills.Level(gap.Id) + 2, rival.Skills.Level(gap.Id) + 1)) }, W + a.P.Competitiveness, "ambition: overtake " + rival.Name);
+                    }
+                    break;
+            }
+        }
+
+        // ===================== upgrades =====================
+        public static int GearScore(ItemDef d, CombatStyle style)
+        {
+            if (d == null) return 0;
+            int off = style == CombatStyle.Ranged ? d.RangedBonus * 2 + d.RangedStrength : style == CombatStyle.Magic ? d.MagicBonus * 2 : d.AttackBonus + d.StrengthBonus;
+            return off + (d.DefMelee + d.DefRanged) / 2;
+        }
+
+        /// <summary>Best affordable upgrade for any slot. Returns the source ("shop:x", "exchange", "craft:recipe") or null.</summary>
+        public string FindUpgrade(Adventurer a, out string item, out int cost)
+        {
+            item = null; cost = 0;
+            var style = a.PreferredStyle == CombatStyle.None ? CombatStyle.Melee : a.PreferredStyle;
+            long budget = (long)(a.Coins * (0.3f + 0.6f * a.P.Spending));
+            string bestSrc = null; float bestGain = 0;
+            foreach (var d in Db.Items.Values)
+            {
+                if (d.Slot == EquipSlot.None || d.Slot == EquipSlot.Ammo || d.Category == "tool" || d.Category == "cosmetic") continue;
+                if (d.Slot == EquipSlot.Weapon && d.WeaponStyle != style) continue;
+                if (!GameRules.CanEquip(Db, a, d)) continue;
+                var cur = a.Gear.Def(Db, d.Slot);
+                int gain = GearScore(d, style) - GearScore(cur, style);
+                if (gain <= 2) continue;
+                if (a.Inv.Has(d.Id) || a.Bank.Has(d.Id)) { if (gain > bestGain) { bestGain = gain; item = d.Id; bestSrc = "owned"; cost = 0; } continue; }
+                int price; string src;
+                var shop = _s.Shops.CheapestSelling(d.Id, out int sp);
+                int ex = !a.Ironman && a.KnownLocations.Contains(Db.ExchangeLocation ?? "") && _s.Exchange.BestAsk(d.Id) != null ? _s.Exchange.BestAsk(d.Id).Price : int.MaxValue;
+                if (shop != null && sp <= ex) { price = sp; src = "shop"; } else if (ex < int.MaxValue) { price = ex; src = "exchange"; } else continue;
+                if (price > budget) continue;
+                float value = gain / (float)Math.Max(1, Math.Sqrt(price));
+                if (value > bestGain) { bestGain = value; item = d.Id; bestSrc = src; cost = price; }
+            }
+            return bestSrc;
+        }
+    }
+
+    static class AdventurerEventExt
+    {
+        public static void Publish(this Adventurer a, Simulation s, SimEventType t) =>
+            s.Publish(new SimEvent { Type = t, Actor = a.Id, World = a.World, Location = a.Location });
+    }
+}
