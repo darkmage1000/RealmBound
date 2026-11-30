@@ -7,6 +7,7 @@
 - First Android APK (IL2CPP, ARM64, min API 26); `link.xml` keeps save and content types from being stripped.
 - Day/night and performance profiles no longer edit shared assets during editor Play mode.
 - `Tools/HeadlessSim/HeadlessSim.csproj` is now tracked in git.
+- Android: fixed a launch crash (App UI pointed the manifest at a missing activity); launcher frame now fits any screen and UI scale; verified on a Galaxy S26+, including loading a PC save.
 
 ## 0.1.0 — "First Light" (2026-11-29)
 - New Unity 6 (URP) project with `RealmBound.Core` (pure C# simulation), `RealmBound.Game` (client), `RealmBound.Tests` (EditMode) and `Tools/HeadlessSim` (accelerated, render-free simulation).

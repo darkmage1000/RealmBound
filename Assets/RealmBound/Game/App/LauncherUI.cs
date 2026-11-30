@@ -36,7 +36,9 @@ namespace RealmBound.Game.App
             var bg = _root.gameObject.AddComponent<Image>(); bg.color = new Color(0.035f, 0.03f, 0.03f, 1f);
             var art = UiKit.Rect("bgart", _root).Fill().gameObject.AddComponent<RawImage>(); art.texture = HeroArt(512, 288); art.color = new Color(0.35f, 0.33f, 0.36f, 1);
             var frame = UiKit.Panel(_root, "frame", new Color(0.07f, 0.065f, 0.06f, 0.94f)).rectTransform;
-            frame.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1500, 900));
+            // fill the screen with a margin so it fits any aspect ratio and UI scale (phones run at 125%)
+            frame.Anchor(new Vector2(0.03f, 0.03f), new Vector2(0.97f, 0.97f));
+            var fit = frame.gameObject.AddComponent<UnityEngine.UI.LayoutElement>(); fit.ignoreLayout = true;
             var title = UiKit.Label(frame, "<b>REALMBOUND</b>", 40, UiKit.Gold, TextAnchor.MiddleLeft);
             title.rectTransform.Anchor(new Vector2(0, 1), new Vector2(0.5f, 1), new Vector2(28, -64), new Vector2(0, -12));
             var ver = UiKit.Label(frame, $"v{GameApp.Version} · offline · free forever", 14, UiKit.Dim, TextAnchor.MiddleRight);

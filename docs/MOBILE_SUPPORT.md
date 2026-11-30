@@ -8,4 +8,6 @@ Implemented in the shared codebase (there is no separate mobile game):
 - The realm saves when the app is paused or backgrounded, catches up (bounded) on resume, and catches up fully on next launch.
 - Realm files are byte-identical across platforms; export and import go through the `Exports` folder.
 
-**Not yet done:** no APK has been built, nothing has been tested on a device, frame rates and thermal behaviour are unmeasured, and touch controls have only been exercised through editor code paths.
+**Device test (2026-11-30):** Galaxy S26+ (SM-S947U, Android 17, arm64) over wireless debugging. The APK installs and launches into the launcher; with `-rbautoplay` (`adb shell am start -n com.realmbound.game/com.unity3d.player.UnityPlayerGameActivity -e unity "-rbautoplay"`) it enters the world. A realm saved on Windows, copied to `Android/data/com.realmbound.game/files/Realms/`, loaded with its character intact and was saved again by the phone (backup rotation worked).
+
+**Not yet done:** frame rate, memory and thermal measurements; hands-on play-testing of the touch controls.

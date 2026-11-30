@@ -1,7 +1,7 @@
 # Known Issues (honest list)
 
 ## Not yet built
-- No standalone Windows launcher **executable** and no installer. The game itself builds for Windows (verified running) and Android (APK builds, but has **not** been installed or tested on a device).
+- No standalone Windows launcher **executable** and no installer. The game builds for Windows and Android; both were launched and reached the world. Android performance has not been measured yet.
 - Parties, clans, bosses, raids, dungeon mechanics, PvP/wilderness, housing, minigames and most of the 25–30 target skills are not implemented.
 - World types other than Standard/Quiet are listed in the Worlds tab as planned.
 - One human character per realm file (create another realm for another character).
@@ -21,5 +21,5 @@
 - In the Unity editor, play mode only advances while the editor has focus (Run In Background is now enabled in Player Settings for builds).
 - Characters are procedural primitive rigs with code animation — readable and stride-matched but not final art. No skinned meshes yet.
 - Monsters pursue and attack whoever is fighting them, but none start fights on their own (no aggressive monsters yet).
-- The Android build pulls in an App UI activity and manifest from the `com.unity.ai.assistant` package; consider removing that package before release.
+- The `com.unity.ai.assistant` package (from the project template) brings App UI, whose "Auto Override Android Manifest" option made the APK crash on launch. It is switched off in `Assets/RealmBound/Settings/AppUISettings.asset`; consider removing the package before release.
 - Long developer reports are split into multiple labels (uGUI vertex cap).
