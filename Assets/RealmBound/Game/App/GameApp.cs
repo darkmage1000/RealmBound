@@ -115,7 +115,8 @@ namespace RealmBound.Game.App
             QualitySettings.shadows = v.Shadows ? UnityEngine.ShadowQuality.All : UnityEngine.ShadowQuality.Disable;
             QualitySettings.shadowDistance = v.ShadowDistance;
             QualitySettings.lodBias = v.LodBias;
-            if (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp)
+            // the URP asset is shared project data: in the editor, changing it would rewrite the file
+            if (!Application.isEditor && UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp)
             {
                 urp.shadowDistance = Mathf.Max(1, v.ShadowDistance);
                 urp.renderScale = GameSettings.Profile == PerfProfile.BatterySaver ? 0.75f : 1f;
@@ -289,6 +290,29 @@ namespace RealmBound.Game.App
                 if (Time.unscaledTime > _nextSave && SavePath != null) SaveWorld();
             }
             AutoPerf();
+            DevFlags();
+        }
+
+        // Developer launch flags for automated smoke tests of standalone builds:
+        //   -rbautoplay        enter the last world as soon as the realm is loaded
+        //   -rbshot <file>     save a screenshot ~12 s after entering the world (or after 20 s in the launcher)
+        bool _devChecked, _autoPlay, _shotTaken; string _shotPath; float _enteredAt = -1;
+        void DevFlags()
+        {
+            if (!_devChecked)
+            {
+                _devChecked = true;
+                var args = Environment.GetCommandLineArgs();
+                _autoPlay = args.Contains("-rbautoplay");
+                int i = Array.IndexOf(args, "-rbshot");
+                if (i >= 0 && i + 1 < args.Length) _shotPath = args[i + 1];
+            }
+            if (_autoPlay && !InWorld && !Busy && Sim?.Human != null) { EnterWorld(GameSettings.LastServer); _enteredAt = Time.unscaledTime; }
+            if (_shotPath != null && !_shotTaken && ((_enteredAt >= 0 && Time.unscaledTime - _enteredAt > 12f) || (!_autoPlay && Time.unscaledTime > 20f)))
+            {
+                _shotTaken = true;
+                ScreenCapture.CaptureScreenshot(_shotPath);
+            }
         }
 
         /// <summary>Gently lowers rendered population when the frame rate stays below target.</summary>

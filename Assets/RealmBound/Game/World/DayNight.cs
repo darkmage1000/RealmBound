@@ -32,7 +32,8 @@ namespace RealmBound.Game.World
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogStartDistance = 120; RenderSettings.fogEndDistance = 380;
             RenderSettings.ambientMode = AmbientMode.Flat;
-            _sky = Resources.Load<Material>("Materials/RB_Sky");
+            var skyAsset = Resources.Load<Material>("Materials/RB_Sky");
+            _sky = skyAsset != null ? new Material(skyAsset) : null;   // runtime copy: never edit the asset
             if (_sky == null) { var sh = Shader.Find("Skybox/Procedural"); if (sh != null) _sky = new Material(sh); }
             if (_sky != null) RenderSettings.skybox = _sky;
         }

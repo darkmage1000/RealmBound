@@ -378,6 +378,19 @@ namespace RealmBound.Core.AI
             int free = a.Inv.FreeSlots + rc.Inputs.Sum(i => Db.Item(i.Item).Stackable ? 0 : a.Inv.Count(i.Item));
             int batch = slotsPerUnit == 0 ? 28 : Math.Max(1, (free - 1) / slotsPerUnit);
             if (count > 0) batch = Math.Min(batch, count);
+            if (rc.CoinCost > 0)
+            {
+                // service fees (tanning): a batch is only as big as the fees we can pay, or we'd bank forever
+                int affordable = (int)Math.Min(int.MaxValue, a.Coins / rc.CoinCost);
+                if (affordable <= 0)
+                {
+                    trace.Add($"need {rc.CoinCost} coins per {Db.Pretty(rc).ToLower()}");
+                    var earn = PlanEarn(a, new Goal { Kind = GoalKind.EarnCoins, Target = (long)rc.CoinCost * Math.Max(5, batch) }, trace);
+                    if (earn != null) return earn;
+                    impossible = true; return null;
+                }
+                batch = Math.Min(batch, affordable);
+            }
             int carried = GameRules.MaxCraftable(a, rc, a.Inv);
             string station = GameRules.StationLocationFor(Db, a, rc, a.Location);
             if (rc.Station != "none" && station == null) { impossible = true; trace.Add("no station"); return null; }
@@ -416,7 +429,7 @@ namespace RealmBound.Core.AI
         }
 
         bool NoMoreInputsAnywhere(Adventurer a, RecipeDef rc, int carried) =>
-            GameRules.MaxCraftable(a, rc, a.Bank) == 0 || a.Inv.FreeSlots == 0;
+            rc.Inputs.Any(i => a.Bank.Count(i.Item) < i.Qty) || a.Inv.FreeSlots == 0;
 
         // ===================== combat =====================
         ActionState PlanCombat(Adventurer a, string monsterId, string loc, int count, List<string> trace)

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1 (2026-11-30)
+- Combat panel (Accurate/Aggressive/Defensive melee, spellbook, ranged readiness), 13 m spell and bow reach, NavMesh monster pursuit, fence safespots, Haverley Fields gate, new Tradehall window, shop and pack fixes (handed-off work, verified: 18 tests passing).
+- Fixed the tanning-fee banking loop: crafting batches are capped by the fees an adventurer can pay; if they can't pay at all they go earn coins.
+- First standalone Windows build, smoke-tested; developer flags `-rbautoplay` and `-rbshot <file>` for automated checks.
+- First Android APK (IL2CPP, ARM64, min API 26); `link.xml` keeps save and content types from being stripped.
+- Day/night and performance profiles no longer edit shared assets during editor Play mode.
+- `Tools/HeadlessSim/HeadlessSim.csproj` is now tracked in git.
+
 ## 0.1.0 — "First Light" (2026-11-29)
 - New Unity 6 (URP) project with `RealmBound.Core` (pure C# simulation), `RealmBound.Game` (client), `RealmBound.Tests` (EditMode) and `Tools/HeadlessSim` (accelerated, render-free simulation).
 - Data-driven content packs (JSON): 13 skills, 125 items (incl. 4 metal tiers generated from "families"), 13 resource nodes, 71 recipes, 8 monsters, 24 locations, 7 shops, 8 quests, 3 worlds. 107 activities auto-registered.

@@ -2,14 +2,14 @@
 
 Status legend: **Planned** · **Partial** (some code, not playable end-to-end) · **Functional** (works through gameplay) · **Tested** (automated tests and/or headless validation) · **Polished** · **Complete**
 
-_Last updated: 2026-11-29 (milestone 0.1.0 "First Light")._
+_Last updated: 2026-11-30 (0.1.1)._
 
 ## Phase 1 — Technical foundation
 | Item | Status | Notes |
 |---|---|---|
 | Project architecture (Core sim / Game client / Tests / Headless) | Tested | `RealmBound.Core` has no Unity dependency; same code runs in Unity and `Tools/HeadlessSim` |
-| Windows build target | Functional | Editor play-tested; standalone build not yet produced |
-| Android build target | Partial | Package id, landscape, touch controls, perf profiles, pause/resume save. **No APK built or device-tested yet** |
+| Windows build target | Tested | Standalone x64 build (103 MB) loads a realm, enters the world and renders correctly; smoke-tested with `-rbautoplay -rbshot` |
+| Android build target | Partial | IL2CPP ARM64 APK builds (43 MB, min API 26). **Not yet installed or tested on a device** |
 | Local persistence + shared save format | Tested | Versioned gzip JSON + SHA-256, atomic writes, 5 rotating backups, migrations hook. SQLite was not used — see ARCHITECTURE.md |
 | Integrated launcher (also the mobile launcher) | Functional | Play, worlds, character, leaderboards, news, saves, settings, patch notes |
 | Dedicated Windows launcher **executable** | Planned | The launcher currently runs inside the game executable |
@@ -40,7 +40,7 @@ Tradehall with escrow/matching/tax/history, merchants, sinks, price floor via ge
 All **Planned**: more regions & skills (Prayer, Agility, Thieving, Farming, Hunting, Runecrafting, Construction, Summoning, Slayer, Archaeology, Sailing…), clans, parties, bosses, dungeons, raids, PvP/wilderness, housing, minigames, pets, collection-log UI, achievement diaries, specialised world types, large-scale optimisation, art/animation polish, Windows installer, APK packaging.
 
 ## Next recommended steps
-1. Produce and test a Windows standalone build and an Android APK on a real device.
+1. Install the APK on a real Android device; measure frame rate, memory and heat per performance profile.
 2. Economy balancing pass (raw-material prices below base; coin inflation ~+400k/week at 500 pop).
 3. Parties + first group boss (makes "join an AI group" real).
 4. Second region + 2–3 new skills, then clans.

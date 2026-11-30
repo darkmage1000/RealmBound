@@ -1,0 +1,5 @@
+<!-- IL2CPP: keep every RealmBound.Core type. Content packs and realm saves are (de)serialized by reflection. -->
+<linker>
+  <assembly fullname="RealmBound.Core" preserve="all" />
+  <assembly fullname="Newtonsoft.Json" preserve="all" />
+</linker>
