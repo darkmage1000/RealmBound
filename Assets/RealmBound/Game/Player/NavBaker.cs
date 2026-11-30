@@ -38,7 +38,7 @@ namespace RealmBound.Game.Player
             foreach (var col in worldRoot.GetComponentsInChildren<Collider>())
             {
                 var it = col.GetComponent<Interactable>();
-                if (it != null && (it.Kind == InteractKind.Ground || it.Kind == InteractKind.Monster || it.Kind == InteractKind.Adventurer)) continue;
+                if (it != null && (it.Kind == InteractKind.Ground || it.Kind == InteractKind.Monster || it.Kind == InteractKind.Adventurer || it.Kind == InteractKind.Gate)) continue;
                 var bnd = col.bounds;
                 if (bnd.size.y < 0.3f) continue;
                 Vector3 size = bnd.size; Matrix4x4 m = Matrix4x4.TRS(bnd.center, Quaternion.identity, Vector3.one);

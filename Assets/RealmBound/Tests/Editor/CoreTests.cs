@@ -32,6 +32,28 @@ namespace RealmBound.Tests
         }
 
         [Test]
+        public void GatesRememberTheirPositionPerWorld()
+        {
+            const string gate = "haverley_fields_west_gate";
+            var db = Db();
+            var sim = WorldFactory.Create(db, 12, 1, 0);
+            var human = WorldFactory.CreateHuman(sim, "Farmer", new Appearance());
+            human.World = 1;
+            Assert.IsFalse(sim.Player.IsGateOpen(gate));
+            sim.Player.SetGateOpen(gate, true);
+            var restored = new Simulation(db, SaveSystem.Deserialize(SaveSystem.Serialize(sim.State, "test", "Farm")));
+            Assert.IsTrue(restored.Player.IsGateOpen(gate));
+            restored.Human.World = 2;
+            Assert.IsFalse(restored.Player.IsGateOpen(gate));
+            restored.Player.SetGateOpen(gate, true);
+            restored.Human.World = 1;
+            restored.Player.SetGateOpen(gate, false);
+            Assert.IsFalse(restored.Player.IsGateOpen(gate));
+            restored.Human.World = 2;
+            Assert.IsTrue(restored.Player.IsGateOpen(gate));
+        }
+
+        [Test]
         public void InventoryRespectsSlotsAndStacking()
         {
             var db = Db();
@@ -43,6 +65,56 @@ namespace RealmBound.Tests
             inv2.Add(db, "feather", 500); inv2.Add(db, "feather", 500);
             Assert.AreEqual(1, inv2.UsedSlots);
             Assert.AreEqual(1000, inv2.Count("feather"));
+        }
+
+        [Test]
+        public void GeneralStorePaysForBurntFoodAndCheapStacks()
+        {
+            var db = Db();
+            var sim = WorldFactory.Create(db, 7, 1, 0);
+            var h = WorldFactory.CreateHuman(sim, "Cook", new Appearance());
+            h.Inv.Slots.Clear();
+            h.Inv.Add(db, "burnt_food", 3);
+            h.Inv.Add(db, "feather", 200);
+            h.Inv.Add(db, "goblin_banner", 1);
+            long coins = h.Coins;
+            int feathers = sim.Shops.Stock("general_store", "feather");
+
+            Assert.AreEqual(0, sim.Player.Sell("tackle_shop", "burnt_food", 1));
+            Assert.AreEqual(0, sim.Player.Sell("general_store", "goblin_banner", 1));
+            Assert.AreEqual(3, sim.Player.Sell("general_store", "burnt_food", 10));
+            Assert.AreEqual(200, sim.Player.Sell("general_store", "feather", 200));
+            Assert.AreEqual(0, sim.Player.Sell("general_store", "coins", 1));
+            Assert.AreEqual(0, sim.Player.Sell("general_store", "burnt_food", 1));
+            Assert.AreEqual(coins + 203, h.Coins);
+            Assert.AreEqual(1, h.Inv.Count("goblin_banner"));
+            Assert.AreEqual(0, h.Inv.Count("burnt_food"));
+            Assert.AreEqual(0, h.Inv.Count("feather"));
+            Assert.AreEqual(3, sim.Shops.Stock("general_store", "burnt_food"));
+            Assert.AreEqual(feathers + 200, sim.Shops.Stock("general_store", "feather"));
+        }
+
+        [TestCase("burnt_food")]
+        [TestCase("feather")]
+        public void DroppingOnlyRemovesTheRequestedPackItems(string item)
+        {
+            var db = Db();
+            var sim = WorldFactory.Create(db, 7, 1, 0);
+            var h = WorldFactory.CreateHuman(sim, "Cook", new Appearance());
+            h.Inv.Slots.Clear();
+            h.Inv.Add(db, item, 4);
+            h.Inv.Add(db, "tin_ore", 1);
+            h.Bank.Add(db, item, 5);
+            long destroyed = sim.State.EconomyToday.ItemsDestroyed;
+
+            sim.Player.Drop(item, 1);
+            Assert.AreEqual(3, h.Inv.Count(item));
+            sim.Player.Drop(item, 20);
+            sim.Player.Drop(item, 1);
+            Assert.AreEqual(0, h.Inv.Count(item));
+            Assert.AreEqual(1, h.Inv.Count("tin_ore"));
+            Assert.AreEqual(5, h.Bank.Count(item));
+            Assert.AreEqual(destroyed + 4, sim.State.EconomyToday.ItemsDestroyed);
         }
 
         [Test]
@@ -63,6 +135,112 @@ namespace RealmBound.Tests
             Assert.AreEqual(1000 - 200, buyer.Coins, "trade settles at the resting price and refunds the difference");
             Assert.AreEqual(200 - 4, seller.Coins, "2% tax is destroyed");
             Assert.AreEqual(coinsBefore - 4, seller.Coins + buyer.Coins);
+        }
+
+        [Test]
+        public void MeleeMustHaveReachOnTheAttackTickWhileSpellsCanStillLand()
+        {
+            var db = Db();
+            var sim = WorldFactory.Create(db, 413, 1, 0);
+            var caster = WorldFactory.CreateHuman(sim, "Caster", new Appearance());
+            caster.Online = true;
+            sim.Player.Unequip(EquipSlot.Weapon);
+            caster.Inv.Add(db, "air_rune", 20);
+            caster.Inv.Add(db, "mind_rune", 20);
+            Assert.IsTrue(sim.Player.SelectSpell("wind_bolt"));
+            Assert.IsTrue(sim.Player.StartFight("haverley_fields", "cow", 0));
+            var fight = caster.Action;
+            int hp = caster.Hitpoints;
+            sim.Actions.InAttackReach = (a, style) => style == CombatStyle.Magic;
+            sim.AdvanceTicks(7);
+            Assert.Greater(fight.LastAttackTick, 0);
+            Assert.AreEqual(0, fight.LastMonsterAttackTick);
+            Assert.AreEqual(hp, caster.Hitpoints);
+            Assert.Greater(caster.Skills.GetXp(SkillIds.Magic), 0);
+            int runes = caster.Inv.Count("mind_rune");
+            sim.Actions.InAttackReach = (a, style) => false;
+            sim.AdvanceTicks(10);
+            Assert.AreEqual(runes, caster.Inv.Count("mind_rune"));
+            Assert.AreEqual(0, fight.LastMonsterAttackTick);
+            sim.Actions.InAttackReach = (a, style) => style == CombatStyle.Melee;
+            sim.AdvanceTicks(1);
+            Assert.AreEqual(sim.Tick, fight.LastMonsterAttackTick);
+            Assert.AreEqual(runes, caster.Inv.Count("mind_rune"));
+        }
+
+        [Test]
+        public void ChosenSpellSpendsItsOwnRunesAndStopsWhenTheyRunOut()
+        {
+            var db = Db();
+            var sim = WorldFactory.Create(db, 42, 1, 0);
+            var h = WorldFactory.CreateHuman(sim, "Caster", new Appearance());
+            h.Online = true;
+            sim.Player.SelectCombatStyle(CombatStyle.Magic);
+            Assert.IsFalse(sim.Player.SelectSpell("water_bolt"));
+            h.Skills.Xp[SkillIds.Magic] = XpTable.XpForLevel(13);
+            Assert.IsTrue(sim.Player.SelectSpell("water_bolt"));
+            Assert.IsFalse(sim.Player.SelectSpell("missing"));
+            Assert.IsFalse(sim.Player.StartFight("haverley_fields", "cow", 0), "a dagger cannot cast");
+            h.Inv.Add(db, "staff_of_air", 1);
+            Assert.IsTrue(sim.Player.Equip("staff_of_air"));
+            h.Inv.Add(db, "mind_rune", 6);
+            h.Inv.Add(db, "fire_rune", 6);
+            h.Inv.Add(db, "water_rune", 1);
+            Assert.IsTrue(sim.Player.StartFight("haverley_fields", "cow", 0));
+            sim.AdvanceTicks(10);
+            Assert.AreEqual(0, h.Inv.Count("water_rune"));
+            Assert.AreEqual(5, h.Inv.Count("mind_rune"));
+            Assert.AreEqual(6, h.Inv.Count("fire_rune"));
+            Assert.IsFalse(sim.Player.Busy);
+            Assert.IsFalse(sim.Player.StartFight("haverley_fields", "cow", 0));
+            StringAssert.Contains("Water Bolt", sim.Player.Message);
+            Assert.AreEqual(-1, sim.Monster(h.World, "haverley_fields", "cow", 0).EngagedBy);
+
+            var reloaded = new Simulation(db, SaveSystem.Deserialize(SaveSystem.Serialize(sim.State, "test", "Combat")));
+            Assert.AreEqual(CombatStyle.Magic, reloaded.Human.SelectedStyle);
+            Assert.AreEqual("water_bolt", reloaded.Human.AutoSpell);
+        }
+
+        [TestCase(SkillIds.Attack)]
+        [TestCase(SkillIds.Strength)]
+        [TestCase(SkillIds.Defense)]
+        public void MeleeHitsTrainTheChosenSkill(string skill)
+        {
+            var db = Db();
+            var sim = WorldFactory.Create(db, 45, 1, 0);
+            var h = WorldFactory.CreateHuman(sim, "Fighter", new Appearance());
+            h.Online = true;
+            sim.Player.SelectMeleeTraining(skill);
+            Assert.IsTrue(sim.Player.StartFight("haverley_fields", "chicken", 0));
+            sim.AdvanceTicks(80);
+            Assert.Greater(h.Skills.GetXp(skill), 0);
+            foreach (var other in new[] { SkillIds.Attack, SkillIds.Strength, SkillIds.Defense }.Where(s => s != skill))
+                Assert.AreEqual(0, h.Skills.GetXp(other));
+        }
+
+        [Test]
+        public void RangedNeedsABowAndCompatibleAmmoAndSpendsAnArrow()
+        {
+            var db = Db();
+            var sim = WorldFactory.Create(db, 46, 1, 0);
+            var h = WorldFactory.CreateHuman(sim, "Archer", new Appearance());
+            h.Online = true;
+            sim.Player.SelectCombatStyle(CombatStyle.Ranged);
+            Assert.IsFalse(sim.Player.StartFight("haverley_fields", "cow", 0));
+            h.Inv.Add(db, "shortbow", 1);
+            Assert.IsTrue(sim.Player.Equip("shortbow"));
+            Assert.IsFalse(sim.Player.StartFight("haverley_fields", "cow", 0));
+            h.Inv.Add(db, "bronze_arrows", 4);
+            Assert.IsTrue(sim.Player.Equip("bronze_arrows"));
+            Assert.IsTrue(sim.Player.StartFight("haverley_fields", "cow", 0));
+            sim.AdvanceTicks(1);
+            Assert.AreEqual(3, h.Gear.AmmoQty);
+            sim.Player.SelectMeleeTraining(SkillIds.Defense);
+            sim.AdvanceTicks(5);
+            Assert.IsFalse(sim.Player.Busy);
+            Assert.AreEqual(3, h.Gear.AmmoQty);
+            sim.Player.SelectCombatStyle(CombatStyle.None);
+            Assert.AreEqual(CombatStyle.Ranged, GameRules.StyleOf(db, h));
         }
 
         [Test]

@@ -18,6 +18,7 @@ namespace RealmBound.Game.World
         readonly ContentDb _db;
         public readonly List<NodeView> NodeViews = new List<NodeView>();
         public readonly List<Light> NightLights = new List<Light>();
+        public FieldGate FarmGate { get; private set; }
         public readonly List<(Vector3 pos, string label, Color color)> MapMarkers = new List<(Vector3, string, Color)>();
         readonly List<(Vector2 a, Vector2 b)> _roads = new List<(Vector2, Vector2)>();
         int _seed = 1;
@@ -276,8 +277,7 @@ namespace RealmBound.Game.World
             switch (l.Id)
             {
                 case "haverley_fields":
-                    var corners = new[] { new Vector3(-1, 0, -1), new Vector3(1, 0, -1), new Vector3(1, 0, 1), new Vector3(-1, 0, 1) }.Select(v => c + v * (l.Radius + 2)).ToArray();
-                    for (int i = 0; i < 4; i++) { if (i == 3) continue; mb.M = Matrix4x4.identity; Props.Fence(mb, _L.Ground(corners[i].x, corners[i].z), _L.Ground(corners[(i + 1) % 4].x, corners[(i + 1) % 4].z)); }
+                    BuildPaddock(l, g, mb);
                     At(c + new Vector3(l.Radius + 9, _L.Sample(l.X + l.Radius + 9, l.Z) - c.y, 4), -90); Props.House(mb, 9, 7, 3.4f, MeshKit.Hex("#b8483a"), Props.Thatch, 11);
                     for (int i = 0; i < 6; i++) { At(Around(l.Radius * 0.4f, l.Radius)); mb.Cylinder(Vector3.zero, 0.7f, 0.7f, 1f, 8, Props.Thatch); }
                     break;
@@ -328,6 +328,44 @@ namespace RealmBound.Game.World
             Label(l.Name, c + Vector3.up * 6f, 1.1f, g, new Color(0.95f, 0.95f, 0.85f));
             if (mb.V.Count > 0) MeshKit.Spawn(l.Id + "_props", mb.Build(l.Id), g, Vector3.zero);
             MapMarkers.Add((c, l.Name, l.DangerLevel > 0 ? MeshKit.Hex("#e06050") : MeshKit.Hex("#e8e0c8")));
+        }
+
+        void BuildPaddock(LocationDef location, Transform parent, MeshBuilder mesh)
+        {
+            float half = location.Radius + 2f;
+            var center = _L.Center(location.Id);
+            var sw = _L.Ground(center.x - half, center.z - half);
+            var se = _L.Ground(center.x + half, center.z - half);
+            var ne = _L.Ground(center.x + half, center.z + half);
+            var nw = _L.Ground(center.x - half, center.z + half);
+            float entranceZ = center.z + half * 0.55f;
+            var hinge = _L.Ground(sw.x, entranceZ - FieldGate.Width / 2);
+            var latch = _L.Ground(sw.x, entranceZ + FieldGate.Width / 2);
+
+            var fence = new GameObject("Field fence").transform;
+            fence.SetParent(parent, false);
+            void Run(Vector3 from, Vector3 to)
+            {
+                int panels = Mathf.CeilToInt(Vector3.Distance(from, to) / 2.5f);
+                var a = from;
+                for (int i = 1; i <= panels; i++)
+                {
+                    var p = Vector3.Lerp(from, to, i / (float)panels);
+                    var b = _L.Ground(p.x, p.z);
+                    Props.FencePanel(mesh, a, b);
+                    var d = b - a;
+                    var size = new Vector3(0.28f, 1.5f + Mathf.Abs(d.y), new Vector2(d.x, d.z).magnitude + 0.1f);
+                    AddCollider(fence, (a + b) * 0.5f + Vector3.up * 0.6f, size, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg);
+                    a = b;
+                }
+            }
+            Run(sw, se);
+            Run(se, ne);
+            Run(ne, nw);
+            Run(nw, latch);
+            Run(hinge, sw);
+            Props.FencePost(mesh, latch);
+            FarmGate = FieldGate.Build(fence, hinge, latch, location.Id, center, half, _sim.Player);
         }
 
         void AddFire(Transform g, Vector3 p)

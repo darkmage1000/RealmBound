@@ -240,7 +240,7 @@ namespace RealmBound.Game.App
             rig.Target = pgo.transform; rig.Layout = Layout; rig.enabled = true;
             var popGo = new GameObject("Population"); popGo.transform.SetParent(_worldRoot);
             _presenter = popGo.AddComponent<PopulationPresenter>();
-            _presenter.Init(Sim, Layout, pgo.transform);
+            _presenter.Init(Sim, Layout, pgo.transform, builder.FarmGate);
             _presenter.SimTime = () => Sim.Tick + _accum / Simulation.TickSeconds;
             _hud.Init(Sim, hudGo.transform, _player);
             _hud.OnLogout = LeaveWorld;

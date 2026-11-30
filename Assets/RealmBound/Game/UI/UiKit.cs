@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 namespace RealmBound.Game.UI
@@ -135,6 +136,14 @@ namespace RealmBound.Game.UI
         /// <summary>Vertical scroll list; returns the content transform to add rows to.</summary>
         public static RectTransform ScrollList(Transform parent, out ScrollRect scroll, float spacing = 2, bool bottomUp = false)
         {
+            var content = ScrollContent(parent, out scroll);
+            var lay = content.gameObject.AddComponent<VerticalLayoutGroup>();
+            lay.spacing = spacing; lay.childForceExpandHeight = false; lay.childControlHeight = true; lay.childControlWidth = true; lay.padding = new RectOffset(4, 4, 4, 4);
+            return content;
+        }
+
+        public static RectTransform ScrollContent(Transform parent, out ScrollRect scroll)
+        {
             var view = Rect("scroll", parent);
             var bg = view.gameObject.AddComponent<Image>(); bg.color = new Color(0, 0, 0, 0.001f);
             view.gameObject.AddComponent<RectMask2D>();
@@ -143,8 +152,6 @@ namespace RealmBound.Game.UI
             var content = Rect("content", view);
             content.anchorMin = new Vector2(0, 1); content.anchorMax = new Vector2(1, 1); content.pivot = new Vector2(0.5f, 1);
             content.offsetMin = content.offsetMax = Vector2.zero;
-            var lay = content.gameObject.AddComponent<VerticalLayoutGroup>();
-            lay.spacing = spacing; lay.childForceExpandHeight = false; lay.childControlHeight = true; lay.childControlWidth = true; lay.padding = new RectOffset(4, 4, 4, 4);
             content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             scroll.content = content; scroll.viewport = view;
             return content;
@@ -216,15 +223,19 @@ namespace RealmBound.Game.UI
     }
 
     /// <summary>Hover tooltip / right-click detection on UI elements.</summary>
-    public class UiHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
+    public class UiHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerClickHandler
     {
         public Func<string> Tip;
         public Action OnRight, OnLeft;
+        float _pressedAt;
+        public void OnPointerDown(PointerEventData e) { _pressedAt = Time.unscaledTime; }
         public void OnPointerEnter(PointerEventData e) { if (Tip != null) Tooltip.Show(Tip()); }
         public void OnPointerExit(PointerEventData e) { Tooltip.Hide(); }
         public void OnPointerClick(PointerEventData e)
         {
-            if (e.button == PointerEventData.InputButton.Right) OnRight?.Invoke();
+            bool heldTouch = e is ExtendedPointerEventData pointer && pointer.pointerType == UIPointerType.Touch
+                && Time.unscaledTime - _pressedAt >= 0.55f && (e.position - e.pressPosition).sqrMagnitude < 400f;
+            if (e.button == PointerEventData.InputButton.Right || (heldTouch && OnRight != null)) OnRight?.Invoke();
             else if (e.button == PointerEventData.InputButton.Left) OnLeft?.Invoke();
         }
     }

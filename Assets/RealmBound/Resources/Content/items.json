@@ -4,7 +4,7 @@
     { "Id": "bones", "Name": "Bones", "Value": 3, "Category": "misc", "Color": "#e8e2d0", "Model": "bones", "Examine": "Someone's leftovers." },
     { "Id": "feather", "Name": "Feather", "Value": 2, "Stackable": true, "Category": "misc", "Color": "#ffffff", "Model": "feather", "Examine": "Fly-fishing bait and fletching material." },
     { "Id": "bread", "Name": "Bread", "Value": 8, "Heal": 3, "Category": "food", "Color": "#d9a066", "Model": "bread", "Examine": "Baked this morning at the Tipsy Trout." },
-    { "Id": "burnt_food", "Name": "Burnt food", "Value": 0, "Tradeable": false, "Category": "misc", "Color": "#2b1d14", "Model": "fish", "Examine": "Oops." },
+    { "Id": "burnt_food", "Name": "Burnt food", "Value": 1, "Category": "misc", "Color": "#2b1d14", "Model": "fish", "Examine": "The general store pays one coin for this." },
     { "Id": "cowhide", "Name": "Cowhide", "Value": 15, "Category": "hide", "Color": "#d8d0c0", "Model": "hide", "Examine": "Needs tanning." },
     { "Id": "leather", "Name": "Leather", "Value": 30, "Category": "hide", "Color": "#8b5a2b", "Model": "hide", "Examine": "Tanned and ready to sew." },
     { "Id": "wolf_pelt", "Name": "Wolf pelt", "Value": 60, "Category": "hide", "Color": "#9e9e9e", "Model": "hide", "Examine": "Thick grey fur." },

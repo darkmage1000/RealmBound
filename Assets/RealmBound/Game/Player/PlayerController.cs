@@ -26,6 +26,8 @@ namespace RealmBound.Game.Player
         public CharacterRig Rig;
         NavMeshAgent _agent;
         Interactable _pending; Action _pendingAct;
+        Interactable _distanceTarget;
+        Vector3? _approachTarget;
         string _gearSig; int _deaths; long _lastAttack, _lastMonsterAttack; int _lastDone;
         float _pressStart; Vector2 _pressPos; bool _pressing, _longFired;
         public Vector2 JoystickInput;
@@ -115,7 +117,7 @@ namespace RealmBound.Game.Player
             }
             if (move.sqrMagnitude > 0.01f && _agent.isOnNavMesh)
             {
-                CancelPending(); if (_sim.Player.Busy) _sim.Player.Stop();
+                CancelPending(); StopNonCombatAction();
                 _agent.ResetPath();
                 var yaw = _cam.transform.eulerAngles.y;
                 var dir = Quaternion.Euler(0, yaw, 0) * new Vector3(move.x, 0, move.y);
@@ -188,7 +190,7 @@ namespace RealmBound.Game.Player
                     break;
                 case InteractKind.Monster:
                     var md = db.Monsters[it.Id];
-                    o.Add(($"Attack <color=#ffff40>{md.Name}</color> <color=#80ff80>(level-{ContentDb.CombatLevelOf(md)})</color>", () => GoAndDo(it, () => { if (!_sim.Player.StartFight(it.Location, it.Id, it.Index)) _hud.Game(_sim.Player.Message); })));
+                    o.Add(($"Attack <color=#ffff40>{md.Name}</color> <color=#80ff80>(level-{ContentDb.CombatLevelOf(md)})</color>", () => Attack(it)));
                     o.Add(($"Examine <color=#ffff40>{md.Name}</color>", () => _hud.Game($"{md.Name}: {md.Hitpoints} life points, max hit {md.MaxHit}. Drops: {string.Join(", ", md.Always.Concat(md.Drops).Select(d => db.ItemName(d.Item)).Distinct().Take(6))}.")));
                     break;
                 case InteractKind.Npc:
@@ -202,6 +204,14 @@ namespace RealmBound.Game.Player
                     break;
                 case InteractKind.Bank:
                     o.Add(("Bank <color=#ffff40>Bank booth</color>", () => GoAndDo(it, () => { H.Location = it.Location; _hud.OpenBank(); })));
+                    break;
+                case InteractKind.Gate:
+                    var gate = (FieldGate)it;
+                    bool open = !gate.IsOpen;
+                    o.Add(($"{(open ? "Open" : "Close")} <color=#ffd060>{gate.Label}</color>", () => GoAndDo(gate, () =>
+                    {
+                        if (!gate.SetOpen(open, transform.position)) _hud.Game("There's no room for the gate to swing.");
+                    })));
                     break;
                 case InteractKind.Exchange:
                     o.Add(("Exchange <color=#ffff40>Tradehall clerk</color>", () => GoAndDo(it, () => { H.Location = it.Location; _hud.OpenExchange(); })));
@@ -226,27 +236,46 @@ namespace RealmBound.Game.Player
 
         int _follow = -1;
 
+        void Attack(Interactable target)
+        {
+            GoAndDo(target, () =>
+            {
+                if (!IsCurrentOpponent(target) && !_sim.Player.StartFight(target.Location, target.Id, target.Index)) _hud.Game(_sim.Player.Message);
+                else if (GameRules.StyleOf(_sim.Db, H) != CombatStyle.Melee) _distanceTarget = target;
+            });
+        }
+
+        bool IsCurrentOpponent(Interactable it) => it.Kind == InteractKind.Monster && H.Action.Kind == ActionKind.Fight
+            && H.Action.Target == it.Id && H.Action.Location == it.Location && H.Action.NodeIndex == it.Index;
+
         // ---------------- movement & arrival ----------------
         public void WalkTo(Vector3 p)
         {
             CancelPending(); _follow = -1;
-            if (_sim.Player.Busy) _sim.Player.Stop();
+            StopNonCombatAction();
             if (NavMesh.SamplePosition(p, out var hit, 6f, NavMesh.AllAreas)) { _agent.SetDestination(hit.position); _hud.ClickMarker(hit.position, false); }
         }
 
         void GoAndDo(Interactable it, Action act)
         {
             _follow = -1;
-            if (_sim.Player.Busy) _sim.Player.Stop();
+            if (it.Kind == InteractKind.Gate || IsCurrentOpponent(it)) StopNonCombatAction();
+            else
+            {
+                _distanceTarget = null;
+                if (_sim.Player.Busy) _sim.Player.Stop();
+            }
             _pending = it; _pendingAct = act;
-            var target = it.Point;
-            var flat = transform.position - target; flat.y = 0;
-            var approach = target + (flat.sqrMagnitude > 0.01f ? flat.normalized : Vector3.forward) * Mathf.Max(0.8f, it.Reach - 0.5f);
-            if (NavMesh.SamplePosition(approach, out var hit, it.Reach + 3f, NavMesh.AllAreas)) _agent.SetDestination(hit.position);
-            _hud.ClickMarker(target, true);
+            _approachTarget = null;
+            _hud.ClickMarker(it.Point, true);
         }
 
         void CancelPending() { _pending = null; _pendingAct = null; }
+
+        void StopNonCombatAction()
+        {
+            if (_sim.Player.Busy && H.Action.Kind != ActionKind.Fight) _sim.Player.Stop();
+        }
 
         void CheckArrival()
         {
@@ -256,23 +285,58 @@ namespace RealmBound.Game.Player
                 if (v == null) _follow = -1;
                 else if (Vector3.Distance(transform.position, v.transform.position) > 2.5f && Time.frameCount % 10 == 0) _agent.SetDestination(v.transform.position);
             }
-            if (_pending == null) return;
-            var d = _pending.Point - transform.position; d.y = 0;
-            bool close = d.magnitude <= _pending.Reach + 0.4f;
-            bool stuck = !_agent.pathPending && _agent.remainingDistance < 0.2f && d.magnitude <= _pending.Reach + 2.5f;
+            if (_distanceTarget != null && (H.Action.Kind != ActionKind.Fight || GameRules.StyleOf(_sim.Db, H) == CombatStyle.Melee))
+            {
+                var target = _distanceTarget;
+                _distanceTarget = null;
+                // Switching to a close-range attack must go through the normal approach again.
+                if (H.Action.Kind == ActionKind.Fight && _pending == null)
+                {
+                    if (!target.GetComponent<MonsterView>().InReach(transform.position, CombatStyle.Melee)) Attack(target);
+                }
+            }
+            if (_pending != null) ApproachPending();
+        }
+
+        void ApproachPending()
+        {
+            var target = _pending.Point;
+            var d = target - transform.position; d.y = 0;
+            bool attacking = _pending.Kind == InteractKind.Monster;
+            bool close = attacking ? _pending.GetComponent<MonsterView>().InReach(transform.position, GameRules.StyleOf(_sim.Db, H))
+                : d.magnitude <= _pending.Reach + 0.4f;
+            bool stuck = _approachTarget.HasValue && !attacking && !_agent.pathPending && _agent.remainingDistance < 0.2f && d.magnitude <= _pending.Reach + 2.5f;
             if (close || stuck)
             {
                 _agent.ResetPath();
                 if (d.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(d);
                 var act = _pendingAct; CancelPending();
                 act?.Invoke();
+                return;
             }
-            else if (!_agent.pathPending && !_agent.hasPath && d.magnitude > _pending.Reach + 2.5f) { _hud.Game("I can't reach that."); CancelPending(); }
+            if (!_approachTarget.HasValue || (!_agent.pathPending && (target - _approachTarget.Value).sqrMagnitude > 1f))
+            {
+                _approachTarget = target;
+                // Aim for walkable ground near the target and stop as soon as it is within reach.
+                var approach = target - d.normalized * Mathf.Max(0.8f, _pending.Reach - 0.5f);
+                if (NavMesh.SamplePosition(approach, out var hit, _pending.Reach + 3f, NavMesh.AllAreas) && _agent.SetDestination(hit.position)) return;
+                _agent.ResetPath();
+            }
+            else if (_agent.pathPending || (_agent.hasPath && _agent.remainingDistance > _agent.stoppingDistance + 0.05f)) return;
+            _hud.Game("I can't reach that."); CancelPending();
         }
 
         // ---------------- simulation sync ----------------
         void UpdateSimState()
         {
+            if (H.Action.Kind == ActionKind.Fight)
+            {
+                var area = _sim.Db.Locations[H.Action.Location];
+                // Small steps keep aggro. Leaving the hunting area releases the opponent.
+                float leash = 2.2f * area.Radius + 4f;
+                if (new Vector2(transform.position.x - area.X, transform.position.z - area.Z).sqrMagnitude > leash * leash)
+                    _sim.Player.Stop();
+            }
             var loc = _L.NearestLocation(transform.position, 2.2f);
             if (loc != null && !_sim.Player.Busy) H.Location = loc;
             else if (loc == null && !_sim.Player.Busy)
@@ -323,9 +387,9 @@ namespace RealmBound.Game.Player
                     var pres = FindFirstObjectByType<PopulationPresenter>();
                     var mv = pres != null ? pres.FindMonster(H.World, act.Location, act.Target, act.NodeIndex) : null;
                     if (mv != null) { var d = mv.transform.position - transform.position; d.y = 0; if (d.sqrMagnitude > 0.01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(d), Time.deltaTime * 10); }
-                    if (act.NextAttackTick != _lastAttack)
+                    if (act.LastAttackTick != 0 && act.LastAttackTick != _lastAttack)
                     {
-                        _lastAttack = act.NextAttackTick; Rig.Strike();
+                        _lastAttack = act.LastAttackTick; Rig.Strike();
                         if (mv != null)
                         {
                             mv.TakeHit(act.Price);

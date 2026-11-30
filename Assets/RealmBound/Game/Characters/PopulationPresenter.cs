@@ -6,6 +6,7 @@ using RealmBound.Core.Sim;
 using RealmBound.Game.Render;
 using RealmBound.Game.World;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace RealmBound.Game.Characters
 {
@@ -27,13 +28,33 @@ namespace RealmBound.Game.Characters
         public IEnumerable<AdventurerView> Views => _views.Values;
         public System.Func<float> SimTime;
 
-        public void Init(Simulation sim, WorldLayout layout, Transform player)
+        public FieldGate FarmGate { get; private set; }
+
+        public void Init(Simulation sim, WorldLayout layout, Transform player, FieldGate farmGate)
         {
             _sim = sim; _L = layout; _player = player;
+            FarmGate = farmGate;
+            _sim.Actions.InAttackReach = InAttackReach;
             _sim.Chat.OnMessage += OnChat;
         }
 
-        void OnDestroy() { if (_sim != null) _sim.Chat.OnMessage -= OnChat; }
+        void OnDestroy()
+        {
+            if (_sim == null) return;
+            _sim.Chat.OnMessage -= OnChat;
+            if (_sim.Actions.InAttackReach == InAttackReach) _sim.Actions.InAttackReach = null;
+        }
+
+        internal Transform Fighter(Adventurer a) => a.IsHuman ? _player : ViewOf(a.Id)?.transform;
+
+        bool InAttackReach(Adventurer a, CombatStyle style)
+        {
+            var act = a.Action;
+            var monster = FindMonster(a.World, act.Location, act.Target, act.NodeIndex);
+            var fighter = Fighter(a);
+            if (!monster || !fighter) return !a.IsHuman;
+            return monster.InReach(fighter.position, style);
+        }
 
         void OnChat(ChatMessage m)
         {
@@ -125,8 +146,11 @@ namespace RealmBound.Game.Characters
                     if (act.NodeIndex >= 0)
                     {
                         var style = GameRules.StyleOf(_sim.Db, a);
-                        var mpos = FindMonster(a.World, act.Location, act.Target, act.NodeIndex)?.transform.position ?? _L.MonsterHome(act.Location, act.Target, act.NodeIndex);
-                        return _L.WorkSpot(mpos, c, a.Id, style == CombatStyle.Melee ? 1.5f + _sim.Db.Monsters[act.Target].Scale * 0.4f : 6.5f);
+                        var monster = FindMonster(a.World, act.Location, act.Target, act.NodeIndex);
+                        var fighter = Fighter(a);
+                        if (style != CombatStyle.Melee && monster && fighter && monster.InReach(fighter.position, style)) return fighter.position;
+                        var mpos = monster ? monster.transform.position : _L.MonsterHome(act.Location, act.Target, act.NodeIndex);
+                        return _L.WorkSpot(mpos, c, a.Id, style == CombatStyle.Melee ? 1.5f + _sim.Db.Monsters[act.Target].Scale * 0.4f : WorldLayout.DistanceAttackReach - 0.25f);
                     }
                     break;
                 case ActionKind.Craft:
@@ -149,6 +173,8 @@ namespace RealmBound.Game.Characters
         long _lastAttack;
         Vector3 _vel;
         Interactable _it;
+        NavMeshAgent _fieldWalker;
+        float _nextPath;
 
         public void Bind(Simulation sim, WorldLayout layout, Adventurer a, PopulationPresenter p)
         {
@@ -169,10 +195,14 @@ namespace RealmBound.Game.Characters
             _name.text = $"{a.Name} <color=#7fd0ff>(lvl {a.CombatLevel})</color>";
             _name.richText = true;
             _bubble.text = "";
-            _lastAttack = a.Action.NextAttackTick;
+            _lastAttack = a.Action.LastAttackTick;
         }
 
-        public void Release() { gameObject.SetActive(false); }
+        public void Release()
+        {
+            if (_fieldWalker != null) _fieldWalker.enabled = false;
+            gameObject.SetActive(false);
+        }
 
         public void Say(string text)
         {
@@ -188,8 +218,14 @@ namespace RealmBound.Game.Characters
             float dist = Vector3.Distance(pos, target);
             float maxSpeed = A.Action.Kind == ActionKind.Travel ? 7.5f : 3f;
             Vector3 next;
-            if (dist > 30f) next = target;                                  // tier transition: place at the simulated spot
-            else next = Vector3.MoveTowards(pos, target, maxSpeed * Time.deltaTime * (dist > 3 ? 1.6f : 1f));
+            float moveSpeed = maxSpeed * (dist > 3 ? 1.6f : 1f);
+            if (_P.FarmGate != null && _P.FarmGate.CrossesFence(pos, target))
+                next = WalkByFence(pos, target, moveSpeed);
+            else
+            {
+                if (_fieldWalker != null && _fieldWalker.enabled) _fieldWalker.enabled = false;
+                next = dist > 30f ? target : Vector3.MoveTowards(pos, target, moveSpeed * Time.deltaTime);
+            }
             next.y = _L.Sample(next.x, next.z);
             if (next.y < -0.3f) next.y = -0.3f;
             var delta = next - pos; delta.y = 0;
@@ -210,6 +246,39 @@ namespace RealmBound.Game.Characters
             }
             string sig = string.Join(",", A.Gear.Worn.Values) + A.CombatLevel;
             if (sig != _gearSig) { _gearSig = sig; _rig.ApplyGear(_sim.Db, A.Gear); _name.text = $"{A.Name} <color=#7fd0ff>(lvl {A.CombatLevel})</color>"; }
+        }
+
+        Vector3 WalkByFence(Vector3 pos, Vector3 target, float speed)
+        {
+            if (_fieldWalker == null || !_fieldWalker.enabled)
+            {
+                if (!NavMesh.SamplePosition(pos, out var start, 2f, NavMesh.AllAreas)) return pos;
+                transform.position = start.position;
+                if (_fieldWalker == null)
+                {
+                    _fieldWalker = gameObject.AddComponent<NavMeshAgent>();
+                    _fieldWalker.radius = 0.35f;
+                    _fieldWalker.updatePosition = false;
+                    _fieldWalker.updateRotation = false;
+                }
+                _fieldWalker.enabled = true;
+                _fieldWalker.Warp(start.position);
+                _nextPath = 0;
+            }
+            _fieldWalker.speed = speed;
+            if (Time.time >= _nextPath)
+            {
+                _nextPath = Time.time + 0.35f;
+                var gate = _P.FarmGate;
+                bool inside = gate.Field.Contains(pos);
+                if (!gate.IsOpen && inside != gate.Field.Contains(target))
+                {
+                    var waitingSpot = gate.Entrance + (inside ? Vector3.right : Vector3.left) * 1.8f;
+                    if ((pos - waitingSpot).sqrMagnitude > 1.3f || !gate.SetOpen(true, pos)) target = waitingSpot;
+                }
+                if (NavMesh.SamplePosition(target, out var end, 2.5f, NavMesh.AllAreas)) _fieldWalker.SetDestination(end.position);
+            }
+            return _fieldWalker.nextPosition;
         }
 
         Vector3 FaceTarget()
@@ -259,9 +328,9 @@ namespace RealmBound.Game.Characters
                     if (act.NodeIndex < 0) break;
                     var style = GameRules.StyleOf(db, A);
                     ra = style == CombatStyle.Ranged ? RigAction.Ranged : style == CombatStyle.Magic ? RigAction.Cast : RigAction.Melee;
-                    if (act.NextAttackTick != _lastAttack)
+                    if (act.LastAttackTick != 0 && act.LastAttackTick != _lastAttack)
                     {
-                        _lastAttack = act.NextAttackTick;
+                        _lastAttack = act.LastAttackTick;
                         _rig.Strike();
                         var mv = _P.FindMonster(A.World, act.Location, act.Target, act.NodeIndex);
                         if (mv != null) { mv.TakeHit(act.Price); if (style != CombatStyle.Melee) Projectile.Fire(transform.position + Vector3.up * 1.4f, mv.transform.position + Vector3.up, style == CombatStyle.Magic ? MeshKit.Hex("#9ad0ff") : MeshKit.Hex("#c8a165")); }
@@ -284,6 +353,9 @@ namespace RealmBound.Game.Characters
         Simulation _sim; WorldLayout _L; PopulationPresenter _P;
         int _world; string _loc; MonsterDef _def; int _idx;
         MonoBehaviour _rig; Vector3 _home, _wander; float _nextWander;
+        NavMeshAgent _walker;
+        float _meleeReach, _nextPath;
+        bool _wasDead;
         long _lastAttack; Transform _hpBar, _hpFill; float _hpShowUntil;
 
         public void Bind(Simulation sim, WorldLayout layout, int world, string loc, MonsterDef def, int idx, PopulationPresenter p)
@@ -291,11 +363,20 @@ namespace RealmBound.Game.Characters
             _sim = sim; _L = layout; _world = world; _loc = loc; _def = def; _idx = idx; _P = p;
             name = def.Name;
             _home = _L.MonsterHome(loc, def.Id, idx);
+            bool onMesh = NavMesh.SamplePosition(_home, out var spawn, 6f, NavMesh.AllAreas);
+            if (onMesh) _home = spawn.position;
             transform.position = _home; _wander = _home;
+            if (onMesh)
+            {
+                _walker = gameObject.AddComponent<NavMeshAgent>();
+                _walker.radius = 0.35f * def.Scale;
+                _walker.updateRotation = false;
+            }
             _rig = CreatureRig.BuildMonster(transform, def);
             var cc = gameObject.AddComponent<CapsuleCollider>(); cc.center = new Vector3(0, 0.9f * def.Scale, 0); cc.height = 1.8f * def.Scale; cc.radius = 0.5f * def.Scale;
             var it = gameObject.AddComponent<Interactable>();
             it.Kind = InteractKind.Monster; it.Location = loc; it.Id = def.Id; it.Index = idx; it.Reach = 1.6f + def.Scale * 0.5f;
+            _meleeReach = it.Reach + 0.4f;
             it.Label = $"{def.Name} (level {ContentDb.CombatLevelOf(def)})";
             var bar = new GameObject("hp"); bar.transform.SetParent(transform, false); bar.transform.localPosition = new Vector3(0, 2.2f * def.Scale + 0.3f, 0);
             bar.AddComponent<World.Billboard>();
@@ -308,6 +389,28 @@ namespace RealmBound.Game.Characters
         {
             _hpShowUntil = Time.time + 5f;
             HitSplat.Spawn(transform.position + Vector3.up * (1.6f * _def.Scale), dmg, false);
+        }
+
+        public bool InReach(Vector3 fighter, CombatStyle style)
+        {
+            float reach = style == CombatStyle.Melee ? _meleeReach : WorldLayout.DistanceAttackReach;
+            if ((fighter - transform.position).sqrMagnitude > reach * reach) return false;
+            if (style != CombatStyle.Melee) return true;
+            return _walker && _walker.isOnNavMesh && !NavMesh.Raycast(transform.position, fighter, out _, NavMesh.AllAreas);
+        }
+
+        void WalkToward(Vector3 destination, float speed)
+        {
+            if (!_walker || !_walker.isOnNavMesh || Time.time < _nextPath) return;
+            _nextPath = Time.time + 0.4f;
+            _walker.speed = speed;
+            if (NavMesh.SamplePosition(destination, out var end, 1.5f, NavMesh.AllAreas)) _walker.SetDestination(end.position);
+        }
+
+        void Stand()
+        {
+            if (_walker && _walker.isOnNavMesh && (_walker.hasPath || _walker.pathPending)) _walker.ResetPath();
+            _nextPath = 0;
         }
 
         void Update()
@@ -323,21 +426,31 @@ namespace RealmBound.Game.Characters
             if (creature) creature.Dead = dead;
             if (dead)
             {
+                if (!_wasDead) Stand();
+                _wasDead = true;
                 _hpBar.parent.gameObject.SetActive(false);
                 if (_sim.Tick - (mi.RespawnTick - _def.RespawnTicks) > 4) { foreach (Transform t in transform) if (t.name != "hp") t.gameObject.SetActive(false); }
                 return;
             }
-            foreach (Transform t in transform) if (t.name != "hp") t.gameObject.SetActive(true);
-            Vector3 target;
-            if (attacker != null)
+            if (_wasDead)
             {
-                var ap = attacker.IsHuman ? (PlayerAnchor.Position ?? _home) : (_P.ViewOf(attacker.Id)?.transform.position ?? _home);
+                if (_walker && _walker.isOnNavMesh) _walker.Warp(_home);
+                _wasDead = false;
+                _nextWander = 0;
+            }
+            foreach (Transform t in transform) if (t.name != "hp") t.gameObject.SetActive(true);
+            var fighter = attacker == null ? null : _P.Fighter(attacker);
+            if (fighter)
+            {
+                var ap = fighter.position;
                 var dir = ap - transform.position; dir.y = 0;
                 if (dir.sqrMagnitude > 0.01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), Time.deltaTime * 8);
-                target = transform.position;
-                if (attacker.Action.MonsterNextAttackTick != _lastAttack)
+                if (!InReach(ap, _def.AttackStyle)) WalkToward(ap, 3.5f);
+                else Stand();
+                _nextWander = 0;
+                if (attacker.Action.LastMonsterAttackTick != 0 && attacker.Action.LastMonsterAttackTick != _lastAttack)
                 {
-                    _lastAttack = attacker.Action.MonsterNextAttackTick;
+                    _lastAttack = attacker.Action.LastMonsterAttackTick;
                     if (human) human.Strike(); if (creature) creature.Strike();
                     HitSplat.Spawn(ap + Vector3.up * 1.8f, attacker.Action.MonsterHp, true);
                 }
@@ -345,16 +458,24 @@ namespace RealmBound.Game.Characters
             }
             else
             {
-                if (Time.time > _nextWander) { _nextWander = Time.time + Random.Range(3f, 8f); var r = Random.insideUnitCircle * 3f; _wander = _L.Ground(_home.x + r.x, _home.z + r.y); }
-                target = _wander;
-                var d = target - transform.position; d.y = 0;
+                if (Time.time > _nextWander)
+                {
+                    _nextWander = Time.time + Random.Range(3f, 8f);
+                    var r = Random.insideUnitCircle * 3f;
+                    _wander = _L.Ground(_home.x + r.x, _home.z + r.y);
+                    if (_P.FarmGate != null && _P.FarmGate.Location == _loc)
+                    {
+                        var paddock = _P.FarmGate.Field;
+                        paddock.Expand(-1.5f);
+                        _wander = paddock.ClosestPoint(_wander);
+                    }
+                    _nextPath = 0;
+                    WalkToward(_wander, 1.2f);
+                }
+                var d = _walker ? _walker.velocity : Vector3.zero; d.y = 0;
                 if (d.sqrMagnitude > 0.04f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(d), Time.deltaTime * 4);
             }
-            var prev = transform.position;
-            var np = Vector3.MoveTowards(prev, target, 1.2f * Time.deltaTime);
-            np.y = _L.Sample(np.x, np.z);
-            transform.position = np;
-            float spd = (np - prev).magnitude / Mathf.Max(0.0001f, Time.deltaTime);
+            float spd = _walker ? _walker.velocity.magnitude : 0f;
             if (human) human.Speed = spd; if (creature) creature.Speed = spd;
             bool show = Time.time < _hpShowUntil;
             _hpBar.parent.gameObject.SetActive(show);

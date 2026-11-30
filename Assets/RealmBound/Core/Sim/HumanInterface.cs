@@ -35,6 +35,15 @@ namespace RealmBound.Core.Sim
 
         public bool Busy => H != null && H.Action.Kind != ActionKind.None;
 
+        public bool IsGateOpen(string gate) => _s.State.OpenGates.Contains($"{H.World}:{gate}");
+
+        public void SetGateOpen(string gate, bool open)
+        {
+            string key = $"{H.World}:{gate}";
+            if (open) _s.State.OpenGates.Add(key);
+            else _s.State.OpenGates.Remove(key);
+        }
+
         public bool StartGather(string loc, string node, int idx)
         {
             var nd = Db.Nodes[node];
@@ -47,6 +56,38 @@ namespace RealmBound.Core.Sim
             return true;
         }
 
+        public void SelectCombatStyle(CombatStyle style)
+        {
+            switch (style)
+            {
+                case CombatStyle.None: H.SelectedStyle = null; return;
+                case CombatStyle.Magic:
+                    if (H.AutoSpell == null || !Db.Spells.ContainsKey(H.AutoSpell))
+                        H.AutoSpell = (GameRules.BestSpell(Db, H, true) ?? Db.SpellList.FirstOrDefault(s => s.Level <= H.Skills.Level(SkillIds.Magic)))?.Id;
+                    break;
+                case CombatStyle.Melee:
+                case CombatStyle.Ranged: break;
+                default: return;
+            }
+            H.SelectedStyle = style;
+        }
+
+        public void SelectMeleeTraining(string skill)
+        {
+            if (skill != SkillIds.Attack && skill != SkillIds.Strength && skill != SkillIds.Defense) return;
+            H.SelectedStyle = CombatStyle.Melee;
+            H.TrainingFocus = skill;
+        }
+
+        public bool SelectSpell(string id)
+        {
+            if (id == null || !Db.Spells.TryGetValue(id, out var spell)) { Message = "Unknown spell."; return false; }
+            if (H.Skills.Level(SkillIds.Magic) < spell.Level) { Message = $"{spell.Name} requires Magic level {spell.Level}."; return false; }
+            H.AutoSpell = id;
+            H.SelectedStyle = CombatStyle.Magic;
+            return true;
+        }
+
         public bool StartFight(string loc, string monster, int idx)
         {
             H.Location = loc;
@@ -54,9 +95,7 @@ namespace RealmBound.Core.Sim
             if (mi.RespawnTick > _s.Tick) { Message = "It's already dead."; return false; }
             if (mi.EngagedBy >= 0 && mi.EngagedBy != H.Id && _s.ById.TryGetValue(mi.EngagedBy, out var other) && other.Online && other.World == H.World && other.Action.Kind == ActionKind.Fight && other.Action.NodeIndex == idx && other.Action.Target == monster)
             { Message = $"{other.Name} is already fighting that."; return false; }
-            var style = GameRules.StyleOf(Db, H);
-            if (style == CombatStyle.Ranged && !GameRules.CanUseRanged(Db, H)) { Message = "You have no suitable ammunition equipped."; return false; }
-            if (style == CombatStyle.Magic && GameRules.BestSpell(Db, H, true) == null) { Message = "You don't have the runes to cast a spell."; return false; }
+            if (!GameRules.CombatReady(Db, H, out _, out _, out Message)) return false;
             mi.EngagedBy = H.Id;
             Begin(new ActionState { Kind = ActionKind.Fight, Location = loc, Target = monster, NodeIndex = idx, Count = 1, NextAttackTick = _s.Tick + 1, MonsterNextAttackTick = _s.Tick + 2, ActivityId = $"combat:{monster}@{loc}" });
             return true;
@@ -110,8 +149,10 @@ namespace RealmBound.Core.Sim
         public void Drop(string item, int qty)
         {
             int q = H.Inv.Remove(item, qty);
-            _s.State.EconomyToday.ItemsDestroyed += q;
-            Message = $"You drop the {Db.ItemName(item).ToLower()}.";
+            if (q == 0) { Message = "There's nothing to drop."; return; }
+            if (item == "coins") _s.CoinsDestroyed(q);
+            else _s.State.EconomyToday.ItemsDestroyed += q;
+            Message = $"Dropped {Db.ItemName(item)} ×{q:N0}.";
         }
 
         public bool Deposit(string item, int qty) => _s.Actions.Deposit(H, item, qty);
@@ -119,7 +160,16 @@ namespace RealmBound.Core.Sim
         public void DepositAll() { foreach (var s in H.Inv.Slots.ToList()) _s.Actions.Deposit(H, s.Id, s.Qty); }
 
         public int Buy(string shop, string item, int qty) { H.Location = Db.Shops[shop].Location; int n = _s.Shops.Buy(H, shop, item, qty, out var m); Message = m; return n; }
-        public int Sell(string shop, string item, int qty) { H.Location = Db.Shops[shop].Location; return _s.Shops.Sell(H, shop, item, qty); }
+        public int Sell(string shop, string item, int qty)
+        {
+            H.Location = Db.Shops[shop].Location;
+            long before = H.CoinsEarned;
+            int sold = _s.Shops.Sell(H, shop, item, qty);
+            long paid = H.CoinsEarned - before;
+            Message = sold > 0 ? $"Sold {Db.ItemName(item)} ×{sold:N0} for {paid:N0} {(paid == 1 ? "coin" : "coins")}."
+                : !_s.Shops.WillBuy(Db.Shops[shop], item) ? "This shop doesn't buy that item." : "There's nothing to sell.";
+            return sold;
+        }
 
         public MarketOrder PlaceOrder(string item, bool buy, int qty, int price)
         {

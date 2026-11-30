@@ -15,7 +15,7 @@ namespace RealmBound.Game.UI
     public partial class Hud
     {
         RectTransform _window; Action _windowRefresh;
-        bool _bankOpen, _exchangeOpen; string _shopOpen;
+        bool _bankOpen; string _shopOpen;
 
         void OpenWindow(string title, Vector2 size, Action<RectTransform> build, Action refresh = null)
         {
@@ -28,15 +28,16 @@ namespace RealmBound.Game.UI
 
         public void CloseAllWindows()
         {
+            CloseContextMenu();
             if (_window) Destroy(_window.gameObject);
-            _window = null; _windowRefresh = null; _bankOpen = false; _exchangeOpen = false; _shopOpen = null;
+            _window = null; _windowRefresh = null; _bankOpen = false; _tradehall = null; _shopOpen = null;
             Tooltip.Hide();
         }
 
         void RefreshWindows()
         {
             // walking away closes counters, like any MMO
-            if ((_bankOpen || _exchangeOpen || _shopOpen != null) && _player.GetComponent<UnityEngine.AI.NavMeshAgent>().velocity.sqrMagnitude > 1f) { CloseAllWindows(); return; }
+            if ((_bankOpen || _tradehall != null || _shopOpen != null) && _player.GetComponent<UnityEngine.AI.NavMeshAgent>().velocity.sqrMagnitude > 1f) { CloseAllWindows(); return; }
             _windowRefresh?.Invoke();
         }
 
@@ -59,9 +60,8 @@ namespace RealmBound.Game.UI
             {
                 _bankOpen = true;
                 info = UiKit.Label(body, "", 14, UiKit.Dim); info.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -24), Vector2.zero);
-                var list = UiKit.ScrollList(body, out _);
+                var list = UiKit.ScrollContent(body, out _);
                 ((RectTransform)list.parent).Anchor(Vector2.zero, Vector2.one, new Vector2(0, 44), new Vector2(0, -28));
-                Destroy(list.GetComponent<VerticalLayoutGroup>());
                 var gl = list.gameObject.AddComponent<GridLayoutGroup>(); gl.cellSize = new Vector2(64, 58); gl.spacing = new Vector2(4, 4); gl.constraint = GridLayoutGroup.Constraint.FixedColumnCount; gl.constraintCount = 9;
                 grid = list;
                 var btns = UiKit.Rect("btns", body).Anchor(Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, 38));
@@ -99,14 +99,14 @@ namespace RealmBound.Game.UI
             OpenWindow(shop.Name, new Vector2(560, 520), body =>
             {
                 _shopOpen = shopId;
-                var hint = UiKit.Label(body, shop.BuysAnything ? "Click your items to sell them here. The store buys anything (at a low price)." : "Click your items to sell stocked goods back.", 13, UiKit.Dim);
+                var hint = UiKit.Label(body, shop.BuysAnything ? "Select a tradeable item in your pack to sell it for at least 1 coin." : "Select a stocked item in your pack to sell it back.", 13, UiKit.Dim);
                 hint.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -22), Vector2.zero);
                 list = UiKit.ScrollList(body, out _);
                 ((RectTransform)list.parent).Anchor(Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -26));
             }, () =>
             {
                 if (list == null) return;
-                string sig = string.Join(",", shop.Stock.Select(s => _sim.Shops.Stock(shopId, s.Item))) + H.Coins;
+                string sig = string.Join(",", _sim.State.ShopStock[shopId].Select(s => $"{s.Key}:{s.Value}"));
                 if (list.name == sig) return;
                 list.name = sig;
                 UiKit.Clear(list);
@@ -129,130 +129,15 @@ namespace RealmBound.Game.UI
             });
         }
 
-        // ===================== Tradehall =====================
-        string _exItem; bool _exBuy = true; InputField _exQty, _exPrice; Text _exInfo; RectTransform _exResults, _exOrders; Image _exChart;
+        TradehallWindow _tradehall;
 
         public void OpenExchange()
         {
-            OpenWindow("The Tradehall", new Vector2(860, 560), body =>
+            OpenWindow("The Tradehall", new Vector2(1000, 660), body =>
             {
-                _exchangeOpen = true;
-                var left = UiKit.Rect("left", body).Anchor(Vector2.zero, new Vector2(0.38f, 1));
-                var search = UiKit.Input(left, "Search items...", null, 15);
-                search.GetComponent<RectTransform>().Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -34), Vector2.zero);
-                _exResults = UiKit.ScrollList(left, out _);
-                ((RectTransform)_exResults.parent).Anchor(Vector2.zero, Vector2.one, new Vector2(0, 0), new Vector2(0, -40));
-                search.onValueChanged.AddListener(s => FillExchangeSearch(s));
-                FillExchangeSearch("");
-                var right = UiKit.Rect("right", body).Anchor(new Vector2(0.4f, 0), Vector2.one);
-                _exInfo = UiKit.Label(right, "Select an item. Click items in your pack to sell them.", 15, UiKit.TextCol, TextAnchor.UpperLeft);
-                _exInfo.rectTransform.Anchor(new Vector2(0, 0.62f), Vector2.one);
-                var chartBg = UiKit.Panel(right, "chart", new Color(0.04f, 0.04f, 0.03f, 0.9f), false);
-                chartBg.rectTransform.Anchor(new Vector2(0, 0.42f), new Vector2(1, 0.61f));
-                _exChart = UiKit.Rect("img", chartBg.transform).Fill(2).gameObject.AddComponent<Image>();
-                var form = UiKit.Rect("form", right).Anchor(new Vector2(0, 0.3f), new Vector2(1, 0.41f));
-                var hl = form.gameObject.AddComponent<HorizontalLayoutGroup>(); hl.spacing = 6; hl.childControlWidth = true; hl.childControlHeight = true; hl.childForceExpandWidth = true;
-                var buyBtn = UiKit.Button(form, "Buy", () => { _exBuy = !_exBuy; }, UiKit.PlayCol, 15);
-                _exQty = UiKit.Input(form, "Qty", null); _exPrice = UiKit.Input(form, "Price each", null);
-                _exQty.contentType = InputField.ContentType.IntegerNumber; _exPrice.contentType = InputField.ContentType.IntegerNumber;
-                UiKit.Button(form, "Place offer", PlaceOffer, new Color(0.5f, 0.4f, 0.15f), 15);
-                buyBtn.onClick.AddListener(() => buyBtn.SetLabel(_exBuy ? "Buy" : "Sell"));
-                UiKit.Label(right, "Your offers (click to cancel):", 14, UiKit.Gold).rectTransform.Anchor(new Vector2(0, 0.24f), new Vector2(1, 0.29f));
-                _exOrders = UiKit.ScrollList(right, out _);
-                ((RectTransform)_exOrders.parent).Anchor(Vector2.zero, new Vector2(1, 0.24f));
-            }, RefreshExchange);
-        }
-
-        void FillExchangeSearch(string q)
-        {
-            UiKit.Clear(_exResults);
-            var items = Db.Items.Values.Where(d => d.Tradeable && !d.QuestItem && d.Id != "coins" && (q.Length == 0 || d.Name.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0))
-                .OrderByDescending(d => _sim.Exchange.Market(d.Id).TotalVolume).Take(40);
-            foreach (var d in items)
-            {
-                var id = d.Id;
-                var b = UiKit.Button(_exResults, $"{d.Name}  <color=#ffd060>{_sim.Exchange.Guide(id):N0}</color>", () => ExchangeSelect(id, true), new Color(0.13f, 0.11f, 0.09f, 0.9f), 14);
-                b.GetComponentInChildren<Text>().alignment = TextAnchor.MiddleLeft; b.Size(28);
-            }
-        }
-
-        void ExchangeSelect(string id, bool buy)
-        {
-            _exItem = id; _exBuy = buy;
-            var btn = _window?.GetComponentsInChildren<Button>().FirstOrDefault(b => b.GetComponentInChildren<Text>()?.text == "Buy" || b.GetComponentInChildren<Text>()?.text == "Sell");
-            btn?.SetLabel(buy ? "Buy" : "Sell");
-            int g = _sim.Exchange.Guide(id);
-            if (_exPrice) _exPrice.text = (buy ? Mathf.CeilToInt(g * 1.05f) : Mathf.FloorToInt(g * 0.97f)).ToString();
-            if (_exQty) _exQty.text = buy ? "1" : (H.Inv.Count(id) + H.Bank.Count(id)).ToString();
-            DrawChart(id);
-            RefreshExchange();
-        }
-
-        void PlaceOffer()
-        {
-            if (_exItem == null) { Game("Select an item first."); return; }
-            int.TryParse(_exQty.text, out int qty); int.TryParse(_exPrice.text, out int price);
-            var o = _sim.Player.PlaceOrder(_exItem, _exBuy, qty, price);
-            Game(_sim.Player.Message);
-            if (o != null) Sfx.Play("coins");
-            RefreshExchange();
-        }
-
-        void RefreshExchange()
-        {
-            if (_exInfo == null) return;
-            if (_exItem != null)
-            {
-                var m = _sim.Exchange.Market(_exItem); var d = Db.Item(_exItem);
-                var ask = _sim.Exchange.BestAsk(_exItem); var bid = _sim.Exchange.BestBid(_exItem);
-                var last = m.History.Count > 0 ? m.History[m.History.Count - 1] : null;
-                _exInfo.text = $"<b><color=#ffd060>{d.Name}</color></b>\nGuide price: <b>{_sim.Exchange.Guide(_exItem):N0}</b> coins   (base value {d.Value})\n" +
-                    $"Cheapest seller: {(ask != null ? $"{ask.Price:N0} ({_sim.Exchange.AskQtyAtOrBelow(_exItem, ask.Price)} available)" : "none")}\n" +
-                    $"Best buyer: {(bid != null ? $"{bid.Price:N0} (wants {bid.Remaining})" : "none")}\n" +
-                    $"Traded today: {m.VolumeToday:N0}   Yesterday: {(last != null ? last.Volume.ToString("N0") + $" @ ~{last.Avg:N0}" : "-")}\nYou own {H.Inv.Count(_exItem) + H.Bank.Count(_exItem):N0}.  Sellers pay a 2% tax.";
-            }
-            if (_exOrders != null)
-            {
-                string sig = string.Join(",", _sim.Exchange.OrdersOf(H.Id).Select(o => o.Id + ":" + o.Filled));
-                if (_exOrders.name != sig)
-                {
-                    _exOrders.name = sig;
-                    UiKit.Clear(_exOrders);
-                    foreach (var o in _sim.Exchange.OrdersOf(H.Id).ToList())
-                    {
-                        var oo = o;
-                        var b = UiKit.Button(_exOrders, $"{(o.Buy ? "BUY" : "SELL")} {Db.ItemName(o.Item)} {o.Filled}/{o.Qty} @ {o.Price:N0}", () => { _sim.Exchange.Cancel(oo); Game("Offer cancelled; items/coins returned to your bank."); }, new Color(0.13f, 0.11f, 0.09f, 0.9f), 13);
-                        b.Size(26);
-                    }
-                }
-            }
-        }
-
-        void DrawChart(string id)
-        {
-            var h = _sim.Exchange.Market(id).History;
-            int W = 256, Hh = 80;
-            var tex = new Texture2D(W, Hh, TextureFormat.RGBA32, false);
-            var px = new Color[W * Hh];
-            for (int i = 0; i < px.Length; i++) px[i] = new Color(0, 0, 0, 0);
-            if (h.Count >= 2)
-            {
-                int min = h.Min(p => p.Avg), max = Mathf.Max(min + 1, h.Max(p => p.Avg));
-                long vmax = Math.Max(1, h.Max(p => p.Volume));
-                for (int x = 0; x < W; x++)
-                {
-                    float f = x / (float)(W - 1) * (h.Count - 1);
-                    int i0 = Mathf.FloorToInt(f), i1 = Mathf.Min(h.Count - 1, i0 + 1);
-                    float v = Mathf.Lerp(h[i0].Avg, h[i1].Avg, f - i0);
-                    int y = Mathf.Clamp((int)((v - min) / (max - min) * (Hh - 12)) + 6, 0, Hh - 1);
-                    int vol = (int)(h[i0].Volume / (float)vmax * 20);
-                    for (int yy = 0; yy < vol; yy++) px[yy * W + x] = new Color(0.4f, 0.35f, 0.2f, 0.5f);
-                    for (int yy = Mathf.Max(0, y - 1); yy <= Mathf.Min(Hh - 1, y + 1); yy++) px[yy * W + x] = UiKit.Gold;
-                }
-            }
-            tex.SetPixels(px); tex.Apply();
-            _exChart.sprite = Sprite.Create(tex, new Rect(0, 0, W, Hh), new Vector2(0.5f, 0.5f));
-            _exChart.color = Color.white;
+                _tradehall = body.gameObject.AddComponent<TradehallWindow>();
+                _tradehall.Init(_sim, Game);
+            }, () => _tradehall.Refresh());
         }
 
         // ===================== dialogue (NPCs & quests) =====================

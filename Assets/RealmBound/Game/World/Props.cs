@@ -211,11 +211,13 @@ namespace RealmBound.Game.World
             b.Box(new Vector3(0, 3.35f, 0), new Vector3(0.45f, 0.5f, 0.45f), C("#ffd58a"));
         }
 
-        public static void Fence(MeshBuilder b, Vector3 a, Vector3 c)
+        public static void FencePost(MeshBuilder b, Vector3 foot) =>
+            b.Box(foot + Vector3.up * 0.6f, new Vector3(0.18f, 1.2f, 0.18f), Timber);
+
+        public static void FencePanel(MeshBuilder b, Vector3 a, Vector3 c)
         {
             float len = Vector3.Distance(a, c);
-            int posts = Mathf.Max(2, (int)(len / 2.5f));
-            for (int i = 0; i <= posts; i++) b.Box(Vector3.Lerp(a, c, i / (float)posts) + Vector3.up * 0.6f, new Vector3(0.18f, 1.2f, 0.18f), Timber);
+            FencePost(b, a);
             var mid = (a + c) / 2; var dir = (c - a).normalized;
             var rot = Quaternion.LookRotation(dir);
             var old = b.M;

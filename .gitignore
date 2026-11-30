@@ -121,3 +121,4 @@ Tools/HeadlessSim/bin/
 Tools/HeadlessSim/obj/
 *.rbworld
 *.rbworld.bak*
+!Tools/HeadlessSim/HeadlessSim.csproj

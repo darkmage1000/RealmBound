@@ -13,6 +13,7 @@ namespace RealmBound.Game.World
     {
         public readonly ContentDb Db;
         public const float WaterLevel = 0f;
+        public const float DistanceAttackReach = 13f;
         public readonly Rect Bounds = new Rect(-175, -150, 380, 370);
         public readonly List<Vector2> River = new List<Vector2> { new Vector2(-175, 120), new Vector2(-140, 95), new Vector2(-104, 52), new Vector2(-92, 10), new Vector2(-90, -30), new Vector2(-82, -62), new Vector2(-66, -96), new Vector2(-60, -140) };
         public const float CoastZ = -112f;

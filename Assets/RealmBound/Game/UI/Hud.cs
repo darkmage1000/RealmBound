@@ -83,6 +83,9 @@ namespace RealmBound.Game.UI
             _hpText = UiKit.Label(bar.transform, "", 14, Color.white, TextAnchor.MiddleCenter); _hpText.rectTransform.Fill();
             _worldInfo = UiKit.Label(p, "", 14, UiKit.Dim, TextAnchor.UpperLeft); _worldInfo.rectTransform.Anchor(new Vector2(0, 0), new Vector2(1, 0), new Vector2(10, 30), new Vector2(-10, 58));
             _clock = UiKit.Label(p, "", 14, UiKit.Dim, TextAnchor.UpperLeft); _clock.rectTransform.Anchor(new Vector2(0, 0), new Vector2(1, 0), new Vector2(10, 6), new Vector2(-10, 30));
+            var combat = UiKit.Button(p, "Combat", OpenCombat, null, 16);
+            combat.GetComponent<RectTransform>().Place(Vector2.zero, Vector2.up, new Vector2(0, -5), new Vector2(260, 36));
+            _combatShortcut = combat.GetComponentInChildren<Text>();
             _hover = UiKit.Label(_canvas, "", 18, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
             _hover.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(400, -12), new Vector2(700, 30));
         }
@@ -139,11 +142,13 @@ namespace RealmBound.Game.UI
 
         void RefreshSide(bool rebuild)
         {
+            UpdateCombatShortcut();
             if (rebuild || _builtTab != _tab) { UiKit.Clear(_sideBody); _slots.Clear(); _builtTab = _tab; }
             switch (_tab)
             {
                 case "inventory": InventoryTab(); break;
                 case "equipment": EquipmentTab(rebuild); break;
+                case "combat": if (rebuild) BuildCombatTab(); RefreshCombatTab(); break;
                 case "skills": if (rebuild || _sideBody.childCount == 0) SkillsTab(); else UpdateSkills(); break;
                 case "quests": if (rebuild || _sideBody.childCount == 0) QuestsTab(); break;
                 case "friends": if (rebuild || _sideBody.childCount == 0 || Time.frameCount % 120 == 0) { UiKit.Clear(_sideBody); FriendsTab(); } break;
@@ -156,8 +161,10 @@ namespace RealmBound.Game.UI
         {
             if (_slots.Count == 0)
             {
-                var grid = UiKit.Rect("grid", _sideBody).Fill();
-                var gl = grid.gameObject.AddComponent<GridLayoutGroup>(); gl.cellSize = new Vector2(72, 54); gl.spacing = new Vector2(6, 4); gl.constraint = GridLayoutGroup.Constraint.FixedColumnCount; gl.constraintCount = 4;
+                var grid = UiKit.Rect("grid", _sideBody).Anchor(Vector2.zero, Vector2.one, new Vector2(0, 22));
+                var gl = grid.gameObject.AddComponent<GridLayoutGroup>(); gl.cellSize = new Vector2(72, 52); gl.spacing = new Vector2(6, 4); gl.constraint = GridLayoutGroup.Constraint.FixedColumnCount; gl.constraintCount = 4;
+                var hint = UiKit.Label(_sideBody, Application.isMobilePlatform ? "Hold for options · Drops are permanent" : "Right-click for options · Drops are permanent", 13, UiKit.Dim, TextAnchor.MiddleCenter);
+                hint.rectTransform.Anchor(Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, 22));
                 for (int i = 0; i < Inventory.CarrySlots; i++)
                 {
                     int idx = i;
@@ -206,22 +213,47 @@ namespace RealmBound.Game.UI
 
         void InvClick(int idx, bool right)
         {
+            CloseContextMenu();
             if (idx >= H.Inv.Slots.Count) return;
             var s = H.Inv.Slots[idx]; var d = Db.Item(s.Id);
             if (!right && _bankOpen) { _sim.Player.Deposit(s.Id, d.Stackable ? s.Qty : 1); RefreshWindows(); return; }
-            if (!right && _shopOpen != null) { int n = _sim.Player.Sell(_shopOpen, s.Id, 1); if (n > 0) Sfx.Play("coins"); else Game("The shop won't buy that."); RefreshWindows(); return; }
-            if (!right && _exchangeOpen) { ExchangeSelect(s.Id, false); return; }
+            if (!right && _shopOpen != null) { SellFromPack(s.Id, 1); return; }
+            if (!right && _tradehall != null) { _tradehall.SellFromPack(s.Id); return; }
             var opts = new List<(string, Action)>();
+            int count = H.Inv.Count(s.Id);
+            if (_shopOpen != null && _sim.Shops.WillBuy(Db.Shops[_shopOpen], s.Id))
+            {
+                int price = _sim.Shops.BuyPrice(Db.Shops[_shopOpen], s.Id);
+                opts.Add(($"Sell 1 for {price:N0} {(price == 1 ? "coin" : "coins")}", () => SellFromPack(s.Id, 1)));
+                if (count > 1) opts.Add(($"Sell all ({count:N0})", () => SellFromPack(s.Id, count)));
+            }
             if (d.Heal > 0) opts.Add(($"Eat <color=#ff9040>{d.Name}</color>", () => { if (_sim.Player.Eat(s.Id)) Sfx.Play("eat"); Game(_sim.Player.Message); }));
             if (d.Slot != EquipSlot.None) opts.Add(($"{(d.Slot == EquipSlot.Weapon ? "Wield" : "Wear")} <color=#ff9040>{d.Name}</color>", () => { if (!_sim.Player.Equip(s.Id)) Game(_sim.Player.Message); }));
             var uses = _sim.Player.RecipesAt(null, s.Id);
             if (uses.Count > 0) opts.Add(($"Use <color=#ff9040>{d.Name}</color>", () => OpenCraft(null, H.Location, s.Id)));
             if (_bankOpen) opts.Add(($"Deposit-All <color=#ff9040>{d.Name}</color>", () => { _sim.Player.Deposit(s.Id, H.Inv.Count(s.Id)); RefreshWindows(); }));
+            if (!right && opts.Count > 0) { opts[0].Item2(); return; }
             opts.Add(($"Examine <color=#ff9040>{d.Name}</color>", () => Game(d.Examine.Length > 0 ? d.Examine : $"It's a {d.Name.ToLower()}.")));
-            opts.Add(($"Drop <color=#ff9040>{d.Name}</color>", () => _sim.Player.Drop(s.Id, d.Stackable ? s.Qty : 1)));
-            if (!right) { opts[0].Item2(); return; }
+            opts.Add(("Drop 1", () => DropFromPack(s.Id, 1)));
+            if (count > 1) opts.Add(($"Drop all ({count:N0})", () => DropFromPack(s.Id, count)));
             opts.Add(("Cancel", () => { }));
-            ShowContextMenu(Pointer.current.position.ReadValue(), d.Name, opts);
+            ShowContextMenu(RectTransformUtility.WorldToScreenPoint(null, _slots[idx].bg.rectTransform.position), d.Name, opts);
+        }
+
+        void SellFromPack(string item, int qty)
+        {
+            if (_shopOpen == null) return;
+            if (_sim.Player.Sell(_shopOpen, item, qty) > 0) Sfx.Play("coins");
+            Game(_sim.Player.Message);
+            RefreshSide(false);
+            RefreshWindows();
+        }
+
+        void DropFromPack(string item, int qty)
+        {
+            _sim.Player.Drop(item, qty);
+            Game(_sim.Player.Message);
+            RefreshSide(false);
         }
 
         // ---- equipment ----
@@ -245,7 +277,9 @@ namespace RealmBound.Game.UI
                     _slots.Add((icon, lab, bg));
                 }
                 _bonusText = UiKit.Label(_sideBody, "", 14, UiKit.TextCol, TextAnchor.UpperLeft);
-                _bonusText.rectTransform.Anchor(Vector2.zero, new Vector2(1, 0.37f), new Vector2(4, 0), new Vector2(-4, 0));
+                _bonusText.rectTransform.Anchor(Vector2.zero, new Vector2(1, 0.37f), new Vector2(4, 38), new Vector2(-4, 0));
+                var combat = UiKit.Button(_sideBody, "Combat options", OpenCombat);
+                combat.GetComponent<RectTransform>().Anchor(Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, 34));
             }
             for (int i = 0; i < SlotOrder.Length; i++)
             {
@@ -255,20 +289,10 @@ namespace RealmBound.Game.UI
                 _slots[i].qty.text = SlotOrder[i] == EquipSlot.Ammo && id != null ? H.Gear.AmmoQty.ToString() : (id == null ? SlotOrder[i].ToString() : "");
             }
             var g = H.Gear;
-            var style = GameRules.StyleOf(Db, H);
-            _bonusText.text = $"<b>Style:</b> {style}   <b>Max hit:</b> {GameRules.MaxHit(Db, H, style, style == CombatStyle.Magic ? GameRules.BestSpell(Db, H, true) : null)}\n" +
+            bool ready = GameRules.CombatReady(Db, H, out var style, out var spell, out _);
+            _bonusText.text = $"<b>Style:</b> {style}   <b>Max hit:</b> {(ready ? GameRules.MaxHit(Db, H, style, spell) : 0)}\n" +
                 $"Attack +{g.Sum(Db, d => d.AttackBonus)}   Strength +{g.Sum(Db, d => d.StrengthBonus)}\nRanged +{g.Sum(Db, d => d.RangedBonus)}   Magic +{g.Sum(Db, d => d.MagicBonus)}\n" +
-                $"Defence: melee +{g.Sum(Db, d => d.DefMelee)}  ranged +{g.Sum(Db, d => d.DefRanged)}  magic +{g.Sum(Db, d => d.DefMagic)}\n" +
-                $"Melee training: <color=#ffd060>{Db.Skills[H.TrainingFocus].Name}</color> (click to change)";
-            if (_bonusText.GetComponent<UiHover>() == null)
-            {
-                _bonusText.raycastTarget = true;
-                _bonusText.gameObject.AddComponent<UiHover>().OnLeft = () =>
-                {
-                    H.TrainingFocus = H.TrainingFocus == SkillIds.Attack ? SkillIds.Strength : H.TrainingFocus == SkillIds.Strength ? SkillIds.Defense : SkillIds.Attack;
-                    Game($"Melee experience now goes to {Db.Skills[H.TrainingFocus].Name}.");
-                };
-            }
+                $"Defence: melee +{g.Sum(Db, d => d.DefMelee)}  ranged +{g.Sum(Db, d => d.DefRanged)}  magic +{g.Sum(Db, d => d.DefMagic)}";
         }
 
         // ---- skills ----
@@ -431,11 +455,13 @@ namespace RealmBound.Game.UI
         public void ShowContextMenu(Vector2 screen, string title, List<(string label, Action act)> opts)
         {
             CloseContextMenu();
-            var canvas = _canvas.GetComponent<Canvas>(); float s = canvas.scaleFactor;
+            Tooltip.Hide();
             _ctx = UiKit.Panel(_canvas, "context", new Color(0.08f, 0.07f, 0.05f, 0.97f)).rectTransform;
             float w = 300, h = 30 + opts.Count * 30;
-            var pos = screen / s;
-            var size = ((RectTransform)_canvas).rect.size;
+            var root = (RectTransform)_canvas;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(root, screen, null, out var local);
+            var pos = local - root.rect.min;
+            var size = root.rect.size;
             pos.x = Mathf.Clamp(pos.x - w / 2, 0, size.x - w); pos.y = Mathf.Clamp(pos.y, h, size.y);
             _ctx.anchorMin = _ctx.anchorMax = Vector2.zero; _ctx.pivot = new Vector2(0, 1); _ctx.anchoredPosition = pos; _ctx.sizeDelta = new Vector2(w, h);
             var t = UiKit.Label(_ctx, title, 15, UiKit.Gold, TextAnchor.MiddleLeft, FontStyle.Bold); t.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(8, -28), new Vector2(-4, -2));
@@ -516,7 +542,10 @@ namespace RealmBound.Game.UI
         {
             var kb = Keyboard.current;
             if (kb == null) return;
-            bool typing = UnityEngine.EventSystems.EventSystem.current?.currentSelectedGameObject?.GetComponent<InputField>() != null;
+            var events = UnityEngine.EventSystems.EventSystem.current;
+            var selected = events != null ? events.currentSelectedGameObject : null;
+            // A menu or shop refresh can destroy the currently selected button.
+            bool typing = selected != null && selected.TryGetComponent<InputField>(out _);
             if (kb.enterKey.wasPressedThisFrame && !typing) { _chatInput.Select(); _chatInput.ActivateInputField(); }
             if (typing) return;
             if (kb.escapeKey.wasPressedThisFrame) { CloseContextMenu(); CloseAllWindows(); }
@@ -524,6 +553,7 @@ namespace RealmBound.Game.UI
             if (kb.kKey.wasPressedThisFrame) { _tab = "skills"; RefreshSide(true); }
             if (kb.jKey.wasPressedThisFrame) { _tab = "quests"; RefreshSide(true); }
             if (kb.gKey.wasPressedThisFrame) { _tab = "equipment"; RefreshSide(true); }
+            if (kb.cKey.wasPressedThisFrame) OpenCombat();
             if (kb.fKey.wasPressedThisFrame) { _tab = "friends"; RefreshSide(true); }
             if (kb.mKey.wasPressedThisFrame) OpenMap();
             if (kb.f9Key.wasPressedThisFrame) OpenInspector();

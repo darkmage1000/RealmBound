@@ -19,6 +19,8 @@ namespace RealmBound.Core.Sim
         public ActionRunner(Simulation s) { _s = s; }
 
         public string LastMessage;   // for the human UI ("You need a pickaxe")
+        // Live encounters use the scene's current positions and walkable terrain.
+        public Func<Adventurer, CombatStyle, bool> InAttackReach;
 
         /// <summary>Runs the current unit of work. Returns ticks until the next wake.</summary>
         public long Step(Adventurer a, out StepResult result)
@@ -258,15 +260,12 @@ namespace RealmBound.Core.Sim
             r = StepResult.Continue;
             if (a.Location != act.Location) { r = StepResult.Failed; Fail(a, "not at location"); return 1; }
             var md = Db.Monsters[act.Target];
-            var style = GameRules.StyleOf(Db, a);
-            SpellDef spell = null;
-            if (style == CombatStyle.Magic)
+            if (!GameRules.CombatReady(Db, a, out var style, out var spell, out var reason))
             {
-                spell = Db.Spells.Values.FirstOrDefault(s => s.Id == a.AutoSpell && s.Level <= a.Skills.Level(SkillIds.Magic) && GameRules.HasRunesFor(Db, a, s, 1))
-                        ?? GameRules.BestSpell(Db, a, true);
-                if (spell == null) { r = act.Done > 0 ? StepResult.Completed : StepResult.Failed; Fail(a, "Out of runes."); return 1; }
+                r = act.Done > 0 ? StepResult.Completed : StepResult.Failed;
+                Fail(a, reason);
+                return 1;
             }
-            if (style == CombatStyle.Ranged && !GameRules.CanUseRanged(Db, a)) { r = act.Done > 0 ? StepResult.Completed : StepResult.Failed; Fail(a, "No usable ammunition."); return 1; }
 
             if (act.NodeIndex < 0 || _s.Monster(a.World, act.Location, act.Target, act.NodeIndex).RespawnTick > _s.Tick)
             {
@@ -289,7 +288,7 @@ namespace RealmBound.Core.Sim
             int weaponSpeed = a.Gear.Def(Db, EquipSlot.Weapon)?.AttackSpeed ?? 4;
             if (style == CombatStyle.Magic) weaponSpeed = 5;
 
-            long t = Math.Max(_s.Tick, Math.Min(act.NextAttackTick, act.MonsterNextAttackTick));
+            long t = fine ? _s.Tick : Math.Max(_s.Tick, Math.Min(act.NextAttackTick, act.MonsterNextAttackTick));
             long start = _s.Tick;
             int guard = 0;
             while (guard++ < 2000)
@@ -314,7 +313,7 @@ namespace RealmBound.Core.Sim
                     }
                 }
                 // ---- player attacks ----
-                if (t >= act.NextAttackTick)
+                if (t >= act.NextAttackTick && (!fine || InAttackReach?.Invoke(a, style) != false))
                 {
                     if (style == CombatStyle.Ranged)
                     {
@@ -333,6 +332,7 @@ namespace RealmBound.Core.Sim
                     dmg = Math.Min(dmg, mi.Hp);
                     mi.Hp -= dmg;
                     act.Price = dmg; // last hit, read by the client for hitsplats
+                    act.LastAttackTick = t;
                     if (dmg > 0) GiveCombatXp(a, style, dmg);
                     act.NextAttackTick = t + weaponSpeed;
                     if (mi.Hp <= 0)
@@ -347,12 +347,13 @@ namespace RealmBound.Core.Sim
                     }
                 }
                 // ---- monster attacks ----
-                if (t >= act.MonsterNextAttackTick)
+                if (t >= act.MonsterNextAttackTick && (!fine || InAttackReach?.Invoke(a, md.AttackStyle) != false))
                 {
                     float mh = GameRules.HitChance(GameRules.MonsterAttackRoll(md), GameRules.DefenseRoll(Db, a, md.AttackStyle));
                     int dmg = _s.Rng.Chance(mh) ? _s.Rng.Range(0, md.MaxHit + 1) : 0;
                     a.Hitpoints -= dmg;
                     act.MonsterHp = dmg; // last monster hit (client hitsplat)
+                    act.LastMonsterAttackTick = t;
                     act.MonsterNextAttackTick = t + md.AttackSpeed;
                     if (a.Hitpoints <= 0) { Die(a, md); r = StepResult.Failed; return 3; }
                 }
@@ -365,8 +366,7 @@ namespace RealmBound.Core.Sim
 
         void GiveCombatXp(Adventurer a, CombatStyle style, int dmg)
         {
-            string skill = style == CombatStyle.Ranged ? SkillIds.Ranged : style == CombatStyle.Magic ? SkillIds.Magic : a.TrainingFocus;
-            if (style == CombatStyle.Melee && skill != SkillIds.Attack && skill != SkillIds.Strength && skill != SkillIds.Defense) skill = SkillIds.Attack;
+            string skill = GameRules.CombatXpSkill(a, style);
             _s.AddXp(a, skill, dmg * (style == CombatStyle.Magic ? 2 : 4));
             _s.AddXp(a, SkillIds.Constitution, dmg * 1.33);
         }
@@ -449,7 +449,7 @@ namespace RealmBound.Core.Sim
             foreach (var s in a.Inv.Slots.ToList())
             {
                 var d = Db.Item(s.Id);
-                if (d != null && !d.Tradeable && !d.QuestItem && d.Value <= 0 && s.Id != "coins") { a.Inv.Remove(s.Id, s.Qty); continue; } // drop junk (burnt food)
+                if (d != null && !d.Tradeable && !d.QuestItem && d.Value <= 0 && s.Id != "coins") { a.Inv.Remove(s.Id, s.Qty); continue; } // drop unsellable junk
                 if (d?.ToolType != null && bestTools.ContainsValue(s.Id) && keptOnce.Add(s.Id)) continue;
                 if (keep.Contains(s.Id) && d?.ToolType == null) continue;
                 int q = a.Inv.Remove(s.Id, s.Qty);

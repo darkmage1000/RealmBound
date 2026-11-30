@@ -58,7 +58,7 @@ namespace RealmBound.Core.Economy
             var d = _s.Db.Item(item);
             int stock = Stock(shop.Id, item);
             float glut = 1f / (1f + stock * 0.05f);
-            return Math.Max(0, (int)Math.Floor(d.Value * shop.BuyMultiplier * glut));
+            return Math.Max(1, (int)Math.Floor(d.Value * shop.BuyMultiplier * glut));
         }
 
         public bool WillBuy(ShopDef shop, string item)
@@ -94,14 +94,18 @@ namespace RealmBound.Core.Economy
             var shop = _s.Db.Shops[shopId];
             if (a.Location != shop.Location || !WillBuy(shop, item)) return 0;
             int sold = 0;
-            for (int i = 0; i < qty && a.Inv.Has(item); i++)
+            int available = Math.Min(qty, a.Inv.Count(item));
+            while (sold < available)
             {
                 int price = BuyPrice(shop, item);
-                a.Inv.Remove(item, 1);
-                if (!_s.State.ShopStock[shopId].ContainsKey(item)) _s.State.ShopStock[shopId][item] = 0;
-                _s.State.ShopStock[shopId][item]++;
-                if (price > 0) { _s.ReceiveCoins(a, price, false); _s.CoinsCreated(price); }
-                sold++;
+                // Once the price reaches one coin, adding more stock cannot lower it further.
+                int count = price == 1 ? available - sold : 1;
+                a.Inv.Remove(item, count);
+                _s.State.ShopStock[shopId][item] = Stock(shopId, item) + count;
+                int payment = price * count;
+                _s.ReceiveCoins(a, payment, false);
+                _s.CoinsCreated(payment);
+                sold += count;
             }
             if (sold > 0) _s.Publish(new SimEvent { Type = SimEventType.SoldToShop, Actor = a.Id, Item = item, Qty = sold, World = a.World });
             return sold;

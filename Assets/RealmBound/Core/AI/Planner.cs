@@ -774,14 +774,13 @@ namespace RealmBound.Core.AI
         int StoreFloor(string item)
         {
             var gs = _s.Shops.GeneralStore();
-            return gs == null ? 0 : (int)Math.Floor(Db.Item(item).Value * gs.BuyMultiplier);
+            return gs == null || !_s.Shops.WillBuy(gs, item) ? 0 : Math.Max(1, (int)Math.Floor(Db.Item(item).Value * gs.BuyMultiplier));
         }
 
         int SaleValue(Adventurer a, string item)
         {
             if (item == "coins") return 1;
-            var gs = _s.Shops.GeneralStore();
-            int store = gs != null ? (int)(Db.Item(item).Value * gs.BuyMultiplier) : 0;
+            int store = StoreFloor(item);
             if (a.Ironman || !a.KnownLocations.Contains(Db.ExchangeLocation ?? "")) return store;
             return Math.Max(store, (int)(_s.Exchange.Guide(item) * 0.95f));
         }

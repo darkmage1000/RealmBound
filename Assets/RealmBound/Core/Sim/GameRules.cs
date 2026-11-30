@@ -144,6 +144,7 @@ namespace RealmBound.Core.Sim
         // ---------------- combat ----------------
         public static CombatStyle StyleOf(ContentDb db, Adventurer a)
         {
+            if (a.IsHuman && a.SelectedStyle.HasValue) return a.SelectedStyle.Value;
             var w = a.Gear.Def(db, EquipSlot.Weapon);
             if (w != null && w.WeaponStyle == CombatStyle.Ranged) return CombatStyle.Ranged;
             if (w != null && w.WeaponStyle == CombatStyle.Magic) return CombatStyle.Magic;
@@ -151,8 +152,48 @@ namespace RealmBound.Core.Sim
             return CombatStyle.Melee;
         }
 
+        /// <summary>Resolve the attack that can actually be made with the current equipment and supplies.</summary>
+        public static bool CombatReady(ContentDb db, Adventurer a, out CombatStyle style, out SpellDef spell, out string reason)
+        {
+            style = StyleOf(db, a);
+            spell = null;
+            reason = null;
+            var weapon = a.Gear.Def(db, EquipSlot.Weapon);
+            if (style == CombatStyle.Ranged)
+            {
+                if (weapon?.WeaponStyle != CombatStyle.Ranged) reason = "Equip a bow to use Ranged.";
+                else if (!CanUseRanged(db, a)) reason = $"Equip arrows compatible with your {weapon.Name.ToLowerInvariant()}.";
+            }
+            else if (style == CombatStyle.Melee && weapon?.WeaponStyle == CombatStyle.Ranged)
+                reason = "Switch weapons or unequip your bow to use Melee.";
+            else if (style == CombatStyle.Magic)
+            {
+                if (a.AutoSpell != null) db.Spells.TryGetValue(a.AutoSpell, out spell);
+                if (weapon != null && weapon.WeaponStyle != CombatStyle.Magic)
+                    reason = "Equip a staff or leave your weapon slot empty to cast.";
+                else if (a.IsHuman && a.AutoSpell != null)
+                {
+                    if (spell == null) reason = "Choose a spell from the spellbook.";
+                    else if (spell.Level > a.Skills.Level(SkillIds.Magic)) reason = $"{spell.Name} requires Magic level {spell.Level}.";
+                    else if (!HasRunesFor(db, a, spell, 1)) reason = $"You need more runes for {spell.Name}.";
+                }
+                else if (spell == null || spell.Level > a.Skills.Level(SkillIds.Magic) || !HasRunesFor(db, a, spell, 1))
+                {
+                    spell = BestSpell(db, a, true);
+                    if (spell == null) reason = "You don't have the runes to cast a spell.";
+                }
+            }
+            return reason == null;
+        }
+
         public static string OffenceSkill(Adventurer a, CombatStyle s) =>
             s == CombatStyle.Ranged ? SkillIds.Ranged : s == CombatStyle.Magic ? SkillIds.Magic : SkillIds.Attack;
+
+        public static string CombatXpSkill(Adventurer a, CombatStyle style)
+        {
+            if (style == CombatStyle.Melee && (a.TrainingFocus == SkillIds.Strength || a.TrainingFocus == SkillIds.Defense)) return a.TrainingFocus;
+            return OffenceSkill(a, style);
+        }
 
         public static int AttackRoll(ContentDb db, Adventurer a, CombatStyle s)
         {
