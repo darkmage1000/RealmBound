@@ -106,14 +106,54 @@ namespace RealmBound.Game.UI
             _miniCam.orthographic = true; _miniCam.orthographicSize = 38; _miniCam.targetTexture = _miniRt; _miniCam.clearFlags = CameraClearFlags.SolidColor;
             _miniCam.backgroundColor = MeshKit.Hex("#2a4a6a"); _miniCam.farClipPlane = 200; _miniCam.depth = -10;
             _minimap.texture = _miniRt;
-            var dot = UiKit.Panel(mask, "you", Color.white, false); dot.sprite = UiKit.Circle; dot.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10, 10));
             var hover = _minimap.gameObject.AddComponent<UiHover>();
             hover.OnLeft = MinimapClick;
+            BuildMinimapIcons(mask);
+            var dot = UiKit.Panel(mask, "you", Color.white, false); dot.sprite = UiKit.Circle; dot.raycastTarget = false; dot.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10, 10));
             var row = UiKit.Rect("mapbtns", _canvas).Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-10, -266), new Vector2(250, 34));
             var hl = row.gameObject.AddComponent<HorizontalLayoutGroup>(); hl.spacing = 4; hl.childForceExpandWidth = true; hl.childControlWidth = true; hl.childControlHeight = true;
             UiKit.Button(row, "Map", () => OpenMap(), null, 14);
             UiKit.Button(row, "Inspector", () => OpenInspector(), null, 14);
             UiKit.Button(row, "Population", () => OpenDashboard(), null, 14);
+        }
+
+        // location icons on the minimap: tap one to walk there
+        readonly List<(LocationDef loc, RectTransform icon)> _miniIcons = new List<(LocationDef, RectTransform)>();
+
+        void BuildMinimapIcons(RectTransform mask)
+        {
+            _miniIcons.Clear();
+            var layer = UiKit.Rect("icons", mask).Fill();
+            foreach (var l in Db.LocationList)
+            {
+                var loc = l;
+                var img = UiKit.Panel(layer, l.Id, Color.white, false);
+                img.sprite = MapIcons.Get(MapIcons.KindFor(Db, l)); img.preserveAspect = true;
+                img.rectTransform.anchorMin = img.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+                img.rectTransform.sizeDelta = new Vector2(24, 24);
+                var hv = img.gameObject.AddComponent<UiHover>();
+                hv.Tip = () => MapIcons.Describe(Db, loc, H, H.KnownLocations.Contains(loc.Id));
+                hv.OnLeft = () => { _player.WalkTo(new Vector3(loc.X, 0, loc.Z), Mathf.Max(8f, loc.Radius)); };
+                img.gameObject.SetActive(false);
+                _miniIcons.Add((l, img.rectTransform));
+            }
+        }
+
+        void UpdateMinimapIcons()
+        {
+            if (_miniIcons.Count == 0 || !_miniCam) return;
+            var r = _minimap.rectTransform.rect;
+            float half = r.width * 0.5f, span = _miniCam.orthographicSize * 2;
+            var c = _miniCam.transform.position;
+            Vector3 right = _miniCam.transform.right, up = _miniCam.transform.up;
+            foreach (var (loc, icon) in _miniIcons)
+            {
+                var d = new Vector3(loc.X - c.x, 0, loc.Z - c.z);
+                var local = new Vector2(Vector3.Dot(d, right), Vector3.Dot(d, up)) / span * r.width;
+                bool show = local.magnitude < half - 12;
+                if (icon.gameObject.activeSelf != show) icon.gameObject.SetActive(show);
+                if (show) icon.anchoredPosition = local;
+            }
         }
 
         void MinimapClick()
@@ -497,6 +537,7 @@ namespace RealmBound.Game.UI
                 _miniCam.transform.rotation = Quaternion.Euler(90, yaw, 0);
                 int every = GameSettings.Profile == PerfProfile.BatterySaver ? 10 : GameSettings.Profile == PerfProfile.Balanced ? 4 : 2;
                 _miniCam.enabled = Time.frameCount % every == 0;
+                UpdateMinimapIcons();
             }
             Hotkeys();
             if (Time.time >= _nextRefresh)

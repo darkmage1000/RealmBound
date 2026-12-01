@@ -250,11 +250,13 @@ namespace RealmBound.Game.Player
             && H.Action.Target == it.Id && H.Action.Location == it.Location && H.Action.NodeIndex == it.Index;
 
         // ---------------- movement & arrival ----------------
-        public void WalkTo(Vector3 p)
+        public void WalkTo(Vector3 p, float searchRadius = 6f)
         {
             CancelPending(); _follow = -1;
             StopNonCombatAction();
-            if (NavMesh.SamplePosition(p, out var hit, 6f, NavMesh.AllAreas)) { _agent.SetDestination(hit.position); _hud.ClickMarker(hit.position, false); }
+            var layout = App.GameApp.I != null ? App.GameApp.I.Layout : null;
+            p.y = layout != null ? Mathf.Max(0f, layout.Sample(p.x, p.z)) : transform.position.y;   // map clicks arrive at y = 0
+            if (NavMesh.SamplePosition(p, out var hit, searchRadius, NavMesh.AllAreas)) { _agent.SetDestination(hit.position); _hud.ClickMarker(hit.position, false); }
         }
 
         void GoAndDo(Interactable it, Action act)

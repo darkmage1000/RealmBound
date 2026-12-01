@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Map icons: every location gets a pictogram from what is actually there (bank, Tradehall, shops, altars, smithing, cooking, crafting, runes, mining, trees, fishing, hunting, farming, agility, thieving, monsters, dungeons), on the world map (M) with a legend and on the minimap. Hover for what's there; click an icon, or anywhere on the world map, to walk there across the whole realm. Dangerous places get a red ring.
+
 ## 0.2.0 (2026-11-30) — "Every Item Has a Use"
 - 8 new skills (21 total): Prayer, Agility, Thieving, Farming, Hunter, Firemaking, Herbalism, Runebinding.
 - Prayer book (button under Combat, hotkey P): 20 prayers that boost accuracy, strength, defence, ranged or magic, protection wards that cut monster damage by 60%, and faster healing. Prayers drain points while active; recharge at an altar or with a prayer tonic. AI adventurers use the same prayers and recharge at altars.

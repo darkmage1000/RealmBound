@@ -8,6 +8,7 @@ using RealmBound.Game.App;
 using RealmBound.Game.Audio;
 using RealmBound.Game.Render;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace RealmBound.Game.UI
@@ -256,6 +257,14 @@ namespace RealmBound.Game.UI
         }
 
         // ===================== world map =====================
+        /// <summary>Walk to a point picked on the world map (or a location's icon), closing the map so you can watch.</summary>
+        void MapTravel(Vector3 world, LocationDef loc)
+        {
+            CloseAllWindows();
+            _player.WalkTo(world, loc != null ? Mathf.Max(8f, loc.Radius) : 10f);
+            Game(loc != null ? $"Walking to {(H.KnownLocations.Contains(loc.Id) ? loc.Name : "somewhere new")}." : "Walking there.");
+        }
+
         public void OpenMap()
         {
             OpenWindow("Map of Thornvale", new Vector2(820, 720), body =>
@@ -274,25 +283,64 @@ namespace RealmBound.Game.UI
                         tex.SetPixel(x, y, c);
                     }
                 tex.Apply();
-                var img = UiKit.Rect("img", area).Fill(4).gameObject.AddComponent<RawImage>(); img.texture = tex;
+                var img = UiKit.Rect("img", area).Anchor(Vector2.zero, Vector2.one, new Vector2(4, 48), new Vector2(-4, -4)).gameObject.AddComponent<RawImage>(); img.texture = tex;
                 Vector2 ToMap(Vector3 w) => new Vector2((w.x - b.xMin) / b.width, (w.z - b.yMin) / b.height);
+                // click anywhere on the map to walk there
+                var mapClick = img.gameObject.AddComponent<UiHover>();
+                mapClick.Tip = () => "Click to walk here";
+                mapClick.OnLeft = () =>
+                {
+                    RectTransformUtility.ScreenPointToLocalPointInRectangle(img.rectTransform, Pointer.current.position.ReadValue(), null, out var lp);
+                    var r = img.rectTransform.rect;
+                    float u = (lp.x - r.xMin) / r.width, v = (lp.y - r.yMin) / r.height;
+                    MapTravel(new Vector3(b.xMin + u * b.width, 0, b.yMin + v * b.height), null);
+                };
+                var dots = UiKit.Rect("dots", img.transform).Fill();   // adventurers under the icons
+                var icons = UiKit.Rect("icons", img.transform).Fill();
+                var labels = UiKit.Rect("labels", img.transform).Fill();
                 foreach (var l in Db.LocationList)
                 {
+                    var loc = l;
                     var p = ToMap(new Vector3(l.X, 0, l.Z));
                     bool known = H.KnownLocations.Contains(l.Id);
-                    var dot = UiKit.Panel(img.transform, "dot", l.DangerLevel > H.CombatLevel ? UiKit.Red : known ? UiKit.Gold : UiKit.Dim, false);
-                    dot.sprite = UiKit.Circle; dot.rectTransform.anchorMin = dot.rectTransform.anchorMax = p; dot.rectTransform.sizeDelta = new Vector2(10, 10);
-                    if (new Vector2(l.X, l.Z).magnitude < 40 && l.Id != "brackenford_square") continue;
-                    var t = UiKit.Label(img.transform, known ? l.Name : "???", 13, Color.white, TextAnchor.MiddleCenter);
-                    t.rectTransform.anchorMin = t.rectTransform.anchorMax = p; t.rectTransform.sizeDelta = new Vector2(180, 20); t.rectTransform.anchoredPosition = new Vector2(0, 14);
+                    bool town = new Vector2(l.X, l.Z).magnitude < 40;
+                    float size = town ? 24 : 30;
+                    if (l.DangerLevel > H.CombatLevel)
+                    {
+                        var warn = UiKit.Panel(icons, "danger", UiKit.Red, false); warn.sprite = UiKit.Circle; warn.raycastTarget = false;
+                        warn.rectTransform.anchorMin = warn.rectTransform.anchorMax = p; warn.rectTransform.sizeDelta = new Vector2(size + 8, size + 8);
+                    }
+                    var icon = UiKit.Panel(icons, l.Id, known ? Color.white : new Color(0.6f, 0.6f, 0.6f, 0.8f), false);
+                    icon.sprite = MapIcons.Get(MapIcons.KindFor(Db, l)); icon.preserveAspect = true;
+                    icon.rectTransform.anchorMin = icon.rectTransform.anchorMax = p; icon.rectTransform.sizeDelta = new Vector2(size, size);
+                    var hv = icon.gameObject.AddComponent<UiHover>();
+                    hv.Tip = () => MapIcons.Describe(Db, loc, H, H.KnownLocations.Contains(loc.Id));
+                    hv.OnLeft = () => MapTravel(new Vector3(loc.X, 0, loc.Z), loc);
+                    if (town && l.Id != "brackenford_square") continue;
+                    var t = UiKit.Label(labels, known ? l.Name : "???", 13, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+                    t.raycastTarget = false;
+                    t.rectTransform.anchorMin = t.rectTransform.anchorMax = p; t.rectTransform.sizeDelta = new Vector2(180, 20); t.rectTransform.anchoredPosition = new Vector2(0, -size / 2 - 9);
                 }
-                var you = UiKit.Panel(img.transform, "you", Color.white, false); you.sprite = UiKit.Circle;
-                var yp = ToMap(_player.transform.position); you.rectTransform.anchorMin = you.rectTransform.anchorMax = yp; you.rectTransform.sizeDelta = new Vector2(14, 14);
+                var you = UiKit.Panel(labels, "you", Color.black, false); you.sprite = UiKit.Circle; you.raycastTarget = false;   // black rim, white dot: "you are here"
+                var yp = ToMap(_player.transform.position); you.rectTransform.anchorMin = you.rectTransform.anchorMax = yp; you.rectTransform.sizeDelta = new Vector2(18, 18);
+                var youDot = UiKit.Panel(you.transform, "dot", Color.white, false); youDot.sprite = UiKit.Circle; youDot.raycastTarget = false; youDot.rectTransform.Fill(3);
+                // legend
+                var legend = UiKit.Rect("legend", area).Anchor(Vector2.zero, Vector2.right, new Vector2(6, 4), new Vector2(-6, 44));
+                var lg = legend.gameObject.AddComponent<HorizontalLayoutGroup>(); lg.spacing = 2; lg.childControlWidth = true; lg.childForceExpandWidth = true; lg.childControlHeight = true;
+                var used = new HashSet<string>(Db.LocationList.Select(x => MapIcons.KindFor(Db, x)));
+                foreach (var k in MapIcons.Kinds.Where(used.Contains))
+                {
+                    var cell = UiKit.Rect(k, legend);
+                    var li = UiKit.Rect("icon", cell).Anchor(Vector2.zero, Vector2.one, new Vector2(0, 13), Vector2.zero).gameObject.AddComponent<Image>();
+                    li.sprite = MapIcons.Get(k); li.preserveAspect = true; li.raycastTarget = false;
+                    var lt = UiKit.Label(cell, MapIcons.Label(k), 10, UiKit.TextCol, TextAnchor.MiddleCenter); lt.raycastTarget = false;
+                    lt.rectTransform.Anchor(Vector2.zero, Vector2.right, new Vector2(-10, 0), new Vector2(10, 13));
+                }
                 // other adventurers in your world, as white specks (real positions)
                 var pres = FindFirstObjectByType<Characters.PopulationPresenter>();
                 foreach (var a in _sim.OnlineIn(H.World).Where(x => !x.IsHuman).Take(400))
                 {
-                    var sp = UiKit.Panel(img.transform, "a", new Color(1, 1, 1, 0.6f), false); sp.sprite = UiKit.Circle;
+                    var sp = UiKit.Panel(dots, "a", new Color(1, 1, 1, 0.6f), false); sp.sprite = UiKit.Circle; sp.raycastTarget = false;
                     var ap = ToMap(pres != null ? pres.EstimatePos(a) : Vector3.zero);
                     sp.rectTransform.anchorMin = sp.rectTransform.anchorMax = ap; sp.rectTransform.sizeDelta = new Vector2(4, 4);
                 }
