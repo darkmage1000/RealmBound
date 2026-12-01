@@ -41,6 +41,11 @@ namespace RealmBound.Game.World
             }
             var full = new MeshBuilder(); var empty = new MeshBuilder();
             if (def.Model == "rock") { Props.Rock(full, ore, seed, false); Props.Rock(empty, ore, seed, true); }
+            else if (def.Model == "patch") { Props.Patch(full, ore, true, seed); Props.Patch(empty, ore, false, seed); }
+            else if (def.Model == "trap") { Props.Trap(full, ore, true); Props.Trap(empty, ore, false); }
+            else if (def.Model == "course") { Props.Course(full); Props.Course(empty); }
+            else if (def.Model == "stall") { Props.Stall(full, ore, seed); Props.Stall(empty, ore * 0.6f, seed + 1); }
+            else if (def.Model == "npc") { Props.Person(full, ore); Props.Person(empty, ore * 0.7f); }
             else
             {
                 string kind = def.Model == "oak" ? "oak" : def.Model == "willow" ? "willow" : def.Model == "maple" ? "maple" : "normal";

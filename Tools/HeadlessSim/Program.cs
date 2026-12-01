@@ -32,6 +32,7 @@ namespace RealmBound.Headless
             Console.WriteLine($"Content: {db.Items.Count} items, {db.Nodes.Count} nodes, {db.Recipes.Count} recipes, {db.Monsters.Count} monsters, {db.Locations.Count} locations, {db.Quests.Count} quests, {db.Activities.Count} activities");
             foreach (var w in db.Warnings) Console.WriteLine("  WARN " + w);
             if (db.Warnings.Count > 0 && args.Contains("--strict")) return 2;
+            if (args.Contains("--pacing")) { Console.WriteLine(RealmBound.Core.Diagnostics.XpPacing.Report(db)); return 0; }
 
             RealmBound.Core.Diagnostics.Prof.Enabled = args.Contains("--prof");
             var sw = Stopwatch.StartNew();

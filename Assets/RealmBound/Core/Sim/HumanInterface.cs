@@ -131,6 +131,33 @@ namespace RealmBound.Core.Sim
             return true;
         }
 
+        public bool Drink(string item)
+        {
+            var d = Db.Item(item);
+            if (!GameRules.Drink(_s, H, item)) { Message = "You can't drink that."; return false; }
+            Message = $"You drink the {d.Name.ToLower()}: " + string.Join(", ", H.Boosts.Select(kv => $"{Db.Skills[kv.Key].Name} +{kv.Value}")) + $" for {d.BoostMinutes} minutes.";
+            return true;
+        }
+
+        public bool TogglePrayer(string id)
+        {
+            bool on = !H.ActivePrayers.Contains(id);
+            GameRules.DrainPrayer(Db, H, _s.Tick);
+            if (!GameRules.SetPrayer(Db, H, id, on, out var why)) { Message = why; return false; }
+            H.PrayerTick = _s.Tick;
+            Message = on ? $"You activate {Db.Prayers[id].Name}." : $"{Db.Prayers[id].Name} deactivated.";
+            return true;
+        }
+
+        public bool PrayAtAltar(string loc)
+        {
+            if (loc == null || !Db.Locations[loc].Stations.Contains("altar")) { Message = "There's no altar here."; return false; }
+            H.Location = loc;
+            GameRules.RechargePrayer(H);
+            Message = "You pray at the altar. Your prayer points are fully restored.";
+            return true;
+        }
+
         public bool Equip(string item)
         {
             var d = Db.Item(item);

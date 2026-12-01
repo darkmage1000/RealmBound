@@ -57,6 +57,12 @@ namespace RealmBound.Core.Content
         public string ToolType;               // pickaxe, axe, net, flyrod, pot, harpoon, hammer, knife, needle
         public int ToolTier;
         public int Heal;                      // food
+        public List<string> BoostSkills = new List<string>();   // potions: temporarily raise these levels
+        public int BoostFlat;                 // + levels
+        public int BoostPercent;              // + percent of the base level
+        public int BoostMinutes = 5;
+        public int RestorePrayerFlat;         // prayer tonics
+        public int RestorePrayerPercent;
         public string Color = "#a0a0a0";
         public string Model = "";             // visual archetype used by the client
     }
@@ -72,6 +78,7 @@ namespace RealmBound.Core.Content
         public List<string> Products = new List<string>();  // weighted by level-eligibility; first is the main product
         public List<int> ProductLevels = new List<int>();   // level needed for each product (fishing spots give several fish)
         public List<int> ProductXp = new List<int>();
+        public List<int> ProductQty = new List<int>();      // items per success (coins: up to this many); default 1
         public float BaseChance = 0.35f;      // chance per attempt at the level requirement with a tier-1 tool
         public float LevelScaling = 0.01f;    // added chance per level above requirement
         public float ToolScaling = 0.05f;     // added chance per tool tier above 1
@@ -132,6 +139,21 @@ namespace RealmBound.Core.Content
         public string Model = "humanoid";
         public float Scale = 1f;
         public string Slayer;                 // future slayer category
+    }
+
+    /// <summary>An activatable prayer. While active it drains prayer points every minute.</summary>
+    public class PrayerDef
+    {
+        public string Id;
+        public string Name;
+        public int Level = 1;
+        public float DrainPerMinute = 3f;
+        public List<string> Groups = new List<string>();   // activating one turns off any other sharing a group
+        public int AttackPct, StrengthPct, DefensePct, RangedPct, MagicPct;
+        public CombatStyle Protect;                          // halves (well, -60%) monster damage of this style
+        public float RegenMult = 1f;                         // life point regeneration multiplier
+        public string Description = "";
+        public string Color = "#f0e6a0";
     }
 
     public class SpellDef
@@ -244,11 +266,14 @@ namespace RealmBound.Core.Content
         public List<RecipeDef> Recipes = new List<RecipeDef>();
         public List<MonsterDef> Monsters = new List<MonsterDef>();
         public List<SpellDef> Spells = new List<SpellDef>();
+        public List<PrayerDef> Prayers = new List<PrayerDef>();
         public List<LocationDef> Locations = new List<LocationDef>();
         public List<ShopDef> Shops = new List<ShopDef>();
         public List<QuestDef> Quests = new List<QuestDef>();
         public List<WorldDef> Worlds = new List<WorldDef>();
         public List<ItemFamily> Families = new List<ItemFamily>();
+        /// <summary>Balance knob: multiplies every xp source of a skill (nodes, recipes, spells, combat damage).</summary>
+        public Dictionary<string, float> XpRates = new Dictionary<string, float>();
     }
 
     /// <summary>

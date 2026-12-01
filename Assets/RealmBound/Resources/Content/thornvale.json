@@ -1,230 +1,2760 @@
 {
   "Nodes": [
-    { "Id": "copper_rock", "Name": "Copper rock", "Skill": "mining", "Level": 1, "ToolType": "pickaxe", "Products": ["copper_ore"], "ProductXp": [18], "BaseChance": 0.42, "LevelScaling": 0.012, "ToolScaling": 0.06, "AttemptTicks": 4, "DepleteChance": 1, "RespawnTicks": 4, "Color": "#c87533", "Model": "rock" },
-    { "Id": "tin_rock", "Name": "Tin rock", "Skill": "mining", "Level": 1, "ToolType": "pickaxe", "Products": ["tin_ore"], "ProductXp": [18], "BaseChance": 0.42, "LevelScaling": 0.012, "ToolScaling": 0.06, "AttemptTicks": 4, "DepleteChance": 1, "RespawnTicks": 4, "Color": "#cfd2d4", "Model": "rock" },
-    { "Id": "iron_rock", "Name": "Iron rock", "Skill": "mining", "Level": 15, "ToolType": "pickaxe", "Products": ["iron_ore"], "ProductXp": [35], "BaseChance": 0.32, "LevelScaling": 0.01, "ToolScaling": 0.06, "AttemptTicks": 4, "DepleteChance": 1, "RespawnTicks": 9, "Color": "#7b4a3a", "Model": "rock" },
-    { "Id": "coal_rock", "Name": "Coal rock", "Skill": "mining", "Level": 30, "ToolType": "pickaxe", "Products": ["coal"], "ProductXp": [50], "BaseChance": 0.24, "LevelScaling": 0.008, "ToolScaling": 0.05, "AttemptTicks": 4, "DepleteChance": 1, "RespawnTicks": 40, "Color": "#262626", "Model": "rock" },
-    { "Id": "verdite_rock", "Name": "Verdite rock", "Skill": "mining", "Level": 55, "ToolType": "pickaxe", "Products": ["verdite_ore"], "ProductXp": [80], "BaseChance": 0.18, "LevelScaling": 0.006, "ToolScaling": 0.05, "AttemptTicks": 4, "DepleteChance": 1, "RespawnTicks": 120, "Color": "#2e8b57", "Model": "rock" },
-    { "Id": "tree", "Name": "Tree", "Skill": "woodcutting", "Level": 1, "ToolType": "axe", "Products": ["logs"], "ProductXp": [25], "BaseChance": 0.45, "LevelScaling": 0.012, "ToolScaling": 0.06, "AttemptTicks": 4, "DepleteChance": 0.7, "RespawnTicks": 14, "Color": "#3d7a33", "Model": "tree" },
-    { "Id": "oak_tree", "Name": "Oak tree", "Skill": "woodcutting", "Level": 15, "ToolType": "axe", "Products": ["oak_logs"], "ProductXp": [38], "BaseChance": 0.32, "LevelScaling": 0.01, "ToolScaling": 0.06, "AttemptTicks": 4, "DepleteChance": 0.15, "RespawnTicks": 16, "Color": "#4f7d2b", "Model": "oak" },
-    { "Id": "willow_tree", "Name": "Willow tree", "Skill": "woodcutting", "Level": 30, "ToolType": "axe", "Products": ["willow_logs"], "ProductXp": [68], "BaseChance": 0.28, "LevelScaling": 0.009, "ToolScaling": 0.05, "AttemptTicks": 4, "DepleteChance": 0.12, "RespawnTicks": 16, "Color": "#7fa04a", "Model": "willow" },
-    { "Id": "maple_tree", "Name": "Maple tree", "Skill": "woodcutting", "Level": 45, "ToolType": "axe", "Products": ["maple_logs"], "ProductXp": [100], "BaseChance": 0.22, "LevelScaling": 0.008, "ToolScaling": 0.05, "AttemptTicks": 4, "DepleteChance": 0.1, "RespawnTicks": 35, "Color": "#c0562f", "Model": "maple" },
-    { "Id": "net_spot", "Name": "Net fishing spot", "Skill": "fishing", "Level": 1, "ToolType": "net", "Products": ["raw_silverfin", "raw_sandeel"], "ProductLevels": [1, 15], "ProductXp": [10, 40], "BaseChance": 0.4, "LevelScaling": 0.01, "AttemptTicks": 5, "DepleteChance": 0, "RespawnTicks": 1, "Color": "#7fb3d5", "Model": "fishspot" },
-    { "Id": "fly_spot", "Name": "Lure fishing spot", "Skill": "fishing", "Level": 20, "ToolType": "flyrod", "Bait": "feather", "Products": ["raw_trout", "raw_salmon"], "ProductLevels": [20, 30], "ProductXp": [50, 70], "BaseChance": 0.34, "LevelScaling": 0.008, "AttemptTicks": 5, "DepleteChance": 0, "RespawnTicks": 1, "Color": "#5dade2", "Model": "fishspot" },
-    { "Id": "cage_spot", "Name": "Cage fishing spot", "Skill": "fishing", "Level": 40, "ToolType": "pot", "Products": ["raw_lobster"], "ProductLevels": [40], "ProductXp": [90], "BaseChance": 0.24, "LevelScaling": 0.007, "AttemptTicks": 5, "DepleteChance": 0, "RespawnTicks": 1, "Color": "#2e86c1", "Model": "fishspot" },
-    { "Id": "harpoon_spot", "Name": "Harpoon fishing spot", "Skill": "fishing", "Level": 50, "ToolType": "harpoon", "Products": ["raw_swordfish"], "ProductLevels": [50], "ProductXp": [100], "BaseChance": 0.19, "LevelScaling": 0.006, "AttemptTicks": 5, "DepleteChance": 0, "RespawnTicks": 1, "Color": "#1b4f72", "Model": "fishspot" }
+    {
+      "Id": "copper_rock",
+      "Name": "Copper rock",
+      "Skill": "mining",
+      "Level": 1,
+      "ToolType": "pickaxe",
+      "Products": [
+        "copper_ore"
+      ],
+      "ProductXp": [
+        18
+      ],
+      "BaseChance": 0.42,
+      "LevelScaling": 0.012,
+      "ToolScaling": 0.06,
+      "AttemptTicks": 4,
+      "DepleteChance": 1,
+      "RespawnTicks": 4,
+      "Color": "#c87533",
+      "Model": "rock"
+    },
+    {
+      "Id": "tin_rock",
+      "Name": "Tin rock",
+      "Skill": "mining",
+      "Level": 1,
+      "ToolType": "pickaxe",
+      "Products": [
+        "tin_ore"
+      ],
+      "ProductXp": [
+        18
+      ],
+      "BaseChance": 0.42,
+      "LevelScaling": 0.012,
+      "ToolScaling": 0.06,
+      "AttemptTicks": 4,
+      "DepleteChance": 1,
+      "RespawnTicks": 4,
+      "Color": "#cfd2d4",
+      "Model": "rock"
+    },
+    {
+      "Id": "iron_rock",
+      "Name": "Iron rock",
+      "Skill": "mining",
+      "Level": 15,
+      "ToolType": "pickaxe",
+      "Products": [
+        "iron_ore"
+      ],
+      "ProductXp": [
+        35
+      ],
+      "BaseChance": 0.32,
+      "LevelScaling": 0.01,
+      "ToolScaling": 0.06,
+      "AttemptTicks": 4,
+      "DepleteChance": 1,
+      "RespawnTicks": 9,
+      "Color": "#7b4a3a",
+      "Model": "rock"
+    },
+    {
+      "Id": "coal_rock",
+      "Name": "Coal rock",
+      "Skill": "mining",
+      "Level": 30,
+      "ToolType": "pickaxe",
+      "Products": [
+        "coal"
+      ],
+      "ProductXp": [
+        50
+      ],
+      "BaseChance": 0.24,
+      "LevelScaling": 0.008,
+      "ToolScaling": 0.05,
+      "AttemptTicks": 4,
+      "DepleteChance": 1,
+      "RespawnTicks": 40,
+      "Color": "#262626",
+      "Model": "rock"
+    },
+    {
+      "Id": "verdite_rock",
+      "Name": "Verdite rock",
+      "Skill": "mining",
+      "Level": 55,
+      "ToolType": "pickaxe",
+      "Products": [
+        "verdite_ore"
+      ],
+      "ProductXp": [
+        80
+      ],
+      "BaseChance": 0.18,
+      "LevelScaling": 0.006,
+      "ToolScaling": 0.05,
+      "AttemptTicks": 4,
+      "DepleteChance": 1,
+      "RespawnTicks": 120,
+      "Color": "#2e8b57",
+      "Model": "rock"
+    },
+    {
+      "Id": "tree",
+      "Name": "Tree",
+      "Skill": "woodcutting",
+      "Level": 1,
+      "ToolType": "axe",
+      "Products": [
+        "logs"
+      ],
+      "ProductXp": [
+        25
+      ],
+      "BaseChance": 0.45,
+      "LevelScaling": 0.012,
+      "ToolScaling": 0.06,
+      "AttemptTicks": 4,
+      "DepleteChance": 0.7,
+      "RespawnTicks": 14,
+      "Color": "#3d7a33",
+      "Model": "tree"
+    },
+    {
+      "Id": "oak_tree",
+      "Name": "Oak tree",
+      "Skill": "woodcutting",
+      "Level": 15,
+      "ToolType": "axe",
+      "Products": [
+        "oak_logs"
+      ],
+      "ProductXp": [
+        38
+      ],
+      "BaseChance": 0.32,
+      "LevelScaling": 0.01,
+      "ToolScaling": 0.06,
+      "AttemptTicks": 4,
+      "DepleteChance": 0.15,
+      "RespawnTicks": 16,
+      "Color": "#4f7d2b",
+      "Model": "oak"
+    },
+    {
+      "Id": "willow_tree",
+      "Name": "Willow tree",
+      "Skill": "woodcutting",
+      "Level": 30,
+      "ToolType": "axe",
+      "Products": [
+        "willow_logs"
+      ],
+      "ProductXp": [
+        68
+      ],
+      "BaseChance": 0.28,
+      "LevelScaling": 0.009,
+      "ToolScaling": 0.05,
+      "AttemptTicks": 4,
+      "DepleteChance": 0.12,
+      "RespawnTicks": 16,
+      "Color": "#7fa04a",
+      "Model": "willow"
+    },
+    {
+      "Id": "maple_tree",
+      "Name": "Maple tree",
+      "Skill": "woodcutting",
+      "Level": 45,
+      "ToolType": "axe",
+      "Products": [
+        "maple_logs"
+      ],
+      "ProductXp": [
+        100
+      ],
+      "BaseChance": 0.22,
+      "LevelScaling": 0.008,
+      "ToolScaling": 0.05,
+      "AttemptTicks": 4,
+      "DepleteChance": 0.1,
+      "RespawnTicks": 35,
+      "Color": "#c0562f",
+      "Model": "maple"
+    },
+    {
+      "Id": "net_spot",
+      "Name": "Net fishing spot",
+      "Skill": "fishing",
+      "Level": 1,
+      "ToolType": "net",
+      "Products": [
+        "raw_silverfin",
+        "raw_sandeel"
+      ],
+      "ProductLevels": [
+        1,
+        15
+      ],
+      "ProductXp": [
+        10,
+        40
+      ],
+      "BaseChance": 0.4,
+      "LevelScaling": 0.01,
+      "AttemptTicks": 5,
+      "DepleteChance": 0,
+      "RespawnTicks": 1,
+      "Color": "#7fb3d5",
+      "Model": "fishspot"
+    },
+    {
+      "Id": "fly_spot",
+      "Name": "Lure fishing spot",
+      "Skill": "fishing",
+      "Level": 20,
+      "ToolType": "flyrod",
+      "Bait": "feather",
+      "Products": [
+        "raw_trout",
+        "raw_salmon"
+      ],
+      "ProductLevels": [
+        20,
+        30
+      ],
+      "ProductXp": [
+        50,
+        70
+      ],
+      "BaseChance": 0.34,
+      "LevelScaling": 0.008,
+      "AttemptTicks": 5,
+      "DepleteChance": 0,
+      "RespawnTicks": 1,
+      "Color": "#5dade2",
+      "Model": "fishspot"
+    },
+    {
+      "Id": "cage_spot",
+      "Name": "Cage fishing spot",
+      "Skill": "fishing",
+      "Level": 40,
+      "ToolType": "pot",
+      "Products": [
+        "raw_lobster"
+      ],
+      "ProductLevels": [
+        40
+      ],
+      "ProductXp": [
+        90
+      ],
+      "BaseChance": 0.24,
+      "LevelScaling": 0.007,
+      "AttemptTicks": 5,
+      "DepleteChance": 0,
+      "RespawnTicks": 1,
+      "Color": "#2e86c1",
+      "Model": "fishspot"
+    },
+    {
+      "Id": "harpoon_spot",
+      "Name": "Harpoon fishing spot",
+      "Skill": "fishing",
+      "Level": 50,
+      "ToolType": "harpoon",
+      "Products": [
+        "raw_swordfish"
+      ],
+      "ProductLevels": [
+        50
+      ],
+      "ProductXp": [
+        100
+      ],
+      "BaseChance": 0.19,
+      "LevelScaling": 0.006,
+      "AttemptTicks": 5,
+      "DepleteChance": 0,
+      "RespawnTicks": 1,
+      "Color": "#1b4f72",
+      "Model": "fishspot"
+    }
   ],
-
   "Recipes": [
-    { "Id": "smelt_bronze", "Name": "Bronze bar", "Skill": "smithing", "Level": 1, "Station": "furnace", "Inputs": [ { "Item": "copper_ore", "Qty": 1 }, { "Item": "tin_ore", "Qty": 1 } ], "Outputs": [ { "Item": "bronze_bar", "Qty": 1 } ], "Xp": 8, "Ticks": 4 },
-    { "Id": "smelt_iron", "Name": "Iron bar", "Skill": "smithing", "Level": 15, "Station": "furnace", "Inputs": [ { "Item": "iron_ore", "Qty": 1 } ], "Outputs": [ { "Item": "iron_bar", "Qty": 1 } ], "Xp": 14, "Ticks": 4, "SuccessChance": 0.8 },
-    { "Id": "smelt_steel", "Name": "Steel bar", "Skill": "smithing", "Level": 30, "Station": "furnace", "Inputs": [ { "Item": "iron_ore", "Qty": 1 }, { "Item": "coal", "Qty": 2 } ], "Outputs": [ { "Item": "steel_bar", "Qty": 1 } ], "Xp": 20, "Ticks": 4 },
-    { "Id": "smelt_verdite", "Name": "Verdite bar", "Skill": "smithing", "Level": 50, "Station": "furnace", "Inputs": [ { "Item": "verdite_ore", "Qty": 1 }, { "Item": "coal", "Qty": 4 } ], "Outputs": [ { "Item": "verdite_bar", "Qty": 1 } ], "Xp": 35, "Ticks": 4 },
-
-    { "Id": "cook_silverfin", "Name": "Silverfin", "Skill": "cooking", "Level": 1, "Station": "range", "Inputs": [ { "Item": "raw_silverfin", "Qty": 1 } ], "Outputs": [ { "Item": "cooked_silverfin", "Qty": 1 } ], "Xp": 30, "Ticks": 4, "FailChanceAtLevel": 0.5, "NoFailLevel": 34, "FailItem": "burnt_food" },
-    { "Id": "cook_chicken", "Name": "Cooked chicken", "Skill": "cooking", "Level": 1, "Station": "range", "Inputs": [ { "Item": "raw_chicken", "Qty": 1 } ], "Outputs": [ { "Item": "cooked_chicken", "Qty": 1 } ], "Xp": 30, "Ticks": 4, "FailChanceAtLevel": 0.5, "NoFailLevel": 34, "FailItem": "burnt_food" },
-    { "Id": "cook_beef", "Name": "Cooked beef", "Skill": "cooking", "Level": 1, "Station": "range", "Inputs": [ { "Item": "raw_beef", "Qty": 1 } ], "Outputs": [ { "Item": "cooked_beef", "Qty": 1 } ], "Xp": 30, "Ticks": 4, "FailChanceAtLevel": 0.5, "NoFailLevel": 34, "FailItem": "burnt_food" },
-    { "Id": "cook_sandeel", "Name": "Sandeel", "Skill": "cooking", "Level": 15, "Station": "range", "Inputs": [ { "Item": "raw_sandeel", "Qty": 1 } ], "Outputs": [ { "Item": "cooked_sandeel", "Qty": 1 } ], "Xp": 45, "Ticks": 4, "FailChanceAtLevel": 0.45, "NoFailLevel": 45, "FailItem": "burnt_food" },
-    { "Id": "cook_trout", "Name": "Trout", "Skill": "cooking", "Level": 15, "Station": "range", "Inputs": [ { "Item": "raw_trout", "Qty": 1 } ], "Outputs": [ { "Item": "cooked_trout", "Qty": 1 } ], "Xp": 70, "Ticks": 4, "FailChanceAtLevel": 0.45, "NoFailLevel": 50, "FailItem": "burnt_food" },
-    { "Id": "cook_salmon", "Name": "Salmon", "Skill": "cooking", "Level": 25, "Station": "range", "Inputs": [ { "Item": "raw_salmon", "Qty": 1 } ], "Outputs": [ { "Item": "cooked_salmon", "Qty": 1 } ], "Xp": 90, "Ticks": 4, "FailChanceAtLevel": 0.45, "NoFailLevel": 58, "FailItem": "burnt_food" },
-    { "Id": "cook_lobster", "Name": "Lobster", "Skill": "cooking", "Level": 40, "Station": "range", "Inputs": [ { "Item": "raw_lobster", "Qty": 1 } ], "Outputs": [ { "Item": "cooked_lobster", "Qty": 1 } ], "Xp": 120, "Ticks": 4, "FailChanceAtLevel": 0.4, "NoFailLevel": 74, "FailItem": "burnt_food" },
-    { "Id": "cook_swordfish", "Name": "Swordfish", "Skill": "cooking", "Level": 45, "Station": "range", "Inputs": [ { "Item": "raw_swordfish", "Qty": 1 } ], "Outputs": [ { "Item": "cooked_swordfish", "Qty": 1 } ], "Xp": 140, "Ticks": 4, "FailChanceAtLevel": 0.4, "NoFailLevel": 86, "FailItem": "burnt_food" },
-
-    { "Id": "tan_cowhide", "Name": "Leather", "Skill": "crafting", "Level": 1, "Station": "tannery", "Inputs": [ { "Item": "cowhide", "Qty": 1 } ], "Outputs": [ { "Item": "leather", "Qty": 1 } ], "Xp": 1, "Ticks": 2, "CoinCost": 3 },
-    { "Id": "craft_leather_gloves", "Name": "Leather gloves", "Skill": "crafting", "Level": 1, "Tool": "needle", "Inputs": [ { "Item": "leather", "Qty": 1 }, { "Item": "thread", "Qty": 1 } ], "Outputs": [ { "Item": "leather_gloves", "Qty": 1 } ], "Xp": 14, "Ticks": 3 },
-    { "Id": "craft_leather_boots", "Name": "Leather boots", "Skill": "crafting", "Level": 7, "Tool": "needle", "Inputs": [ { "Item": "leather", "Qty": 1 }, { "Item": "thread", "Qty": 1 } ], "Outputs": [ { "Item": "leather_boots", "Qty": 1 } ], "Xp": 16, "Ticks": 3 },
-    { "Id": "craft_leather_cowl", "Name": "Leather cowl", "Skill": "crafting", "Level": 9, "Tool": "needle", "Inputs": [ { "Item": "leather", "Qty": 1 }, { "Item": "thread", "Qty": 1 } ], "Outputs": [ { "Item": "leather_cowl", "Qty": 1 } ], "Xp": 19, "Ticks": 3 },
-    { "Id": "craft_leather_vambraces", "Name": "Leather vambraces", "Skill": "crafting", "Level": 11, "Tool": "needle", "Inputs": [ { "Item": "leather", "Qty": 1 }, { "Item": "thread", "Qty": 1 } ], "Outputs": [ { "Item": "leather_vambraces", "Qty": 1 } ], "Xp": 22, "Ticks": 3 },
-    { "Id": "craft_leather_body", "Name": "Leather body", "Skill": "crafting", "Level": 14, "Tool": "needle", "Inputs": [ { "Item": "leather", "Qty": 1 }, { "Item": "thread", "Qty": 1 } ], "Outputs": [ { "Item": "leather_body", "Qty": 1 } ], "Xp": 25, "Ticks": 3 },
-    { "Id": "craft_leather_chaps", "Name": "Leather chaps", "Skill": "crafting", "Level": 18, "Tool": "needle", "Inputs": [ { "Item": "leather", "Qty": 1 }, { "Item": "thread", "Qty": 1 } ], "Outputs": [ { "Item": "leather_chaps", "Qty": 1 } ], "Xp": 27, "Ticks": 3 },
-    { "Id": "craft_wolfhide_chaps", "Name": "Wolfhide chaps", "Skill": "crafting", "Level": 28, "Tool": "needle", "Inputs": [ { "Item": "wolf_pelt", "Qty": 2 }, { "Item": "thread", "Qty": 2 } ], "Outputs": [ { "Item": "wolfhide_chaps", "Qty": 1 } ], "Xp": 90, "Ticks": 4 },
-    { "Id": "craft_wolfhide_body", "Name": "Wolfhide body", "Skill": "crafting", "Level": 35, "Tool": "needle", "Inputs": [ { "Item": "wolf_pelt", "Qty": 3 }, { "Item": "thread", "Qty": 3 } ], "Outputs": [ { "Item": "wolfhide_body", "Qty": 1 } ], "Xp": 140, "Ticks": 4 },
-
-    { "Id": "fletch_shafts", "Name": "Arrow shafts", "Skill": "fletching", "Level": 1, "Tool": "knife", "Inputs": [ { "Item": "logs", "Qty": 1 } ], "Outputs": [ { "Item": "arrow_shaft", "Qty": 15 } ], "Xp": 5, "Ticks": 3 },
-    { "Id": "fletch_oak_shafts", "Name": "Arrow shafts (oak)", "Skill": "fletching", "Level": 15, "Tool": "knife", "Inputs": [ { "Item": "oak_logs", "Qty": 1 } ], "Outputs": [ { "Item": "arrow_shaft", "Qty": 30 } ], "Xp": 10, "Ticks": 3 },
-    { "Id": "fletch_shortbow", "Name": "Shortbow", "Skill": "fletching", "Level": 5, "Tool": "knife", "Inputs": [ { "Item": "logs", "Qty": 1 }, { "Item": "bowstring", "Qty": 1 } ], "Outputs": [ { "Item": "shortbow", "Qty": 1 } ], "Xp": 12, "Ticks": 3 },
-    { "Id": "fletch_oak_shortbow", "Name": "Oak shortbow", "Skill": "fletching", "Level": 20, "Tool": "knife", "Inputs": [ { "Item": "oak_logs", "Qty": 1 }, { "Item": "bowstring", "Qty": 1 } ], "Outputs": [ { "Item": "oak_shortbow", "Qty": 1 } ], "Xp": 28, "Ticks": 3 },
-    { "Id": "fletch_willow_shortbow", "Name": "Willow shortbow", "Skill": "fletching", "Level": 35, "Tool": "knife", "Inputs": [ { "Item": "willow_logs", "Qty": 1 }, { "Item": "bowstring", "Qty": 1 } ], "Outputs": [ { "Item": "willow_shortbow", "Qty": 1 } ], "Xp": 45, "Ticks": 3 },
-    { "Id": "fletch_maple_shortbow", "Name": "Maple shortbow", "Skill": "fletching", "Level": 50, "Tool": "knife", "Inputs": [ { "Item": "maple_logs", "Qty": 1 }, { "Item": "bowstring", "Qty": 1 } ], "Outputs": [ { "Item": "maple_shortbow", "Qty": 1 } ], "Xp": 62, "Ticks": 3 }
+    {
+      "Id": "smelt_bronze",
+      "Name": "Bronze bar",
+      "Skill": "smithing",
+      "Level": 1,
+      "Station": "furnace",
+      "Inputs": [
+        {
+          "Item": "copper_ore",
+          "Qty": 1
+        },
+        {
+          "Item": "tin_ore",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "bronze_bar",
+          "Qty": 1
+        }
+      ],
+      "Xp": 8,
+      "Ticks": 4
+    },
+    {
+      "Id": "smelt_iron",
+      "Name": "Iron bar",
+      "Skill": "smithing",
+      "Level": 15,
+      "Station": "furnace",
+      "Inputs": [
+        {
+          "Item": "iron_ore",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "iron_bar",
+          "Qty": 1
+        }
+      ],
+      "Xp": 14,
+      "Ticks": 4,
+      "SuccessChance": 0.8
+    },
+    {
+      "Id": "smelt_steel",
+      "Name": "Steel bar",
+      "Skill": "smithing",
+      "Level": 30,
+      "Station": "furnace",
+      "Inputs": [
+        {
+          "Item": "iron_ore",
+          "Qty": 1
+        },
+        {
+          "Item": "coal",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "steel_bar",
+          "Qty": 1
+        }
+      ],
+      "Xp": 20,
+      "Ticks": 4
+    },
+    {
+      "Id": "smelt_verdite",
+      "Name": "Verdite bar",
+      "Skill": "smithing",
+      "Level": 50,
+      "Station": "furnace",
+      "Inputs": [
+        {
+          "Item": "verdite_ore",
+          "Qty": 1
+        },
+        {
+          "Item": "coal",
+          "Qty": 4
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "verdite_bar",
+          "Qty": 1
+        }
+      ],
+      "Xp": 35,
+      "Ticks": 4
+    },
+    {
+      "Id": "cook_silverfin",
+      "Name": "Silverfin",
+      "Skill": "cooking",
+      "Level": 1,
+      "Station": "range",
+      "Inputs": [
+        {
+          "Item": "raw_silverfin",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "cooked_silverfin",
+          "Qty": 1
+        }
+      ],
+      "Xp": 30,
+      "Ticks": 4,
+      "FailChanceAtLevel": 0.5,
+      "NoFailLevel": 34,
+      "FailItem": "burnt_food"
+    },
+    {
+      "Id": "cook_chicken",
+      "Name": "Cooked chicken",
+      "Skill": "cooking",
+      "Level": 1,
+      "Station": "range",
+      "Inputs": [
+        {
+          "Item": "raw_chicken",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "cooked_chicken",
+          "Qty": 1
+        }
+      ],
+      "Xp": 30,
+      "Ticks": 4,
+      "FailChanceAtLevel": 0.5,
+      "NoFailLevel": 34,
+      "FailItem": "burnt_food"
+    },
+    {
+      "Id": "cook_beef",
+      "Name": "Cooked beef",
+      "Skill": "cooking",
+      "Level": 1,
+      "Station": "range",
+      "Inputs": [
+        {
+          "Item": "raw_beef",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "cooked_beef",
+          "Qty": 1
+        }
+      ],
+      "Xp": 30,
+      "Ticks": 4,
+      "FailChanceAtLevel": 0.5,
+      "NoFailLevel": 34,
+      "FailItem": "burnt_food"
+    },
+    {
+      "Id": "cook_sandeel",
+      "Name": "Sandeel",
+      "Skill": "cooking",
+      "Level": 15,
+      "Station": "range",
+      "Inputs": [
+        {
+          "Item": "raw_sandeel",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "cooked_sandeel",
+          "Qty": 1
+        }
+      ],
+      "Xp": 45,
+      "Ticks": 4,
+      "FailChanceAtLevel": 0.45,
+      "NoFailLevel": 45,
+      "FailItem": "burnt_food"
+    },
+    {
+      "Id": "cook_trout",
+      "Name": "Trout",
+      "Skill": "cooking",
+      "Level": 15,
+      "Station": "range",
+      "Inputs": [
+        {
+          "Item": "raw_trout",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "cooked_trout",
+          "Qty": 1
+        }
+      ],
+      "Xp": 70,
+      "Ticks": 4,
+      "FailChanceAtLevel": 0.45,
+      "NoFailLevel": 50,
+      "FailItem": "burnt_food"
+    },
+    {
+      "Id": "cook_salmon",
+      "Name": "Salmon",
+      "Skill": "cooking",
+      "Level": 25,
+      "Station": "range",
+      "Inputs": [
+        {
+          "Item": "raw_salmon",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "cooked_salmon",
+          "Qty": 1
+        }
+      ],
+      "Xp": 90,
+      "Ticks": 4,
+      "FailChanceAtLevel": 0.45,
+      "NoFailLevel": 58,
+      "FailItem": "burnt_food"
+    },
+    {
+      "Id": "cook_lobster",
+      "Name": "Lobster",
+      "Skill": "cooking",
+      "Level": 40,
+      "Station": "range",
+      "Inputs": [
+        {
+          "Item": "raw_lobster",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "cooked_lobster",
+          "Qty": 1
+        }
+      ],
+      "Xp": 120,
+      "Ticks": 4,
+      "FailChanceAtLevel": 0.4,
+      "NoFailLevel": 74,
+      "FailItem": "burnt_food"
+    },
+    {
+      "Id": "cook_swordfish",
+      "Name": "Swordfish",
+      "Skill": "cooking",
+      "Level": 45,
+      "Station": "range",
+      "Inputs": [
+        {
+          "Item": "raw_swordfish",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "cooked_swordfish",
+          "Qty": 1
+        }
+      ],
+      "Xp": 140,
+      "Ticks": 4,
+      "FailChanceAtLevel": 0.4,
+      "NoFailLevel": 86,
+      "FailItem": "burnt_food"
+    },
+    {
+      "Id": "tan_cowhide",
+      "Name": "Leather",
+      "Skill": "crafting",
+      "Level": 1,
+      "Station": "tannery",
+      "Inputs": [
+        {
+          "Item": "cowhide",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "leather",
+          "Qty": 1
+        }
+      ],
+      "Xp": 1,
+      "Ticks": 2,
+      "CoinCost": 3
+    },
+    {
+      "Id": "craft_leather_gloves",
+      "Name": "Leather gloves",
+      "Skill": "crafting",
+      "Level": 1,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "leather",
+          "Qty": 1
+        },
+        {
+          "Item": "thread",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "leather_gloves",
+          "Qty": 1
+        }
+      ],
+      "Xp": 14,
+      "Ticks": 3
+    },
+    {
+      "Id": "craft_leather_boots",
+      "Name": "Leather boots",
+      "Skill": "crafting",
+      "Level": 7,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "leather",
+          "Qty": 1
+        },
+        {
+          "Item": "thread",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "leather_boots",
+          "Qty": 1
+        }
+      ],
+      "Xp": 16,
+      "Ticks": 3
+    },
+    {
+      "Id": "craft_leather_cowl",
+      "Name": "Leather cowl",
+      "Skill": "crafting",
+      "Level": 9,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "leather",
+          "Qty": 1
+        },
+        {
+          "Item": "thread",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "leather_cowl",
+          "Qty": 1
+        }
+      ],
+      "Xp": 19,
+      "Ticks": 3
+    },
+    {
+      "Id": "craft_leather_vambraces",
+      "Name": "Leather vambraces",
+      "Skill": "crafting",
+      "Level": 11,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "leather",
+          "Qty": 1
+        },
+        {
+          "Item": "thread",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "leather_vambraces",
+          "Qty": 1
+        }
+      ],
+      "Xp": 22,
+      "Ticks": 3
+    },
+    {
+      "Id": "craft_leather_body",
+      "Name": "Leather body",
+      "Skill": "crafting",
+      "Level": 14,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "leather",
+          "Qty": 1
+        },
+        {
+          "Item": "thread",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "leather_body",
+          "Qty": 1
+        }
+      ],
+      "Xp": 25,
+      "Ticks": 3
+    },
+    {
+      "Id": "craft_leather_chaps",
+      "Name": "Leather chaps",
+      "Skill": "crafting",
+      "Level": 18,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "leather",
+          "Qty": 1
+        },
+        {
+          "Item": "thread",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "leather_chaps",
+          "Qty": 1
+        }
+      ],
+      "Xp": 27,
+      "Ticks": 3
+    },
+    {
+      "Id": "craft_wolfhide_chaps",
+      "Name": "Wolfhide chaps",
+      "Skill": "crafting",
+      "Level": 28,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "wolf_pelt",
+          "Qty": 2
+        },
+        {
+          "Item": "thread",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "wolfhide_chaps",
+          "Qty": 1
+        }
+      ],
+      "Xp": 90,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_wolfhide_body",
+      "Name": "Wolfhide body",
+      "Skill": "crafting",
+      "Level": 35,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "wolf_pelt",
+          "Qty": 3
+        },
+        {
+          "Item": "thread",
+          "Qty": 3
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "wolfhide_body",
+          "Qty": 1
+        }
+      ],
+      "Xp": 140,
+      "Ticks": 4
+    },
+    {
+      "Id": "fletch_shafts",
+      "Name": "Arrow shafts",
+      "Skill": "fletching",
+      "Level": 1,
+      "Tool": "knife",
+      "Inputs": [
+        {
+          "Item": "logs",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "arrow_shaft",
+          "Qty": 15
+        }
+      ],
+      "Xp": 5,
+      "Ticks": 3
+    },
+    {
+      "Id": "fletch_oak_shafts",
+      "Name": "Arrow shafts (oak)",
+      "Skill": "fletching",
+      "Level": 15,
+      "Tool": "knife",
+      "Inputs": [
+        {
+          "Item": "oak_logs",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "arrow_shaft",
+          "Qty": 30
+        }
+      ],
+      "Xp": 10,
+      "Ticks": 3
+    },
+    {
+      "Id": "fletch_shortbow",
+      "Name": "Shortbow",
+      "Skill": "fletching",
+      "Level": 5,
+      "Tool": "knife",
+      "Inputs": [
+        {
+          "Item": "logs",
+          "Qty": 1
+        },
+        {
+          "Item": "bowstring",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "shortbow",
+          "Qty": 1
+        }
+      ],
+      "Xp": 12,
+      "Ticks": 3
+    },
+    {
+      "Id": "fletch_oak_shortbow",
+      "Name": "Oak shortbow",
+      "Skill": "fletching",
+      "Level": 20,
+      "Tool": "knife",
+      "Inputs": [
+        {
+          "Item": "oak_logs",
+          "Qty": 1
+        },
+        {
+          "Item": "bowstring",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "oak_shortbow",
+          "Qty": 1
+        }
+      ],
+      "Xp": 28,
+      "Ticks": 3
+    },
+    {
+      "Id": "fletch_willow_shortbow",
+      "Name": "Willow shortbow",
+      "Skill": "fletching",
+      "Level": 35,
+      "Tool": "knife",
+      "Inputs": [
+        {
+          "Item": "willow_logs",
+          "Qty": 1
+        },
+        {
+          "Item": "bowstring",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "willow_shortbow",
+          "Qty": 1
+        }
+      ],
+      "Xp": 45,
+      "Ticks": 3
+    },
+    {
+      "Id": "fletch_maple_shortbow",
+      "Name": "Maple shortbow",
+      "Skill": "fletching",
+      "Level": 50,
+      "Tool": "knife",
+      "Inputs": [
+        {
+          "Item": "maple_logs",
+          "Qty": 1
+        },
+        {
+          "Item": "bowstring",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "maple_shortbow",
+          "Qty": 1
+        }
+      ],
+      "Xp": 62,
+      "Ticks": 3
+    }
   ],
-
   "Monsters": [
-    { "Id": "chicken", "Name": "Chicken", "Hitpoints": 3, "Attack": 1, "Strength": 1, "Defense": 1, "MaxHit": 1, "AttackSpeed": 4, "RespawnTicks": 15, "Color": "#f5f5f5", "Model": "bird", "Scale": 0.5,
-      "Always": [ { "Item": "bones" }, { "Item": "raw_chicken" } ], "Drops": [ { "Item": "feather", "Min": 4, "Max": 12, "Weight": 30 } ], "NothingWeight": 8 },
-    { "Id": "cow", "Name": "Cow", "Hitpoints": 8, "Attack": 1, "Strength": 1, "Defense": 1, "MaxHit": 1, "AttackSpeed": 5, "RespawnTicks": 20, "Color": "#e8e2d8", "Model": "quadruped", "Scale": 1.2,
-      "Always": [ { "Item": "bones" }, { "Item": "cowhide" }, { "Item": "raw_beef" } ], "NothingWeight": 1 },
-    { "Id": "goblin", "Name": "Goblin", "Hitpoints": 6, "Attack": 3, "Strength": 3, "Defense": 2, "MaxHit": 1, "AttackSpeed": 4, "RespawnTicks": 25, "Color": "#6b8e23", "Model": "humanoid", "Scale": 0.75,
-      "Always": [ { "Item": "bones" } ],
-      "Drops": [ { "Item": "coins", "Min": 3, "Max": 15, "Weight": 24 }, { "Item": "air_rune", "Min": 3, "Max": 8, "Weight": 6 }, { "Item": "mind_rune", "Min": 2, "Max": 6, "Weight": 6 }, { "Item": "bronze_dagger", "Weight": 2 }, { "Item": "bread", "Weight": 3 }, { "Item": "feather", "Min": 2, "Max": 6, "Weight": 4 } ],
-      "NothingWeight": 14, "Rare": [ { "Item": "goblin_charm" } ], "RareChance": 350 },
-    { "Id": "bandit", "Name": "Bandit", "Hitpoints": 20, "Attack": 14, "Strength": 14, "Defense": 12, "MaxHit": 3, "AttackSpeed": 4, "DefMelee": 8, "DefRanged": 6, "RespawnTicks": 30, "Color": "#5d4037", "Model": "humanoid", "Scale": 1.0,
-      "Always": [ { "Item": "bones" } ],
-      "Drops": [ { "Item": "coins", "Min": 15, "Max": 60, "Weight": 30 }, { "Item": "iron_dagger", "Weight": 4 }, { "Item": "iron_sword", "Weight": 2 }, { "Item": "water_rune", "Min": 3, "Max": 10, "Weight": 5 }, { "Item": "earth_rune", "Min": 3, "Max": 10, "Weight": 5 }, { "Item": "chaos_rune", "Min": 1, "Max": 2, "Weight": 1 }, { "Item": "cooked_trout", "Weight": 3 } ],
-      "NothingWeight": 10 },
-    { "Id": "skeleton", "Name": "Skeleton", "Hitpoints": 24, "Attack": 18, "Strength": 18, "Defense": 18, "MaxHit": 4, "AttackSpeed": 4, "DefMelee": 14, "DefRanged": 22, "DefMagic": 0, "RespawnTicks": 30, "Color": "#e0dccc", "Model": "humanoid", "Scale": 1.0,
-      "Always": [ { "Item": "bones" } ],
-      "Drops": [ { "Item": "coins", "Min": 10, "Max": 45, "Weight": 25 }, { "Item": "iron_helm", "Weight": 3 }, { "Item": "steel_arrowheads", "Min": 5, "Max": 15, "Weight": 2 }, { "Item": "fire_rune", "Min": 5, "Max": 12, "Weight": 5 }, { "Item": "chaos_rune", "Min": 1, "Max": 3, "Weight": 2 }, { "Item": "iron_ore", "Weight": 3 } ],
-      "NothingWeight": 12, "Rare": [ { "Item": "barrow_blade" } ], "RareChance": 260 },
-    { "Id": "grey_wolf", "Name": "Grey wolf", "Hitpoints": 34, "Attack": 26, "Strength": 28, "Defense": 22, "MaxHit": 5, "AttackSpeed": 4, "DefMelee": 10, "DefRanged": 6, "DefMagic": 4, "RespawnTicks": 35, "Color": "#8d8d8d", "Model": "quadruped", "Scale": 0.9, "Aggressive": true,
-      "Always": [ { "Item": "bones" }, { "Item": "wolf_pelt" } ],
-      "Drops": [ { "Item": "coins", "Min": 5, "Max": 30, "Weight": 10 }, { "Item": "raw_beef", "Weight": 5 } ],
-      "NothingWeight": 20, "Rare": [ { "Item": "moonfang_necklace" } ], "RareChance": 300 },
-    { "Id": "mossback_ogre", "Name": "Mossback ogre", "Hitpoints": 45, "Attack": 30, "Strength": 34, "Defense": 30, "MaxHit": 7, "AttackSpeed": 6, "DefMelee": 12, "DefRanged": 4, "DefMagic": 2, "RespawnTicks": 45, "Color": "#556b2f", "Model": "humanoid", "Scale": 1.7,
-      "Always": [ { "Item": "bones" } ],
-      "Drops": [ { "Item": "coins", "Min": 30, "Max": 150, "Weight": 22 }, { "Item": "steel_sword", "Weight": 2 }, { "Item": "steel_platelegs", "Weight": 1 }, { "Item": "coal", "Min": 2, "Max": 5, "Weight": 5 }, { "Item": "iron_ore", "Min": 2, "Max": 5, "Weight": 5 }, { "Item": "chaos_rune", "Min": 2, "Max": 4, "Weight": 3 }, { "Item": "oak_logs", "Min": 2, "Max": 6, "Weight": 4 } ],
-      "NothingWeight": 8 },
-    { "Id": "deepdelver", "Name": "Deepdelver", "Hitpoints": 60, "Attack": 45, "Strength": 45, "Defense": 45, "MaxHit": 9, "AttackSpeed": 5, "DefMelee": 30, "DefRanged": 20, "DefMagic": 10, "RespawnTicks": 50, "Color": "#37474f", "Model": "humanoid", "Scale": 1.1,
-      "Always": [ { "Item": "bones" } ],
-      "Drops": [ { "Item": "coins", "Min": 50, "Max": 260, "Weight": 22 }, { "Item": "verdite_ore", "Min": 1, "Max": 3, "Weight": 5 }, { "Item": "coal", "Min": 3, "Max": 8, "Weight": 5 }, { "Item": "steel_helm", "Weight": 2 }, { "Item": "steel_shield", "Weight": 1 }, { "Item": "chaos_rune", "Min": 3, "Max": 8, "Weight": 4 } ],
-      "NothingWeight": 8, "Rare": [ { "Item": "deepdelver_cleaver" } ], "RareChance": 400 }
+    {
+      "Id": "chicken",
+      "Name": "Chicken",
+      "Hitpoints": 3,
+      "Attack": 1,
+      "Strength": 1,
+      "Defense": 1,
+      "MaxHit": 1,
+      "AttackSpeed": 4,
+      "RespawnTicks": 15,
+      "Color": "#f5f5f5",
+      "Model": "bird",
+      "Scale": 0.5,
+      "Always": [
+        {
+          "Item": "bones"
+        },
+        {
+          "Item": "raw_chicken"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "feather",
+          "Min": 4,
+          "Max": 12,
+          "Weight": 30
+        },
+        {
+          "Item": "brightleaf_seed",
+          "Weight": 2
+        }
+      ],
+      "NothingWeight": 8
+    },
+    {
+      "Id": "cow",
+      "Name": "Cow",
+      "Hitpoints": 8,
+      "Attack": 1,
+      "Strength": 1,
+      "Defense": 1,
+      "MaxHit": 1,
+      "AttackSpeed": 5,
+      "RespawnTicks": 20,
+      "Color": "#e8e2d8",
+      "Model": "quadruped",
+      "Scale": 1.2,
+      "Always": [
+        {
+          "Item": "bones"
+        },
+        {
+          "Item": "cowhide"
+        },
+        {
+          "Item": "raw_beef"
+        }
+      ],
+      "NothingWeight": 1
+    },
+    {
+      "Id": "goblin",
+      "Name": "Goblin",
+      "Hitpoints": 6,
+      "Attack": 3,
+      "Strength": 3,
+      "Defense": 2,
+      "MaxHit": 1,
+      "AttackSpeed": 4,
+      "RespawnTicks": 25,
+      "Color": "#6b8e23",
+      "Model": "humanoid",
+      "Scale": 0.75,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Min": 3,
+          "Max": 15,
+          "Weight": 24
+        },
+        {
+          "Item": "air_rune",
+          "Min": 3,
+          "Max": 8,
+          "Weight": 6
+        },
+        {
+          "Item": "mind_rune",
+          "Min": 2,
+          "Max": 6,
+          "Weight": 6
+        },
+        {
+          "Item": "bronze_dagger",
+          "Weight": 2
+        },
+        {
+          "Item": "bread",
+          "Weight": 3
+        },
+        {
+          "Item": "feather",
+          "Min": 2,
+          "Max": 6,
+          "Weight": 4
+        },
+        {
+          "Item": "potato_seed",
+          "Min": 2,
+          "Max": 6,
+          "Weight": 5
+        },
+        {
+          "Item": "brightleaf_seed",
+          "Min": 1,
+          "Max": 2,
+          "Weight": 2
+        },
+        {
+          "Item": "brightleaf",
+          "Weight": 4
+        }
+      ],
+      "NothingWeight": 14,
+      "Rare": [
+        {
+          "Item": "goblin_charm"
+        }
+      ],
+      "RareChance": 350
+    },
+    {
+      "Id": "bandit",
+      "Name": "Bandit",
+      "Hitpoints": 20,
+      "Attack": 14,
+      "Strength": 14,
+      "Defense": 12,
+      "MaxHit": 3,
+      "AttackSpeed": 4,
+      "DefMelee": 8,
+      "DefRanged": 6,
+      "RespawnTicks": 30,
+      "Color": "#5d4037",
+      "Model": "humanoid",
+      "Scale": 1.0,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Min": 15,
+          "Max": 60,
+          "Weight": 30
+        },
+        {
+          "Item": "iron_dagger",
+          "Weight": 4
+        },
+        {
+          "Item": "iron_sword",
+          "Weight": 2
+        },
+        {
+          "Item": "water_rune",
+          "Min": 3,
+          "Max": 10,
+          "Weight": 5
+        },
+        {
+          "Item": "earth_rune",
+          "Min": 3,
+          "Max": 10,
+          "Weight": 5
+        },
+        {
+          "Item": "chaos_rune",
+          "Min": 1,
+          "Max": 2,
+          "Weight": 1
+        },
+        {
+          "Item": "cooked_trout",
+          "Weight": 3
+        },
+        {
+          "Item": "sapphire",
+          "Weight": 1
+        },
+        {
+          "Item": "emberroot_seed",
+          "Weight": 2
+        },
+        {
+          "Item": "marshwort",
+          "Weight": 3
+        }
+      ],
+      "NothingWeight": 10
+    },
+    {
+      "Id": "skeleton",
+      "Name": "Skeleton",
+      "Hitpoints": 24,
+      "Attack": 18,
+      "Strength": 18,
+      "Defense": 18,
+      "MaxHit": 4,
+      "AttackSpeed": 4,
+      "DefMelee": 14,
+      "DefRanged": 22,
+      "DefMagic": 0,
+      "RespawnTicks": 30,
+      "Color": "#e0dccc",
+      "Model": "humanoid",
+      "Scale": 1.0,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Min": 10,
+          "Max": 45,
+          "Weight": 25
+        },
+        {
+          "Item": "iron_helm",
+          "Weight": 3
+        },
+        {
+          "Item": "steel_arrowheads",
+          "Min": 5,
+          "Max": 15,
+          "Weight": 2
+        },
+        {
+          "Item": "fire_rune",
+          "Min": 5,
+          "Max": 12,
+          "Weight": 5
+        },
+        {
+          "Item": "chaos_rune",
+          "Min": 1,
+          "Max": 3,
+          "Weight": 2
+        },
+        {
+          "Item": "iron_ore",
+          "Weight": 3
+        },
+        {
+          "Item": "emerald",
+          "Weight": 1
+        },
+        {
+          "Item": "marshwort_seed",
+          "Weight": 2
+        },
+        {
+          "Item": "emberroot",
+          "Weight": 2
+        }
+      ],
+      "NothingWeight": 12,
+      "Rare": [
+        {
+          "Item": "barrow_blade"
+        }
+      ],
+      "RareChance": 260
+    },
+    {
+      "Id": "grey_wolf",
+      "Name": "Grey wolf",
+      "Hitpoints": 34,
+      "Attack": 26,
+      "Strength": 28,
+      "Defense": 22,
+      "MaxHit": 5,
+      "AttackSpeed": 4,
+      "DefMelee": 10,
+      "DefRanged": 6,
+      "DefMagic": 4,
+      "RespawnTicks": 35,
+      "Color": "#8d8d8d",
+      "Model": "quadruped",
+      "Scale": 0.9,
+      "Aggressive": true,
+      "Always": [
+        {
+          "Item": "bones"
+        },
+        {
+          "Item": "wolf_pelt"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Min": 5,
+          "Max": 30,
+          "Weight": 10
+        },
+        {
+          "Item": "raw_beef",
+          "Weight": 5
+        },
+        {
+          "Item": "wolf_fang",
+          "Weight": 12
+        }
+      ],
+      "NothingWeight": 20,
+      "Rare": [
+        {
+          "Item": "moonfang_necklace"
+        }
+      ],
+      "RareChance": 300
+    },
+    {
+      "Id": "mossback_ogre",
+      "Name": "Mossback ogre",
+      "Hitpoints": 45,
+      "Attack": 30,
+      "Strength": 34,
+      "Defense": 30,
+      "MaxHit": 7,
+      "AttackSpeed": 6,
+      "DefMelee": 12,
+      "DefRanged": 4,
+      "DefMagic": 2,
+      "RespawnTicks": 45,
+      "Color": "#556b2f",
+      "Model": "humanoid",
+      "Scale": 1.7,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Min": 30,
+          "Max": 150,
+          "Weight": 22
+        },
+        {
+          "Item": "steel_sword",
+          "Weight": 2
+        },
+        {
+          "Item": "steel_platelegs",
+          "Weight": 1
+        },
+        {
+          "Item": "coal",
+          "Min": 2,
+          "Max": 5,
+          "Weight": 5
+        },
+        {
+          "Item": "iron_ore",
+          "Min": 2,
+          "Max": 5,
+          "Weight": 5
+        },
+        {
+          "Item": "chaos_rune",
+          "Min": 2,
+          "Max": 4,
+          "Weight": 3
+        },
+        {
+          "Item": "oak_logs",
+          "Min": 2,
+          "Max": 6,
+          "Weight": 4
+        },
+        {
+          "Item": "ogre_tusk",
+          "Weight": 8
+        },
+        {
+          "Item": "marshwort_seed",
+          "Min": 1,
+          "Max": 2,
+          "Weight": 3
+        },
+        {
+          "Item": "ruby",
+          "Weight": 1
+        }
+      ],
+      "NothingWeight": 8
+    },
+    {
+      "Id": "deepdelver",
+      "Name": "Deepdelver",
+      "Hitpoints": 60,
+      "Attack": 45,
+      "Strength": 45,
+      "Defense": 45,
+      "MaxHit": 9,
+      "AttackSpeed": 5,
+      "DefMelee": 30,
+      "DefRanged": 20,
+      "DefMagic": 10,
+      "RespawnTicks": 50,
+      "Color": "#37474f",
+      "Model": "humanoid",
+      "Scale": 1.1,
+      "Always": [
+        {
+          "Item": "delver_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Min": 50,
+          "Max": 260,
+          "Weight": 22
+        },
+        {
+          "Item": "verdite_ore",
+          "Min": 1,
+          "Max": 3,
+          "Weight": 5
+        },
+        {
+          "Item": "coal",
+          "Min": 3,
+          "Max": 8,
+          "Weight": 5
+        },
+        {
+          "Item": "steel_helm",
+          "Weight": 2
+        },
+        {
+          "Item": "steel_shield",
+          "Weight": 1
+        },
+        {
+          "Item": "chaos_rune",
+          "Min": 3,
+          "Max": 8,
+          "Weight": 4
+        },
+        {
+          "Item": "glimmer_shard",
+          "Weight": 6
+        },
+        {
+          "Item": "frostcap_seed",
+          "Weight": 2
+        },
+        {
+          "Item": "gold_ore",
+          "Min": 1,
+          "Max": 2,
+          "Weight": 3
+        }
+      ],
+      "NothingWeight": 8,
+      "Rare": [
+        {
+          "Item": "deepdelver_cleaver"
+        }
+      ],
+      "RareChance": 400
+    }
   ],
-
   "Locations": [
-    { "Id": "brackenford_square", "Name": "Brackenford Square", "Kind": "Town", "X": 0, "Z": 0, "Radius": 14, "Social": true, "Spawn": true, "Ground": "cobble",
-      "Links": ["brackenford_bank", "tradehall", "general_store", "smithy", "cookhouse", "arcanist", "archery", "tailor", "tannery", "tipsy_trout", "haverley_fields", "redstone_quarry", "whisperwood", "willowbend", "saltmarsh_coast"],
-      "Npcs": [ { "Id": "captain_aldric", "Name": "Captain Aldric", "Role": "Captain of the Watch", "Greeting": "Keep your blade sharp. The goblins have been bold this season." } ],
-      "Description": "The heart of Brackenford, where every adventurer's journey begins." },
-    { "Id": "brackenford_bank", "Name": "Bank of Brackenford", "Kind": "Bank", "X": 16, "Z": 9, "Radius": 6, "Bank": true, "Ground": "cobble", "Links": ["brackenford_square", "cookhouse", "tannery"] },
-    { "Id": "tradehall", "Name": "The Tradehall", "Kind": "Exchange", "X": -16, "Z": 9, "Radius": 8, "Exchange": true, "Social": true, "Ground": "cobble", "Links": ["brackenford_square", "arcanist", "tipsy_trout"],
-      "Description": "Buy and sell with every adventurer in the realm. Sellers pay a 2% tax." },
-    { "Id": "general_store", "Name": "Brackenford General Store", "Kind": "Shop", "X": 13, "Z": -13, "Radius": 5, "Shop": "general_store", "Ground": "cobble", "Links": ["brackenford_square"] },
-    { "Id": "smithy", "Name": "Hilda's Forge", "Kind": "Station", "X": -15, "Z": -13, "Radius": 6, "Stations": ["furnace", "anvil"], "Shop": "smithy_shop", "Ground": "cobble", "Links": ["brackenford_square"],
-      "Npcs": [ { "Id": "smith_hilda", "Name": "Hilda Ironhand", "Role": "Smith", "Greeting": "Mind the sparks. You here to work or to watch?" } ] },
-    { "Id": "cookhouse", "Name": "Brackenford Cookhouse", "Kind": "Station", "X": 27, "Z": -2, "Radius": 5, "Stations": ["range"], "Ground": "cobble", "Links": ["brackenford_square", "brackenford_bank"] },
-    { "Id": "arcanist", "Name": "The Arcanist's Nook", "Kind": "Shop", "X": -28, "Z": -2, "Radius": 5, "Shop": "magic_shop", "Ground": "cobble", "Links": ["brackenford_square", "tradehall"],
-      "Npcs": [ { "Id": "scholar_ysolde", "Name": "Scholar Ysolde", "Role": "Arcanist", "Greeting": "Runes are only words the world remembers." } ] },
-    { "Id": "archery", "Name": "Fletch & Quiver", "Kind": "Shop", "X": 7, "Z": 24, "Radius": 5, "Shop": "archery_shop", "Ground": "cobble", "Links": ["brackenford_square", "tailor"],
-      "Npcs": [ { "Id": "fletcher_quinn", "Name": "Quinn the Fletcher", "Role": "Fletcher", "Greeting": "Straight shafts, true flights. Need anything?" } ] },
-    { "Id": "tailor", "Name": "Velvet & Vane", "Kind": "Shop", "X": -7, "Z": 24, "Radius": 5, "Shop": "tailor_shop", "Ground": "cobble", "Links": ["brackenford_square", "archery"] },
-    { "Id": "tannery", "Name": "Oswin's Tannery", "Kind": "Station", "X": 29, "Z": 15, "Radius": 5, "Stations": ["tannery"], "Ground": "dirt", "Links": ["brackenford_square", "brackenford_bank"],
-      "Npcs": [ { "Id": "tanner_oswin", "Name": "Oswin the Tanner", "Role": "Tanner", "Greeting": "Three coins a hide. Best leather in Thornvale." } ] },
-    { "Id": "tipsy_trout", "Name": "The Tipsy Trout", "Kind": "Town", "X": -27, "Z": 17, "Radius": 6, "Social": true, "Shop": "inn_shop", "Ground": "cobble", "Links": ["brackenford_square", "tradehall"],
-      "Npcs": [ { "Id": "innkeeper_marla", "Name": "Marla", "Role": "Innkeeper", "Greeting": "Sit, sit! Kitchen's always hungry for more fish." } ] },
-
-    { "Id": "haverley_fields", "Name": "Haverley Fields", "Kind": "Hunting", "X": 52, "Z": -48, "Radius": 16, "Ground": "grass", "Links": ["brackenford_square", "mudtooth_camp", "saltmarsh_coast"],
-      "Monsters": [ { "Monster": "chicken", "Count": 6 }, { "Monster": "cow", "Count": 6 } ], "Description": "Farmland south-east of town. Good for a first fight." },
-    { "Id": "redstone_quarry", "Name": "Redstone Quarry", "Kind": "Mine", "X": 58, "Z": 38, "Radius": 14, "Ground": "rock", "Links": ["brackenford_square", "gloomhollow_mine", "mudtooth_camp", "mossback_ridge"],
-      "Nodes": [ { "Node": "copper_rock", "Count": 6 }, { "Node": "tin_rock", "Count": 6 } ] },
-    { "Id": "whisperwood", "Name": "Whisperwood", "Kind": "Forest", "X": -58, "Z": 48, "Radius": 18, "Ground": "forest", "Links": ["brackenford_square", "ambergrove", "willowbend", "mossback_ridge"],
-      "Nodes": [ { "Node": "tree", "Count": 8 }, { "Node": "oak_tree", "Count": 5 } ],
-      "Npcs": [ { "Id": "warden_cael", "Name": "Warden Cael", "Role": "Forest Warden", "Greeting": "Wolves have crept down from Ambergrove. Stay on the path." } ] },
-    { "Id": "willowbend", "Name": "Willowbend", "Kind": "Fishing", "X": -74, "Z": -30, "Radius": 16, "Ground": "riverbank", "Links": ["brackenford_square", "whisperwood", "saltmarsh_coast", "old_barrow"],
-      "Nodes": [ { "Node": "willow_tree", "Count": 5 }, { "Node": "net_spot", "Count": 4 }, { "Node": "fly_spot", "Count": 4 } ] },
-    { "Id": "saltmarsh_coast", "Name": "Saltmarsh Coast", "Kind": "Fishing", "X": -36, "Z": -98, "Radius": 18, "Shop": "tackle_shop", "Ground": "sand", "Links": ["brackenford_square", "willowbend", "haverley_fields", "old_barrow"],
-      "Nodes": [ { "Node": "net_spot", "Count": 3 }, { "Node": "cage_spot", "Count": 4 }, { "Node": "harpoon_spot", "Count": 3 } ],
-      "Npcs": [ { "Id": "fisher_bram", "Name": "Old Bram", "Role": "Fisherman", "Greeting": "Tide's turning. Good day for lobster, if you've the patience." } ] },
-    { "Id": "mudtooth_camp", "Name": "Mudtooth Camp", "Kind": "Hunting", "X": 98, "Z": -18, "Radius": 15, "DangerLevel": 3, "Ground": "dirt", "Links": ["haverley_fields", "redstone_quarry", "ravens_rest"],
-      "Monsters": [ { "Monster": "goblin", "Count": 8 } ] },
-    { "Id": "ravens_rest", "Name": "Raven's Rest", "Kind": "Hunting", "X": 142, "Z": 30, "Radius": 14, "DangerLevel": 15, "Ground": "dirt", "Links": ["mudtooth_camp", "gloomhollow_mine"],
-      "Monsters": [ { "Monster": "bandit", "Count": 6 } ], "Description": "An abandoned waystation taken over by bandits." },
-    { "Id": "gloomhollow_mine", "Name": "Gloomhollow Mine", "Kind": "Mine", "X": 112, "Z": 88, "Radius": 14, "DangerLevel": 5, "Ground": "rock", "Links": ["redstone_quarry", "ravens_rest", "gloomhollow_depths"],
-      "Nodes": [ { "Node": "iron_rock", "Count": 7 }, { "Node": "coal_rock", "Count": 6 } ] },
-    { "Id": "old_barrow", "Name": "The Old Barrow", "Kind": "Dungeon", "X": -112, "Z": -84, "Radius": 14, "DangerLevel": 20, "Ground": "dead", "Links": ["willowbend", "saltmarsh_coast"],
-      "Monsters": [ { "Monster": "skeleton", "Count": 6 } ], "Description": "Ancient burial mounds where the dead do not rest." },
-    { "Id": "ambergrove", "Name": "Ambergrove", "Kind": "Forest", "X": -118, "Z": 98, "Radius": 18, "DangerLevel": 25, "Ground": "autumn", "Links": ["whisperwood"],
-      "Nodes": [ { "Node": "maple_tree", "Count": 5 }, { "Node": "oak_tree", "Count": 3 } ], "Monsters": [ { "Monster": "grey_wolf", "Count": 5 } ] },
-    { "Id": "mossback_ridge", "Name": "Mossback Ridge", "Kind": "Hunting", "X": 30, "Z": 140, "Radius": 16, "DangerLevel": 30, "Ground": "rock", "Links": ["redstone_quarry", "whisperwood", "thornwatch"],
-      "Monsters": [ { "Monster": "mossback_ogre", "Count": 4 } ] },
-    { "Id": "thornwatch", "Name": "Thornwatch Tower", "Kind": "Landmark", "X": 0, "Z": 180, "Radius": 8, "DangerLevel": 30, "Ground": "rock", "Links": ["mossback_ridge"], "Description": "A ruined watchtower overlooking all of Thornvale." },
-    { "Id": "gloomhollow_depths", "Name": "Gloomhollow Depths", "Kind": "Dungeon", "X": 155, "Z": 132, "Radius": 14, "DangerLevel": 45, "RequiresQuest": "barrow_whisper", "Ground": "cave", "Links": ["gloomhollow_mine"],
-      "Nodes": [ { "Node": "verdite_rock", "Count": 4 }, { "Node": "coal_rock", "Count": 3 } ], "Monsters": [ { "Monster": "deepdelver", "Count": 5 } ],
-      "Description": "Sealed for centuries. The amulet from the Old Barrow opens the way." }
+    {
+      "Id": "brackenford_square",
+      "Name": "Brackenford Square",
+      "Kind": "Town",
+      "X": 0,
+      "Z": 0,
+      "Radius": 14,
+      "Social": true,
+      "Spawn": true,
+      "Ground": "cobble",
+      "Links": [
+        "brackenford_bank",
+        "tradehall",
+        "general_store",
+        "smithy",
+        "cookhouse",
+        "arcanist",
+        "archery",
+        "tailor",
+        "tannery",
+        "tipsy_trout",
+        "haverley_fields",
+        "redstone_quarry",
+        "whisperwood",
+        "willowbend",
+        "saltmarsh_coast"
+      ],
+      "Npcs": [
+        {
+          "Id": "captain_aldric",
+          "Name": "Captain Aldric",
+          "Role": "Captain of the Watch",
+          "Greeting": "Keep your blade sharp. The goblins have been bold this season."
+        }
+      ],
+      "Description": "The heart of Brackenford, where every adventurer's journey begins.",
+      "Nodes": [
+        {
+          "Node": "bakery_stall",
+          "Count": 2
+        },
+        {
+          "Node": "silk_stall",
+          "Count": 2
+        },
+        {
+          "Node": "gem_stall",
+          "Count": 1
+        }
+      ]
+    },
+    {
+      "Id": "brackenford_bank",
+      "Name": "Bank of Brackenford",
+      "Kind": "Bank",
+      "X": 16,
+      "Z": 9,
+      "Radius": 6,
+      "Bank": true,
+      "Ground": "cobble",
+      "Links": [
+        "brackenford_square",
+        "cookhouse",
+        "tannery"
+      ]
+    },
+    {
+      "Id": "tradehall",
+      "Name": "The Tradehall",
+      "Kind": "Exchange",
+      "X": -16,
+      "Z": 9,
+      "Radius": 8,
+      "Exchange": true,
+      "Social": true,
+      "Ground": "cobble",
+      "Links": [
+        "brackenford_square",
+        "arcanist",
+        "tipsy_trout"
+      ],
+      "Description": "Buy and sell with every adventurer in the realm. Sellers pay a 2% tax."
+    },
+    {
+      "Id": "general_store",
+      "Name": "Brackenford General Store",
+      "Kind": "Shop",
+      "X": 13,
+      "Z": -13,
+      "Radius": 5,
+      "Shop": "general_store",
+      "Ground": "cobble",
+      "Links": [
+        "brackenford_square"
+      ]
+    },
+    {
+      "Id": "smithy",
+      "Name": "Hilda's Forge",
+      "Kind": "Station",
+      "X": -15,
+      "Z": -13,
+      "Radius": 6,
+      "Stations": [
+        "furnace",
+        "anvil"
+      ],
+      "Shop": "smithy_shop",
+      "Ground": "cobble",
+      "Links": [
+        "brackenford_square"
+      ],
+      "Npcs": [
+        {
+          "Id": "smith_hilda",
+          "Name": "Hilda Ironhand",
+          "Role": "Smith",
+          "Greeting": "Mind the sparks. You here to work or to watch?"
+        }
+      ]
+    },
+    {
+      "Id": "cookhouse",
+      "Name": "Brackenford Cookhouse",
+      "Kind": "Station",
+      "X": 27,
+      "Z": -2,
+      "Radius": 5,
+      "Stations": [
+        "range"
+      ],
+      "Ground": "cobble",
+      "Links": [
+        "brackenford_square",
+        "brackenford_bank"
+      ]
+    },
+    {
+      "Id": "arcanist",
+      "Name": "The Arcanist's Nook",
+      "Kind": "Shop",
+      "X": -28,
+      "Z": -2,
+      "Radius": 5,
+      "Shop": "magic_shop",
+      "Ground": "cobble",
+      "Links": [
+        "brackenford_square",
+        "tradehall"
+      ],
+      "Npcs": [
+        {
+          "Id": "scholar_ysolde",
+          "Name": "Scholar Ysolde",
+          "Role": "Arcanist",
+          "Greeting": "Runes are only words the world remembers."
+        }
+      ]
+    },
+    {
+      "Id": "archery",
+      "Name": "Fletch & Quiver",
+      "Kind": "Shop",
+      "X": 7,
+      "Z": 24,
+      "Radius": 5,
+      "Shop": "archery_shop",
+      "Ground": "cobble",
+      "Links": [
+        "brackenford_square",
+        "tailor"
+      ],
+      "Npcs": [
+        {
+          "Id": "fletcher_quinn",
+          "Name": "Quinn the Fletcher",
+          "Role": "Fletcher",
+          "Greeting": "Straight shafts, true flights. Need anything?"
+        }
+      ]
+    },
+    {
+      "Id": "tailor",
+      "Name": "Velvet & Vane",
+      "Kind": "Shop",
+      "X": -7,
+      "Z": 24,
+      "Radius": 5,
+      "Shop": "tailor_shop",
+      "Ground": "cobble",
+      "Links": [
+        "brackenford_square",
+        "archery"
+      ]
+    },
+    {
+      "Id": "tannery",
+      "Name": "Oswin's Tannery",
+      "Kind": "Station",
+      "X": 29,
+      "Z": 15,
+      "Radius": 5,
+      "Stations": [
+        "tannery",
+        "spinning_wheel"
+      ],
+      "Ground": "dirt",
+      "Links": [
+        "brackenford_square",
+        "brackenford_bank"
+      ],
+      "Npcs": [
+        {
+          "Id": "tanner_oswin",
+          "Name": "Oswin the Tanner",
+          "Role": "Tanner",
+          "Greeting": "Three coins a hide. Best leather in Thornvale."
+        }
+      ]
+    },
+    {
+      "Id": "tipsy_trout",
+      "Name": "The Tipsy Trout",
+      "Kind": "Town",
+      "X": -27,
+      "Z": 17,
+      "Radius": 6,
+      "Social": true,
+      "Shop": "inn_shop",
+      "Ground": "cobble",
+      "Links": [
+        "brackenford_square",
+        "tradehall"
+      ],
+      "Npcs": [
+        {
+          "Id": "innkeeper_marla",
+          "Name": "Marla",
+          "Role": "Innkeeper",
+          "Greeting": "Sit, sit! Kitchen's always hungry for more fish."
+        }
+      ]
+    },
+    {
+      "Id": "haverley_fields",
+      "Name": "Haverley Fields",
+      "Kind": "Hunting",
+      "X": 52,
+      "Z": -48,
+      "Radius": 16,
+      "Ground": "grass",
+      "Links": [
+        "brackenford_square",
+        "mudtooth_camp",
+        "saltmarsh_coast"
+      ],
+      "Monsters": [
+        {
+          "Monster": "chicken",
+          "Count": 6
+        },
+        {
+          "Monster": "cow",
+          "Count": 6
+        }
+      ],
+      "Description": "Farmland south-east of town. Good for a first fight."
+    },
+    {
+      "Id": "redstone_quarry",
+      "Name": "Redstone Quarry",
+      "Kind": "Mine",
+      "X": 58,
+      "Z": 38,
+      "Radius": 14,
+      "Ground": "rock",
+      "Links": [
+        "brackenford_square",
+        "gloomhollow_mine",
+        "mudtooth_camp",
+        "mossback_ridge"
+      ],
+      "Nodes": [
+        {
+          "Node": "copper_rock",
+          "Count": 6
+        },
+        {
+          "Node": "tin_rock",
+          "Count": 6
+        }
+      ],
+      "Stations": [
+        "earth_altar"
+      ]
+    },
+    {
+      "Id": "whisperwood",
+      "Name": "Whisperwood",
+      "Kind": "Forest",
+      "X": -58,
+      "Z": 48,
+      "Radius": 18,
+      "Ground": "forest",
+      "Links": [
+        "brackenford_square",
+        "ambergrove",
+        "willowbend",
+        "mossback_ridge"
+      ],
+      "Nodes": [
+        {
+          "Node": "tree",
+          "Count": 8
+        },
+        {
+          "Node": "oak_tree",
+          "Count": 5
+        }
+      ],
+      "Npcs": [
+        {
+          "Id": "warden_cael",
+          "Name": "Warden Cael",
+          "Role": "Forest Warden",
+          "Greeting": "Wolves have crept down from Ambergrove. Stay on the path."
+        }
+      ]
+    },
+    {
+      "Id": "willowbend",
+      "Name": "Willowbend",
+      "Kind": "Fishing",
+      "X": -74,
+      "Z": -30,
+      "Radius": 16,
+      "Ground": "riverbank",
+      "Links": [
+        "brackenford_square",
+        "whisperwood",
+        "saltmarsh_coast",
+        "old_barrow"
+      ],
+      "Nodes": [
+        {
+          "Node": "willow_tree",
+          "Count": 5
+        },
+        {
+          "Node": "net_spot",
+          "Count": 4
+        },
+        {
+          "Node": "fly_spot",
+          "Count": 4
+        }
+      ]
+    },
+    {
+      "Id": "saltmarsh_coast",
+      "Name": "Saltmarsh Coast",
+      "Kind": "Fishing",
+      "X": -36,
+      "Z": -98,
+      "Radius": 18,
+      "Shop": "tackle_shop",
+      "Ground": "sand",
+      "Links": [
+        "brackenford_square",
+        "willowbend",
+        "haverley_fields",
+        "old_barrow"
+      ],
+      "Nodes": [
+        {
+          "Node": "net_spot",
+          "Count": 3
+        },
+        {
+          "Node": "cage_spot",
+          "Count": 4
+        },
+        {
+          "Node": "harpoon_spot",
+          "Count": 3
+        }
+      ],
+      "Npcs": [
+        {
+          "Id": "fisher_bram",
+          "Name": "Old Bram",
+          "Role": "Fisherman",
+          "Greeting": "Tide's turning. Good day for lobster, if you've the patience."
+        }
+      ],
+      "Stations": [
+        "water_altar"
+      ]
+    },
+    {
+      "Id": "mudtooth_camp",
+      "Name": "Mudtooth Camp",
+      "Kind": "Hunting",
+      "X": 98,
+      "Z": -18,
+      "Radius": 15,
+      "DangerLevel": 3,
+      "Ground": "dirt",
+      "Links": [
+        "haverley_fields",
+        "redstone_quarry",
+        "ravens_rest"
+      ],
+      "Monsters": [
+        {
+          "Monster": "goblin",
+          "Count": 8
+        }
+      ]
+    },
+    {
+      "Id": "ravens_rest",
+      "Name": "Raven's Rest",
+      "Kind": "Hunting",
+      "X": 142,
+      "Z": 30,
+      "Radius": 14,
+      "DangerLevel": 15,
+      "Ground": "dirt",
+      "Links": [
+        "mudtooth_camp",
+        "gloomhollow_mine"
+      ],
+      "Monsters": [
+        {
+          "Monster": "bandit",
+          "Count": 6
+        }
+      ],
+      "Description": "An abandoned waystation taken over by bandits."
+    },
+    {
+      "Id": "gloomhollow_mine",
+      "Name": "Gloomhollow Mine",
+      "Kind": "Mine",
+      "X": 112,
+      "Z": 88,
+      "Radius": 14,
+      "DangerLevel": 5,
+      "Ground": "rock",
+      "Links": [
+        "redstone_quarry",
+        "ravens_rest",
+        "gloomhollow_depths"
+      ],
+      "Nodes": [
+        {
+          "Node": "iron_rock",
+          "Count": 7
+        },
+        {
+          "Node": "coal_rock",
+          "Count": 6
+        },
+        {
+          "Node": "gold_rock",
+          "Count": 3
+        },
+        {
+          "Node": "gem_rock",
+          "Count": 2
+        }
+      ],
+      "Stations": [
+        "fire_altar"
+      ]
+    },
+    {
+      "Id": "old_barrow",
+      "Name": "The Old Barrow",
+      "Kind": "Dungeon",
+      "X": -112,
+      "Z": -84,
+      "Radius": 14,
+      "DangerLevel": 20,
+      "Ground": "dead",
+      "Links": [
+        "willowbend",
+        "saltmarsh_coast"
+      ],
+      "Monsters": [
+        {
+          "Monster": "skeleton",
+          "Count": 6
+        }
+      ],
+      "Description": "Ancient burial mounds where the dead do not rest."
+    },
+    {
+      "Id": "ambergrove",
+      "Name": "Ambergrove",
+      "Kind": "Forest",
+      "X": -118,
+      "Z": 98,
+      "Radius": 18,
+      "DangerLevel": 25,
+      "Ground": "autumn",
+      "Links": [
+        "whisperwood"
+      ],
+      "Nodes": [
+        {
+          "Node": "maple_tree",
+          "Count": 5
+        },
+        {
+          "Node": "oak_tree",
+          "Count": 3
+        }
+      ],
+      "Monsters": [
+        {
+          "Monster": "grey_wolf",
+          "Count": 5
+        }
+      ]
+    },
+    {
+      "Id": "mossback_ridge",
+      "Name": "Mossback Ridge",
+      "Kind": "Hunting",
+      "X": 30,
+      "Z": 140,
+      "Radius": 16,
+      "DangerLevel": 30,
+      "Ground": "rock",
+      "Links": [
+        "redstone_quarry",
+        "whisperwood",
+        "thornwatch"
+      ],
+      "Monsters": [
+        {
+          "Monster": "mossback_ogre",
+          "Count": 4
+        }
+      ]
+    },
+    {
+      "Id": "thornwatch",
+      "Name": "Thornwatch Tower",
+      "Kind": "Landmark",
+      "X": 0,
+      "Z": 180,
+      "Radius": 8,
+      "DangerLevel": 30,
+      "Ground": "rock",
+      "Links": [
+        "mossback_ridge"
+      ],
+      "Description": "A ruined watchtower overlooking all of Thornvale.",
+      "Nodes": [
+        {
+          "Node": "cliff_course",
+          "Count": 2
+        }
+      ]
+    },
+    {
+      "Id": "gloomhollow_depths",
+      "Name": "Gloomhollow Depths",
+      "Kind": "Dungeon",
+      "X": 155,
+      "Z": 132,
+      "Radius": 14,
+      "DangerLevel": 45,
+      "RequiresQuest": "barrow_whisper",
+      "Ground": "cave",
+      "Links": [
+        "gloomhollow_mine"
+      ],
+      "Nodes": [
+        {
+          "Node": "verdite_rock",
+          "Count": 4
+        },
+        {
+          "Node": "coal_rock",
+          "Count": 3
+        }
+      ],
+      "Monsters": [
+        {
+          "Monster": "deepdelver",
+          "Count": 5
+        }
+      ],
+      "Description": "Sealed for centuries. The amulet from the Old Barrow opens the way.",
+      "Stations": [
+        "chaos_altar"
+      ]
+    }
   ],
-
   "Shops": [
-    { "Id": "general_store", "Name": "Brackenford General Store", "Location": "general_store", "Keeper": "Pell", "BuysAnything": true, "SellMultiplier": 1.0, "BuyMultiplier": 0.4, "RestockTicks": 100,
-      "Stock": [ { "Item": "hammer", "Qty": 5 }, { "Item": "knife", "Qty": 5 }, { "Item": "needle", "Qty": 5 }, { "Item": "thread", "Qty": 300 }, { "Item": "small_net", "Qty": 5 }, { "Item": "bronze_pickaxe", "Qty": 4 }, { "Item": "bronze_axe", "Qty": 4 }, { "Item": "bread", "Qty": 10 } ] },
-    { "Id": "smithy_shop", "Name": "Hilda's Forge", "Location": "smithy", "Keeper": "Hilda Ironhand", "SellMultiplier": 1.3, "BuyMultiplier": 0.5, "RestockTicks": 300,
-      "Stock": [ { "Item": "bronze_dagger", "Qty": 4 }, { "Item": "bronze_sword", "Qty": 3 }, { "Item": "bronze_helm", "Qty": 3 }, { "Item": "bronze_shield", "Qty": 2 }, { "Item": "iron_dagger", "Qty": 2 }, { "Item": "iron_sword", "Qty": 2 }, { "Item": "iron_pickaxe", "Qty": 2 }, { "Item": "iron_axe", "Qty": 2 }, { "Item": "hammer", "Qty": 5 } ] },
-    { "Id": "archery_shop", "Name": "Fletch & Quiver", "Location": "archery", "Keeper": "Quinn", "SellMultiplier": 1.2, "BuyMultiplier": 0.5, "RestockTicks": 150,
-      "Stock": [ { "Item": "shortbow", "Qty": 3 }, { "Item": "oak_shortbow", "Qty": 2 }, { "Item": "bronze_arrows", "Qty": 600 }, { "Item": "iron_arrows", "Qty": 200 }, { "Item": "feather", "Qty": 800 }, { "Item": "bowstring", "Qty": 60 }, { "Item": "knife", "Qty": 3 }, { "Item": "leather_cowl", "Qty": 2 } ] },
-    { "Id": "magic_shop", "Name": "The Arcanist's Nook", "Location": "arcanist", "Keeper": "Ysolde", "SellMultiplier": 1.1, "BuyMultiplier": 0.5, "RestockTicks": 120,
-      "Stock": [ { "Item": "air_rune", "Qty": 1500 }, { "Item": "mind_rune", "Qty": 1200 }, { "Item": "water_rune", "Qty": 500 }, { "Item": "earth_rune", "Qty": 500 }, { "Item": "fire_rune", "Qty": 500 }, { "Item": "chaos_rune", "Qty": 40 }, { "Item": "staff", "Qty": 5 }, { "Item": "staff_of_air", "Qty": 1 }, { "Item": "wizard_hat", "Qty": 4 }, { "Item": "wizard_robe", "Qty": 4 } ] },
-    { "Id": "tackle_shop", "Name": "Bram's Tackle", "Location": "saltmarsh_coast", "Keeper": "Old Bram", "SellMultiplier": 1.1, "BuyMultiplier": 0.45, "RestockTicks": 200,
-      "Stock": [ { "Item": "small_net", "Qty": 5 }, { "Item": "fly_rod", "Qty": 5 }, { "Item": "feather", "Qty": 1000 }, { "Item": "lobster_pot", "Qty": 4 }, { "Item": "harpoon", "Qty": 3 } ] },
-    { "Id": "tailor_shop", "Name": "Velvet & Vane", "Location": "tailor", "Keeper": "Madame Vane", "SellMultiplier": 1.0, "BuyMultiplier": 0.3, "RestockTicks": 2000,
-      "Stock": [ { "Item": "feathered_cap", "Qty": 3 }, { "Item": "red_cape", "Qty": 3 }, { "Item": "blue_cape", "Qty": 3 }, { "Item": "plumed_hat", "Qty": 2 }, { "Item": "golden_circlet", "Qty": 1 } ] },
-    { "Id": "inn_shop", "Name": "The Tipsy Trout", "Location": "tipsy_trout", "Keeper": "Marla", "SellMultiplier": 1.2, "BuyMultiplier": 0.5, "RestockTicks": 200,
-      "Stock": [ { "Item": "bread", "Qty": 20 } ] }
+    {
+      "Id": "general_store",
+      "Name": "Brackenford General Store",
+      "Location": "general_store",
+      "Keeper": "Pell",
+      "BuysAnything": true,
+      "SellMultiplier": 1.0,
+      "BuyMultiplier": 0.4,
+      "RestockTicks": 100,
+      "Stock": [
+        {
+          "Item": "hammer",
+          "Qty": 5
+        },
+        {
+          "Item": "knife",
+          "Qty": 5
+        },
+        {
+          "Item": "needle",
+          "Qty": 5
+        },
+        {
+          "Item": "thread",
+          "Qty": 300
+        },
+        {
+          "Item": "small_net",
+          "Qty": 5
+        },
+        {
+          "Item": "bronze_pickaxe",
+          "Qty": 4
+        },
+        {
+          "Item": "bronze_axe",
+          "Qty": 4
+        },
+        {
+          "Item": "bread",
+          "Qty": 10
+        },
+        {
+          "Item": "tinderbox",
+          "Qty": 5
+        },
+        {
+          "Item": "snare",
+          "Qty": 6
+        },
+        {
+          "Item": "box_trap",
+          "Qty": 4
+        },
+        {
+          "Item": "trowel",
+          "Qty": 3
+        }
+      ]
+    },
+    {
+      "Id": "smithy_shop",
+      "Name": "Hilda's Forge",
+      "Location": "smithy",
+      "Keeper": "Hilda Ironhand",
+      "SellMultiplier": 1.3,
+      "BuyMultiplier": 0.5,
+      "RestockTicks": 300,
+      "Stock": [
+        {
+          "Item": "bronze_dagger",
+          "Qty": 4
+        },
+        {
+          "Item": "bronze_sword",
+          "Qty": 3
+        },
+        {
+          "Item": "bronze_helm",
+          "Qty": 3
+        },
+        {
+          "Item": "bronze_shield",
+          "Qty": 2
+        },
+        {
+          "Item": "iron_dagger",
+          "Qty": 2
+        },
+        {
+          "Item": "iron_sword",
+          "Qty": 2
+        },
+        {
+          "Item": "iron_pickaxe",
+          "Qty": 2
+        },
+        {
+          "Item": "iron_axe",
+          "Qty": 2
+        },
+        {
+          "Item": "hammer",
+          "Qty": 5
+        }
+      ]
+    },
+    {
+      "Id": "archery_shop",
+      "Name": "Fletch & Quiver",
+      "Location": "archery",
+      "Keeper": "Quinn",
+      "SellMultiplier": 1.2,
+      "BuyMultiplier": 0.5,
+      "RestockTicks": 150,
+      "Stock": [
+        {
+          "Item": "shortbow",
+          "Qty": 3
+        },
+        {
+          "Item": "oak_shortbow",
+          "Qty": 2
+        },
+        {
+          "Item": "bronze_arrows",
+          "Qty": 600
+        },
+        {
+          "Item": "iron_arrows",
+          "Qty": 200
+        },
+        {
+          "Item": "feather",
+          "Qty": 800
+        },
+        {
+          "Item": "bowstring",
+          "Qty": 60
+        },
+        {
+          "Item": "knife",
+          "Qty": 3
+        },
+        {
+          "Item": "leather_cowl",
+          "Qty": 2
+        }
+      ]
+    },
+    {
+      "Id": "magic_shop",
+      "Name": "The Arcanist's Nook",
+      "Location": "arcanist",
+      "Keeper": "Ysolde",
+      "SellMultiplier": 1.1,
+      "BuyMultiplier": 0.5,
+      "RestockTicks": 120,
+      "Stock": [
+        {
+          "Item": "air_rune",
+          "Qty": 1500
+        },
+        {
+          "Item": "mind_rune",
+          "Qty": 1200
+        },
+        {
+          "Item": "water_rune",
+          "Qty": 500
+        },
+        {
+          "Item": "earth_rune",
+          "Qty": 500
+        },
+        {
+          "Item": "fire_rune",
+          "Qty": 500
+        },
+        {
+          "Item": "chaos_rune",
+          "Qty": 40
+        },
+        {
+          "Item": "staff",
+          "Qty": 5
+        },
+        {
+          "Item": "staff_of_air",
+          "Qty": 1
+        },
+        {
+          "Item": "wizard_hat",
+          "Qty": 4
+        },
+        {
+          "Item": "wizard_robe",
+          "Qty": 4
+        },
+        {
+          "Item": "vial_of_water",
+          "Qty": 80
+        },
+        {
+          "Item": "eye_of_newt",
+          "Qty": 150
+        }
+      ]
+    },
+    {
+      "Id": "tackle_shop",
+      "Name": "Bram's Tackle",
+      "Location": "saltmarsh_coast",
+      "Keeper": "Old Bram",
+      "SellMultiplier": 1.1,
+      "BuyMultiplier": 0.45,
+      "RestockTicks": 200,
+      "Stock": [
+        {
+          "Item": "small_net",
+          "Qty": 5
+        },
+        {
+          "Item": "fly_rod",
+          "Qty": 5
+        },
+        {
+          "Item": "feather",
+          "Qty": 1000
+        },
+        {
+          "Item": "lobster_pot",
+          "Qty": 4
+        },
+        {
+          "Item": "harpoon",
+          "Qty": 3
+        }
+      ]
+    },
+    {
+      "Id": "tailor_shop",
+      "Name": "Velvet & Vane",
+      "Location": "tailor",
+      "Keeper": "Madame Vane",
+      "SellMultiplier": 1.0,
+      "BuyMultiplier": 0.3,
+      "RestockTicks": 2000,
+      "Stock": [
+        {
+          "Item": "feathered_cap",
+          "Qty": 3
+        },
+        {
+          "Item": "red_cape",
+          "Qty": 3
+        },
+        {
+          "Item": "blue_cape",
+          "Qty": 3
+        },
+        {
+          "Item": "plumed_hat",
+          "Qty": 2
+        },
+        {
+          "Item": "golden_circlet",
+          "Qty": 1
+        }
+      ]
+    },
+    {
+      "Id": "inn_shop",
+      "Name": "The Tipsy Trout",
+      "Location": "tipsy_trout",
+      "Keeper": "Marla",
+      "SellMultiplier": 1.2,
+      "BuyMultiplier": 0.5,
+      "RestockTicks": 200,
+      "Stock": [
+        {
+          "Item": "bread",
+          "Qty": 20
+        }
+      ]
+    }
   ],
-
   "Quests": [
-    { "Id": "mudtooth_menace", "Name": "Mudtooth Menace", "Difficulty": "Novice", "StartNpc": "captain_aldric", "StartLocation": "brackenford_square",
+    {
+      "Id": "mudtooth_menace",
+      "Name": "Mudtooth Menace",
+      "Difficulty": "Novice",
+      "StartNpc": "captain_aldric",
+      "StartLocation": "brackenford_square",
       "Summary": "Goblins from Mudtooth Camp have been raiding the farms. Captain Aldric wants proof they've been dealt with.",
       "Steps": [
-        { "Kind": "Talk", "Npc": "captain_aldric", "Journal": "Speak to Captain Aldric in Brackenford Square.", "Dialogue": ["Captain Aldric: Goblins from Mudtooth Camp keep raiding Haverley's farms.", "Captain Aldric: Bring me their war banner and they'll think twice."] },
-        { "Kind": "Kill", "Monster": "goblin", "Item": "goblin_banner", "Qty": 1, "DropChance": 0.25, "Journal": "Recover a goblin war banner at Mudtooth Camp." },
-        { "Kind": "Deliver", "Npc": "captain_aldric", "Item": "goblin_banner", "Qty": 1, "Journal": "Bring the banner to Captain Aldric.", "Dialogue": ["Captain Aldric: Ha! That'll rattle them. Well done."] }
+        {
+          "Kind": "Talk",
+          "Npc": "captain_aldric",
+          "Journal": "Speak to Captain Aldric in Brackenford Square.",
+          "Dialogue": [
+            "Captain Aldric: Goblins from Mudtooth Camp keep raiding Haverley's farms.",
+            "Captain Aldric: Bring me their war banner and they'll think twice."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "goblin",
+          "Item": "goblin_banner",
+          "Qty": 1,
+          "DropChance": 0.25,
+          "Journal": "Recover a goblin war banner at Mudtooth Camp."
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "captain_aldric",
+          "Item": "goblin_banner",
+          "Qty": 1,
+          "Journal": "Bring the banner to Captain Aldric.",
+          "Dialogue": [
+            "Captain Aldric: Ha! That'll rattle them. Well done."
+          ]
+        }
       ],
-      "Reward": { "Xp": [ { "Skill": "attack", "Amount": 600 }, { "Skill": "strength", "Amount": 400 } ], "Coins": 150, "Items": [ { "Item": "bronze_sword", "Qty": 1 } ] } },
-
-    { "Id": "smiths_apprentice", "Name": "The Smith's Apprentice", "Difficulty": "Novice", "StartNpc": "smith_hilda", "StartLocation": "smithy",
+      "Reward": {
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 600
+          },
+          {
+            "Skill": "strength",
+            "Amount": 400
+          }
+        ],
+        "Coins": 150,
+        "Items": [
+          {
+            "Item": "bronze_sword",
+            "Qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "Id": "smiths_apprentice",
+      "Name": "The Smith's Apprentice",
+      "Difficulty": "Novice",
+      "StartNpc": "smith_hilda",
+      "StartLocation": "smithy",
       "Summary": "Hilda Ironhand needs an extra pair of hands — and wants to see if yours can swing a hammer.",
       "Steps": [
-        { "Kind": "Talk", "Npc": "smith_hilda", "Journal": "Speak to Hilda at her forge.", "Dialogue": ["Hilda: An apprentice? Show me you can mine first."] },
-        { "Kind": "Deliver", "Npc": "smith_hilda", "Item": "copper_ore", "Qty": 5, "Journal": "Bring Hilda 5 copper ore from Redstone Quarry." },
-        { "Kind": "Deliver", "Npc": "smith_hilda", "Item": "tin_ore", "Qty": 5, "Journal": "Bring Hilda 5 tin ore." },
-        { "Kind": "Deliver", "Npc": "smith_hilda", "Item": "bronze_dagger", "Qty": 1, "Journal": "Smelt bronze and forge a bronze dagger for Hilda.", "Dialogue": ["Hilda: Not bad. Not bad at all. Take this — you've earned better tools."] }
+        {
+          "Kind": "Talk",
+          "Npc": "smith_hilda",
+          "Journal": "Speak to Hilda at her forge.",
+          "Dialogue": [
+            "Hilda: An apprentice? Show me you can mine first."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "smith_hilda",
+          "Item": "copper_ore",
+          "Qty": 5,
+          "Journal": "Bring Hilda 5 copper ore from Redstone Quarry."
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "smith_hilda",
+          "Item": "tin_ore",
+          "Qty": 5,
+          "Journal": "Bring Hilda 5 tin ore."
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "smith_hilda",
+          "Item": "bronze_dagger",
+          "Qty": 1,
+          "Journal": "Smelt bronze and forge a bronze dagger for Hilda.",
+          "Dialogue": [
+            "Hilda: Not bad. Not bad at all. Take this — you've earned better tools."
+          ]
+        }
       ],
-      "Reward": { "Xp": [ { "Skill": "smithing", "Amount": 700 }, { "Skill": "mining", "Amount": 450 } ], "Coins": 100, "Items": [ { "Item": "iron_pickaxe", "Qty": 1 } ] } },
-
-    { "Id": "supper_tipsy_trout", "Name": "Supper at the Tipsy Trout", "Difficulty": "Novice", "StartNpc": "innkeeper_marla", "StartLocation": "tipsy_trout",
+      "Reward": {
+        "Xp": [
+          {
+            "Skill": "smithing",
+            "Amount": 700
+          },
+          {
+            "Skill": "mining",
+            "Amount": 450
+          }
+        ],
+        "Coins": 100,
+        "Items": [
+          {
+            "Item": "iron_pickaxe",
+            "Qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "Id": "supper_tipsy_trout",
+      "Name": "Supper at the Tipsy Trout",
+      "Difficulty": "Novice",
+      "StartNpc": "innkeeper_marla",
+      "StartLocation": "tipsy_trout",
       "Summary": "The Tipsy Trout's cook quit. Marla needs a hot meal on the tables tonight.",
-      "Requirements": [ { "Skill": "cooking", "Level": 5 } ],
-      "Steps": [
-        { "Kind": "Talk", "Npc": "innkeeper_marla", "Journal": "Speak to Marla at the Tipsy Trout.", "Dialogue": ["Marla: My cook ran off with a sailor! Can you cook?"] },
-        { "Kind": "Deliver", "Npc": "innkeeper_marla", "Item": "cooked_silverfin", "Qty": 5, "Journal": "Bring Marla 5 cooked silverfin." },
-        { "Kind": "Deliver", "Npc": "innkeeper_marla", "Item": "cooked_beef", "Qty": 3, "Journal": "Bring Marla 3 cooked beef.", "Dialogue": ["Marla: Smells wonderful. Dinner's saved!"] }
+      "Requirements": [
+        {
+          "Skill": "cooking",
+          "Level": 5
+        }
       ],
-      "Reward": { "Xp": [ { "Skill": "cooking", "Amount": 900 }, { "Skill": "fishing", "Amount": 350 } ], "Coins": 200 } },
-
-    { "Id": "tide_and_tackle", "Name": "Tide and Tackle", "Difficulty": "Intermediate", "StartNpc": "fisher_bram", "StartLocation": "saltmarsh_coast",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "innkeeper_marla",
+          "Journal": "Speak to Marla at the Tipsy Trout.",
+          "Dialogue": [
+            "Marla: My cook ran off with a sailor! Can you cook?"
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "innkeeper_marla",
+          "Item": "cooked_silverfin",
+          "Qty": 5,
+          "Journal": "Bring Marla 5 cooked silverfin."
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "innkeeper_marla",
+          "Item": "cooked_beef",
+          "Qty": 3,
+          "Journal": "Bring Marla 3 cooked beef.",
+          "Dialogue": [
+            "Marla: Smells wonderful. Dinner's saved!"
+          ]
+        }
+      ],
+      "Reward": {
+        "Xp": [
+          {
+            "Skill": "cooking",
+            "Amount": 900
+          },
+          {
+            "Skill": "fishing",
+            "Amount": 350
+          }
+        ],
+        "Coins": 200
+      }
+    },
+    {
+      "Id": "tide_and_tackle",
+      "Name": "Tide and Tackle",
+      "Difficulty": "Intermediate",
+      "StartNpc": "fisher_bram",
+      "StartLocation": "saltmarsh_coast",
       "Summary": "Old Bram will part with his spare lobster pot — if you prove you can work a river.",
-      "Requirements": [ { "Skill": "fishing", "Level": 20 } ],
-      "Steps": [
-        { "Kind": "Talk", "Npc": "fisher_bram", "Journal": "Speak to Old Bram on Saltmarsh Coast.", "Dialogue": ["Old Bram: Lure a few trout out of Willowbend and we'll talk."] },
-        { "Kind": "Deliver", "Npc": "fisher_bram", "Item": "raw_trout", "Qty": 5, "Journal": "Bring Bram 5 raw trout." },
-        { "Kind": "Deliver", "Npc": "fisher_bram", "Item": "cooked_trout", "Qty": 2, "Journal": "Bring Bram 2 cooked trout for his supper.", "Dialogue": ["Old Bram: Hah! Cooked just right. The pot's yours."] }
+      "Requirements": [
+        {
+          "Skill": "fishing",
+          "Level": 20
+        }
       ],
-      "Reward": { "Xp": [ { "Skill": "fishing", "Amount": 2500 }, { "Skill": "cooking", "Amount": 800 } ], "Coins": 300, "Items": [ { "Item": "lobster_pot", "Qty": 1 } ] } },
-
-    { "Id": "leather_and_lace", "Name": "Leather and Lace", "Difficulty": "Novice", "StartNpc": "tanner_oswin", "StartLocation": "tannery",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "fisher_bram",
+          "Journal": "Speak to Old Bram on Saltmarsh Coast.",
+          "Dialogue": [
+            "Old Bram: Lure a few trout out of Willowbend and we'll talk."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "fisher_bram",
+          "Item": "raw_trout",
+          "Qty": 5,
+          "Journal": "Bring Bram 5 raw trout."
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "fisher_bram",
+          "Item": "cooked_trout",
+          "Qty": 2,
+          "Journal": "Bring Bram 2 cooked trout for his supper.",
+          "Dialogue": [
+            "Old Bram: Hah! Cooked just right. The pot's yours."
+          ]
+        }
+      ],
+      "Reward": {
+        "Xp": [
+          {
+            "Skill": "fishing",
+            "Amount": 2500
+          },
+          {
+            "Skill": "cooking",
+            "Amount": 800
+          }
+        ],
+        "Coins": 300,
+        "Items": [
+          {
+            "Item": "lobster_pot",
+            "Qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "Id": "leather_and_lace",
+      "Name": "Leather and Lace",
+      "Difficulty": "Novice",
+      "StartNpc": "tanner_oswin",
+      "StartLocation": "tannery",
       "Summary": "Oswin's apprentice needs a pair of gloves to start the job. Oswin needs leather.",
       "Steps": [
-        { "Kind": "Talk", "Npc": "tanner_oswin", "Journal": "Speak to Oswin at the tannery." },
-        { "Kind": "Deliver", "Npc": "tanner_oswin", "Item": "leather", "Qty": 3, "Journal": "Bring Oswin 3 leather (tan cowhides from Haverley Fields)." },
-        { "Kind": "Deliver", "Npc": "tanner_oswin", "Item": "leather_gloves", "Qty": 1, "Journal": "Sew a pair of leather gloves for his apprentice." }
+        {
+          "Kind": "Talk",
+          "Npc": "tanner_oswin",
+          "Journal": "Speak to Oswin at the tannery."
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "tanner_oswin",
+          "Item": "leather",
+          "Qty": 3,
+          "Journal": "Bring Oswin 3 leather (tan cowhides from Haverley Fields)."
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "tanner_oswin",
+          "Item": "leather_gloves",
+          "Qty": 1,
+          "Journal": "Sew a pair of leather gloves for his apprentice."
+        }
       ],
-      "Reward": { "Xp": [ { "Skill": "crafting", "Amount": 1000 } ], "Coins": 150, "Items": [ { "Item": "needle", "Qty": 1 } ] } },
-
-    { "Id": "arrows_for_the_watch", "Name": "Arrows for the Watch", "Difficulty": "Novice", "StartNpc": "fletcher_quinn", "StartLocation": "archery",
+      "Reward": {
+        "Xp": [
+          {
+            "Skill": "crafting",
+            "Amount": 1000
+          }
+        ],
+        "Coins": 150,
+        "Items": [
+          {
+            "Item": "needle",
+            "Qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "Id": "arrows_for_the_watch",
+      "Name": "Arrows for the Watch",
+      "Difficulty": "Novice",
+      "StartNpc": "fletcher_quinn",
+      "StartLocation": "archery",
       "Summary": "The town watch is short of arrows and Quinn is short of hands.",
       "Steps": [
-        { "Kind": "Talk", "Npc": "fletcher_quinn", "Journal": "Speak to Quinn at Fletch & Quiver." },
-        { "Kind": "Deliver", "Npc": "fletcher_quinn", "Item": "arrow_shaft", "Qty": 30, "Journal": "Bring Quinn 30 arrow shafts." },
-        { "Kind": "Deliver", "Npc": "fletcher_quinn", "Item": "bronze_arrows", "Qty": 30, "Journal": "Bring Quinn 30 bronze arrows." }
+        {
+          "Kind": "Talk",
+          "Npc": "fletcher_quinn",
+          "Journal": "Speak to Quinn at Fletch & Quiver."
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "fletcher_quinn",
+          "Item": "arrow_shaft",
+          "Qty": 30,
+          "Journal": "Bring Quinn 30 arrow shafts."
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "fletcher_quinn",
+          "Item": "bronze_arrows",
+          "Qty": 30,
+          "Journal": "Bring Quinn 30 bronze arrows."
+        }
       ],
-      "Reward": { "Xp": [ { "Skill": "fletching", "Amount": 1300 }, { "Skill": "ranged", "Amount": 500 } ], "Coins": 150 } },
-
-    { "Id": "wolves_of_ambergrove", "Name": "Wolves of Ambergrove", "Difficulty": "Intermediate", "StartNpc": "warden_cael", "StartLocation": "whisperwood", "RequiredCombat": 25,
+      "Reward": {
+        "Xp": [
+          {
+            "Skill": "fletching",
+            "Amount": 1300
+          },
+          {
+            "Skill": "ranged",
+            "Amount": 500
+          }
+        ],
+        "Coins": 150
+      }
+    },
+    {
+      "Id": "wolves_of_ambergrove",
+      "Name": "Wolves of Ambergrove",
+      "Difficulty": "Intermediate",
+      "StartNpc": "warden_cael",
+      "StartLocation": "whisperwood",
+      "RequiredCombat": 25,
       "Summary": "Wolves are pushing into Whisperwood. The Warden wants the pack thinned.",
       "Steps": [
-        { "Kind": "Talk", "Npc": "warden_cael", "Journal": "Speak to Warden Cael in Whisperwood." },
-        { "Kind": "Kill", "Monster": "grey_wolf", "Qty": 8, "Journal": "Thin the wolf pack in Ambergrove (8 wolves)." },
-        { "Kind": "Talk", "Npc": "warden_cael", "Journal": "Report back to Warden Cael.", "Dialogue": ["Warden Cael: The forest is quieter already. Thank you."] }
+        {
+          "Kind": "Talk",
+          "Npc": "warden_cael",
+          "Journal": "Speak to Warden Cael in Whisperwood."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "grey_wolf",
+          "Qty": 8,
+          "Journal": "Thin the wolf pack in Ambergrove (8 wolves)."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "warden_cael",
+          "Journal": "Report back to Warden Cael.",
+          "Dialogue": [
+            "Warden Cael: The forest is quieter already. Thank you."
+          ]
+        }
       ],
-      "Reward": { "Xp": [ { "Skill": "ranged", "Amount": 2500 }, { "Skill": "defense", "Amount": 1500 } ], "Coins": 400 } },
-
-    { "Id": "barrow_whisper", "Name": "The Barrow Whisper", "Difficulty": "Experienced", "StartNpc": "captain_aldric", "StartLocation": "brackenford_square",
-      "RequiredQuests": ["mudtooth_menace"], "RequiredCombat": 20,
+      "Reward": {
+        "Xp": [
+          {
+            "Skill": "ranged",
+            "Amount": 2500
+          },
+          {
+            "Skill": "defense",
+            "Amount": 1500
+          }
+        ],
+        "Coins": 400
+      }
+    },
+    {
+      "Id": "barrow_whisper",
+      "Name": "The Barrow Whisper",
+      "Difficulty": "Experienced",
+      "StartNpc": "captain_aldric",
+      "StartLocation": "brackenford_square",
+      "RequiredQuests": [
+        "mudtooth_menace"
+      ],
+      "RequiredCombat": 20,
       "Summary": "Miners at Gloomhollow hear voices behind a sealed wall. Scholar Ysolde believes the key lies in the Old Barrow.",
       "Steps": [
-        { "Kind": "Talk", "Npc": "captain_aldric", "Journal": "Speak to Captain Aldric about the voices in Gloomhollow.", "Dialogue": ["Captain Aldric: The miners won't go near the east tunnel. Ysolde has a theory — something about the Old Barrow."] },
-        { "Kind": "Talk", "Npc": "scholar_ysolde", "Journal": "Ask Scholar Ysolde at the Arcanist's Nook.", "Dialogue": ["Scholar Ysolde: The seal was made with a barrow amulet. It was broken into three pieces and buried with the dead."] },
-        { "Kind": "Visit", "Location": "old_barrow", "Journal": "Investigate the Old Barrow." },
-        { "Kind": "Kill", "Monster": "skeleton", "Item": "barrow_fragment", "Qty": 3, "DropChance": 0.3, "Journal": "Recover 3 amulet fragments from the Barrow's skeletons." },
-        { "Kind": "Deliver", "Npc": "scholar_ysolde", "Item": "barrow_fragment", "Qty": 3, "Journal": "Bring the fragments to Scholar Ysolde.", "Dialogue": ["Scholar Ysolde: Whole again. Take it to the tunnel and the seal will answer. Be careful what you wake."] }
+        {
+          "Kind": "Talk",
+          "Npc": "captain_aldric",
+          "Journal": "Speak to Captain Aldric about the voices in Gloomhollow.",
+          "Dialogue": [
+            "Captain Aldric: The miners won't go near the east tunnel. Ysolde has a theory — something about the Old Barrow."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "scholar_ysolde",
+          "Journal": "Ask Scholar Ysolde at the Arcanist's Nook.",
+          "Dialogue": [
+            "Scholar Ysolde: The seal was made with a barrow amulet. It was broken into three pieces and buried with the dead."
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "old_barrow",
+          "Journal": "Investigate the Old Barrow."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "skeleton",
+          "Item": "barrow_fragment",
+          "Qty": 3,
+          "DropChance": 0.3,
+          "Journal": "Recover 3 amulet fragments from the Barrow's skeletons."
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "scholar_ysolde",
+          "Item": "barrow_fragment",
+          "Qty": 3,
+          "Journal": "Bring the fragments to Scholar Ysolde.",
+          "Dialogue": [
+            "Scholar Ysolde: Whole again. Take it to the tunnel and the seal will answer. Be careful what you wake."
+          ]
+        }
       ],
-      "Reward": { "Xp": [ { "Skill": "magic", "Amount": 2000 }, { "Skill": "defense", "Amount": 2000 }, { "Skill": "mining", "Amount": 1500 } ], "Coins": 500 } }
+      "Reward": {
+        "Xp": [
+          {
+            "Skill": "magic",
+            "Amount": 2000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 2000
+          },
+          {
+            "Skill": "mining",
+            "Amount": 1500
+          }
+        ],
+        "Coins": 500
+      }
+    }
   ]
 }

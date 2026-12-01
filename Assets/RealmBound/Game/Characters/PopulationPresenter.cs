@@ -311,17 +311,15 @@ namespace RealmBound.Game.Characters
                     var nd = db.Nodes[act.Target];
                     var t = GameRules.CarriedTool(db, A, nd.ToolType);
                     toolCol = t != null ? MeshKit.Hex(t.Color) : Color.gray;
-                    if (nd.Skill == "mining") { ra = RigAction.Mine; tool = "pickaxe"; }
-                    else if (nd.Skill == "woodcutting") { ra = RigAction.Chop; tool = "axe"; }
-                    else { ra = RigAction.Fish; tool = nd.ToolType == "net" ? "net" : nd.ToolType == "harpoon" ? "spear" : "rod"; }
+                    ra = ActivityAnim.ForNode(nd, out tool, out bool laps);
+                    if (laps) _rig.Speed = 5f;
                     _rig.ActionRate = 1f / (nd.AttemptTicks * Simulation.TickSeconds);
                     break;
                 case ActionKind.Craft:
                     if (!arrived) break;
                     var rc = db.Recipes[act.Target];
-                    ra = rc.Station == "anvil" ? RigAction.Smith : rc.Skill == "cooking" || rc.Station == "furnace" ? RigAction.Cook : rc.Skill == "fletching" ? RigAction.Fletch : RigAction.Craft;
-                    if (ra == RigAction.Smith) { tool = "hammer"; toolCol = MeshKit.Hex("#7f8c8d"); }
-                    if (ra == RigAction.Fletch) { tool = "dagger"; toolCol = MeshKit.Hex("#bdc3c7"); }
+                    ra = ActivityAnim.ForRecipe(rc, out tool);
+                    if (tool != null) toolCol = MeshKit.Hex(tool == "hammer" ? "#7f8c8d" : "#bdc3c7");
                     _rig.ActionRate = 1f / (rc.Ticks * Simulation.TickSeconds);
                     break;
                 case ActionKind.Fight:

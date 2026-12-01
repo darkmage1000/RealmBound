@@ -86,6 +86,7 @@ namespace RealmBound.Game.UI
             var combat = UiKit.Button(p, "Combat", OpenCombat, null, 16);
             combat.GetComponent<RectTransform>().Place(Vector2.zero, Vector2.up, new Vector2(0, -5), new Vector2(260, 36));
             _combatShortcut = combat.GetComponentInChildren<Text>();
+            BuildPrayerShortcut(p);
             _hover = UiKit.Label(_canvas, "", 18, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
             _hover.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(400, -12), new Vector2(700, 30));
         }
@@ -143,12 +144,14 @@ namespace RealmBound.Game.UI
         void RefreshSide(bool rebuild)
         {
             UpdateCombatShortcut();
+            UpdatePrayerShortcut();
             if (rebuild || _builtTab != _tab) { UiKit.Clear(_sideBody); _slots.Clear(); _builtTab = _tab; }
             switch (_tab)
             {
                 case "inventory": InventoryTab(); break;
                 case "equipment": EquipmentTab(rebuild); break;
                 case "combat": if (rebuild) BuildCombatTab(); RefreshCombatTab(); break;
+                case "prayer": if (rebuild) BuildPrayerTab(); RefreshPrayerTab(); break;
                 case "skills": if (rebuild || _sideBody.childCount == 0) SkillsTab(); else UpdateSkills(); break;
                 case "quests": if (rebuild || _sideBody.childCount == 0) QuestsTab(); break;
                 case "friends": if (rebuild || _sideBody.childCount == 0 || Time.frameCount % 120 == 0) { UiKit.Clear(_sideBody); FriendsTab(); } break;
@@ -228,6 +231,7 @@ namespace RealmBound.Game.UI
                 if (count > 1) opts.Add(($"Sell all ({count:N0})", () => SellFromPack(s.Id, count)));
             }
             if (d.Heal > 0) opts.Add(($"Eat <color=#ff9040>{d.Name}</color>", () => { if (_sim.Player.Eat(s.Id)) Sfx.Play("eat"); Game(_sim.Player.Message); }));
+            if (GameRules.IsPotion(d)) opts.Add(($"Drink <color=#ff9040>{d.Name}</color>", () => { if (_sim.Player.Drink(s.Id)) Sfx.Play("eat"); Game(_sim.Player.Message); }));
             if (d.Slot != EquipSlot.None) opts.Add(($"{(d.Slot == EquipSlot.Weapon ? "Wield" : "Wear")} <color=#ff9040>{d.Name}</color>", () => { if (!_sim.Player.Equip(s.Id)) Game(_sim.Player.Message); }));
             var uses = _sim.Player.RecipesAt(null, s.Id);
             if (uses.Count > 0) opts.Add(($"Use <color=#ff9040>{d.Name}</color>", () => OpenCraft(null, H.Location, s.Id)));
@@ -554,6 +558,7 @@ namespace RealmBound.Game.UI
             if (kb.jKey.wasPressedThisFrame) { _tab = "quests"; RefreshSide(true); }
             if (kb.gKey.wasPressedThisFrame) { _tab = "equipment"; RefreshSide(true); }
             if (kb.cKey.wasPressedThisFrame) OpenCombat();
+            if (kb.pKey.wasPressedThisFrame) OpenPrayer();
             if (kb.fKey.wasPressedThisFrame) { _tab = "friends"; RefreshSide(true); }
             if (kb.mKey.wasPressedThisFrame) OpenMap();
             if (kb.f9Key.wasPressedThisFrame) OpenInspector();

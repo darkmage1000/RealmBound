@@ -199,11 +199,11 @@ namespace RealmBound.Game.UI
                     int lvl = H.Skills.Level(r.Skill);
                     bool can = lvl >= r.Level;
                     int have = GameRules.MaxCraftable(H, r, H.Inv);
-                    var outItem = Db.Item(r.Outputs[0].Item);
+                    var outItem = r.Outputs.Count > 0 ? Db.Item(r.Outputs[0].Item) : Db.Item(r.Inputs[0].Item);
                     var row = UiKit.Row(list, 48, 6);
                     var icon = UiKit.Rect("i", row.transform).gameObject.AddComponent<Image>(); icon.sprite = Icons.For(outItem); icon.preserveAspect = true; icon.Size(44, 44);
                     string inputs = string.Join(", ", r.Inputs.Select(i => $"{i.Qty} {Db.ItemName(i.Item)}")) + (r.CoinCost > 0 ? $", {r.CoinCost} coins" : "") + (r.Tool != null ? $" · needs {r.Tool}" : "");
-                    var lbl = UiKit.Label(row.transform, $"{(can ? "" : "<color=#d06050>")}{outItem.Name}{(r.Outputs[0].Qty > 1 ? " x" + r.Outputs[0].Qty : "")} — {Db.Skills[r.Skill].Name} {r.Level}{(can ? "" : "</color>")}  <color=#{UiKit.Hex(UiKit.Dim)}>{r.Xp} xp</color>\n<size=12>{inputs}</size>", 14);
+                    var lbl = UiKit.Label(row.transform, $"{(can ? "" : "<color=#d06050>")}{(r.Outputs.Count > 0 ? outItem.Name + (r.Outputs[0].Qty > 1 ? " x" + r.Outputs[0].Qty : "") : Db.Pretty(r))} — {Db.Skills[r.Skill].Name} {r.Level}{(can ? "" : "</color>")}  <color=#{UiKit.Hex(UiKit.Dim)}>{r.Xp} xp</color>\n<size=12>{inputs}</size>", 14);
                     lbl.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
                     foreach (var (label, n) in new[] { ("1", 1), ("5", 5), ("All", 0) })
                     {

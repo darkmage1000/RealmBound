@@ -13,7 +13,13 @@
 - Plan loops are still detected and broken automatically if they occur; the tanning-fee banking loop was fixed in 0.1.1 (none seen in three 300-adventurer, 3-day runs).
 - Abstract gathering resolves one item per wake (cost ~16–50k× real time headless with 200–500 adventurers). World creation with 30 days of history at 500 pop takes ~2.5 minutes on PC; longer on phones.
 
+- Times to 99 are reached with multipliers on today's mid-tier content (the best method at 98 is still e.g. Mossback ogres, maple trees, coal and the Thornwatch cliff run). When higher-tier monsters, trees, rocks or courses are added, rerun `dotnet run -c Release -- --pacing` and lower the matching `XpRates` so the targets in `XpPacing.TargetHours` still hold (a test checks every skill stays within ±20%).
+- With the faster early levels, top AI adventurers reach 70–80 in Thieving, Agility, Fishing and Firemaking within 7 days; contested gold/gem rocks and the gem stall then cause many "all nodes taken" retries (~450 per day at 500 population). More of those nodes would help.
+
 ## Economy
+- Since 0.2.0, pickpocketing and more monster coin drops push coin creation further ahead of destruction (about 548k created vs 265k destroyed per week at 500 adventurers). More coin sinks are needed.
+- Herbalism is the slowest new skill to be adopted (top level ~11 after 7 days): herbs are scarce and expensive, so potions are rarely worth brewing yet. Flour and Prayer bones also have unmet buy orders.
+- Abstract (off-screen) AI fights resolve a whole kill at once, so an AI's prayers can outlast its points by a few seconds at the end of a fight.
 - Raw materials trade below base value (e.g. iron ore ~8 vs base 25) because supply outpaces demand; the general-store floor softens but doesn't remove this.
 - Net coin creation ≈ +420k/week at 500 population (created ~970k, destroyed ~545k). Needs more sinks (housing, services) in later phases.
 

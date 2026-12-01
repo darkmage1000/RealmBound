@@ -50,7 +50,16 @@ namespace RealmBound.Core.Persistence
 
         static readonly Dictionary<int, Action<JObject>> Migrations = new Dictionary<int, Action<JObject>>
         {
-            // { 1, o => { /* v1 → v2 field renames go here */ } },
+            // v1 → v2: 0.2.0 rescaled the xp curve to RuneScape totals (99 = 13,034,431); scale stored xp so every level is kept.
+            { 1, o =>
+                {
+                    if (!(o["Adventurers"] is JArray advs)) return;
+                    foreach (var a in advs)
+                        if (a["Skills"]?["Xp"] is JObject xp)
+                            foreach (var p in xp.Properties().ToList())
+                                p.Value = XpTable.FromLegacy((long)p.Value);
+                }
+            },
         };
 
         public static byte[] Serialize(WorldState state, string platform, string worldName)

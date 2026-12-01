@@ -285,6 +285,7 @@ namespace RealmBound.Core.AI
                 if (d == null) continue;
                 if (d.QuestItem || d.Category == "cosmetic") keep.Add(s.Id);
                 if (d.Category == "rune" && a.PreferredStyle == CombatStyle.Magic) keep.Add(s.Id);
+                if (GameRules.IsPotion(d) && Like(a, "combat") > 0.5f) keep.Add(s.Id);
                 if (d.Category == "ammo" && d.AmmoClass != null && a.PreferredStyle == CombatStyle.Ranged) keep.Add(s.Id);
                 if (d.Slot != EquipSlot.None && GameRules.CanEquip(Db, a, d) && Brain.GearScore(d, a.PreferredStyle) > Brain.GearScore(a.Gear.Def(Db, d.Slot), a.PreferredStyle)) keep.Add(s.Id);
             }
@@ -344,12 +345,13 @@ namespace RealmBound.Core.AI
             if (tool != null) return tool;
             if (!string.IsNullOrEmpty(n.Bait) && !a.Inv.Has(n.Bait))
             {
-                int want = a.Bank.Count(n.Bait) > 0 ? Math.Min(a.Bank.Count(n.Bait), 500) : 200;
+                int perBatch = Db.Item(n.Bait).Value >= 5 ? 24 : 200;   // cheap bait (feathers) in bulk, seeds a batch at a time
+                int want = a.Bank.Count(n.Bait) > 0 ? Math.Min(a.Bank.Count(n.Bait), perBatch * 2) : perBatch;
                 var b = EnsureCarried(a, n.Bait, Math.Max(1, want), 1, trace, out impossible);
                 if (impossible) return null;
                 if (b != null) return b;
             }
-            if (!a.Inv.CanAdd(Db, n.Products[0], 1) || a.Inv.FreeSlots < 2 && !Db.Item(n.Products[0]).Stackable)
+            if (n.Products.Count > 0 && (!a.Inv.CanAdd(Db, n.Products[0], 1) || a.Inv.FreeSlots < 2 && !Db.Item(n.Products[0]).Stackable))
             {
                 var keep = a.Inv.Slots.Where(s => Db.Item(s.Id)?.ToolType != null || s.Id == n.Bait || s.Id == "coins").Select(s => s.Id).ToList();
                 // money-minded players sell what they gathered instead of hoarding
@@ -435,6 +437,19 @@ namespace RealmBound.Core.AI
         ActionState PlanCombat(Adventurer a, string monsterId, string loc, int count, List<string> trace)
         {
             var md = Db.Monsters[monsterId];
+            // prayer users top up at the nearest altar before heading out
+            if (a.Skills.Level("prayer") >= 10 && a.PrayerPoints < GameRules.MaxPrayer(a) * 0.3f && a.Knowledge > 0.3f
+                && Db.StationLocations.TryGetValue("altar", out var altars))
+            {
+                var altar = Db.NearestOf(a.Location, altars.Where(x => GameRules.LocationAccessible(Db, a, x.Id)).Select(x => x.Id));
+                if (altar != null)
+                {
+                    trace.Add("recharge prayer at " + Db.LocName(altar));
+                    var toAltar = GoTo(a, altar, "recharge prayer");
+                    if (toAltar != null) return toAltar;
+                    return new ActionState { Kind = ActionKind.Pray, Location = altar, Reason = "recharging prayer" };
+                }
+            }
             if (a.Hitpoints < a.MaxHp * 0.5f && GameRules.FoodCount(Db, a.Inv) == 0)
             {
                 trace.Add("resting to recover life points");
@@ -489,6 +504,28 @@ namespace RealmBound.Core.AI
                     if (a.Inv.Has(w.Id)) return new ActionState { Kind = ActionKind.Equip, Item = w.Id, Reason = "wield melee weapon" };
                     var r = EnsureCarried(a, w.Id, 1, 1, trace, out _);
                     if (r != null) return r;
+                }
+            }
+            // potions: veterans bring the ones they own, and well-off fighters buy some
+            if (a.Knowledge > 0.25f && !a.Inv.Slots.Any(sl => GameRules.IsPotion(Db.Item(sl.Id))))
+            {
+                var owned = a.Bank.Slots.Select(sl => Db.Item(sl.Id)).FirstOrDefault(d => GameRules.IsPotion(d) && d.BoostSkills.Any(k => Db.Skills[k].Category == SkillCategory.Combat));
+                if (owned != null)
+                {
+                    var w = EnsureCarried(a, owned.Id, Math.Min(3, a.Bank.Count(owned.Id)), 1, trace, out _);
+                    if (w != null) return w;
+                }
+                else if (a.P.Efficiency > 0.55f && a.Coins > 3000 && !a.Ironman && _s.Rng.Chance(0.25))
+                {
+                    var off = GameRules.OffenceSkill(a, a.PreferredStyle == CombatStyle.None ? CombatStyle.Melee : a.PreferredStyle);
+                    var want = Db.Items.Values.Where(d => GameRules.IsPotion(d) && (d.BoostSkills.Contains(off) || d.BoostSkills.Contains(SkillIds.Strength)) && _s.Exchange.BestAsk(d.Id) != null)
+                        .OrderBy(d => _s.Exchange.BestAsk(d.Id).Price).FirstOrDefault();
+                    if (want != null && _s.Exchange.BestAsk(want.Id).Price * 3 < a.Coins / 10)
+                    {
+                        trace.Add("stock up on " + want.Name);
+                        var buy = Obtain(a, want.Id, 3, 1, trace, out bool noPot);
+                        if (!noPot && buy != null) return buy;
+                    }
                 }
             }
             // food
@@ -760,7 +797,8 @@ namespace RealmBound.Core.AI
                     var tool = GameRules.OwnedTool(Db, a, n.ToolType);
                     if (tool == null && !string.IsNullOrEmpty(n.ToolType)) continue;
                     float p = GameRules.GatherChance(n, a.Skills.Level(n.Skill), tool?.ToolTier ?? 1);
-                    rate = p / n.AttemptTicks * SaleValue(a, n.Products[0]) - (n.Bait != null ? p / n.AttemptTicks * _s.Exchange.Guide(n.Bait) : 0);
+                    if (n.Products.Count == 0) continue;
+                    rate = p / n.AttemptTicks * SaleValue(a, n.Products[0]) * (n.ProductQty.Count > 0 ? Math.Max(1, n.ProductQty[0]) : 1) - (n.Bait != null ? p / n.AttemptTicks * _s.Exchange.Guide(n.Bait) : 0);
                 }
                 else if (act.Kind == ActivityKind.Combat)
                 {

@@ -3,17 +3,34 @@ using System.Collections.Generic;
 
 namespace RealmBound.Core.Model
 {
-    /// <summary>RealmBound's own experience curve: each level needs ~10% more than the last. 99 ≈ 8.5M xp.</summary>
+    /// <summary>
+    /// RealmBound's experience curve: each level needs ~10% more than the last, scaled so level 99 takes
+    /// 13,034,431 xp — the same total effort as RuneScape (92 is roughly half-way to 99, as players expect).
+    /// </summary>
     public static class XpTable
     {
         public const int MaxLevel = 99;
+        /// <summary>Ratio between this curve and the 0.1.x curve (used to migrate old saves).</summary>
+        public const double LegacyCurveRatio = 114.45824079336158 / 75.0;
         static readonly long[] _xp = Build();
 
         static long[] Build()
         {
             var t = new long[MaxLevel + 2];
-            for (int l = 1; l <= MaxLevel + 1; l++) t[l] = (long)Math.Round(75.0 * (Math.Pow(1.1, l - 1) - 1) / 0.1);
+            const double Base = 114.45824079336158;   // => XpForLevel(99) == 13,034,431
+            for (int l = 1; l <= MaxLevel + 1; l++) t[l] = (long)Math.Round(Base * (Math.Pow(1.1, l - 1) - 1) / 0.1);
             return t;
+        }
+
+        /// <summary>Converts xp earned on the 0.1.x curve to this curve, keeping the level and the progress into it.</summary>
+        public static long FromLegacy(long xp)
+        {
+            long Old(int l) => (long)Math.Round(75.0 * (Math.Pow(1.1, Math.Max(1, Math.Min(MaxLevel, l)) - 1) - 1) / 0.1);
+            int lvl = 1;
+            while (lvl < MaxLevel && Old(lvl + 1) <= xp) lvl++;
+            if (lvl >= MaxLevel) return Math.Min(200_000_000, (long)Math.Ceiling(xp * LegacyCurveRatio));
+            double frac = (xp - Old(lvl)) / (double)Math.Max(1, Old(lvl + 1) - Old(lvl));
+            return Math.Min(XpForLevel(lvl + 1) - 1, XpForLevel(lvl) + (long)(frac * (XpForLevel(lvl + 1) - XpForLevel(lvl))));
         }
 
         public static long XpForLevel(int level) => _xp[Math.Max(1, Math.Min(MaxLevel, level))];

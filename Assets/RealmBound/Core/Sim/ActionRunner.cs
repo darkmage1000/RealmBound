@@ -52,6 +52,10 @@ namespace RealmBound.Core.Sim
                     result = _s.Quests.Interact(a, act.Target, out var qmsg) ? StepResult.Completed : StepResult.Failed;
                     if (result == StepResult.Failed) Fail(a, qmsg);
                     return 3;
+                case ActionKind.Pray:
+                    if (a.Location == null || !Db.Locations[a.Location].Stations.Contains("altar")) { result = StepResult.Failed; Fail(a, "no altar here"); return 1; }
+                    GameRules.RechargePrayer(a);
+                    result = StepResult.Completed; return 3;
                 case ActionKind.Equip:
                     foreach (var id in (act.Item ?? "").Split(';').Where(x => x.Length > 0)) GameRules.Equip(_s, a, id);
                     result = StepResult.Completed; return 1;
@@ -99,7 +103,7 @@ namespace RealmBound.Core.Sim
             a.Action = new ActionState
             {
                 Kind = ActionKind.Travel, Location = dest, Route = route, StartTick = _s.Tick,
-                EndTick = _s.Tick + Math.Max(2, (long)(dist / Simulation.TravelMetersPerTick)), Reason = reason
+                EndTick = _s.Tick + Math.Max(2, (long)(dist / (Simulation.TravelMetersPerTick * GameRules.AgilitySpeed(a)))), Reason = reason
             };
         }
 
@@ -121,7 +125,7 @@ namespace RealmBound.Core.Sim
             if (a.Skills.Level(n.Skill) < n.Level) { why = $"You need level {n.Level} {Db.Skills[n.Skill].Name}."; return false; }
             if (!string.IsNullOrEmpty(n.ToolType) && GameRules.CarriedTool(Db, a, n.ToolType) == null) { why = $"You need a {n.ToolType} you can use."; return false; }
             if (!string.IsNullOrEmpty(n.Bait) && !a.Inv.Has(n.Bait)) { why = $"You need {Db.ItemName(n.Bait)}."; return false; }
-            if (!a.Inv.CanAdd(Db, n.Products[0], 1)) { why = "Your inventory is full."; return false; }
+            if (n.Products.Count > 0 && !a.Inv.CanAdd(Db, n.Products[0], 1)) { why = "Your inventory is full."; return false; }
             return true;
         }
 
@@ -167,11 +171,16 @@ namespace RealmBound.Core.Sim
             else ticks = (long)_s.Rng.AttemptsUntilSuccess(p) * n.AttemptTicks;
 
             int pi = GameRules.ProductIndexFor(n, lvl, _s.Rng);
-            string prod = n.Products[pi];
-            if (!string.IsNullOrEmpty(n.Bait)) a.Inv.Remove(n.Bait, 1);
-            a.Inv.Add(Db, prod, 1);
-            a.CollectionLog.Add(prod);
-            _s.State.EconomyToday.ItemsGathered++;
+            string prod = n.Products.Count > 0 ? n.Products[pi] : null;   // agility laps award xp only
+            if (!string.IsNullOrEmpty(n.Bait)) { a.Inv.Remove(n.Bait, 1); _s.State.EconomyToday.ItemsConsumed++; }
+            if (prod != null)
+            {
+                int qty = pi < n.ProductQty.Count ? Math.Max(1, n.ProductQty[pi]) : 1;
+                if (prod == "coins") qty = _s.Rng.Range(Math.Max(1, qty / 2), qty + 1);
+                int got = a.Inv.Add(Db, prod, qty);
+                if (prod == "coins") { _s.CoinsCreated(got); a.CoinsEarned += got; }   // pickpocketing brings new coins into the realm
+                else { a.CollectionLog.Add(prod); _s.State.EconomyToday.ItemsGathered += got; }
+            }
             _s.AddXp(a, n.Skill, GameRules.ProductXp(n, pi));
             act.Done++;
             if (_s.Rng.Chance(n.DepleteChance))
@@ -180,9 +189,10 @@ namespace RealmBound.Core.Sim
                 ReleaseNode(a);
                 act.NodeIndex = -1;
             }
-            if ((act.Count > 0 && act.Done >= act.Count) || !a.Inv.CanAdd(Db, n.Products[0], 1)) r = StepResult.Completed;
+            if ((act.Count > 0 && act.Done >= act.Count) || (prod != null && !a.Inv.CanAdd(Db, n.Products[0], 1))) r = StepResult.Completed;
+            if (prod == null && act.Count == 0 && act.Done >= 12 && !act.HumanDriven) r = StepResult.Completed;  // a session of laps, then reconsider
             if (act.HumanDriven && act.NodeIndex < 0) r = StepResult.Completed;
-            if (a.IsHuman) LastMessage = $"You get some {Db.ItemName(prod).ToLower()}.";
+            if (a.IsHuman) LastMessage = prod == null ? $"You complete the {n.Name.ToLower()}." : prod == "coins" ? "You steal some coins." : $"You get some {Db.ItemName(prod).ToLower()}.";
             return ticks;
         }
 
@@ -280,6 +290,24 @@ namespace RealmBound.Core.Sim
                 act.NodeIndex = idx;
                 _s.Monster(a.World, act.Location, act.Target, idx).EngagedBy = a.Id;
                 act.NextAttackTick = _s.Tick + (fine ? 2 : 0);
+                // experienced fighters drink a carried potion when a fight starts and no boost is active
+                if (!a.IsHuman && a.Boosts.Count == 0 && a.Knowledge > 0.25f)
+                {
+                    var pot = a.Inv.Slots.Select(sl => Db.Item(sl.Id)).FirstOrDefault(d => GameRules.IsPotion(d) && d.BoostSkills.Contains(GameRules.OffenceSkill(a, style)) || GameRules.IsPotion(d) && style == CombatStyle.Melee && (d.BoostSkills.Contains(SkillIds.Strength) || d.BoostSkills.Contains(SkillIds.Defense)));
+                    if (pot != null) GameRules.Drink(_s, a, pot.Id);
+                }
+                // the same prayers the player can use: pick offensive ones, and a ward or defence prayer if it hurts
+                if (!a.IsHuman && a.ActivePrayers.Count == 0 && a.Knowledge > 0.2f && a.PrayerPoints >= 1)
+                {
+                    GameRules.EstimateFight(Db, a, md, out _, out float hurt);
+                    GameRules.AutoPrayers(Db, a, style, md, hurt > a.MaxHp * 0.15f);
+                    a.PrayerTick = _s.Tick;
+                }
+                if (!a.IsHuman && a.PrayerPoints < GameRules.MaxPrayer(a) * 0.2f)
+                {
+                    var tonic = a.Inv.Slots.Select(sl => Db.Item(sl.Id)).FirstOrDefault(d => d != null && d.RestorePrayerFlat > 0);
+                    if (tonic != null) GameRules.Drink(_s, a, tonic.Id);
+                }
                 act.MonsterNextAttackTick = _s.Tick + (fine ? 3 : 1);
                 if (fine) return 2;
             }
@@ -351,6 +379,7 @@ namespace RealmBound.Core.Sim
                 {
                     float mh = GameRules.HitChance(GameRules.MonsterAttackRoll(md), GameRules.DefenseRoll(Db, a, md.AttackStyle));
                     int dmg = _s.Rng.Chance(mh) ? _s.Rng.Range(0, md.MaxHit + 1) : 0;
+                    if (dmg > 0 && GameRules.Protected(Db, a, md.AttackStyle)) dmg = (int)(dmg * 0.4f);   // protection ward
                     a.Hitpoints -= dmg;
                     act.MonsterHp = dmg; // last monster hit (client hitsplat)
                     act.LastMonsterAttackTick = t;
@@ -367,8 +396,8 @@ namespace RealmBound.Core.Sim
         void GiveCombatXp(Adventurer a, CombatStyle style, int dmg)
         {
             string skill = GameRules.CombatXpSkill(a, style);
-            _s.AddXp(a, skill, dmg * (style == CombatStyle.Magic ? 2 : 4));
-            _s.AddXp(a, SkillIds.Constitution, dmg * 1.33);
+            _s.AddXp(a, skill, dmg * (style == CombatStyle.Magic ? 2 : 4) * Db.XpRate(skill));
+            _s.AddXp(a, SkillIds.Constitution, dmg * 1.33 * Db.XpRate(SkillIds.Constitution));
         }
 
         void OnKill(Adventurer a, MonsterDef md, MonsterInstance mi)

@@ -36,6 +36,9 @@ Hierarchical goals, dynamic planning, personalities, knowledge, schedules, login
 ## Phase 4 — Living economy (started early)
 Tradehall with escrow/matching/tax/history, merchants, sinks, price floor via general store, wealth rankings — **Functional**, balance **in progress** (see KNOWN_ISSUES).
 
+## Phase 5 — skills and item uses (started early, 0.2.0)
+21 skills, prayer book, potions and interlocking production chains — **Functional + tested** (24 EditMode tests; 7-day 500-adventurer run). Still planned: Slayer, Construction, Summoning, Archaeology, Sailing, and more regions.
+
 ## Phases 5–10
 All **Planned**: more regions & skills (Prayer, Agility, Thieving, Farming, Hunting, Runecrafting, Construction, Summoning, Slayer, Archaeology, Sailing…), clans, parties, bosses, dungeons, raids, PvP/wilderness, housing, minigames, pets, collection-log UI, achievement diaries, specialised world types, large-scale optimisation, art/animation polish, Windows installer, APK packaging.
 

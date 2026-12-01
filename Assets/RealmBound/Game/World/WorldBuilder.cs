@@ -466,13 +466,22 @@ namespace RealmBound.Game.World
                     case "anvil": Props.Anvil(mb); break;
                     case "range": Props.Range(mb); break;
                     case "tannery": Props.TanningRack(mb); break;
+                    case "mill": Props.Mill(mb); break;
+                    case "spinning_wheel": Props.SpinningWheel(mb); break;
+                    case "altar": Props.Altar(mb, MeshKit.Hex("#fff0b0")); break;
+                    case "air_altar": Props.Altar(mb, MeshKit.Hex("#e0f4ff")); break;
+                    case "mind_altar": Props.Altar(mb, MeshKit.Hex("#ffb74d")); break;
+                    case "water_altar": Props.Altar(mb, MeshKit.Hex("#42a5f5")); break;
+                    case "earth_altar": Props.Altar(mb, MeshKit.Hex("#8d6e63")); break;
+                    case "fire_altar": Props.Altar(mb, MeshKit.Hex("#ff7043")); break;
+                    case "chaos_altar": Props.Altar(mb, MeshKit.Hex("#d4e157")); break;
                 }
                 var c = _L.Center(loc);
                 var dir = c - pos; dir.y = 0;
                 var go = MeshKit.Spawn(station, mb.Build(station), g, pos);
                 go.transform.rotation = dir.sqrMagnitude > 0.01f ? Quaternion.LookRotation(dir) : Quaternion.identity;
                 var it = go.AddComponent<Interactable>();
-                it.Kind = InteractKind.Station; it.Location = loc; it.Id = station; it.Label = char.ToUpper(station[0]) + station.Substring(1); it.Reach = 2.4f;
+                it.Kind = InteractKind.Station; it.Location = loc; it.Id = station; it.Label = Characters.ActivityAnim.Pretty(station); it.Reach = 2.4f;
                 var bc = go.AddComponent<BoxCollider>(); bc.center = new Vector3(0, 0.8f, 0); bc.size = new Vector3(2f, 1.6f, 1.8f);
                 if (station == "furnace" || station == "range")
                 {

@@ -6,7 +6,7 @@ An offline, single-player MMORPG in the classless, skill-based tradition: a pers
 1. **The community is the game.** AI adventurers have lives: goals, schedules, friends, rivals, money worries and rare-drop luck, and they talk about it.
 2. **Nothing is faked.** Player counts, chat claims, prices, news and leaderboards come only from simulated events.
 3. **Same rules for everyone.** Requirements, travel, inventory, banking, food, deaths and loot apply to AI and human alike.
-4. **Classless progression.** 13 skills now (target 25–30), levels 1–99, several training methods each, interlocking production chains.
+4. **Classless progression.** 21 skills now (target 25–30), levels 1–99, several training methods each, interlocking production chains.
 5. **Runs anywhere.** Windows and Android share one codebase and one save format.
 
 ## Core loops

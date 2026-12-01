@@ -184,7 +184,7 @@ namespace RealmBound.Game.Player
             {
                 case InteractKind.Node:
                     var nd = db.Nodes[it.Id];
-                    string verb = nd.Skill == "mining" ? "Mine" : nd.Skill == "woodcutting" ? "Chop down" : nd.ToolType == "net" ? "Net" : nd.ToolType == "flyrod" ? "Lure" : nd.ToolType == "pot" ? "Cage" : "Harpoon";
+                    string verb = ActivityAnim.Verb(nd);
                     o.Add(($"{verb} <color=#ffd060>{nd.Name}</color>", () => GoAndDo(it, () => { if (!_sim.Player.StartGather(it.Location, it.Id, it.Index)) _hud.Game(_sim.Player.Message); else _hud.Game(_sim.Player.Message); })));
                     o.Add(($"Examine <color=#ffd060>{nd.Name}</color>", () => _hud.Game($"{nd.Name}: {db.Skills[nd.Skill].Name} level {nd.Level}" + (nd.ToolType != null ? $", needs a {nd.ToolType}" : "") + (nd.Bait != null ? $" and {db.ItemName(nd.Bait).ToLower()}s" : "") + ".")));
                     break;
@@ -218,7 +218,8 @@ namespace RealmBound.Game.Player
                     o.Add(("Bank <color=#ffff40>Tradehall clerk</color>", () => GoAndDo(it, () => { H.Location = it.Location; _hud.OpenBank(); })));
                     break;
                 case InteractKind.Station:
-                    o.Add(($"Use <color=#ffd060>{it.Label}</color>", () => GoAndDo(it, () => { H.Location = it.Location; _hud.OpenCraft(it.Id, it.Location, null); })));
+                    if (it.Id == "altar") o.Add(("Pray-at <color=#ffd060>Altar</color>", () => GoAndDo(it, () => { _sim.Player.PrayAtAltar(it.Location); _hud.Game(_sim.Player.Message); Sfx.Play("quest", 0.5f); })));
+                    o.Add(($"{(it.Id == "altar" ? "Offer bones at" : "Use")} <color=#ffd060>{it.Label}</color>", () => GoAndDo(it, () => { H.Location = it.Location; _hud.OpenCraft(it.Id, it.Location, null); })));
                     break;
                 case InteractKind.Adventurer:
                     if (_sim.ById.TryGetValue(it.AdventurerId, out var a))
@@ -363,14 +364,15 @@ namespace RealmBound.Game.Player
             var db = _sim.Db;
             float speed = _agent.velocity.magnitude;
             Rig.Speed = speed;
+            _agent.speed = 5.6f * GameRules.AgilitySpeed(H);   // Agility: faster travel for everyone, same as the simulation
             RigAction ra = RigAction.Idle; string tool = null; Color tc = Color.gray;
             switch (act.Kind)
             {
                 case ActionKind.Gather:
                     var nd = db.Nodes[act.Target];
                     var t = GameRules.CarriedTool(db, H, nd.ToolType); tc = t != null ? MeshKit.Hex(t.Color) : Color.gray;
-                    ra = nd.Skill == "mining" ? RigAction.Mine : nd.Skill == "woodcutting" ? RigAction.Chop : RigAction.Fish;
-                    tool = nd.Skill == "mining" ? "pickaxe" : nd.Skill == "woodcutting" ? "axe" : nd.ToolType == "net" ? "net" : nd.ToolType == "harpoon" ? "spear" : "rod";
+                    ra = ActivityAnim.ForNode(nd, out tool, out bool laps);
+                    if (laps) Rig.Speed = 5f;   // running the course
                     Rig.ActionRate = 1f / (nd.AttemptTicks * Simulation.TickSeconds);
                     if (act.Done != _lastDone) { _lastDone = act.Done; Sfx.Play(nd.Skill == "mining" ? "mine" : nd.Skill == "woodcutting" ? "chop" : "splash", 0.7f); }
                     break;

@@ -48,7 +48,7 @@ namespace RealmBound.Core.Model
         public int LengthMinutes = 90;
     }
 
-    public enum ActionKind { None, Idle, Travel, Gather, Craft, Fight, Bank, ShopBuy, ShopSell, Exchange, QuestTalk, Socialize, Equip }
+    public enum ActionKind { None, Idle, Travel, Gather, Craft, Fight, Bank, ShopBuy, ShopSell, Exchange, QuestTalk, Socialize, Equip, Pray }
 
     /// <summary>Serializable action state. Execution lives in Sim.ActionRunner so saves never contain code.</summary>
     public class ActionState
@@ -183,6 +183,11 @@ namespace RealmBound.Core.Model
         public long OnlineSinceTick, SessionEndTick, LastLogoutTick;
         public long NextWakeTick;
         public long LastRegenTick;
+        public Dictionary<string, int> Boosts = new Dictionary<string, int>();   // potion boosts (+levels)
+        public long BoostUntilTick;
+        public float PrayerPoints = 1;                 // max = Prayer level; recharged at altars or with tonics
+        public HashSet<string> ActivePrayers = new HashSet<string>();
+        public long PrayerTick;                        // last time drain was applied
 
         public float Knowledge;                 // 0 newcomer .. 1 veteran
         public HashSet<string> KnownLocations = new HashSet<string>();

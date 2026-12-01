@@ -9,6 +9,7 @@ Master brief: the "MASTER PROJECT DIRECTIVE" (living offline MMORPG). Honest sta
 - `Assets/RealmBound/Resources/Content/*.json` — all game content (data-driven; see docs/CONTENT_PIPELINE.md).
 - `Assets/RealmBound/Tests/Editor` — NUnit EditMode tests (keep green).
 - `Tools/HeadlessSim` — `dotnet run -c Release -- --pop 500 --days 14 --prof --stuck` for accelerated validation.
+  `--pacing` prints hours to 50/70/99 per skill vs RuneScape-like targets; tune `XpRates` in `core.json` with it whenever training content changes.
 - Scene: `Assets/Scenes/RealmBound.unity` (GameApp also self-boots in any scene).
 
 ## Rules of the road

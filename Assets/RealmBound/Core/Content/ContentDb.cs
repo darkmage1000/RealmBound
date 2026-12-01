@@ -20,12 +20,16 @@ namespace RealmBound.Core.Content
         public readonly Dictionary<string, MonsterDef> Monsters = new Dictionary<string, MonsterDef>();
         public readonly Dictionary<string, SpellDef> Spells = new Dictionary<string, SpellDef>();
         public readonly List<SpellDef> SpellList = new List<SpellDef>();
+        public readonly Dictionary<string, PrayerDef> Prayers = new Dictionary<string, PrayerDef>();
+        public readonly List<PrayerDef> PrayerList = new List<PrayerDef>();
         public readonly Dictionary<string, LocationDef> Locations = new Dictionary<string, LocationDef>();
         public readonly List<LocationDef> LocationList = new List<LocationDef>();
         public readonly Dictionary<string, ShopDef> Shops = new Dictionary<string, ShopDef>();
         public readonly Dictionary<string, QuestDef> Quests = new Dictionary<string, QuestDef>();
         public readonly List<QuestDef> QuestList = new List<QuestDef>();
         public readonly List<WorldDef> Worlds = new List<WorldDef>();
+        public readonly Dictionary<string, float> XpRates = new Dictionary<string, float>();
+        public float XpRate(string skill) => XpRates.TryGetValue(skill, out var r) ? r : 1f;
 
         // ---- derived ----
         public readonly Dictionary<string, List<RecipeDef>> RecipesProducing = new Dictionary<string, List<RecipeDef>>();
@@ -81,10 +85,12 @@ namespace RealmBound.Core.Content
             foreach (var x in p.Recipes) Recipes[x.Id] = x;
             foreach (var x in p.Monsters) Monsters[x.Id] = x;
             foreach (var x in p.Spells) Spells[x.Id] = x;
+            foreach (var x in p.Prayers) Prayers[x.Id] = x;
             foreach (var x in p.Locations) Locations[x.Id] = x;
             foreach (var x in p.Shops) Shops[x.Id] = x;
             foreach (var x in p.Quests) Quests[x.Id] = x;
             foreach (var x in p.Worlds) if (!Worlds.Any(w => w.Id == x.Id)) Worlds.Add(x);
+            foreach (var kv in p.XpRates) XpRates[kv.Key] = kv.Value;
         }
 
         // ---------------- family expansion (authoring tool) ----------------
@@ -182,8 +188,13 @@ namespace RealmBound.Core.Content
 
         void Build()
         {
+            // apply per-skill xp rates once, so every system (AI estimates, UI, pacing tools) sees final values
+            foreach (var n in Nodes.Values) for (int i = 0; i < n.ProductXp.Count; i++) n.ProductXp[i] = (int)Math.Round(n.ProductXp[i] * XpRate(n.Skill));
+            foreach (var r in Recipes.Values) r.Xp = (int)Math.Round(r.Xp * XpRate(r.Skill));
+            foreach (var s in Spells.Values) s.Xp = (int)Math.Round(s.Xp * XpRate("magic"));
             SkillList.AddRange(Skills.Values);
             SpellList.AddRange(Spells.Values.OrderBy(s => s.Level));
+            PrayerList.AddRange(Prayers.Values.OrderBy(s => s.Level));
             LocationList.AddRange(Locations.Values);
             QuestList.AddRange(Quests.Values);
             if (Worlds.Count == 0) Worlds.Add(new WorldDef { Id = 1, Name = "World 1" });
@@ -307,7 +318,9 @@ namespace RealmBound.Core.Content
         public string Pretty(RecipeDef r)
         {
             var o = r.Outputs.Count > 0 && Items.TryGetValue(r.Outputs[0].Item, out var it) ? it.Name : r.Name;
-            string verb = r.Skill == "cooking" ? "Cooking" : r.Skill == "smithing" ? (r.Station == "furnace" ? "Smelting" : "Smithing") : r.Skill == "fletching" ? "Fletching" : "Crafting";
+            string verb = r.Skill == "cooking" ? "Cooking" : r.Skill == "smithing" ? (r.Station == "furnace" ? "Smelting" : "Smithing") : r.Skill == "fletching" ? "Fletching"
+                : r.Skill == "firemaking" ? "Burning" : r.Skill == "prayer" ? (r.Station == "none" ? "Burying" : "Offering") : r.Skill == "herbalism" ? "Brewing"
+                : r.Skill == "runebinding" ? "Binding" : "Crafting";
             return verb + " " + o;
         }
 

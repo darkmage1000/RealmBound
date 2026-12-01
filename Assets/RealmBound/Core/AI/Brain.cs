@@ -51,11 +51,13 @@ namespace RealmBound.Core.AI
         /// <summary>Life points regenerate 1 per minute, for everyone.</summary>
         public void Regen(Adventurer a)
         {
+            if (a.Boosts.Count > 0 && _s.Tick >= a.BoostUntilTick) a.Boosts.Clear();   // potions wear off
+            GameRules.DrainPrayer(_s.Db, a, _s.Tick);
             if (a.LastRegenTick == 0) a.LastRegenTick = _s.Tick;
             long mins = (_s.Tick - a.LastRegenTick) / Simulation.TicksPerMinute;
             if (mins <= 0) return;
             a.LastRegenTick += mins * Simulation.TicksPerMinute;
-            if (a.Hitpoints < a.MaxHp) a.Hitpoints = (int)Math.Min(a.MaxHp, a.Hitpoints + mins);
+            if (a.Hitpoints < a.MaxHp) a.Hitpoints = (int)Math.Min(a.MaxHp, a.Hitpoints + mins * GameRules.RegenMult(_s.Db, a));
         }
 
         void OnActionDone(Adventurer a, StepResult r)
@@ -68,6 +70,7 @@ namespace RealmBound.Core.AI
                 else a.Current.Cycles++;
             }
             if (r == StepResult.Failed && act.Kind == ActionKind.Gather && act.Fails > 6) TryHop(a, "resource competition");
+            if (act.Kind == ActionKind.Fight && a.ActivePrayers.Count > 0) { GameRules.DrainPrayer(_s.Db, a, _s.Tick); a.ActivePrayers.Clear(); }   // conserve points between fights
             a.Action = new ActionState();
         }
 

@@ -146,6 +146,6 @@ namespace RealmBound.Core.Model
 
     public static class SaveFormat
     {
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
     }
 }

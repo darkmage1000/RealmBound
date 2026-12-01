@@ -302,6 +302,83 @@ namespace RealmBound.Game.World
                 b.Box(new Vector3(i * 2.2f - 3.3f, (1 + (float)r.NextDouble() * 1.6f) / 2, 0), new Vector3(2.1f, 1 + (float)r.NextDouble() * 1.6f, 0.7f), MeshKit.Vary(Stone, r));
         }
 
+        // ---------------- expansion props ----------------
+        public static void Patch(MeshBuilder b, Color crop, bool grown, int seed)
+        {
+            var r = new System.Random(seed);
+            b.Box(new Vector3(0, 0.08f, 0), new Vector3(2.4f, 0.16f, 2.4f), C("#5a3d26"), C("#4a3220"));
+            foreach (var x in new[] { -1.25f, 1.25f }) b.Box(new Vector3(x, 0.15f, 0), new Vector3(0.12f, 0.3f, 2.6f), Timber);
+            if (!grown) return;
+            for (int i = 0; i < 9; i++)
+            {
+                var p = new Vector3(-0.8f + (i % 3) * 0.8f, 0.16f, -0.8f + (i / 3) * 0.8f);
+                b.Box(p + new Vector3(0, 0.25f, 0), new Vector3(0.08f, 0.5f, 0.08f), C("#4f8f3a"));
+                b.Sphere(p + new Vector3(0, 0.55f, 0), new Vector3(0.28f, 0.22f, 0.28f), 3, 6, MeshKit.Vary(crop, r, 0.1f));
+            }
+        }
+
+        public static void Trap(MeshBuilder b, Color col, bool set)
+        {
+            b.Box(new Vector3(0, 0.2f, 0), new Vector3(0.7f, 0.4f, 0.5f), col * 0.8f);
+            if (set) { b.Box(new Vector3(0, 0.45f, 0), new Vector3(0.06f, 0.5f, 0.06f), Timber); b.Box(new Vector3(0, 0.7f, 0.2f), new Vector3(0.5f, 0.04f, 0.04f), C("#d8c8a0")); }
+            b.Sphere(new Vector3(0.7f, 0.25f, 0.2f), new Vector3(0.6f, 0.4f, 0.5f), 3, 6, C("#4a8a38"));
+        }
+
+        public static void Course(MeshBuilder b)
+        {
+            b.Box(new Vector3(0, 0.7f, 0), new Vector3(0.3f, 0.3f, 5f), C("#8a6a4a"));                  // balance log
+            foreach (var z in new[] { -2.4f, 2.4f }) b.Box(new Vector3(0, 0.35f, z), new Vector3(0.6f, 0.7f, 0.3f), Timber);
+            b.Box(new Vector3(2.2f, 1.2f, 0), new Vector3(0.4f, 2.4f, 2.2f), Stone);                       // climbing wall
+            foreach (var z in new[] { -1.1f, -0.4f, 0.3f, 1f }) b.Box(new Vector3(2.0f, 0.6f + (z + 1.1f) * 0.6f, z), new Vector3(0.12f, 0.12f, 0.3f), Timber);
+            b.Box(new Vector3(-2.2f, 2f, 0), new Vector3(0.18f, 4f, 0.18f), Timber);                      // rope post
+            b.Box(new Vector3(-2.2f, 3.9f, 1.2f), new Vector3(0.12f, 0.12f, 2.4f), Timber);
+            b.Box(new Vector3(-2.2f, 2.6f, 2.3f), new Vector3(0.05f, 2.6f, 0.05f), C("#c9b18a"));
+        }
+
+        public static void Person(MeshBuilder b, Color shirt)
+        {
+            b.Box(new Vector3(0, 0.45f, 0), new Vector3(0.4f, 0.9f, 0.25f), C("#4a3a28"));
+            b.Box(new Vector3(0, 1.2f, 0), new Vector3(0.5f, 0.65f, 0.3f), shirt);
+            b.Sphere(new Vector3(0, 1.72f, 0), Vector3.one * 0.26f, 4, 8, C("#e0ac84"));
+            b.Cone(new Vector3(0, 1.86f, 0), 0.32f, 0.3f, 8, C("#c9a45c"));
+        }
+
+        public static void Altar(MeshBuilder b, Color glow)
+        {
+            b.Box(new Vector3(0, 0.15f, 0), new Vector3(2.4f, 0.3f, 1.6f), Stone);
+            b.Box(new Vector3(0, 0.75f, 0), new Vector3(1.8f, 0.9f, 1.0f), C("#cfc8b8"), C("#e8e0d0"));
+            b.Box(new Vector3(0, 1.25f, 0), new Vector3(2.0f, 0.1f, 1.2f), C("#b8b0a0"));
+            b.Sphere(new Vector3(0, 1.6f, 0), Vector3.one * 0.35f, 4, 8, glow);
+            foreach (var x in new[] { -0.8f, 0.8f }) b.Cylinder(new Vector3(x, 1.3f, 0.4f), 0.06f, 0.05f, 0.35f, 6, C("#f0e8d0"));
+        }
+
+        public static void Mill(MeshBuilder b)
+        {
+            b.Cylinder(Vector3.zero, 2.2f, 1.6f, 6f, 10, C("#d8c8a0"), false);
+            b.Cone(new Vector3(0, 6f, 0), 2.0f, 1.8f, 10, RoofRed);
+            for (int i = 0; i < 4; i++)
+            {
+                var old = b.M;
+                b.M = old * Matrix4x4.TRS(new Vector3(0, 4.8f, 2.1f), Quaternion.Euler(0, 0, i * 90 + 20), Vector3.one);
+                b.Box(new Vector3(0, 1.8f, 0), new Vector3(0.6f, 3.4f, 0.06f), C("#e8dcc2"));
+                b.M = old;
+            }
+            b.Box(new Vector3(0, 1f, 2.1f), new Vector3(1.0f, 2f, 0.1f), C("#4a2f1c"));
+        }
+
+        public static void SpinningWheel(MeshBuilder b)
+        {
+            b.Box(new Vector3(0, 0.35f, 0), new Vector3(1.2f, 0.1f, 0.4f), Timber);
+            foreach (var x in new[] { -0.5f, 0.5f }) b.Box(new Vector3(x, 0.15f, 0), new Vector3(0.08f, 0.3f, 0.35f), Timber);
+            for (int i = 0; i < 12; i++)
+            {
+                float a = i * Mathf.PI / 6;
+                b.Box(new Vector3(0.3f, 0.95f + Mathf.Sin(a) * 0.45f, Mathf.Cos(a) * 0.45f), new Vector3(0.05f, 0.14f, 0.14f), C("#8a6a4a"));
+            }
+            b.Box(new Vector3(0.3f, 0.95f, 0), new Vector3(0.06f, 0.06f, 0.06f), C("#3a2a1a"));
+            b.Box(new Vector3(-0.4f, 0.75f, 0), new Vector3(0.06f, 0.8f, 0.06f), Timber);
+        }
+
         public static void Signpost(MeshBuilder b)
         {
             b.Box(new Vector3(0, 1.1f, 0), new Vector3(0.15f, 2.2f, 0.15f), Timber);

@@ -195,34 +195,123 @@ namespace RealmBound.Core.Sim
             return OffenceSkill(a, style);
         }
 
+        // ---------------- support skills & potions ----------------
+        /// <summary>Level including active potion boosts (boosts are cleared when they expire, see Brain.Regen).</summary>
+        public static int Eff(Adventurer a, string skill) => a.Skills.Level(skill) + (a.Boosts.TryGetValue(skill, out var b) ? b : 0);
+
+        // ---------------- prayer ----------------
+        public static int MaxPrayer(Adventurer a) => a.Skills.Level("prayer");
+
+        static int PrayerSum(ContentDb db, Adventurer a, Func<PrayerDef, int> f)
+        {
+            int t = 0;
+            foreach (var id in a.ActivePrayers) if (db.Prayers.TryGetValue(id, out var p)) t += f(p);
+            return t;
+        }
+
+        public static float PrayerMult(ContentDb db, Adventurer a, Func<PrayerDef, int> f) => 1f + PrayerSum(db, a, f) / 100f;
+        public static bool Protected(ContentDb db, Adventurer a, CombatStyle s) => s != CombatStyle.None && a.ActivePrayers.Any(id => db.Prayers.TryGetValue(id, out var p) && p.Protect == s);
+        public static float RegenMult(ContentDb db, Adventurer a) { float m = 1; foreach (var id in a.ActivePrayers) if (db.Prayers.TryGetValue(id, out var p)) m = Math.Max(m, p.RegenMult); return m; }
+        public static float PrayerDrain(ContentDb db, Adventurer a) { float d = 0; foreach (var id in a.ActivePrayers) if (db.Prayers.TryGetValue(id, out var p)) d += p.DrainPerMinute; return d; }
+
+        /// <summary>Turns a prayer on or off. Turning one on switches off any active prayer sharing a group.</summary>
+        public static bool SetPrayer(ContentDb db, Adventurer a, string id, bool on, out string why)
+        {
+            why = null;
+            if (!db.Prayers.TryGetValue(id, out var p)) { why = "Unknown prayer."; return false; }
+            if (!on) { a.ActivePrayers.Remove(id); return true; }
+            if (a.Skills.Level("prayer") < p.Level) { why = $"You need level {p.Level} Prayer for {p.Name}."; return false; }
+            if (a.PrayerPoints < 1) { why = "You have run out of prayer points. Recharge at an altar."; return false; }
+            foreach (var other in a.ActivePrayers.ToList())
+                if (db.Prayers.TryGetValue(other, out var o) && o.Groups.Intersect(p.Groups).Any()) a.ActivePrayers.Remove(other);
+            a.ActivePrayers.Add(id);
+            return true;
+        }
+
+        /// <summary>Applies drain for the time since the last call. Prayers switch off when points run out.</summary>
+        public static void DrainPrayer(ContentDb db, Adventurer a, long now)
+        {
+            if (a.PrayerTick == 0 || a.ActivePrayers.Count == 0) { a.PrayerTick = now; return; }
+            float minutes = (now - a.PrayerTick) / (float)Simulation.TicksPerMinute;
+            a.PrayerTick = now;
+            if (minutes <= 0) return;
+            a.PrayerPoints -= PrayerDrain(db, a) * minutes;
+            if (a.PrayerPoints <= 0) { a.PrayerPoints = 0; a.ActivePrayers.Clear(); }
+        }
+
+        public static void RechargePrayer(Adventurer a) => a.PrayerPoints = MaxPrayer(a);
+
+        /// <summary>Picks the strongest unlocked prayers for a fight (used by AI adventurers).</summary>
+        public static void AutoPrayers(ContentDb db, Adventurer a, CombatStyle style, MonsterDef md, bool dangerous)
+        {
+            if (a.PrayerPoints < 1) return;
+            int lvl = a.Skills.Level("prayer");
+            PrayerDef Best(Func<PrayerDef, int> f) => db.PrayerList.Where(p => p.Level <= lvl && f(p) > 0 && p.Groups.Count == 1).OrderByDescending(f).FirstOrDefault();
+            var picks = new List<PrayerDef>();
+            if (style == CombatStyle.Ranged) picks.Add(Best(p => p.RangedPct));
+            else if (style == CombatStyle.Magic) picks.Add(Best(p => p.MagicPct));
+            else { picks.Add(Best(p => p.AttackPct)); picks.Add(Best(p => p.StrengthPct)); }
+            if (dangerous)
+            {
+                var ward = db.PrayerList.FirstOrDefault(p => p.Protect == md.AttackStyle && p.Level <= lvl);
+                picks.Add(ward ?? Best(p => p.DefensePct));
+            }
+            foreach (var p in picks) if (p != null) SetPrayer(db, a, p.Id, true, out _);
+        }
+
+        public static int AttackPrayerPct(PrayerDef p, CombatStyle s) => s == CombatStyle.Ranged ? p.RangedPct : s == CombatStyle.Magic ? p.MagicPct : p.AttackPct;
+
+        /// <summary>Agility: +0.4% travel speed per level (about +39% at 99).</summary>
+        public static float AgilitySpeed(Adventurer a) => 1f + (a.Skills.Level("agility") - 1) * 0.004f;
+
+        public static bool IsPotion(ItemDef d) => d != null && (d.BoostSkills.Count > 0 || d.RestorePrayerFlat > 0 || d.RestorePrayerPercent > 0);
+
+        /// <summary>Drinks a potion: raises the listed levels until it wears off. Re-drinking refreshes, never stacks.</summary>
+        public static bool Drink(Simulation s, Adventurer a, string item)
+        {
+            var d = s.Db.Item(item);
+            if (!IsPotion(d) || !a.Inv.Has(item)) return false;
+            a.Inv.Remove(item, 1);
+            s.State.EconomyToday.ItemsConsumed++;
+            if (d.RestorePrayerFlat > 0 || d.RestorePrayerPercent > 0)
+                a.PrayerPoints = Math.Min(MaxPrayer(a), a.PrayerPoints + d.RestorePrayerFlat + MaxPrayer(a) * d.RestorePrayerPercent / 100f);
+            if (d.BoostSkills.Count > 0)
+            {
+                a.Boosts.Clear();
+                foreach (var sk in d.BoostSkills) a.Boosts[sk] = d.BoostFlat + a.Skills.Level(sk) * d.BoostPercent / 100;
+                a.BoostUntilTick = s.Tick + d.BoostMinutes * Simulation.TicksPerMinute;
+            }
+            return true;
+        }
+
         public static int AttackRoll(ContentDb db, Adventurer a, CombatStyle s)
         {
             int lvl, bonus;
-            if (s == CombatStyle.Ranged) { lvl = a.Skills.Level(SkillIds.Ranged); bonus = a.Gear.Sum(db, d => d.RangedBonus); }
-            else if (s == CombatStyle.Magic) { lvl = a.Skills.Level(SkillIds.Magic); bonus = a.Gear.Sum(db, d => d.MagicBonus); }
-            else { lvl = a.Skills.Level(SkillIds.Attack); bonus = a.Gear.Sum(db, d => d.AttackBonus); }
-            return (lvl + 8) * (bonus + 64);
+            if (s == CombatStyle.Ranged) { lvl = Eff(a, SkillIds.Ranged); bonus = a.Gear.Sum(db, d => d.RangedBonus); }
+            else if (s == CombatStyle.Magic) { lvl = Eff(a, SkillIds.Magic); bonus = a.Gear.Sum(db, d => d.MagicBonus); }
+            else { lvl = Eff(a, SkillIds.Attack); bonus = a.Gear.Sum(db, d => d.AttackBonus); }
+            return (int)((lvl + 8) * (bonus + 64) * PrayerMult(db, a, p => AttackPrayerPct(p, s)));
         }
 
         public static int DefenseRoll(ContentDb db, Adventurer a, CombatStyle incoming)
         {
-            int lvl = a.Skills.Level(SkillIds.Defense);
+            int lvl = Eff(a, SkillIds.Defense);
             int bonus = incoming == CombatStyle.Ranged ? a.Gear.Sum(db, d => d.DefRanged)
                 : incoming == CombatStyle.Magic ? a.Gear.Sum(db, d => d.DefMagic) : a.Gear.Sum(db, d => d.DefMelee);
-            if (incoming == CombatStyle.Magic) lvl = (int)(lvl * 0.3 + a.Skills.Level(SkillIds.Magic) * 0.7);
-            return (lvl + 9) * (Math.Max(-60, bonus) + 64);
+            if (incoming == CombatStyle.Magic) lvl = (int)(lvl * 0.3 + Eff(a, SkillIds.Magic) * 0.7);
+            return (int)((lvl + 9) * (Math.Max(-60, bonus) + 64) * PrayerMult(db, a, p => p.DefensePct));
         }
 
         public static int MaxHit(ContentDb db, Adventurer a, CombatStyle s, SpellDef spell)
         {
-            if (s == CombatStyle.Magic) return spell == null ? 0 : spell.MaxHit + a.Skills.Level(SkillIds.Magic) / 20;
+            if (s == CombatStyle.Magic) return spell == null ? 0 : spell.MaxHit + Eff(a, SkillIds.Magic) / 20;
             int lvl, bonus;
             if (s == CombatStyle.Ranged)
             {
-                lvl = a.Skills.Level(SkillIds.Ranged);
+                lvl = (int)(Eff(a, SkillIds.Ranged) * PrayerMult(db, a, p => p.RangedPct));
                 bonus = a.Gear.Def(db, EquipSlot.Ammo)?.RangedStrength ?? 0;
             }
-            else { lvl = a.Skills.Level(SkillIds.Strength); bonus = a.Gear.Sum(db, d => d.StrengthBonus); }
+            else { lvl = (int)(Eff(a, SkillIds.Strength) * PrayerMult(db, a, p => p.StrengthPct)); bonus = a.Gear.Sum(db, d => d.StrengthBonus); }
             return 1 + (lvl + 8) * (bonus + 64) / 640;
         }
 
