@@ -230,8 +230,9 @@ namespace RealmBound.Game.UI
         public Action OnRight, OnLeft;
         float _pressedAt;
         public void OnPointerDown(PointerEventData e) { _pressedAt = Time.unscaledTime; }
-        public void OnPointerEnter(PointerEventData e) { if (Tip != null) Tooltip.Show(Tip()); }
-        public void OnPointerExit(PointerEventData e) { Tooltip.Hide(); }
+        static bool IsTouch(PointerEventData e) => e is ExtendedPointerEventData p && p.pointerType == UIPointerType.Touch;
+        public void OnPointerEnter(PointerEventData e) { if (Tip != null) Tooltip.Show(Tip(), IsTouch(e)); }
+        public void OnPointerExit(PointerEventData e) { if (!IsTouch(e)) Tooltip.Hide(); }   // on a phone the tip stays readable after the finger lifts
         public void OnPointerClick(PointerEventData e)
         {
             bool heldTouch = e is ExtendedPointerEventData pointer && pointer.pointerType == UIPointerType.Touch
@@ -251,33 +252,55 @@ namespace RealmBound.Game.UI
     public static class Tooltip
     {
         static Text _t; static RectTransform _r;
+        static float _hideAt = float.MaxValue;
+        const float MaxWidth = 380f, Pad = 8f;
+
         public static void Init(Transform canvas)
         {
             var p = UiKit.Panel(canvas, "tooltip", new Color(0.05f, 0.04f, 0.03f, 0.95f));
             _r = p.rectTransform; _r.pivot = new Vector2(0, 1);
             p.raycastTarget = false;
-            _t = UiKit.Label(_r, "", 15); _t.rectTransform.Fill(6);
-            var fit = p.gameObject.AddComponent<ContentSizeFitter>();
+            _t = UiKit.Label(_r, "", 15); _t.rectTransform.Fill(Pad);
+            _t.raycastTarget = false;
+            _t.horizontalOverflow = HorizontalWrapMode.Wrap; _t.verticalOverflow = VerticalWrapMode.Overflow;
             _r.gameObject.SetActive(false);
         }
-        public static void Show(string s)
+
+        /// <summary>Show a tip. On touch screens the tip stays up for a few seconds after the finger lifts.</summary>
+        public static void Show(string s, bool sticky = false)
         {
             if (_r == null || string.IsNullOrEmpty(s)) return;
             _t.text = s;
-            _r.sizeDelta = new Vector2(Mathf.Min(360, 16 + s.Length * 7.2f), 20 + 20 * Mathf.CeilToInt(s.Length / 46f) + 18 * (s.Split('\n').Length - 1));
+            // measure the real text size (wrapping at MaxWidth) instead of guessing from the character count
+            float ppu = Mathf.Max(0.01f, _t.pixelsPerUnit);
+            float w = Mathf.Min(MaxWidth - 2 * Pad, _t.cachedTextGeneratorForLayout.GetPreferredWidth(s, _t.GetGenerationSettings(Vector2.zero)) / ppu + 2);
+            float h = _t.cachedTextGeneratorForLayout.GetPreferredHeight(s, _t.GetGenerationSettings(new Vector2(w, 0))) / ppu;
+            _r.sizeDelta = new Vector2(w + 2 * Pad, h + 2 * Pad + 2);
+            _hideAt = sticky ? Time.unscaledTime + 5f : float.MaxValue;
             _r.gameObject.SetActive(true);
             _r.SetAsLastSibling();
             Follow();
         }
+
+        /// <summary>Place the tip next to the pointer, flipping left/up near the edges so it is always fully on screen.</summary>
         public static void Follow()
         {
             if (_r == null || !_r.gameObject.activeSelf) return;
-            var m = UnityEngine.InputSystem.Pointer.current?.position.ReadValue() ?? Vector2.zero;
+            if (Time.unscaledTime > _hideAt) { Hide(); return; }
             var canvas = _r.GetComponentInParent<Canvas>();
-            float s = canvas ? canvas.scaleFactor : 1;
+            float sc = canvas ? canvas.scaleFactor : 1;
+            var area = canvas ? ((RectTransform)canvas.transform).rect.size : new Vector2(Screen.width, Screen.height) / sc;
+            var m = (UnityEngine.InputSystem.Pointer.current?.position.ReadValue() ?? Vector2.zero) / sc;
+            var size = _r.sizeDelta;
+            float x = m.x + 18, y = m.y - 10;                       // default: below-right of the pointer
+            if (x + size.x > area.x - 4) x = m.x - 18 - size.x;      // no room on the right: open to the left
+            if (y - size.y < 4) y = m.y + 14 + size.y;              // no room below: open above
+            x = Mathf.Clamp(x, 4, Mathf.Max(4, area.x - size.x - 4));
+            y = Mathf.Clamp(y, Mathf.Min(size.y + 4, area.y - 4), area.y - 4);
             _r.anchorMin = _r.anchorMax = Vector2.zero;
-            _r.anchoredPosition = m / s + new Vector2(16, -8);
+            _r.anchoredPosition = new Vector2(x, y);
         }
-        public static void Hide() { if (_r) _r.gameObject.SetActive(false); }
+
+        public static void Hide() { if (_r) _r.gameObject.SetActive(false); _hideAt = float.MaxValue; }
     }
 }

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.1 (2026-12-02)
+- Tooltips always stay fully on screen: sized to their real text (wrapped), opening left of or above the pointer near the edges, then clamped. On phones a tapped tooltip stays up for 5 seconds instead of vanishing when the finger lifts.
+
 ## 0.4.0 (2026-12-02) — "Thirty Skills"
 - **Nine new skills (30 in total)**, each built on systems the AI already plans with, so AI adventurers train and trade them too:
   - **Slaying**: task boards (Tipsy Trout, Cragmoor Outpost) hand out kill tasks; task kills give Slaying xp plus a completion bonus. Gloomwings (Slaying 35, Gloomhollow Mine) and Ashen shades (Slaying 70, Cinderpeak Caldera) can only be fought by slayers. Swapping a task costs 60 coins (sink).
