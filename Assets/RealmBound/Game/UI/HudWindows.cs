@@ -215,6 +215,41 @@ namespace RealmBound.Game.UI
             });
         }
 
+        // ===================== waystones =====================
+        public void OpenWaystones(string from)
+        {
+            var stones = Db.LocationList.Where(l => l.Id != from && l.Stations.Contains(GameRules.Waystone)).OrderBy(l => Db.Distance(from, l.Id)).ToList();
+            OpenWindow("Waystone", new Vector2(560, 120 + stones.Count * 54), body =>
+            {
+                var list = UiKit.ScrollList(body, out _);
+                ((RectTransform)list.parent).Fill();
+                UiKit.Label(list, $"The keeper charges a fee for each journey. You have {H.Coins:N0} coins (pack and bank).", 14, UiKit.Dim).Size(26);
+                foreach (var l in stones)
+                {
+                    var dest = l;
+                    int fee = GameRules.WaystoneFee(Db, from, dest.Id);
+                    bool can = H.Coins >= fee;
+                    var row = UiKit.Row(list, 46, 6);
+                    var icon = UiKit.Rect("i", row.transform).gameObject.AddComponent<Image>(); icon.sprite = MapIcons.Get(MapIcons.KindFor(Db, dest)); icon.preserveAspect = true; icon.Size(36, 36);
+                    var lbl = UiKit.Label(row.transform, $"<b>{dest.Name}</b>\n<size=12><color=#{UiKit.Hex(UiKit.Dim)}>{Db.Distance(from, dest.Id):0} m away{(dest.DangerLevel > H.CombatLevel ? " · <color=#ff7060>dangerous</color>" : "")}</color></size>", 15);
+                    lbl.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                    UiKit.Button(row.transform, $"{fee:N0} coins", () =>
+                    {
+                        if (_sim.Player.Teleport(dest.Id))
+                        {
+                            CloseAllWindows();
+                            var L = GameApp.I.Layout;
+                            var stone = L.StationPos(dest.Id, GameRules.Waystone);
+                            var toCentre = L.Center(dest.Id) - stone; toCentre.y = 0;   // step off toward the open centre, never into a building
+                            _player.WarpTo(stone + (toCentre.sqrMagnitude > 0.01f ? toCentre.normalized * 2.2f : new Vector3(2.2f, 0, 0)));
+                            Sfx.Play("quest", 0.6f);
+                        }
+                        Game(_sim.Player.Message);
+                    }, can ? UiKit.PlayCol : UiKit.ButtonCol, 14).Size(40, 120);
+                }
+            });
+        }
+
         // ===================== inspect another adventurer =====================
         public void OpenInspect(int id)
         {

@@ -1761,6 +1761,9 @@
           "Role": "Forest Warden",
           "Greeting": "Wolves have crept down from Ambergrove. Stay on the path."
         }
+      ],
+      "Stations": [
+        "waystone"
       ]
     },
     {
@@ -1830,7 +1833,8 @@
         }
       ],
       "Stations": [
-        "water_altar"
+        "water_altar",
+        "waystone"
       ]
     },
     {
@@ -1908,7 +1912,8 @@
         }
       ],
       "Stations": [
-        "fire_altar"
+        "fire_altar",
+        "waystone"
       ]
     },
     {

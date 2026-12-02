@@ -4,7 +4,7 @@
 Monster coin drops, pickpocketing, quest rewards, starting coins, and selling to NPC shops. The general store buys tradeable goods at 40% of value, scaled down as stock grows, and there is **no one-coin floor**: once an item would fetch less than a coin the shop refuses it. Every item has a use (a test enforces it), so cheap goods such as arrow shafts and feathers are meant to be traded to the players who level with them, not turned into new coins. Burnt food is worthless junk.
 
 ## Sinks (coins destroyed)
-Shop purchases (tools, runes, feathers, bowstrings, cosmetics, bread), tannery fees, the 2% Tradehall seller tax, and coins lost on death.
+Shop purchases (tools, runes, feathers, bowstrings, cosmetics, bread), tannery fees, the 2% Tradehall seller tax, coins lost on death, **waystone fees** (25 + 0.6 per metre; wealthy, efficient adventurers use them most) and **pickpocket fines** (12% of failed thefts, 3 + level/3 coins).
 
 ## Item sinks
 Food eaten, runes cast, arrows fired, crafting inputs, quest deliveries, items dropped from the pack, items lost on death, and shop stock shipped out over time.

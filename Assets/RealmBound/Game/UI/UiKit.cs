@@ -129,7 +129,13 @@ namespace RealmBound.Game.UI
             var ph = Label(img.transform, placeholder, size, Dim); ph.rectTransform.Fill(6); ph.fontStyle = FontStyle.Italic;
             f.textComponent = txt; f.placeholder = ph;
             f.lineType = InputField.LineType.SingleLine;
-            if (onSubmit != null) f.onEndEdit.AddListener(s => { if (UnityEngine.InputSystem.Keyboard.current != null && (UnityEngine.InputSystem.Keyboard.current.enterKey.wasPressedThisFrame || UnityEngine.InputSystem.Keyboard.current.numpadEnterKey.wasPressedThisFrame)) onSubmit(s); });
+            if (onSubmit != null) f.onEndEdit.AddListener(s =>
+            {
+                var kb = UnityEngine.InputSystem.Keyboard.current;
+                bool enter = kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame);
+                bool phoneDone = f.touchScreenKeyboard != null && f.touchScreenKeyboard.status == TouchScreenKeyboard.Status.Done;
+                if (enter || phoneDone) onSubmit(s);
+            });
             return f;
         }
 

@@ -253,9 +253,36 @@ namespace RealmBound.Core.AI
         }
 
         // ===================== primitives =====================
+        List<string> _waystones;
+
+        /// <summary>For long trips, efficient adventurers with coins to spare pay for a waystone (a coin sink that scales with wealth).</summary>
+        ActionState WaystonePlan(Adventurer a, string dest, string reason)
+        {
+            if (a.IsHuman || a.Location == null) return null;
+            _waystones ??= Db.LocationList.Where(l => l.Stations.Contains(GameRules.Waystone)).Select(l => l.Id).ToList();
+            if (_waystones.Count < 2) return null;
+            string here = a.Location;
+            float walk = Db.Distance(here, dest);
+            if (walk < 120) return null;
+            string from = Db.NearestOf(here, _waystones), to = Db.NearestOf(dest, _waystones);
+            if (from == null || to == null || from == to) return null;
+            float saved = walk - (Db.Distance(here, from) + Db.Distance(to, dest));
+            if (saved < 100) return null;
+            int fee = GameRules.WaystoneFee(Db, from, to);
+            if (a.Coins < fee * 4 || !_s.Rng.Chance(0.35f + a.P.Efficiency * 0.5f)) return null;
+            if (here != from)
+            {
+                _s.Actions.BeginTravel(a, from, "walking to the waystone");
+                var t = a.Action; a.Action = new ActionState(); return t;
+            }
+            return new ActionState { Kind = ActionKind.Teleport, Location = here, Target = to, Reason = reason + " (by waystone)" };
+        }
+
         ActionState GoTo(Adventurer a, string loc, string reason)
         {
             if (loc == null || a.Location == loc) return null;
+            var tp = WaystonePlan(a, loc, reason);
+            if (tp != null) return tp;
             _s.Actions.BeginTravel(a, loc, reason);
             var t = a.Action; a.Action = new ActionState();
             return t;

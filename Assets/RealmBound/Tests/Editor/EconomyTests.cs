@@ -121,6 +121,36 @@ namespace RealmBound.Tests
         }
 
         [Test]
+        public void WaystonesChargeAFeeThatLeavesTheRealm()
+        {
+            var (sim, h) = World();
+            h.Location = "chapel_of_dawn";
+            int fee = GameRules.WaystoneFee(sim.Db, "chapel_of_dawn", "cragmoor_outpost");
+            Assert.Greater(fee, 100, "a long journey is not cheap");
+            h.Inv.Remove("coins", h.Inv.Count("coins")); h.Bank.Remove("coins", h.Bank.Count("coins"));
+            Assert.IsFalse(sim.Player.Teleport("cragmoor_outpost"), "no coins, no journey");
+            Assert.AreEqual("chapel_of_dawn", h.Location);
+            h.Inv.Add(sim.Db, "coins", fee + 10);
+            long destroyedBefore = sim.State.EconomyToday.CoinsDestroyed;
+            Assert.IsTrue(sim.Player.Teleport("cragmoor_outpost"), sim.Player.Message);
+            Assert.AreEqual("cragmoor_outpost", h.Location);
+            Assert.AreEqual(10, h.Coins);
+            Assert.AreEqual(destroyedBefore + fee, sim.State.EconomyToday.CoinsDestroyed);
+            Assert.IsFalse(sim.Player.Teleport("haverley_fields"), "only between waystones");
+        }
+
+        [Test]
+        public void AiUsesWaystonesAndThievesGetFined()
+        {
+            var sim = WorldFactory.Create(Db(), 77, 300, 0);
+            sim.AdvanceTicks(Simulation.TicksPerDay * 3);
+            var days = sim.State.EconomyHistory.Concat(new[] { sim.State.EconomyToday }).ToList();
+            long Sink(string k) => days.Where(d => d.CoinSinks != null).Sum(d => d.CoinSinks.TryGetValue(k, out var v) ? v : 0);
+            Assert.Greater(Sink("waystone fees"), 0, "AI adventurers pay for waystones on long trips");
+            Assert.Greater(Sink("pickpocket fines"), 0, "thieves get caught sometimes");
+        }
+
+        [Test]
         public void EveryRuneProviderPowersAOneRuneSpell()
         {
             var db = Db();

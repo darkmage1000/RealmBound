@@ -12,6 +12,7 @@ namespace RealmBound.Game.UI
     public partial class Hud
     {
         RectTransform _chatContent; ScrollRect _chatScroll; InputField _chatInput; Text _chatTarget;
+        RectTransform _typingBar; Text _typingText;
         string _chatTab = "All";
         int _pmTarget = -1;
         readonly List<(ChatMessage msg, bool game)> _chatLog = new List<(ChatMessage, bool)>();
@@ -34,8 +35,12 @@ namespace RealmBound.Game.UI
             ((RectTransform)_chatContent.parent).Anchor(Vector2.zero, Vector2.one, new Vector2(4, 36), new Vector2(-4, -32));
             _chatTarget = UiKit.Label(box, "", 13, UiKit.Gold, TextAnchor.MiddleLeft);
             _chatTarget.rectTransform.Anchor(new Vector2(0, 0), new Vector2(0, 0), new Vector2(6, 4), new Vector2(110, 32));
-            _chatInput = UiKit.Input(box, "Press Enter to chat...", Send, 15);
-            _chatInput.GetComponent<RectTransform>().Anchor(new Vector2(0, 0), new Vector2(1, 0), new Vector2(112, 4), new Vector2(-4, 32));
+            _chatInput = UiKit.Input(box, Application.isMobilePlatform ? "Tap to chat..." : "Press Enter to chat...", Send, 15);
+            _chatInput.GetComponent<RectTransform>().Anchor(new Vector2(0, 0), new Vector2(1, 0), new Vector2(112, 4), new Vector2(-72, 32));
+            _chatInput.shouldHideMobileInput = false;
+            var send = UiKit.Button(box, "Send", () => Send(_chatInput.text), UiKit.PlayCol, 14);
+            send.GetComponent<RectTransform>().Anchor(new Vector2(1, 0), new Vector2(1, 0), new Vector2(-68, 4), new Vector2(-4, 32));
+            BuildTypingBar();
             _sim.Chat.OnMessage += OnChatMessage;
             foreach (var m in _sim.State.Chat.Where(m => m.World == 0 || m.World == H.World || m.To == H.Id).Skip(Math.Max(0, _sim.State.Chat.Count - 40))) _chatLog.Add((m, false));
             RebuildChat();
@@ -182,6 +187,35 @@ namespace RealmBound.Game.UI
             _chatInput.Select(); _chatInput.ActivateInputField();
         }
 
+        // While typing on a phone the keyboard covers the chat box, so mirror the message at the top of the screen with its own Send button.
+        void BuildTypingBar()
+        {
+            _typingBar = UiKit.Panel(_canvas, "typing", new Color(0.06f, 0.05f, 0.04f, 0.96f)).rectTransform;
+            _typingBar.Place(new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -8), new Vector2(980, 64));
+            _typingText = UiKit.Label(_typingBar, "", 20, UiKit.TextCol, TextAnchor.MiddleLeft);
+            _typingText.rectTransform.Anchor(Vector2.zero, Vector2.one, new Vector2(14, 4), new Vector2(-132, -4));
+            _typingText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            var b = UiKit.Button(_typingBar, "Send", () => Send(_chatInput.text), UiKit.PlayCol, 18);
+            b.GetComponent<RectTransform>().Anchor(new Vector2(1, 0), new Vector2(1, 1), new Vector2(-122, 8), new Vector2(-8, -8));
+            _typingBar.gameObject.SetActive(false);
+        }
+
+        string ChatDestination()
+        {
+            if (_pmTarget >= 0) return _sim.ById.TryGetValue(_pmTarget, out var t) ? "To " + t.Name : "Private";
+            return _chatTab == "Local" || _chatTab == "Trade" || _chatTab == "Help" ? _chatTab : "World";
+        }
+
+        void UpdateTypingBar()
+        {
+            if (_typingBar == null) return;
+            bool show = _chatInput.isFocused && (Application.isMobilePlatform || TouchScreenKeyboard.visible);
+            if (_typingBar.gameObject.activeSelf != show) _typingBar.gameObject.SetActive(show);
+            if (!show) return;
+            string caret = (Time.unscaledTime % 1f) < 0.5f ? "|" : " ";
+            _typingText.text = $"<color=#{UiKit.Hex(UiKit.Gold)}>{ChatDestination()}:</color>  {Escape(_chatInput.text ?? "")}{caret}";
+        }
+
         void Send(string text)
         {
             text = text?.Trim();
@@ -202,7 +236,8 @@ namespace RealmBound.Game.UI
                 var ch = _chatTab == "Local" ? ChatChannel.Local : _chatTab == "Trade" ? ChatChannel.Trade : _chatTab == "Help" ? ChatChannel.Help : ChatChannel.World;
                 _sim.Player.Say(ch, text);
             }
-            _chatInput.ActivateInputField();
+            if (Application.isMobilePlatform) { _chatInput.DeactivateInputField(); UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null); }
+            else _chatInput.ActivateInputField();   // keep typing on a PC
         }
     }
 }

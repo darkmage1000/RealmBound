@@ -546,6 +546,7 @@ namespace RealmBound.Game.UI
                 UpdateMinimapIcons();
             }
             Hotkeys();
+            UpdateTypingBar();
             if (Time.time >= _nextRefresh)
             {
                 _nextRefresh = Time.time + 0.25f;

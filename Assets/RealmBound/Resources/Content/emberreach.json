@@ -2140,7 +2140,8 @@
         "furnace",
         "anvil",
         "range",
-        "altar"
+        "altar",
+        "waystone"
       ],
       "Description": "The last bank and forge before the Emberreach. Everyone heading east stops here.",
       "Bank": true,
@@ -2268,7 +2269,8 @@
         }
       ],
       "Stations": [
-        "storm_altar"
+        "storm_altar",
+        "waystone"
       ],
       "Description": "A lightning-struck peak. The storm altar sits at the top of the climb."
     },
@@ -2333,6 +2335,9 @@
           "Node": "coal_rock",
           "Count": 5
         }
+      ],
+      "Stations": [
+        "waystone"
       ],
       "Description": "Tunnels into a sleeping volcano, rich with emberite, starmetal and deep gems."
     },

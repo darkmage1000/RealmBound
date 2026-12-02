@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 (2026-12-01)
+- **Waystones (coin sink).** Seven waystones (Chapel of Dawn, Whisperwood, Saltmarsh Coast, Gloomhollow Mine, Cragmoor Outpost, Cinderpeak Mine, Stormcrest Spire) teleport you to any other for 25 coins plus 0.6 per metre (about 100–350 coins); the fee leaves the realm. AI adventurers with coins to spare use them on long trips, so the sink grows with wealth.
+- **Pickpocket fines (coin sink).** A failed pickpocket or stall theft has a 12% chance of getting you caught: a short stun and a fine of 3 + level/3 coins (never more than you carry). Thieves keep about half of what they steal.
+- In 14-day, 500-adventurer runs, net new coins fell from ~130–220k to ~72–80k per week (waystone fees ~45–60k, fines ~15–35k).
+- **Chat on phones.** A Send button next to the chat box; the phone keyboard's Done key sends; while typing on a phone a bar at the top of the screen shows your message, who it goes to, and its own Send button.
+
 ## 0.3.0 (2026-12-01) — "The Emberreach"
 - **Quivers recover arrows.** New cape-slot gear: Leather quiver (40%, Ranged 10, Crafting 12, also sold at Fletch & Quiver), Fox-tail quiver (60%, Ranged 30, Crafting 34) and Lynx quiver (75%, Ranged 50, Crafting 62). Each shot has that chance of not using up the arrow (the best quiver worn counts; they don't stack). Works the same for players and AI; AI archers buy or craft one once they can afford it. Item tooltips and the Ranged panel show the recovery rate.
 - **Items go to players, not shops.** NPC shops no longer pay a guaranteed coin: cheap or glutted goods (arrow shafts, feathers, burnt food) are worth nothing to a shopkeeper, so they have to be traded to someone who levels with them. AI adventurers now list anything another player can train with, or wear, on the Tradehall first. Burnt food is junk and is dropped.

@@ -558,6 +558,7 @@ namespace RealmBound.Game.World
                     case "chaos_altar": Props.Altar(mb, MeshKit.Hex("#d4e157")); break;
                     case "storm_altar": Props.Altar(mb, MeshKit.Hex("#7ad0ff")); break;
                     case "void_altar": Props.Altar(mb, MeshKit.Hex("#7a4ad0")); break;
+                    case "waystone": Props.Waystone(mb); break;
                 }
                 var c = _L.Center(loc);
                 var dir = c - pos; dir.y = 0;
@@ -566,6 +567,11 @@ namespace RealmBound.Game.World
                 var it = go.AddComponent<Interactable>();
                 it.Kind = InteractKind.Station; it.Location = loc; it.Id = station; it.Label = Characters.ActivityAnim.Pretty(station); it.Reach = 2.4f;
                 var bc = go.AddComponent<BoxCollider>(); bc.center = new Vector3(0, 0.8f, 0); bc.size = new Vector3(2f, 1.6f, 1.8f);
+                if (station == "waystone")
+                {
+                    var wl = new GameObject("waystone glow"); wl.transform.SetParent(go.transform, false); wl.transform.localPosition = new Vector3(0, 2.6f, 0);
+                    var wli = wl.AddComponent<Light>(); wli.type = LightType.Point; wli.color = MeshKit.Hex("#60e0ff"); wli.range = 7; wli.intensity = 1.3f; wli.shadows = LightShadows.None;
+                }
                 if (station == "furnace" || station == "range")
                 {
                     var lgo = new GameObject("glow"); lgo.transform.SetParent(go.transform, false); lgo.transform.localPosition = new Vector3(0, 1, 1.2f);

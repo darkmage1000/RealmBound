@@ -287,6 +287,16 @@ namespace RealmBound.Game.World
             b.Box(new Vector3(0, 2.9f, 3.7f), new Vector3(3.8f, 0.3f, 0.3f), Timber);
         }
 
+        /// <summary>A carved standing stone with a glowing rune band: the waystone network.</summary>
+        public static void Waystone(MeshBuilder b)
+        {
+            b.Cylinder(Vector3.zero, 1.1f, 1.2f, 0.35f, 8, DarkStone);
+            b.Box(new Vector3(0, 1.75f, 0), new Vector3(0.8f, 3f, 0.55f), C("#7d7a86"));
+            b.Box(new Vector3(0, 2.4f, 0), new Vector3(0.86f, 0.22f, 0.6f), C("#60e0ff"));
+            b.Box(new Vector3(0, 1.6f, 0), new Vector3(0.86f, 0.12f, 0.6f), C("#60e0ff"));
+            b.Cone(new Vector3(0, 3.25f, 0), 0.45f, 0.6f, 4, C("#7d7a86"));
+        }
+
         public static void Crystal(MeshBuilder b, int seed, Color? col = null)
         {
             var r = new System.Random(seed);

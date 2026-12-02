@@ -173,7 +173,7 @@
   ],
 
   "Locations": [
-    { "Id": "chapel_of_dawn", "Name": "Chapel of Dawn", "Kind": "Station", "X": 2, "Z": -30, "Radius": 6, "Stations": ["altar"], "Ground": "cobble", "Links": ["brackenford_square"],
+    { "Id": "chapel_of_dawn", "Name": "Chapel of Dawn", "Kind": "Station", "X": 2, "Z": -30, "Radius": 6, "Stations": ["altar", "waystone"], "Ground": "cobble", "Links": ["brackenford_square"],
       "Npcs": [ { "Id": "brother_odric", "Name": "Brother Odric", "Role": "Chaplain", "Greeting": "Bring the bones of the fallen here and the altar will bless your offering." } ],
       "Description": "Offering bones at the altar gives three times the Prayer experience of burying them." },
     { "Id": "greenhollow", "Name": "Greenhollow Allotments", "Kind": "Station", "X": 78, "Z": -84, "Radius": 16, "Stations": ["mill"], "Shop": "seed_shop", "Ground": "dirt", "Links": ["haverley_fields", "foxglove_heath"],

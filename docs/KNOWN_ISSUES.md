@@ -19,7 +19,7 @@
 - With the faster early levels, top AI adventurers reach 70–80 in Thieving, Agility, Fishing and Firemaking within 7 days; contested gold/gem rocks and the gem stall then cause many "all nodes taken" retries (~450 per day at 500 population). More of those nodes would help.
 
 ## Economy
-- Coins still grow: 14-day, 500-adventurer runs create 355–460k coins per week and destroy 225–235k (two seeds; the runs vary a lot). Selling to NPC shops is no longer the main source (110–140k, down from ~210k); monster drops, pickpocketing and quest rewards now are. Real coin sinks (services, upkeep, cosmetics) are the next step. `Coins in` / `Coins out` lines in the world report show the breakdown.
+- Coins still grow, but slowly: 14-day, 500-adventurer runs create ~275–350k coins per week and destroy ~200–270k (net ~+75k, down from ~+130–220k before waystones and fines). Monster drops are now the largest source. `Coins in` / `Coins out` lines in the world report show the breakdown.
 - Herbalism is the slowest new skill to be adopted (top level ~11 after 7 days): herbs are scarce and expensive, so potions are rarely worth brewing yet. Flour and Prayer bones also have unmet buy orders.
 - AI adventurers often bid on the Tradehall for thread and flour below the shop price and wait ("Nobody sold Thread at 5"); they get there eventually, but buying from the general store would be faster.
 - Abstract (off-screen) AI fights resolve a whole kill at once, so an AI's prayers can outlast its points by a few seconds at the end of a fight.

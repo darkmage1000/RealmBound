@@ -186,6 +186,13 @@ namespace RealmBound.Core.Sim
         public bool Withdraw(string item, int qty) => _s.Actions.Withdraw(H, item, qty);
         public void DepositAll() { foreach (var s in H.Inv.Slots.ToList()) _s.Actions.Deposit(H, s.Id, s.Qty); }
 
+        public bool Teleport(string to)
+        {
+            bool ok = _s.Actions.Teleport(H, to, out var m);
+            Message = m;
+            return ok;
+        }
+
         public int Buy(string shop, string item, int qty) { H.Location = Db.Shops[shop].Location; int n = _s.Shops.Buy(H, shop, item, qty, out var m); Message = m; return n; }
         public int Sell(string shop, string item, int qty)
         {

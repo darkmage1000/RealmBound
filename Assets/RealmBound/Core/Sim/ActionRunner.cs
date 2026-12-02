@@ -59,6 +59,10 @@ namespace RealmBound.Core.Sim
                 case ActionKind.Equip:
                     foreach (var id in (act.Item ?? "").Split(';').Where(x => x.Length > 0)) GameRules.Equip(_s, a, id);
                     result = StepResult.Completed; return 1;
+                case ActionKind.Teleport:
+                    result = Teleport(a, act.Target, out var tmsg) ? StepResult.Completed : StepResult.Failed;
+                    if (result == StepResult.Failed) Fail(a, tmsg);
+                    return 5;
             }
             result = StepResult.Completed;
             return 1;
@@ -105,6 +109,28 @@ namespace RealmBound.Core.Sim
                 Kind = ActionKind.Travel, Location = dest, Route = route, StartTick = _s.Tick,
                 EndTick = _s.Tick + Math.Max(2, (long)(dist / (Simulation.TravelMetersPerTick * GameRules.AgilitySpeed(a)))), Reason = reason
             };
+        }
+
+        /// <summary>Pay the waystone fee (coins leave the realm) and arrive at another stone.</summary>
+        public bool Teleport(Adventurer a, string to, out string msg)
+        {
+            msg = null;
+            if (!GameRules.HasWaystone(Db, a.Location)) { msg = "There's no waystone here."; return false; }
+            if (!GameRules.HasWaystone(Db, to) || to == a.Location) { msg = "That isn't a waystone you can reach."; return false; }
+            int fee = GameRules.WaystoneFee(Db, a.Location, to);
+            if (!_s.PayCoins(a, fee, true)) { msg = $"The waystone keeper wants {fee:N0} coins."; return false; }
+            _s.CoinsDestroyed(fee, "waystone fees");
+            a.Location = to;
+            a.KnownLocations.Add(to);
+            msg = $"You pay {fee:N0} coins and step through to {Db.LocName(to)}.";
+            return true;
+        }
+
+        void Caught(Adventurer a, ResourceNodeDef n)
+        {
+            int fine = Math.Min(a.Inv.Count("coins"), GameRules.PickpocketFine(n));
+            if (fine > 0) { a.Inv.Remove("coins", fine); _s.CoinsDestroyed(fine, "pickpocket fines"); a.CoinsSpent += fine; }
+            if (a.IsHuman) LastMessage = fine > 0 ? $"You're caught! You pay a {fine}-coin fine." : "You're caught! Luckily you have no coins to be fined.";
         }
 
         long Travel(Adventurer a, out StepResult r)
@@ -165,10 +191,21 @@ namespace RealmBound.Core.Sim
             long ticks;
             if (fine)
             {
-                if (!_s.Rng.Chance(p)) return n.AttemptTicks;
+                if (!_s.Rng.Chance(p))
+                {
+                    if (n.Skill == "thieving" && _s.Rng.Chance(GameRules.CaughtChance)) { Caught(a, n); return n.AttemptTicks + 4; }
+                    return n.AttemptTicks;
+                }
                 ticks = n.AttemptTicks;
             }
-            else ticks = (long)_s.Rng.AttemptsUntilSuccess(p) * n.AttemptTicks;
+            else
+            {
+                long attempts = _s.Rng.AttemptsUntilSuccess(p);
+                ticks = attempts * n.AttemptTicks;
+                if (n.Skill == "thieving")
+                    for (long f = 0; f < Math.Min(attempts - 1, 40); f++)
+                        if (_s.Rng.Chance(GameRules.CaughtChance)) { Caught(a, n); ticks += 4; }
+            }
 
             int pi = GameRules.ProductIndexFor(n, lvl, _s.Rng);
             string prod = n.Products.Count > 0 ? n.Products[pi] : null;   // agility laps award xp only

@@ -218,6 +218,7 @@ namespace RealmBound.Game.Player
                     o.Add(("Bank <color=#ffff40>Tradehall clerk</color>", () => GoAndDo(it, () => { H.Location = it.Location; _hud.OpenBank(); })));
                     break;
                 case InteractKind.Station:
+                    if (it.Id == GameRules.Waystone) { o.Add(("Teleport-via <color=#60e0ff>Waystone</color>", () => GoAndDo(it, () => { H.Location = it.Location; _hud.OpenWaystones(it.Location); }))); break; }
                     if (it.Id == "altar") o.Add(("Pray-at <color=#ffd060>Altar</color>", () => GoAndDo(it, () => { _sim.Player.PrayAtAltar(it.Location); _hud.Game(_sim.Player.Message); Sfx.Play("quest", 0.5f); })));
                     o.Add(($"{(it.Id == "altar" ? "Offer bones at" : "Use")} <color=#ffd060>{it.Label}</color>", () => GoAndDo(it, () => { H.Location = it.Location; _hud.OpenCraft(it.Id, it.Location, null); })));
                     break;
@@ -257,6 +258,13 @@ namespace RealmBound.Game.Player
             var layout = App.GameApp.I != null ? App.GameApp.I.Layout : null;
             p.y = layout != null ? Mathf.Max(0f, layout.Sample(p.x, p.z)) : transform.position.y;   // map clicks arrive at y = 0
             if (NavMesh.SamplePosition(p, out var hit, searchRadius, NavMesh.AllAreas)) { _agent.SetDestination(hit.position); _hud.ClickMarker(hit.position, false); }
+        }
+
+        /// <summary>Instantly move the player (waystones).</summary>
+        public void WarpTo(Vector3 p)
+        {
+            CancelPending(); _follow = -1; _distanceTarget = null;
+            if (NavMesh.SamplePosition(p, out var hit, 8f, NavMesh.AllAreas)) _agent.Warp(hit.position);
         }
 
         void GoAndDo(Interactable it, Action act)

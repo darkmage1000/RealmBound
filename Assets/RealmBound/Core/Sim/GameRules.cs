@@ -379,6 +379,17 @@ namespace RealmBound.Core.Sim
             foreach (var r in s.Runes) if (!free.Contains(r.Item)) a.Inv.Remove(r.Item, r.Qty);
         }
 
+        // ---------------- waystones & fines (coin sinks) ----------------
+        public const string Waystone = "waystone";
+        public static bool HasWaystone(ContentDb db, string loc) => loc != null && db.Locations.TryGetValue(loc, out var l) && l.Stations.Contains(Waystone);
+
+        /// <summary>Coins the waystone keeper charges to send you from one stone to another: a base fee plus distance.</summary>
+        public static int WaystoneFee(ContentDb db, string from, string to) => 25 + (int)Math.Round(db.Distance(from, to) * 0.6f);
+
+        /// <summary>A thief caught in the act pays a fine (up to what they carry).</summary>
+        public static int PickpocketFine(ResourceNodeDef n) => 3 + n.Level / 3;
+        public const float CaughtChance = 0.12f;
+
         /// <summary>Chance (0..1) that a fired arrow is recovered: the best quiver worn counts (they don't stack).</summary>
         public static float AmmoRecoverChance(ContentDb db, Adventurer a)
         {
