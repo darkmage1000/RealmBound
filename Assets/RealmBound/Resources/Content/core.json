@@ -1,8 +1,8 @@
 {
   "XpRates": {
-    "attack": 4.75, "strength": 4.75, "defense": 4.75, "constitution": 4.75, "ranged": 5.8, "magic": 3.5,
-    "mining": 3.25, "woodcutting": 1.8, "fishing": 2.25, "smithing": 1.1, "cooking": 1.5, "crafting": 1.1, "fletching": 1.25,
-    "prayer": 1.5, "agility": 4.45, "thieving": 9.1, "farming": 6.25, "hunter": 3.1, "firemaking": 1.2, "herbalism": 1.0, "runebinding": 6.85
+    "attack": 5.07, "strength": 5.07, "defense": 5.07, "constitution": 5.07, "ranged": 4.99, "magic": 2.19,
+    "mining": 1.75, "woodcutting": 0.92, "fishing": 2.2, "smithing": 0.53, "cooking": 1.1, "crafting": 0.49, "fletching": 0.92,
+    "prayer": 0.67, "agility": 3.35, "thieving": 3.18, "farming": 3.29, "hunter": 2.47, "firemaking": 0.59, "herbalism": 0.59, "runebinding": 3.39
   },
   "Skills": [
     { "Id": "attack", "Name": "Attack", "Category": "Combat", "Color": "#c0392b", "Description": "Accuracy with melee weapons; unlocks better weapons." },

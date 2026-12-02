@@ -1,0 +1,2546 @@
+{
+  "Families": [
+    {
+      "Metal": "emberite",
+      "Name": "Emberite",
+      "Bar": "emberite_bar",
+      "SmithLevel": 70,
+      "EquipLevel": 40,
+      "Power": 5,
+      "ValueBase": 600,
+      "Color": "#d0602e",
+      "ToolTier": 5,
+      "AmmoTier": 5
+    },
+    {
+      "Metal": "starmetal",
+      "Name": "Starmetal",
+      "Bar": "starmetal_bar",
+      "SmithLevel": 85,
+      "EquipLevel": 60,
+      "Power": 6,
+      "ValueBase": 1500,
+      "Color": "#a8c4ff",
+      "ToolTier": 6,
+      "AmmoTier": 6
+    }
+  ],
+  "Items": [
+    {
+      "Id": "emberite_ore",
+      "Name": "Emberite ore",
+      "Value": 380,
+      "Category": "ore",
+      "Color": "#c8542a",
+      "Model": "ore",
+      "Examine": "Warm to the touch, even in the snow."
+    },
+    {
+      "Id": "starmetal_ore",
+      "Name": "Starmetal ore",
+      "Value": 900,
+      "Category": "ore",
+      "Color": "#9ab8ff",
+      "Model": "ore",
+      "Examine": "Flecks of light drift inside it."
+    },
+    {
+      "Id": "emberite_bar",
+      "Name": "Emberite bar",
+      "Value": 600,
+      "Category": "bar",
+      "Color": "#d0602e",
+      "Model": "bar"
+    },
+    {
+      "Id": "starmetal_bar",
+      "Name": "Starmetal bar",
+      "Value": 1500,
+      "Category": "bar",
+      "Color": "#a8c4ff",
+      "Model": "bar"
+    },
+    {
+      "Id": "diamond",
+      "Name": "Diamond",
+      "Value": 1600,
+      "Category": "gem",
+      "Color": "#e8f4ff",
+      "Model": "fragment"
+    },
+    {
+      "Id": "elder_logs",
+      "Name": "Elder logs",
+      "Value": 90,
+      "Category": "log",
+      "Color": "#6a4a5a",
+      "Model": "log"
+    },
+    {
+      "Id": "spiritbark_logs",
+      "Name": "Spiritbark logs",
+      "Value": 190,
+      "Category": "log",
+      "Color": "#c8d0e8",
+      "Model": "log"
+    },
+    {
+      "Id": "raw_brineback",
+      "Name": "Raw brineback",
+      "Value": 150,
+      "Category": "fish",
+      "Color": "#5a7a8a",
+      "Model": "fish"
+    },
+    {
+      "Id": "raw_stormray",
+      "Name": "Raw stormray",
+      "Value": 230,
+      "Category": "fish",
+      "Color": "#4a5a7a",
+      "Model": "fish"
+    },
+    {
+      "Id": "raw_gloomeel",
+      "Name": "Raw gloomeel",
+      "Value": 330,
+      "Category": "fish",
+      "Color": "#3a3a5a",
+      "Model": "fish"
+    },
+    {
+      "Id": "cooked_brineback",
+      "Name": "Brineback",
+      "Value": 220,
+      "Category": "food",
+      "Color": "#c89a70",
+      "Model": "fish",
+      "Heal": 16
+    },
+    {
+      "Id": "cooked_stormray",
+      "Name": "Stormray",
+      "Value": 330,
+      "Category": "food",
+      "Color": "#b88a6a",
+      "Model": "fish",
+      "Heal": 19
+    },
+    {
+      "Id": "cooked_gloomeel",
+      "Name": "Gloomeel",
+      "Value": 460,
+      "Category": "food",
+      "Color": "#a07a6a",
+      "Model": "fish",
+      "Heal": 22
+    },
+    {
+      "Id": "lynx_pelt",
+      "Name": "Lynx pelt",
+      "Value": 140,
+      "Category": "hide",
+      "Color": "#c8b8a0",
+      "Model": "hide"
+    },
+    {
+      "Id": "salamander_hide",
+      "Name": "Salamander hide",
+      "Value": 240,
+      "Category": "hide",
+      "Color": "#d04a2a",
+      "Model": "hide"
+    },
+    {
+      "Id": "wyrm_scale",
+      "Name": "Wyrm scale",
+      "Value": 320,
+      "Category": "hide",
+      "Color": "#b8401e",
+      "Model": "hide",
+      "Examine": "Hard as plate and light as leather."
+    },
+    {
+      "Id": "troll_tusk",
+      "Name": "Troll tusk",
+      "Value": 160,
+      "Category": "potion-ingredient",
+      "Color": "#e8f0f4",
+      "Model": "fragment"
+    },
+    {
+      "Id": "wyrm_bones",
+      "Name": "Wyrm bones",
+      "Value": 140,
+      "Category": "misc",
+      "Color": "#e0c8b0",
+      "Model": "bones",
+      "Examine": "Still warm."
+    },
+    {
+      "Id": "ancient_bones",
+      "Name": "Ancient bones",
+      "Value": 220,
+      "Category": "misc",
+      "Color": "#d8d0e8",
+      "Model": "bones",
+      "Examine": "They hum with old power."
+    },
+    {
+      "Id": "storm_rune",
+      "Name": "Storm rune",
+      "Value": 140,
+      "Category": "rune",
+      "Color": "#7ad0ff",
+      "Model": "rune",
+      "Stackable": true
+    },
+    {
+      "Id": "void_rune",
+      "Name": "Void rune",
+      "Value": 220,
+      "Category": "rune",
+      "Color": "#7a4ad0",
+      "Model": "rune",
+      "Stackable": true
+    },
+    {
+      "Id": "starbloom_seed",
+      "Name": "Starbloom seed",
+      "Value": 220,
+      "Category": "seed",
+      "Color": "#f0e0a0",
+      "Model": "feather",
+      "Stackable": true
+    },
+    {
+      "Id": "voidmoss_seed",
+      "Name": "Voidmoss seed",
+      "Value": 420,
+      "Category": "seed",
+      "Color": "#6a4a9a",
+      "Model": "feather",
+      "Stackable": true
+    },
+    {
+      "Id": "starbloom",
+      "Name": "Starbloom",
+      "Value": 320,
+      "Category": "herb",
+      "Color": "#f8e8a8",
+      "Model": "feather"
+    },
+    {
+      "Id": "voidmoss",
+      "Name": "Voidmoss",
+      "Value": 560,
+      "Category": "herb",
+      "Color": "#7a5aa8",
+      "Model": "feather"
+    },
+    {
+      "Id": "greater_attack_potion",
+      "Name": "Greater attack potion",
+      "Value": 520,
+      "Category": "potion",
+      "Color": "#3a80e0",
+      "Model": "pot",
+      "BoostSkills": [
+        "attack"
+      ],
+      "BoostFlat": 5,
+      "BoostPercent": 15,
+      "BoostMinutes": 6
+    },
+    {
+      "Id": "greater_strength_potion",
+      "Name": "Greater strength potion",
+      "Value": 620,
+      "Category": "potion",
+      "Color": "#e0503a",
+      "Model": "pot",
+      "BoostSkills": [
+        "strength"
+      ],
+      "BoostFlat": 5,
+      "BoostPercent": 15,
+      "BoostMinutes": 6
+    },
+    {
+      "Id": "sharpeye_draught",
+      "Name": "Sharpeye draught",
+      "Value": 680,
+      "Category": "potion",
+      "Color": "#40c090",
+      "Model": "pot",
+      "BoostSkills": [
+        "ranged"
+      ],
+      "BoostFlat": 5,
+      "BoostPercent": 15,
+      "BoostMinutes": 6
+    },
+    {
+      "Id": "greater_defense_potion",
+      "Name": "Greater defence potion",
+      "Value": 720,
+      "Category": "potion",
+      "Color": "#40a060",
+      "Model": "pot",
+      "BoostSkills": [
+        "defense"
+      ],
+      "BoostFlat": 5,
+      "BoostPercent": 15,
+      "BoostMinutes": 6
+    },
+    {
+      "Id": "arcane_draught",
+      "Name": "Arcane draught",
+      "Value": 800,
+      "Category": "potion",
+      "Color": "#8a5ae0",
+      "Model": "pot",
+      "BoostSkills": [
+        "magic"
+      ],
+      "BoostFlat": 5,
+      "BoostPercent": 15,
+      "BoostMinutes": 6
+    },
+    {
+      "Id": "sanctity_brew",
+      "Name": "Sanctity brew",
+      "Value": 760,
+      "Category": "potion",
+      "Color": "#f0e8c0",
+      "Model": "pot",
+      "RestorePrayerFlat": 12,
+      "RestorePrayerPercent": 30,
+      "Examine": "Restores a lot of prayer."
+    },
+    {
+      "Id": "elder_shortbow",
+      "Name": "Elder shortbow",
+      "Value": 900,
+      "Category": "weapon",
+      "Color": "#6a4a5a",
+      "Model": "bow",
+      "Slot": "Weapon",
+      "WeaponStyle": "Ranged",
+      "RangedBonus": 38,
+      "AmmoClass": "arrow",
+      "AmmoTier": 5,
+      "AttackSpeed": 4,
+      "TwoHanded": true,
+      "EquipReqs": [
+        {
+          "Skill": "ranged",
+          "Level": 45
+        }
+      ]
+    },
+    {
+      "Id": "spiritbark_shortbow",
+      "Name": "Spiritbark shortbow",
+      "Value": 2400,
+      "Category": "weapon",
+      "Color": "#c8d0e8",
+      "Model": "bow",
+      "Slot": "Weapon",
+      "WeaponStyle": "Ranged",
+      "RangedBonus": 50,
+      "AmmoClass": "arrow",
+      "AmmoTier": 6,
+      "AttackSpeed": 4,
+      "TwoHanded": true,
+      "EquipReqs": [
+        {
+          "Skill": "ranged",
+          "Level": 60
+        }
+      ]
+    },
+    {
+      "Id": "elder_staff",
+      "Name": "Elder staff",
+      "Value": 1300,
+      "Category": "weapon",
+      "Color": "#6a4a5a",
+      "Model": "staff",
+      "Slot": "Weapon",
+      "WeaponStyle": "Magic",
+      "MagicBonus": 16,
+      "AttackBonus": 6,
+      "StrengthBonus": 6,
+      "AttackSpeed": 5,
+      "EquipReqs": [
+        {
+          "Skill": "magic",
+          "Level": 45
+        }
+      ]
+    },
+    {
+      "Id": "stormweave_hood",
+      "Name": "Stormweave hood",
+      "Value": 650,
+      "Category": "armour",
+      "Color": "#4a7ab0",
+      "Model": "wizardhat",
+      "Slot": "Head",
+      "MagicBonus": 6,
+      "DefMagic": 6,
+      "DefMelee": 2,
+      "EquipReqs": [
+        {
+          "Skill": "magic",
+          "Level": 45
+        }
+      ]
+    },
+    {
+      "Id": "stormweave_robe",
+      "Name": "Stormweave robe",
+      "Value": 1500,
+      "Category": "armour",
+      "Color": "#4a7ab0",
+      "Model": "robe",
+      "Slot": "Body",
+      "MagicBonus": 14,
+      "DefMagic": 12,
+      "DefMelee": 4,
+      "EquipReqs": [
+        {
+          "Skill": "magic",
+          "Level": 55
+        }
+      ]
+    },
+    {
+      "Id": "lynx_cape",
+      "Name": "Lynx cape",
+      "Value": 900,
+      "Category": "armour",
+      "Color": "#c8b8a0",
+      "Model": "cape",
+      "Slot": "Cape",
+      "RangedBonus": 8,
+      "DefMelee": 6,
+      "DefRanged": 8,
+      "EquipReqs": [
+        {
+          "Skill": "ranged",
+          "Level": 45
+        }
+      ]
+    },
+    {
+      "Id": "salamander_vambraces",
+      "Name": "Salamander vambraces",
+      "Value": 1100,
+      "Category": "armour",
+      "Color": "#d04a2a",
+      "Model": "gloves",
+      "Slot": "Hands",
+      "RangedBonus": 9,
+      "DefRanged": 6,
+      "DefMelee": 3,
+      "EquipReqs": [
+        {
+          "Skill": "ranged",
+          "Level": 55
+        }
+      ]
+    },
+    {
+      "Id": "wyrmscale_chaps",
+      "Name": "Wyrmscale chaps",
+      "Value": 2200,
+      "Category": "armour",
+      "Color": "#b8401e",
+      "Model": "legs",
+      "Slot": "Legs",
+      "DefMelee": 18,
+      "DefRanged": 26,
+      "RangedBonus": 10,
+      "EquipReqs": [
+        {
+          "Skill": "ranged",
+          "Level": 50
+        },
+        {
+          "Skill": "defense",
+          "Level": 40
+        }
+      ]
+    },
+    {
+      "Id": "wyrmscale_body",
+      "Name": "Wyrmscale body",
+      "Value": 3600,
+      "Category": "armour",
+      "Color": "#b8401e",
+      "Model": "body",
+      "Slot": "Body",
+      "DefMelee": 28,
+      "DefRanged": 38,
+      "RangedBonus": 14,
+      "EquipReqs": [
+        {
+          "Skill": "ranged",
+          "Level": 55
+        },
+        {
+          "Skill": "defense",
+          "Level": 40
+        }
+      ]
+    },
+    {
+      "Id": "diamond_amulet",
+      "Name": "Diamond amulet",
+      "Value": 5200,
+      "Category": "armour",
+      "Color": "#e8f4ff",
+      "Model": "amulet",
+      "Slot": "Neck",
+      "AttackBonus": 12,
+      "StrengthBonus": 10,
+      "MagicBonus": 8,
+      "RangedBonus": 8,
+      "DefMagic": 4,
+      "EquipReqs": [
+        {
+          "Skill": "defense",
+          "Level": 40
+        }
+      ]
+    },
+    {
+      "Id": "frostbite_maul",
+      "Name": "Frostbite maul",
+      "Value": 40000,
+      "Category": "weapon",
+      "Color": "#9ec8dc",
+      "Model": "battleaxe",
+      "Slot": "Weapon",
+      "WeaponStyle": "Melee",
+      "AttackBonus": 70,
+      "StrengthBonus": 84,
+      "AttackSpeed": 6,
+      "TwoHanded": true,
+      "EquipReqs": [
+        {
+          "Skill": "attack",
+          "Level": 50
+        },
+        {
+          "Skill": "strength",
+          "Level": 50
+        }
+      ],
+      "Examine": "Hits like an avalanche."
+    },
+    {
+      "Id": "cinderheart_amulet",
+      "Name": "Cinderheart amulet",
+      "Value": 60000,
+      "Category": "armour",
+      "Color": "#ff7a40",
+      "Model": "amulet",
+      "Slot": "Neck",
+      "AttackBonus": 10,
+      "StrengthBonus": 14,
+      "MagicBonus": 10,
+      "RangedBonus": 10,
+      "EquipReqs": [
+        {
+          "Skill": "defense",
+          "Level": 50
+        }
+      ],
+      "Examine": "A wyrmling's heart, still glowing."
+    },
+    {
+      "Id": "hollow_crown",
+      "Name": "Hollow crown",
+      "Value": 50000,
+      "Category": "armour",
+      "Color": "#3a3f55",
+      "Model": "helm",
+      "Slot": "Head",
+      "DefMelee": 30,
+      "DefRanged": 30,
+      "DefMagic": 20,
+      "MagicBonus": 6,
+      "EquipReqs": [
+        {
+          "Skill": "defense",
+          "Level": 60
+        }
+      ]
+    },
+    {
+      "Id": "wardenbrand",
+      "Name": "Wardenbrand",
+      "Value": 150000,
+      "Category": "weapon",
+      "Color": "#ffb070",
+      "Model": "sword",
+      "Slot": "Weapon",
+      "WeaponStyle": "Melee",
+      "AttackBonus": 98,
+      "StrengthBonus": 92,
+      "AttackSpeed": 4,
+      "EquipReqs": [
+        {
+          "Skill": "attack",
+          "Level": 70
+        }
+      ],
+      "Examine": "The Ashen Warden's blade. The embers never go out."
+    },
+    {
+      "Id": "warden_aegis",
+      "Name": "Warden's aegis",
+      "Value": 120000,
+      "Category": "armour",
+      "Color": "#8a7a6a",
+      "Model": "shield",
+      "Slot": "Shield",
+      "DefMelee": 70,
+      "DefRanged": 70,
+      "DefMagic": 30,
+      "StrengthBonus": 4,
+      "EquipReqs": [
+        {
+          "Skill": "defense",
+          "Level": 70
+        }
+      ]
+    },
+    {
+      "Id": "frozen_sigil",
+      "Name": "Frozen sigil",
+      "Value": 0,
+      "Category": "quest",
+      "Color": "#c8e8f8",
+      "Model": "fragment",
+      "Tradeable": false,
+      "QuestItem": true
+    },
+    {
+      "Id": "ember_core",
+      "Name": "Ember core",
+      "Value": 0,
+      "Category": "quest",
+      "Color": "#ff8a40",
+      "Model": "fragment",
+      "Tradeable": false,
+      "QuestItem": true
+    }
+  ],
+  "Nodes": [
+    {
+      "Id": "emberite_rock",
+      "Name": "Emberite rock",
+      "Skill": "mining",
+      "Level": 70,
+      "ToolType": "pickaxe",
+      "Products": [
+        "emberite_ore"
+      ],
+      "ProductXp": [
+        110
+      ],
+      "BaseChance": 0.16,
+      "LevelScaling": 0.006,
+      "ToolScaling": 0.04,
+      "AttemptTicks": 4,
+      "DepleteChance": 1.0,
+      "RespawnTicks": 50,
+      "Color": "#c8542a",
+      "Model": "rock"
+    },
+    {
+      "Id": "starmetal_rock",
+      "Name": "Starmetal rock",
+      "Skill": "mining",
+      "Level": 85,
+      "ToolType": "pickaxe",
+      "Products": [
+        "starmetal_ore"
+      ],
+      "ProductXp": [
+        165
+      ],
+      "BaseChance": 0.12,
+      "LevelScaling": 0.006,
+      "ToolScaling": 0.04,
+      "AttemptTicks": 4,
+      "DepleteChance": 1.0,
+      "RespawnTicks": 90,
+      "Color": "#9ab8ff",
+      "Model": "rock"
+    },
+    {
+      "Id": "deep_gem_rock",
+      "Name": "Deep gem rock",
+      "Skill": "mining",
+      "Level": 75,
+      "ToolType": "pickaxe",
+      "Products": [
+        "ruby",
+        "diamond"
+      ],
+      "ProductLevels": [
+        75,
+        82
+      ],
+      "ProductXp": [
+        140,
+        180
+      ],
+      "BaseChance": 0.13,
+      "LevelScaling": 0.006,
+      "ToolScaling": 0.04,
+      "AttemptTicks": 4,
+      "DepleteChance": 1.0,
+      "RespawnTicks": 100,
+      "Color": "#e8f4ff",
+      "Model": "rock"
+    },
+    {
+      "Id": "elder_tree",
+      "Name": "Elder tree",
+      "Skill": "woodcutting",
+      "Level": 60,
+      "ToolType": "axe",
+      "Products": [
+        "elder_logs"
+      ],
+      "ProductXp": [
+        175
+      ],
+      "BaseChance": 0.19,
+      "LevelScaling": 0.007,
+      "ToolScaling": 0.04,
+      "AttemptTicks": 4,
+      "DepleteChance": 0.1,
+      "RespawnTicks": 40,
+      "Color": "#6a4a5a",
+      "Model": "elder"
+    },
+    {
+      "Id": "spiritbark_tree",
+      "Name": "Spiritbark tree",
+      "Skill": "woodcutting",
+      "Level": 80,
+      "ToolType": "axe",
+      "Products": [
+        "spiritbark_logs"
+      ],
+      "ProductXp": [
+        260
+      ],
+      "BaseChance": 0.15,
+      "LevelScaling": 0.007,
+      "ToolScaling": 0.04,
+      "AttemptTicks": 4,
+      "DepleteChance": 0.1,
+      "RespawnTicks": 60,
+      "Color": "#c8d0e8",
+      "Model": "spiritbark"
+    },
+    {
+      "Id": "brineback_spot",
+      "Name": "Brineback fishing spot",
+      "Skill": "fishing",
+      "Level": 62,
+      "ToolType": "net",
+      "Products": [
+        "raw_brineback"
+      ],
+      "ProductLevels": [
+        62
+      ],
+      "ProductXp": [
+        120
+      ],
+      "BaseChance": 0.22,
+      "LevelScaling": 0.006,
+      "AttemptTicks": 5,
+      "DepleteChance": 0,
+      "RespawnTicks": 1,
+      "Color": "#2a5a7a",
+      "Model": "fishspot"
+    },
+    {
+      "Id": "deepwater_spot",
+      "Name": "Deepwater fishing spot",
+      "Skill": "fishing",
+      "Level": 76,
+      "ToolType": "harpoon",
+      "Products": [
+        "raw_stormray",
+        "raw_gloomeel"
+      ],
+      "ProductLevels": [
+        76,
+        88
+      ],
+      "ProductXp": [
+        150,
+        200
+      ],
+      "BaseChance": 0.16,
+      "LevelScaling": 0.006,
+      "AttemptTicks": 5,
+      "DepleteChance": 0,
+      "RespawnTicks": 1,
+      "Color": "#1a3a5a",
+      "Model": "fishspot"
+    },
+    {
+      "Id": "lynx_den",
+      "Name": "Lynx den",
+      "Skill": "hunter",
+      "Level": 60,
+      "ToolType": "box_trap",
+      "Products": [
+        "lynx_pelt"
+      ],
+      "ProductXp": [
+        170
+      ],
+      "BaseChance": 0.28,
+      "LevelScaling": 0.005,
+      "AttemptTicks": 8,
+      "DepleteChance": 0.4,
+      "RespawnTicks": 50,
+      "Color": "#c8b8a0",
+      "Model": "trap"
+    },
+    {
+      "Id": "salamander_pool",
+      "Name": "Salamander pool",
+      "Skill": "hunter",
+      "Level": 78,
+      "ToolType": "box_trap",
+      "Products": [
+        "salamander_hide"
+      ],
+      "ProductXp": [
+        250
+      ],
+      "BaseChance": 0.25,
+      "LevelScaling": 0.005,
+      "AttemptTicks": 8,
+      "DepleteChance": 0.4,
+      "RespawnTicks": 60,
+      "Color": "#d04a2a",
+      "Model": "trap"
+    },
+    {
+      "Id": "starbloom_patch",
+      "Name": "Starbloom patch",
+      "Skill": "farming",
+      "Level": 68,
+      "ToolType": "trowel",
+      "Bait": "starbloom_seed",
+      "Products": [
+        "starbloom"
+      ],
+      "ProductXp": [
+        210
+      ],
+      "ProductQty": [
+        2
+      ],
+      "BaseChance": 0.33,
+      "LevelScaling": 0.005,
+      "AttemptTicks": 10,
+      "DepleteChance": 0.35,
+      "RespawnTicks": 170,
+      "Color": "#f8e8a8",
+      "Model": "patch"
+    },
+    {
+      "Id": "voidmoss_patch",
+      "Name": "Voidmoss patch",
+      "Skill": "farming",
+      "Level": 82,
+      "ToolType": "trowel",
+      "Bait": "voidmoss_seed",
+      "Products": [
+        "voidmoss"
+      ],
+      "ProductXp": [
+        290
+      ],
+      "ProductQty": [
+        2
+      ],
+      "BaseChance": 0.3,
+      "LevelScaling": 0.005,
+      "AttemptTicks": 10,
+      "DepleteChance": 0.35,
+      "RespawnTicks": 200,
+      "Color": "#7a5aa8",
+      "Model": "patch"
+    },
+    {
+      "Id": "velmora_guest",
+      "Name": "Velmora guest",
+      "Skill": "thieving",
+      "Level": 65,
+      "Products": [
+        "coins",
+        "emerald",
+        "ruby"
+      ],
+      "ProductLevels": [
+        65,
+        68,
+        72
+      ],
+      "ProductXp": [
+        105,
+        120,
+        135
+      ],
+      "ProductQty": [
+        30,
+        1,
+        1
+      ],
+      "BaseChance": 0.26,
+      "LevelScaling": 0.005,
+      "AttemptTicks": 5,
+      "DepleteChance": 0.15,
+      "RespawnTicks": 30,
+      "Color": "#7a3a6a",
+      "Model": "npc"
+    },
+    {
+      "Id": "velmora_strongbox",
+      "Name": "Velmora strongbox",
+      "Skill": "thieving",
+      "Level": 82,
+      "Products": [
+        "coins",
+        "ruby",
+        "diamond"
+      ],
+      "ProductLevels": [
+        82,
+        82,
+        86
+      ],
+      "ProductXp": [
+        170,
+        180,
+        210
+      ],
+      "ProductQty": [
+        80,
+        1,
+        1
+      ],
+      "BaseChance": 0.22,
+      "LevelScaling": 0.005,
+      "AttemptTicks": 5,
+      "DepleteChance": 0.7,
+      "RespawnTicks": 150,
+      "Color": "#8a6a2a",
+      "Model": "stall"
+    },
+    {
+      "Id": "canopy_course",
+      "Name": "Elderwood canopy run",
+      "Skill": "agility",
+      "Level": 65,
+      "ProductXp": [
+        250
+      ],
+      "BaseChance": 0.74,
+      "LevelScaling": 0.003,
+      "AttemptTicks": 58,
+      "DepleteChance": 0,
+      "RespawnTicks": 1,
+      "Color": "#4a6a3a",
+      "Model": "course"
+    },
+    {
+      "Id": "stormcrest_course",
+      "Name": "Stormcrest climb",
+      "Skill": "agility",
+      "Level": 80,
+      "ProductXp": [
+        380
+      ],
+      "BaseChance": 0.72,
+      "LevelScaling": 0.003,
+      "AttemptTicks": 66,
+      "DepleteChance": 0,
+      "RespawnTicks": 1,
+      "Color": "#6a7a9a",
+      "Model": "course"
+    }
+  ],
+  "Recipes": [
+    {
+      "Id": "smelt_emberite",
+      "Name": "Emberite bar",
+      "Skill": "smithing",
+      "Level": 70,
+      "Station": "furnace",
+      "Inputs": [
+        {
+          "Item": "emberite_ore",
+          "Qty": 1
+        },
+        {
+          "Item": "coal",
+          "Qty": 5
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "emberite_bar",
+          "Qty": 1
+        }
+      ],
+      "Xp": 50,
+      "Ticks": 4
+    },
+    {
+      "Id": "smelt_starmetal",
+      "Name": "Starmetal bar",
+      "Skill": "smithing",
+      "Level": 85,
+      "Station": "furnace",
+      "Inputs": [
+        {
+          "Item": "starmetal_ore",
+          "Qty": 1
+        },
+        {
+          "Item": "coal",
+          "Qty": 6
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "starmetal_bar",
+          "Qty": 1
+        }
+      ],
+      "Xp": 70,
+      "Ticks": 4
+    },
+    {
+      "Id": "cook_brineback",
+      "Name": "Brineback",
+      "Skill": "cooking",
+      "Level": 62,
+      "Station": "range",
+      "Inputs": [
+        {
+          "Item": "raw_brineback",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "cooked_brineback",
+          "Qty": 1
+        }
+      ],
+      "Xp": 160,
+      "Ticks": 4,
+      "FailChanceAtLevel": 0.4,
+      "NoFailLevel": 92,
+      "FailItem": "burnt_food"
+    },
+    {
+      "Id": "cook_stormray",
+      "Name": "Stormray",
+      "Skill": "cooking",
+      "Level": 76,
+      "Station": "range",
+      "Inputs": [
+        {
+          "Item": "raw_stormray",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "cooked_stormray",
+          "Qty": 1
+        }
+      ],
+      "Xp": 200,
+      "Ticks": 4,
+      "FailChanceAtLevel": 0.4,
+      "NoFailLevel": 97,
+      "FailItem": "burnt_food"
+    },
+    {
+      "Id": "cook_gloomeel",
+      "Name": "Gloomeel",
+      "Skill": "cooking",
+      "Level": 88,
+      "Station": "range",
+      "Inputs": [
+        {
+          "Item": "raw_gloomeel",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "cooked_gloomeel",
+          "Qty": 1
+        }
+      ],
+      "Xp": 245,
+      "Ticks": 4,
+      "FailChanceAtLevel": 0.35,
+      "NoFailLevel": 99,
+      "FailItem": "burnt_food"
+    },
+    {
+      "Id": "fletch_elder_shafts",
+      "Name": "Arrow shafts (elder)",
+      "Skill": "fletching",
+      "Level": 60,
+      "Tool": "knife",
+      "Inputs": [
+        {
+          "Item": "elder_logs",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "arrow_shaft",
+          "Qty": 45
+        }
+      ],
+      "Xp": 15,
+      "Ticks": 3
+    },
+    {
+      "Id": "fletch_elder_shortbow",
+      "Name": "Elder shortbow",
+      "Skill": "fletching",
+      "Level": 65,
+      "Tool": "knife",
+      "Inputs": [
+        {
+          "Item": "elder_logs",
+          "Qty": 1
+        },
+        {
+          "Item": "bowstring",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "elder_shortbow",
+          "Qty": 1
+        }
+      ],
+      "Xp": 85,
+      "Ticks": 3
+    },
+    {
+      "Id": "fletch_spiritbark_shortbow",
+      "Name": "Spiritbark shortbow",
+      "Skill": "fletching",
+      "Level": 80,
+      "Tool": "knife",
+      "Inputs": [
+        {
+          "Item": "spiritbark_logs",
+          "Qty": 1
+        },
+        {
+          "Item": "bowstring",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "spiritbark_shortbow",
+          "Qty": 1
+        }
+      ],
+      "Xp": 115,
+      "Ticks": 3
+    },
+    {
+      "Id": "burn_elder_logs",
+      "Name": "Elder logs",
+      "Skill": "firemaking",
+      "Level": 60,
+      "Tool": "tinderbox",
+      "Inputs": [
+        {
+          "Item": "elder_logs",
+          "Qty": 1
+        }
+      ],
+      "Xp": 200,
+      "Ticks": 3
+    },
+    {
+      "Id": "burn_spiritbark_logs",
+      "Name": "Spiritbark logs",
+      "Skill": "firemaking",
+      "Level": 80,
+      "Tool": "tinderbox",
+      "Inputs": [
+        {
+          "Item": "spiritbark_logs",
+          "Qty": 1
+        }
+      ],
+      "Xp": 300,
+      "Ticks": 3
+    },
+    {
+      "Id": "craft_elder_staff",
+      "Name": "Elder staff",
+      "Skill": "crafting",
+      "Level": 62,
+      "Tool": "knife",
+      "Inputs": [
+        {
+          "Item": "elder_logs",
+          "Qty": 2
+        },
+        {
+          "Item": "emerald",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "elder_staff",
+          "Qty": 1
+        }
+      ],
+      "Xp": 170,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_lynx_cape",
+      "Name": "Lynx cape",
+      "Skill": "crafting",
+      "Level": 60,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "lynx_pelt",
+          "Qty": 3
+        },
+        {
+          "Item": "thread",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "lynx_cape",
+          "Qty": 1
+        }
+      ],
+      "Xp": 190,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_wyrmscale_chaps",
+      "Name": "Wyrmscale chaps",
+      "Skill": "crafting",
+      "Level": 64,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "wyrm_scale",
+          "Qty": 2
+        },
+        {
+          "Item": "thread",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "wyrmscale_chaps",
+          "Qty": 1
+        }
+      ],
+      "Xp": 230,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_stormweave_hood",
+      "Name": "Stormweave hood",
+      "Skill": "crafting",
+      "Level": 66,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "silk",
+          "Qty": 2
+        },
+        {
+          "Item": "storm_rune",
+          "Qty": 10
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "stormweave_hood",
+          "Qty": 1
+        }
+      ],
+      "Xp": 180,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_diamond_amulet",
+      "Name": "Diamond amulet",
+      "Skill": "crafting",
+      "Level": 70,
+      "Station": "furnace",
+      "Inputs": [
+        {
+          "Item": "gold_bar",
+          "Qty": 1
+        },
+        {
+          "Item": "diamond",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "diamond_amulet",
+          "Qty": 1
+        }
+      ],
+      "Xp": 190,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_wyrmscale_body",
+      "Name": "Wyrmscale body",
+      "Skill": "crafting",
+      "Level": 70,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "wyrm_scale",
+          "Qty": 3
+        },
+        {
+          "Item": "thread",
+          "Qty": 3
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "wyrmscale_body",
+          "Qty": 1
+        }
+      ],
+      "Xp": 330,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_salamander_vambraces",
+      "Name": "Salamander vambraces",
+      "Skill": "crafting",
+      "Level": 72,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "salamander_hide",
+          "Qty": 2
+        },
+        {
+          "Item": "thread",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "salamander_vambraces",
+          "Qty": 1
+        }
+      ],
+      "Xp": 240,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_stormweave_robe",
+      "Name": "Stormweave robe",
+      "Skill": "crafting",
+      "Level": 74,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "silk",
+          "Qty": 4
+        },
+        {
+          "Item": "storm_rune",
+          "Qty": 20
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "stormweave_robe",
+          "Qty": 1
+        }
+      ],
+      "Xp": 300,
+      "Ticks": 4
+    },
+    {
+      "Id": "brew_greater_attack",
+      "Name": "Greater attack potion",
+      "Skill": "herbalism",
+      "Level": 60,
+      "Inputs": [
+        {
+          "Item": "vial_of_water",
+          "Qty": 1
+        },
+        {
+          "Item": "starbloom",
+          "Qty": 1
+        },
+        {
+          "Item": "eye_of_newt",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "greater_attack_potion",
+          "Qty": 1
+        }
+      ],
+      "Xp": 180,
+      "Ticks": 3
+    },
+    {
+      "Id": "brew_greater_strength",
+      "Name": "Greater strength potion",
+      "Skill": "herbalism",
+      "Level": 66,
+      "Inputs": [
+        {
+          "Item": "vial_of_water",
+          "Qty": 1
+        },
+        {
+          "Item": "starbloom",
+          "Qty": 1
+        },
+        {
+          "Item": "troll_tusk",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "greater_strength_potion",
+          "Qty": 1
+        }
+      ],
+      "Xp": 200,
+      "Ticks": 3
+    },
+    {
+      "Id": "brew_sharpeye",
+      "Name": "Sharpeye draught",
+      "Skill": "herbalism",
+      "Level": 70,
+      "Inputs": [
+        {
+          "Item": "vial_of_water",
+          "Qty": 1
+        },
+        {
+          "Item": "voidmoss",
+          "Qty": 1
+        },
+        {
+          "Item": "feather",
+          "Qty": 25
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "sharpeye_draught",
+          "Qty": 1
+        }
+      ],
+      "Xp": 215,
+      "Ticks": 3
+    },
+    {
+      "Id": "brew_greater_defense",
+      "Name": "Greater defence potion",
+      "Skill": "herbalism",
+      "Level": 74,
+      "Inputs": [
+        {
+          "Item": "vial_of_water",
+          "Qty": 1
+        },
+        {
+          "Item": "voidmoss",
+          "Qty": 1
+        },
+        {
+          "Item": "wyrm_scale",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "greater_defense_potion",
+          "Qty": 1
+        }
+      ],
+      "Xp": 230,
+      "Ticks": 3
+    },
+    {
+      "Id": "brew_arcane_draught",
+      "Name": "Arcane draught",
+      "Skill": "herbalism",
+      "Level": 78,
+      "Inputs": [
+        {
+          "Item": "vial_of_water",
+          "Qty": 1
+        },
+        {
+          "Item": "voidmoss",
+          "Qty": 1
+        },
+        {
+          "Item": "void_rune",
+          "Qty": 5
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "arcane_draught",
+          "Qty": 1
+        }
+      ],
+      "Xp": 250,
+      "Ticks": 3
+    },
+    {
+      "Id": "brew_sanctity",
+      "Name": "Sanctity brew",
+      "Skill": "herbalism",
+      "Level": 84,
+      "Inputs": [
+        {
+          "Item": "vial_of_water",
+          "Qty": 1
+        },
+        {
+          "Item": "voidmoss",
+          "Qty": 1
+        },
+        {
+          "Item": "ancient_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "sanctity_brew",
+          "Qty": 1
+        }
+      ],
+      "Xp": 280,
+      "Ticks": 3
+    },
+    {
+      "Id": "bury_wyrm_bones",
+      "Name": "Wyrm bones",
+      "Skill": "prayer",
+      "Level": 1,
+      "Inputs": [
+        {
+          "Item": "wyrm_bones",
+          "Qty": 1
+        }
+      ],
+      "Xp": 60,
+      "Ticks": 2
+    },
+    {
+      "Id": "bury_ancient_bones",
+      "Name": "Ancient bones",
+      "Skill": "prayer",
+      "Level": 1,
+      "Inputs": [
+        {
+          "Item": "ancient_bones",
+          "Qty": 1
+        }
+      ],
+      "Xp": 80,
+      "Ticks": 2
+    },
+    {
+      "Id": "offer_wyrm_bones",
+      "Name": "Wyrm bones",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "altar",
+      "Inputs": [
+        {
+          "Item": "wyrm_bones",
+          "Qty": 1
+        }
+      ],
+      "Xp": 180,
+      "Ticks": 3
+    },
+    {
+      "Id": "offer_ancient_bones",
+      "Name": "Ancient bones",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "altar",
+      "Inputs": [
+        {
+          "Item": "ancient_bones",
+          "Qty": 1
+        }
+      ],
+      "Xp": 240,
+      "Ticks": 3
+    },
+    {
+      "Id": "bind_storm",
+      "Name": "Storm rune",
+      "Skill": "runebinding",
+      "Level": 60,
+      "Station": "storm_altar",
+      "Inputs": [
+        {
+          "Item": "rune_essence",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "storm_rune",
+          "Qty": 1
+        }
+      ],
+      "Xp": 16,
+      "Ticks": 2
+    },
+    {
+      "Id": "bind_void",
+      "Name": "Void rune",
+      "Skill": "runebinding",
+      "Level": 77,
+      "Station": "void_altar",
+      "Inputs": [
+        {
+          "Item": "rune_essence",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "void_rune",
+          "Qty": 1
+        }
+      ],
+      "Xp": 22,
+      "Ticks": 2
+    }
+  ],
+  "Monsters": [
+    {
+      "Id": "frost_troll",
+      "Name": "Frost troll",
+      "Hitpoints": 110,
+      "Attack": 58,
+      "Strength": 60,
+      "Defense": 48,
+      "MaxHit": 12,
+      "AttackSpeed": 5,
+      "DefMelee": 26,
+      "DefRanged": 20,
+      "DefMagic": 10,
+      "RespawnTicks": 45,
+      "Color": "#9ec8dc",
+      "Model": "humanoid",
+      "Scale": 1.8,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Min": 80,
+          "Max": 320,
+          "Weight": 22
+        },
+        {
+          "Item": "troll_tusk",
+          "Weight": 10
+        },
+        {
+          "Item": "emberite_ore",
+          "Min": 1,
+          "Max": 2,
+          "Weight": 5
+        },
+        {
+          "Item": "coal",
+          "Min": 3,
+          "Max": 8,
+          "Weight": 5
+        },
+        {
+          "Item": "starbloom_seed",
+          "Weight": 3
+        },
+        {
+          "Item": "raw_brineback",
+          "Min": 1,
+          "Max": 3,
+          "Weight": 4
+        },
+        {
+          "Item": "verdite_sword",
+          "Weight": 2
+        },
+        {
+          "Item": "verdite_platelegs",
+          "Weight": 1
+        },
+        {
+          "Item": "storm_rune",
+          "Min": 2,
+          "Max": 6,
+          "Weight": 3
+        },
+        {
+          "Item": "chaos_rune",
+          "Min": 3,
+          "Max": 8,
+          "Weight": 3
+        },
+        {
+          "Item": "emerald",
+          "Weight": 2
+        }
+      ],
+      "NothingWeight": 8,
+      "Rare": [
+        {
+          "Item": "frostbite_maul"
+        }
+      ],
+      "RareChance": 400
+    },
+    {
+      "Id": "cinder_wyrmling",
+      "Name": "Cinder wyrmling",
+      "Hitpoints": 145,
+      "Attack": 70,
+      "Strength": 72,
+      "Defense": 60,
+      "AttackStyle": "Magic",
+      "MaxHit": 15,
+      "AttackSpeed": 5,
+      "DefMelee": 35,
+      "DefRanged": 55,
+      "DefMagic": 70,
+      "Aggressive": true,
+      "RespawnTicks": 50,
+      "Color": "#b8401e",
+      "Model": "quadruped",
+      "Scale": 1.5,
+      "Always": [
+        {
+          "Item": "wyrm_bones"
+        },
+        {
+          "Item": "wyrm_scale"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Min": 120,
+          "Max": 480,
+          "Weight": 22
+        },
+        {
+          "Item": "emberite_ore",
+          "Min": 1,
+          "Max": 3,
+          "Weight": 5
+        },
+        {
+          "Item": "starmetal_ore",
+          "Weight": 3
+        },
+        {
+          "Item": "fire_rune",
+          "Min": 20,
+          "Max": 50,
+          "Weight": 5
+        },
+        {
+          "Item": "starbloom_seed",
+          "Weight": 2
+        },
+        {
+          "Item": "voidmoss_seed",
+          "Weight": 2
+        },
+        {
+          "Item": "emberite_battleaxe",
+          "Weight": 1
+        },
+        {
+          "Item": "ruby",
+          "Weight": 2
+        },
+        {
+          "Item": "salamander_hide",
+          "Weight": 2
+        }
+      ],
+      "NothingWeight": 8,
+      "Rare": [
+        {
+          "Item": "cinderheart_amulet"
+        }
+      ],
+      "RareChance": 500
+    },
+    {
+      "Id": "hollow_knight",
+      "Name": "Hollow knight",
+      "Hitpoints": 175,
+      "Attack": 85,
+      "Strength": 82,
+      "Defense": 78,
+      "MaxHit": 18,
+      "AttackSpeed": 4,
+      "DefMelee": 70,
+      "DefRanged": 45,
+      "DefMagic": 15,
+      "Aggressive": true,
+      "RespawnTicks": 60,
+      "Color": "#3a3f55",
+      "Model": "humanoid",
+      "Scale": 1.2,
+      "Always": [
+        {
+          "Item": "ancient_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Min": 200,
+          "Max": 800,
+          "Weight": 22
+        },
+        {
+          "Item": "starmetal_ore",
+          "Min": 1,
+          "Max": 2,
+          "Weight": 4
+        },
+        {
+          "Item": "starmetal_bar",
+          "Weight": 1
+        },
+        {
+          "Item": "void_rune",
+          "Min": 4,
+          "Max": 12,
+          "Weight": 4
+        },
+        {
+          "Item": "storm_rune",
+          "Min": 5,
+          "Max": 15,
+          "Weight": 4
+        },
+        {
+          "Item": "voidmoss_seed",
+          "Weight": 3
+        },
+        {
+          "Item": "diamond",
+          "Weight": 2
+        },
+        {
+          "Item": "emberite_platebody",
+          "Weight": 1
+        },
+        {
+          "Item": "cooked_gloomeel",
+          "Min": 1,
+          "Max": 2,
+          "Weight": 3
+        }
+      ],
+      "NothingWeight": 8,
+      "Rare": [
+        {
+          "Item": "hollow_crown"
+        }
+      ],
+      "RareChance": 450
+    },
+    {
+      "Id": "ashen_warden",
+      "Name": "The Ashen Warden",
+      "Hitpoints": 500,
+      "Attack": 100,
+      "Strength": 100,
+      "Defense": 95,
+      "MaxHit": 26,
+      "AttackSpeed": 5,
+      "DefMelee": 85,
+      "DefRanged": 85,
+      "DefMagic": 60,
+      "Aggressive": true,
+      "RespawnTicks": 400,
+      "Color": "#5a4a42",
+      "Model": "humanoid",
+      "Scale": 2.4,
+      "Always": [
+        {
+          "Item": "ancient_bones"
+        },
+        {
+          "Item": "starmetal_bar",
+          "Min": 2,
+          "Max": 4
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Min": 2000,
+          "Max": 6000,
+          "Weight": 30
+        },
+        {
+          "Item": "diamond",
+          "Min": 1,
+          "Max": 3,
+          "Weight": 10
+        },
+        {
+          "Item": "voidmoss_seed",
+          "Min": 2,
+          "Max": 4,
+          "Weight": 8
+        },
+        {
+          "Item": "void_rune",
+          "Min": 20,
+          "Max": 50,
+          "Weight": 8
+        },
+        {
+          "Item": "starmetal_platebody",
+          "Weight": 2
+        },
+        {
+          "Item": "starmetal_sword",
+          "Weight": 3
+        }
+      ],
+      "DropRolls": 2,
+      "NothingWeight": 0,
+      "Rare": [
+        {
+          "Item": "wardenbrand"
+        },
+        {
+          "Item": "warden_aegis"
+        }
+      ],
+      "RareChance": 30
+    }
+  ],
+  "Spells": [
+    {
+      "Id": "storm_surge",
+      "Name": "Storm Surge",
+      "Level": 62,
+      "MaxHit": 21,
+      "Xp": 40,
+      "Color": "#7ad0ff",
+      "Runes": [
+        {
+          "Item": "air_rune",
+          "Qty": 5
+        },
+        {
+          "Item": "water_rune",
+          "Qty": 5
+        },
+        {
+          "Item": "storm_rune",
+          "Qty": 1
+        }
+      ]
+    },
+    {
+      "Id": "void_lance",
+      "Name": "Void Lance",
+      "Level": 75,
+      "MaxHit": 25,
+      "Xp": 50,
+      "Color": "#9a6ae0",
+      "Runes": [
+        {
+          "Item": "fire_rune",
+          "Qty": 5
+        },
+        {
+          "Item": "earth_rune",
+          "Qty": 5
+        },
+        {
+          "Item": "void_rune",
+          "Qty": 1
+        }
+      ]
+    },
+    {
+      "Id": "tempest",
+      "Name": "Tempest",
+      "Level": 88,
+      "MaxHit": 29,
+      "Xp": 62,
+      "Color": "#c0e8ff",
+      "Runes": [
+        {
+          "Item": "air_rune",
+          "Qty": 7
+        },
+        {
+          "Item": "storm_rune",
+          "Qty": 2
+        },
+        {
+          "Item": "void_rune",
+          "Qty": 1
+        }
+      ]
+    }
+  ],
+  "Prayers": [
+    {
+      "Id": "deadeye",
+      "Name": "Deadeye",
+      "Level": 70,
+      "DrainPerMinute": 20,
+      "Groups": [
+        "ranged"
+      ],
+      "RangedPct": 20,
+      "Description": "+20% Ranged"
+    },
+    {
+      "Id": "archmages_will",
+      "Name": "Archmage's Will",
+      "Level": 74,
+      "DrainPerMinute": 20,
+      "Groups": [
+        "magic"
+      ],
+      "MagicPct": 20,
+      "Description": "+20% Magic accuracy"
+    },
+    {
+      "Id": "sentinels_oath",
+      "Name": "Sentinel's Oath",
+      "Level": 80,
+      "DrainPerMinute": 30,
+      "Groups": [
+        "attack",
+        "strength",
+        "defense"
+      ],
+      "AttackPct": 20,
+      "StrengthPct": 23,
+      "DefensePct": 25,
+      "Description": "+20% accuracy, +23% strength, +25% Defense"
+    },
+    {
+      "Id": "renewal",
+      "Name": "Renewal",
+      "Level": 85,
+      "DrainPerMinute": 6,
+      "Groups": [
+        "regen"
+      ],
+      "RegenMult": 3,
+      "Description": "Life points regenerate three times as fast"
+    }
+  ],
+  "Locations": [
+    {
+      "Id": "cragmoor_outpost",
+      "Name": "Cragmoor Outpost",
+      "Kind": "Town",
+      "Region": "emberreach",
+      "X": 235,
+      "Z": 20,
+      "Radius": 14,
+      "Ground": "dirt",
+      "Links": [
+        "ravens_rest",
+        "velmora_estate",
+        "elderwood",
+        "frostfang_ridge",
+        "cinderpeak_mine",
+        "stormbreak_cove"
+      ],
+      "Stations": [
+        "furnace",
+        "anvil",
+        "range",
+        "altar"
+      ],
+      "Description": "The last bank and forge before the Emberreach. Everyone heading east stops here.",
+      "Bank": true,
+      "Social": true,
+      "Shop": "cragmoor_supplies",
+      "Npcs": [
+        {
+          "Id": "quartermaster_brenna",
+          "Name": "Quartermaster Brenna",
+          "Role": "Outpost quartermaster",
+          "Greeting": "Bank's open, forge is hot. Mind the trolls on the ridge."
+        }
+      ]
+    },
+    {
+      "Id": "velmora_estate",
+      "Name": "Velmora Estate",
+      "Kind": "Landmark",
+      "Region": "emberreach",
+      "X": 222,
+      "Z": 88,
+      "Radius": 15,
+      "Ground": "grass",
+      "Links": [
+        "cragmoor_outpost",
+        "elderwood"
+      ],
+      "Nodes": [
+        {
+          "Node": "velmora_guest",
+          "Count": 3
+        },
+        {
+          "Node": "velmora_strongbox",
+          "Count": 2
+        },
+        {
+          "Node": "starbloom_patch",
+          "Count": 3
+        },
+        {
+          "Node": "voidmoss_patch",
+          "Count": 2
+        }
+      ],
+      "Description": "A noble family's summer estate: walled gardens, rare herbs and very wealthy guests."
+    },
+    {
+      "Id": "elderwood",
+      "Name": "Elderwood",
+      "Kind": "Forest",
+      "Region": "emberreach",
+      "X": 278,
+      "Z": 128,
+      "Radius": 16,
+      "Ground": "forest",
+      "Links": [
+        "cragmoor_outpost",
+        "velmora_estate",
+        "frostfang_ridge",
+        "stormcrest_spire"
+      ],
+      "Nodes": [
+        {
+          "Node": "elder_tree",
+          "Count": 4
+        },
+        {
+          "Node": "spiritbark_tree",
+          "Count": 3
+        },
+        {
+          "Node": "lynx_den",
+          "Count": 3
+        },
+        {
+          "Node": "canopy_course",
+          "Count": 2
+        }
+      ],
+      "Description": "Ancient trees older than Brackenford. Lynxes hunt beneath the canopy."
+    },
+    {
+      "Id": "frostfang_ridge",
+      "Name": "Frostfang Ridge",
+      "Kind": "Hunting",
+      "Region": "emberreach",
+      "X": 312,
+      "Z": 64,
+      "Radius": 16,
+      "Ground": "snow",
+      "Links": [
+        "cragmoor_outpost",
+        "elderwood",
+        "stormcrest_spire",
+        "vault_of_echoes"
+      ],
+      "DangerLevel": 55,
+      "Monsters": [
+        {
+          "Monster": "frost_troll",
+          "Count": 5
+        }
+      ],
+      "Description": "Wind-scoured heights where frost trolls guard their caves."
+    },
+    {
+      "Id": "stormcrest_spire",
+      "Name": "Stormcrest Spire",
+      "Kind": "Landmark",
+      "Region": "emberreach",
+      "X": 352,
+      "Z": 128,
+      "Radius": 14,
+      "Ground": "snow",
+      "Links": [
+        "elderwood",
+        "frostfang_ridge",
+        "vault_of_echoes"
+      ],
+      "Nodes": [
+        {
+          "Node": "stormcrest_course",
+          "Count": 2
+        }
+      ],
+      "Stations": [
+        "storm_altar"
+      ],
+      "Description": "A lightning-struck peak. The storm altar sits at the top of the climb."
+    },
+    {
+      "Id": "vault_of_echoes",
+      "Name": "Vault of Echoes",
+      "Kind": "Dungeon",
+      "Region": "emberreach",
+      "X": 355,
+      "Z": 48,
+      "Radius": 15,
+      "Ground": "cave",
+      "Links": [
+        "frostfang_ridge",
+        "stormcrest_spire"
+      ],
+      "DangerLevel": 85,
+      "Monsters": [
+        {
+          "Monster": "hollow_knight",
+          "Count": 5
+        },
+        {
+          "Monster": "ashen_warden",
+          "Count": 1
+        }
+      ],
+      "Stations": [
+        "void_altar"
+      ],
+      "Description": "A buried citadel. Hollow knights still guard the Ashen Warden's throne.",
+      "RequiresQuest": "embers_of_the_reach"
+    },
+    {
+      "Id": "cinderpeak_mine",
+      "Name": "Cinderpeak Mine",
+      "Kind": "Mine",
+      "Region": "emberreach",
+      "X": 292,
+      "Z": -28,
+      "Radius": 14,
+      "Ground": "ash",
+      "Links": [
+        "cragmoor_outpost",
+        "cinderpeak_caldera",
+        "stormbreak_cove"
+      ],
+      "Nodes": [
+        {
+          "Node": "emberite_rock",
+          "Count": 6
+        },
+        {
+          "Node": "starmetal_rock",
+          "Count": 4
+        },
+        {
+          "Node": "deep_gem_rock",
+          "Count": 3
+        },
+        {
+          "Node": "coal_rock",
+          "Count": 5
+        }
+      ],
+      "Description": "Tunnels into a sleeping volcano, rich with emberite, starmetal and deep gems."
+    },
+    {
+      "Id": "cinderpeak_caldera",
+      "Name": "Cinderpeak Caldera",
+      "Kind": "Hunting",
+      "Region": "emberreach",
+      "X": 345,
+      "Z": -52,
+      "Radius": 16,
+      "Ground": "ash",
+      "Links": [
+        "cinderpeak_mine",
+        "stormbreak_cove"
+      ],
+      "DangerLevel": 70,
+      "Nodes": [
+        {
+          "Node": "salamander_pool",
+          "Count": 3
+        }
+      ],
+      "Monsters": [
+        {
+          "Monster": "cinder_wyrmling",
+          "Count": 5
+        }
+      ],
+      "Description": "Lava pools and the young wyrms that bathe in them."
+    },
+    {
+      "Id": "stormbreak_cove",
+      "Name": "Stormbreak Cove",
+      "Kind": "Fishing",
+      "Region": "emberreach",
+      "X": 290,
+      "Z": -92,
+      "Radius": 14,
+      "Ground": "sand",
+      "Links": [
+        "cragmoor_outpost",
+        "cinderpeak_mine",
+        "cinderpeak_caldera"
+      ],
+      "Nodes": [
+        {
+          "Node": "brineback_spot",
+          "Count": 3
+        },
+        {
+          "Node": "deepwater_spot",
+          "Count": 3
+        }
+      ],
+      "Description": "Deep, cold water where the big fish run."
+    }
+  ],
+  "Shops": [
+    {
+      "Id": "cragmoor_supplies",
+      "Name": "Cragmoor Supplies",
+      "Location": "cragmoor_outpost",
+      "Keeper": "Brenna",
+      "SellMultiplier": 1.25,
+      "BuyMultiplier": 0.4,
+      "RestockTicks": 300,
+      "Stock": [
+        {
+          "Item": "vial_of_water",
+          "Qty": 60
+        },
+        {
+          "Item": "eye_of_newt",
+          "Qty": 60
+        },
+        {
+          "Item": "feather",
+          "Qty": 800
+        },
+        {
+          "Item": "thread",
+          "Qty": 300
+        },
+        {
+          "Item": "small_net",
+          "Qty": 3
+        },
+        {
+          "Item": "harpoon",
+          "Qty": 3
+        },
+        {
+          "Item": "box_trap",
+          "Qty": 5
+        },
+        {
+          "Item": "trowel",
+          "Qty": 3
+        },
+        {
+          "Item": "tinderbox",
+          "Qty": 3
+        },
+        {
+          "Item": "knife",
+          "Qty": 3
+        },
+        {
+          "Item": "needle",
+          "Qty": 3
+        },
+        {
+          "Item": "hammer",
+          "Qty": 3
+        },
+        {
+          "Item": "starbloom_seed",
+          "Qty": 8
+        },
+        {
+          "Item": "cooked_swordfish",
+          "Qty": 20
+        },
+        {
+          "Item": "rune_essence",
+          "Qty": 200
+        }
+      ]
+    }
+  ],
+  "Quests": [
+    {
+      "Id": "embers_of_the_reach",
+      "Name": "Embers of the Reach",
+      "Difficulty": "Master",
+      "StartNpc": "quartermaster_brenna",
+      "StartLocation": "cragmoor_outpost",
+      "RequiredQuests": [
+        "barrow_whisper"
+      ],
+      "RequiredCombat": 50,
+      "Summary": "Something beneath Frostfang Ridge is waking the volcano. Brenna wants proof before she sends anyone into the Vault of Echoes.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "quartermaster_brenna",
+          "Journal": "Speak to Quartermaster Brenna at Cragmoor Outpost.",
+          "Dialogue": [
+            "Quartermaster Brenna: The trolls are carrying sigils that never melt, and the caldera's been glowing for a month. Bring me proof of both."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "frost_troll",
+          "Item": "frozen_sigil",
+          "Qty": 3,
+          "DropChance": 0.3,
+          "Journal": "Take 3 frozen sigils from the frost trolls on Frostfang Ridge."
+        },
+        {
+          "Kind": "Visit",
+          "Location": "cinderpeak_caldera",
+          "Journal": "Scout Cinderpeak Caldera."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "cinder_wyrmling",
+          "Item": "ember_core",
+          "Qty": 1,
+          "DropChance": 0.25,
+          "Journal": "Recover an ember core from a cinder wyrmling."
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "quartermaster_brenna",
+          "Item": "frozen_sigil",
+          "Qty": 3,
+          "Journal": "Bring the sigils to Brenna."
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "quartermaster_brenna",
+          "Item": "ember_core",
+          "Qty": 1,
+          "Journal": "Bring the ember core to Brenna.",
+          "Dialogue": [
+            "Quartermaster Brenna: Ice and fire from the same seal. The Vault of Echoes is opening, and whatever sleeps in there is the Ashen Warden. Go carefully."
+          ]
+        }
+      ],
+      "Reward": {
+        "Xp": [
+          {
+            "Skill": "strength",
+            "Amount": 20000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 20000
+          },
+          {
+            "Skill": "prayer",
+            "Amount": 10000
+          }
+        ],
+        "Coins": 5000
+      }
+    }
+  ]
+}

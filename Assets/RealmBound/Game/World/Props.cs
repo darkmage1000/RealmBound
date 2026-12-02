@@ -44,6 +44,22 @@ namespace RealmBound.Game.World
                         b.Sphere(o, new Vector3(1.9f - i * 0.35f, 1.3f, 1.9f - i * 0.35f) * s, 5, 8, MeshKit.Vary(i % 2 == 0 ? MapleLeaf : MapleLeaf2, r), null, 0.12f, seed + i);
                     }
                     break;
+                case "elder":   // tall, dark and layered
+                    b.Cylinder(Vector3.zero, 0.55f * s, 0.32f * s, 4.4f * s, 8, DarkBark);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        var o = new Vector3((float)(r.NextDouble() - 0.5) * 2.2f, 4.2f + i * 1.1f, (float)(r.NextDouble() - 0.5) * 2.2f) * s;
+                        b.Sphere(o, new Vector3(2.5f - i * 0.4f, 1.2f, 2.5f - i * 0.4f) * s, 5, 9, MeshKit.Vary(C("#2f5a4a"), r, 0.08f), null, 0.12f, seed + i);
+                    }
+                    break;
+                case "spiritbark":   // pale silver trunk, blue-violet crown
+                    b.Cylinder(Vector3.zero, 0.42f * s, 0.24f * s, 4.8f * s, 8, C("#d8dce8"));
+                    for (int i = 0; i < 3; i++)
+                    {
+                        var o = new Vector3((float)(r.NextDouble() - 0.5) * 1.8f, 4.8f + i * 1.0f, (float)(r.NextDouble() - 0.5) * 1.8f) * s;
+                        b.Sphere(o, new Vector3(2.1f - i * 0.4f, 1.3f, 2.1f - i * 0.4f) * s, 5, 9, MeshKit.Vary(i % 2 == 0 ? C("#8a9ae8") : C("#b8a0f0"), r, 0.06f), null, 0.1f, seed + i);
+                    }
+                    break;
                 case "pine":
                     b.Cylinder(Vector3.zero, 0.25f * s, 0.2f * s, 1.6f * s, 6, Bark);
                     for (int i = 0; i < 3; i++) b.Cone(new Vector3(0, (1.2f + i * 1.3f) * s, 0), (2.0f - i * 0.5f) * s, 2.2f * s, 8, MeshKit.Vary(C("#2f6b3a"), r));
@@ -271,14 +287,14 @@ namespace RealmBound.Game.World
             b.Box(new Vector3(0, 2.9f, 3.7f), new Vector3(3.8f, 0.3f, 0.3f), Timber);
         }
 
-        public static void Crystal(MeshBuilder b, int seed)
+        public static void Crystal(MeshBuilder b, int seed, Color? col = null)
         {
             var r = new System.Random(seed);
             for (int i = 0; i < 4; i++)
             {
                 var old = b.M;
                 b.M = old * Matrix4x4.TRS(new Vector3((float)(r.NextDouble() - 0.5), 0, (float)(r.NextDouble() - 0.5)), Quaternion.Euler((float)(r.NextDouble() - 0.5) * 40, 0, (float)(r.NextDouble() - 0.5) * 40), Vector3.one);
-                b.Cone(Vector3.zero, 0.25f, 1.4f + (float)r.NextDouble(), 5, C("#45d08a"));
+                b.Cone(Vector3.zero, 0.25f, 1.4f + (float)r.NextDouble(), 5, col ?? C("#45d08a"));
                 b.M = old;
             }
         }

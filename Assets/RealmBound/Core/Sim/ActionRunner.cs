@@ -178,7 +178,7 @@ namespace RealmBound.Core.Sim
                 int qty = pi < n.ProductQty.Count ? Math.Max(1, n.ProductQty[pi]) : 1;
                 if (prod == "coins") qty = _s.Rng.Range(Math.Max(1, qty / 2), qty + 1);
                 int got = a.Inv.Add(Db, prod, qty);
-                if (prod == "coins") { _s.CoinsCreated(got); a.CoinsEarned += got; }   // pickpocketing brings new coins into the realm
+                if (prod == "coins") { _s.CoinsCreated(got, "pickpocketing"); a.CoinsEarned += got; }   // pickpocketing brings new coins into the realm
                 else { a.CollectionLog.Add(prod); _s.State.EconomyToday.ItemsGathered += got; }
             }
             _s.AddXp(a, n.Skill, GameRules.ProductXp(n, pi));
@@ -241,7 +241,7 @@ namespace RealmBound.Core.Sim
         {
             foreach (var i in rc.Inputs) a.Inv.Remove(i.Item, i.Qty);
             _s.State.EconomyToday.ItemsConsumed += rc.Inputs.Sum(i => i.Qty);
-            if (rc.CoinCost > 0) { a.Inv.Remove("coins", rc.CoinCost); _s.CoinsDestroyed(rc.CoinCost); a.CoinsSpent += rc.CoinCost; }
+            if (rc.CoinCost > 0) { a.Inv.Remove("coins", rc.CoinCost); _s.CoinsDestroyed(rc.CoinCost, "crafting fees"); a.CoinsSpent += rc.CoinCost; }
             float fail = GameRules.CraftFailChance(rc, a.Skills.Level(rc.Skill));
             if (_s.Rng.Chance(fail))
             {
@@ -346,8 +346,11 @@ namespace RealmBound.Core.Sim
                     if (style == CombatStyle.Ranged)
                     {
                         if (!GameRules.CanUseRanged(Db, a)) { r = StepResult.Completed; return Math.Max(1, t - start + 1); }
-                        a.Gear.AmmoQty--; _s.State.EconomyToday.ItemsConsumed++;
-                        if (a.Gear.AmmoQty <= 0) a.Gear.Worn.Remove(EquipSlot.Ammo);
+                        if (!_s.Rng.Chance(GameRules.AmmoRecoverChance(Db, a)))   // a quiver may catch the arrow
+                        {
+                            a.Gear.AmmoQty--; _s.State.EconomyToday.ItemsConsumed++;
+                            if (a.Gear.AmmoQty <= 0) a.Gear.Worn.Remove(EquipSlot.Ammo);
+                        }
                     }
                     if (style == CombatStyle.Magic)
                     {
@@ -427,7 +430,7 @@ namespace RealmBound.Core.Sim
             {
                 int got = a.Inv.Add(Db, d.Item, d.Qty);   // loot that doesn't fit stays on the ground and is lost
                 if (got <= 0) continue;
-                if (d.Item == "coins") { _s.CoinsCreated(got); a.CoinsEarned += got; }
+                if (d.Item == "coins") { _s.CoinsCreated(got, "monster drops"); a.CoinsEarned += got; }
                 else { a.CollectionLog.Add(d.Item); _s.State.EconomyToday.ItemsGathered += got; }
             }
             _s.Publish(new SimEvent { Type = SimEventType.MonsterKilled, Actor = a.Id, Monster = md.Id, Location = a.Action.Location, World = a.World, Value = a.KillCounts[md.Id] });
@@ -445,7 +448,7 @@ namespace RealmBound.Core.Sim
             long lost = 0;
             foreach (var s in a.Inv.Slots) { lost += (long)(Db.Item(s.Id)?.Value ?? 0) * s.Qty; }
             int coinsLost = a.Inv.Count("coins");
-            _s.CoinsDestroyed(coinsLost);
+            _s.CoinsDestroyed(coinsLost, "lost on death");
             _s.State.EconomyToday.ItemsDestroyed += a.Inv.Slots.Where(s => s.Id != "coins").Sum(s => s.Qty);
             a.Inv.Slots.Clear();
             a.Deaths++;

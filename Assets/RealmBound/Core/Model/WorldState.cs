@@ -82,6 +82,9 @@ namespace RealmBound.Core.Model
         public long CoinsTotal;
         public long CoinsCreated;      // monster drops, quest rewards, shop sales by players
         public long CoinsDestroyed;    // shop purchases, fees, tax
+        public Dictionary<string, long> CoinSources = new Dictionary<string, long>();   // created, by source
+        public Dictionary<string, long> CoinSinks = new Dictionary<string, long>();     // destroyed, by sink
+        public Dictionary<string, long> ShopSales = new Dictionary<string, long>();     // coins paid by NPC shops, by item
         public long ItemsGathered, ItemsCrafted, ItemsConsumed, ItemsDestroyed;
         public long ExchangeVolume, ExchangeValue;
     }
@@ -146,6 +149,6 @@ namespace RealmBound.Core.Model
 
     public static class SaveFormat
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
     }
 }

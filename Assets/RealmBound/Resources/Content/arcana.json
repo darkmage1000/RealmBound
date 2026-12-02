@@ -1,0 +1,640 @@
+{
+  "Items": [
+    {
+      "Id": "staff_of_water",
+      "Name": "Staff of water",
+      "Value": 260,
+      "Category": "weapon",
+      "Slot": "Weapon",
+      "WeaponStyle": "Magic",
+      "MagicBonus": 10,
+      "ProvidesRune": "water_rune",
+      "AttackSpeed": 5,
+      "Color": "#4aa3ff",
+      "Model": "staff",
+      "EquipReqs": [
+        {
+          "Skill": "magic",
+          "Level": 1
+        }
+      ],
+      "Examine": "Supplies unlimited water runes for your spells."
+    },
+    {
+      "Id": "staff_of_earth",
+      "Name": "Staff of earth",
+      "Value": 260,
+      "Category": "weapon",
+      "Slot": "Weapon",
+      "WeaponStyle": "Magic",
+      "MagicBonus": 10,
+      "ProvidesRune": "earth_rune",
+      "AttackSpeed": 5,
+      "Color": "#8bc34a",
+      "Model": "staff",
+      "EquipReqs": [
+        {
+          "Skill": "magic",
+          "Level": 1
+        }
+      ],
+      "Examine": "Supplies unlimited earth runes for your spells."
+    },
+    {
+      "Id": "air_battlestaff",
+      "Name": "Air battlestaff",
+      "Value": 1800,
+      "Category": "weapon",
+      "Slot": "Weapon",
+      "WeaponStyle": "Magic",
+      "MagicBonus": 15,
+      "ProvidesRune": "air_rune",
+      "AttackSpeed": 5,
+      "Color": "#e0f7ff",
+      "Model": "staff",
+      "EquipReqs": [
+        {
+          "Skill": "magic",
+          "Level": 35
+        }
+      ],
+      "AttackBonus": 4,
+      "StrengthBonus": 4,
+      "Examine": "A gem-set staff. Supplies unlimited air runes."
+    },
+    {
+      "Id": "water_battlestaff",
+      "Name": "Water battlestaff",
+      "Value": 1800,
+      "Category": "weapon",
+      "Slot": "Weapon",
+      "WeaponStyle": "Magic",
+      "MagicBonus": 15,
+      "ProvidesRune": "water_rune",
+      "AttackSpeed": 5,
+      "Color": "#2196f3",
+      "Model": "staff",
+      "EquipReqs": [
+        {
+          "Skill": "magic",
+          "Level": 35
+        }
+      ],
+      "AttackBonus": 4,
+      "StrengthBonus": 4,
+      "Examine": "A gem-set staff. Supplies unlimited water runes."
+    },
+    {
+      "Id": "earth_battlestaff",
+      "Name": "Earth battlestaff",
+      "Value": 1800,
+      "Category": "weapon",
+      "Slot": "Weapon",
+      "WeaponStyle": "Magic",
+      "MagicBonus": 15,
+      "ProvidesRune": "earth_rune",
+      "AttackSpeed": 5,
+      "Color": "#689f38",
+      "Model": "staff",
+      "EquipReqs": [
+        {
+          "Skill": "magic",
+          "Level": 35
+        }
+      ],
+      "AttackBonus": 4,
+      "StrengthBonus": 4,
+      "Examine": "A gem-set staff. Supplies unlimited earth runes."
+    },
+    {
+      "Id": "fire_battlestaff",
+      "Name": "Fire battlestaff",
+      "Value": 1800,
+      "Category": "weapon",
+      "Slot": "Weapon",
+      "WeaponStyle": "Magic",
+      "MagicBonus": 15,
+      "ProvidesRune": "fire_rune",
+      "AttackSpeed": 5,
+      "Color": "#ff5722",
+      "Model": "staff",
+      "EquipReqs": [
+        {
+          "Skill": "magic",
+          "Level": 35
+        }
+      ],
+      "AttackBonus": 4,
+      "StrengthBonus": 4,
+      "Examine": "A gem-set staff. Supplies unlimited fire runes."
+    },
+    {
+      "Id": "tome_of_winds",
+      "Name": "Tome of winds",
+      "Value": 320,
+      "Category": "armour",
+      "Slot": "Shield",
+      "MagicBonus": 3,
+      "DefMagic": 3,
+      "ProvidesRune": "air_rune",
+      "Color": "#d6f5ff",
+      "Model": "shield",
+      "EquipReqs": [
+        {
+          "Skill": "magic",
+          "Level": 15
+        }
+      ],
+      "Examine": "Supplies unlimited air runes while worn."
+    },
+    {
+      "Id": "tome_of_tides",
+      "Name": "Tome of tides",
+      "Value": 420,
+      "Category": "armour",
+      "Slot": "Shield",
+      "MagicBonus": 4,
+      "DefMagic": 4,
+      "ProvidesRune": "water_rune",
+      "Color": "#4aa3ff",
+      "Model": "shield",
+      "EquipReqs": [
+        {
+          "Skill": "magic",
+          "Level": 20
+        }
+      ],
+      "Examine": "Supplies unlimited water runes while worn."
+    },
+    {
+      "Id": "tome_of_stone",
+      "Name": "Tome of stone",
+      "Value": 520,
+      "Category": "armour",
+      "Slot": "Shield",
+      "MagicBonus": 4,
+      "DefMagic": 5,
+      "ProvidesRune": "earth_rune",
+      "Color": "#8bc34a",
+      "Model": "shield",
+      "EquipReqs": [
+        {
+          "Skill": "magic",
+          "Level": 25
+        }
+      ],
+      "Examine": "Supplies unlimited earth runes while worn."
+    },
+    {
+      "Id": "ember_tome",
+      "Name": "Ember tome",
+      "Value": 640,
+      "Category": "armour",
+      "Slot": "Shield",
+      "MagicBonus": 5,
+      "DefMagic": 5,
+      "ProvidesRune": "fire_rune",
+      "Color": "#ff7043",
+      "Model": "shield",
+      "EquipReqs": [
+        {
+          "Skill": "magic",
+          "Level": 30
+        }
+      ],
+      "Examine": "Supplies unlimited fire runes while worn."
+    },
+    {
+      "Id": "storm_pendant",
+      "Name": "Storm pendant",
+      "Value": 4200,
+      "Category": "armour",
+      "Slot": "Neck",
+      "MagicBonus": 5,
+      "DefMagic": 4,
+      "ProvidesRune": "storm_rune",
+      "Color": "#7ad0ff",
+      "Model": "amulet",
+      "EquipReqs": [
+        {
+          "Skill": "magic",
+          "Level": 60
+        }
+      ],
+      "Examine": "Supplies unlimited storm runes while worn."
+    },
+    {
+      "Id": "void_pendant",
+      "Name": "Void pendant",
+      "Value": 6800,
+      "Category": "armour",
+      "Slot": "Neck",
+      "MagicBonus": 6,
+      "DefMagic": 5,
+      "ProvidesRune": "void_rune",
+      "Color": "#7a4ad0",
+      "Model": "amulet",
+      "EquipReqs": [
+        {
+          "Skill": "magic",
+          "Level": 75
+        }
+      ],
+      "Examine": "Supplies unlimited void runes while worn."
+    }
+  ],
+  "Recipes": [
+    {
+      "Id": "craft_tome_of_winds",
+      "Name": "Tome of winds",
+      "Skill": "crafting",
+      "Level": 24,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "silk",
+          "Qty": 2
+        },
+        {
+          "Item": "air_rune",
+          "Qty": 50
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "tome_of_winds",
+          "Qty": 1
+        }
+      ],
+      "Xp": 70,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_tome_of_tides",
+      "Name": "Tome of tides",
+      "Skill": "crafting",
+      "Level": 30,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "silk",
+          "Qty": 2
+        },
+        {
+          "Item": "water_rune",
+          "Qty": 50
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "tome_of_tides",
+          "Qty": 1
+        }
+      ],
+      "Xp": 85,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_tome_of_stone",
+      "Name": "Tome of stone",
+      "Skill": "crafting",
+      "Level": 36,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "silk",
+          "Qty": 2
+        },
+        {
+          "Item": "earth_rune",
+          "Qty": 50
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "tome_of_stone",
+          "Qty": 1
+        }
+      ],
+      "Xp": 100,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_air_battlestaff",
+      "Name": "Air battlestaff",
+      "Skill": "crafting",
+      "Level": 40,
+      "Tool": "knife",
+      "Inputs": [
+        {
+          "Item": "staff_of_air",
+          "Qty": 1
+        },
+        {
+          "Item": "sapphire",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "air_battlestaff",
+          "Qty": 1
+        }
+      ],
+      "Xp": 120,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_ember_tome",
+      "Name": "Ember tome",
+      "Skill": "crafting",
+      "Level": 42,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "silk",
+          "Qty": 2
+        },
+        {
+          "Item": "fire_rune",
+          "Qty": 50
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "ember_tome",
+          "Qty": 1
+        }
+      ],
+      "Xp": 115,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_water_battlestaff",
+      "Name": "Water battlestaff",
+      "Skill": "crafting",
+      "Level": 44,
+      "Tool": "knife",
+      "Inputs": [
+        {
+          "Item": "staff_of_water",
+          "Qty": 1
+        },
+        {
+          "Item": "sapphire",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "water_battlestaff",
+          "Qty": 1
+        }
+      ],
+      "Xp": 130,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_earth_battlestaff",
+      "Name": "Earth battlestaff",
+      "Skill": "crafting",
+      "Level": 48,
+      "Tool": "knife",
+      "Inputs": [
+        {
+          "Item": "staff_of_earth",
+          "Qty": 1
+        },
+        {
+          "Item": "emerald",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "earth_battlestaff",
+          "Qty": 1
+        }
+      ],
+      "Xp": 145,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_fire_battlestaff",
+      "Name": "Fire battlestaff",
+      "Skill": "crafting",
+      "Level": 52,
+      "Tool": "knife",
+      "Inputs": [
+        {
+          "Item": "staff_of_fire",
+          "Qty": 1
+        },
+        {
+          "Item": "ruby",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "fire_battlestaff",
+          "Qty": 1
+        }
+      ],
+      "Xp": 160,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_storm_pendant",
+      "Name": "Storm pendant",
+      "Skill": "crafting",
+      "Level": 68,
+      "Station": "furnace",
+      "Inputs": [
+        {
+          "Item": "gold_bar",
+          "Qty": 1
+        },
+        {
+          "Item": "storm_rune",
+          "Qty": 40
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "storm_pendant",
+          "Qty": 1
+        }
+      ],
+      "Xp": 200,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_void_pendant",
+      "Name": "Void pendant",
+      "Skill": "crafting",
+      "Level": 80,
+      "Station": "furnace",
+      "Inputs": [
+        {
+          "Item": "gold_bar",
+          "Qty": 1
+        },
+        {
+          "Item": "void_rune",
+          "Qty": 40
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "void_pendant",
+          "Qty": 1
+        }
+      ],
+      "Xp": 260,
+      "Ticks": 4
+    }
+  ],
+  "Spells": [
+    {
+      "Id": "gust",
+      "Name": "Gust",
+      "Level": 1,
+      "MaxHit": 2,
+      "Xp": 5,
+      "Color": "#e8fbff",
+      "Runes": [
+        {
+          "Item": "air_rune",
+          "Qty": 1
+        }
+      ]
+    },
+    {
+      "Id": "ripple",
+      "Name": "Ripple",
+      "Level": 5,
+      "MaxHit": 3,
+      "Xp": 7,
+      "Color": "#5ab0ff",
+      "Runes": [
+        {
+          "Item": "water_rune",
+          "Qty": 1
+        }
+      ]
+    },
+    {
+      "Id": "stone_shard",
+      "Name": "Stone Shard",
+      "Level": 9,
+      "MaxHit": 5,
+      "Xp": 9,
+      "Color": "#9ccc65",
+      "Runes": [
+        {
+          "Item": "earth_rune",
+          "Qty": 1
+        }
+      ]
+    },
+    {
+      "Id": "cinder_flick",
+      "Name": "Cinder Flick",
+      "Level": 13,
+      "MaxHit": 7,
+      "Xp": 11,
+      "Color": "#ff8a65",
+      "Runes": [
+        {
+          "Item": "fire_rune",
+          "Qty": 1
+        }
+      ]
+    },
+    {
+      "Id": "gale",
+      "Name": "Gale",
+      "Level": 30,
+      "MaxHit": 10,
+      "Xp": 18,
+      "Color": "#e0f7ff",
+      "Runes": [
+        {
+          "Item": "air_rune",
+          "Qty": 2
+        }
+      ]
+    },
+    {
+      "Id": "torrent",
+      "Name": "Torrent",
+      "Level": 40,
+      "MaxHit": 12,
+      "Xp": 22,
+      "Color": "#2196f3",
+      "Runes": [
+        {
+          "Item": "water_rune",
+          "Qty": 2
+        }
+      ]
+    },
+    {
+      "Id": "quake",
+      "Name": "Quake",
+      "Level": 50,
+      "MaxHit": 14,
+      "Xp": 26,
+      "Color": "#7cb342",
+      "Runes": [
+        {
+          "Item": "earth_rune",
+          "Qty": 2
+        }
+      ]
+    },
+    {
+      "Id": "inferno",
+      "Name": "Inferno",
+      "Level": 58,
+      "MaxHit": 16,
+      "Xp": 30,
+      "Color": "#ff5722",
+      "Runes": [
+        {
+          "Item": "fire_rune",
+          "Qty": 2
+        }
+      ]
+    },
+    {
+      "Id": "storm_lash",
+      "Name": "Storm Lash",
+      "Level": 66,
+      "MaxHit": 19,
+      "Xp": 36,
+      "Color": "#7ad0ff",
+      "Runes": [
+        {
+          "Item": "storm_rune",
+          "Qty": 1
+        }
+      ]
+    },
+    {
+      "Id": "void_bolt",
+      "Name": "Void Bolt",
+      "Level": 80,
+      "MaxHit": 23,
+      "Xp": 44,
+      "Color": "#9a6ae0",
+      "Runes": [
+        {
+          "Item": "void_rune",
+          "Qty": 1
+        }
+      ]
+    }
+  ]
+}

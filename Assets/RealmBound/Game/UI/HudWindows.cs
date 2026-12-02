@@ -267,12 +267,12 @@ namespace RealmBound.Game.UI
 
         public void OpenMap()
         {
-            OpenWindow("Map of Thornvale", new Vector2(820, 720), body =>
+            OpenWindow("Map of Thornvale", new Vector2(1040, 720), body =>
             {
                 var area = UiKit.Panel(body, "map", MeshKit.Hex("#2a4a6a"), false).rectTransform; area.Fill();
                 var L = GameApp.I.Layout;
                 var b = L.Bounds;
-                int W = 380, HH = 370;
+                int W = 480, HH = Mathf.RoundToInt(W * b.height / b.width);
                 var tex = new Texture2D(W, HH, TextureFormat.RGBA32, false);
                 for (int y = 0; y < HH; y++)
                     for (int x = 0; x < W; x++)

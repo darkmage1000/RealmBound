@@ -54,6 +54,7 @@ namespace RealmBound.Core.Content
         public string AmmoClass;              // arrows: "arrow"; bows use this to say what they fire
         public int AmmoTier;                  // arrows: tier; bows: max tier they can fire
         public string ProvidesRune;           // elemental staffs: infinite supply of this rune
+        public int AmmoRecoverPct;            // quivers: chance (%) that a fired arrow is caught and kept
         public string ToolType;               // pickaxe, axe, net, flyrod, pot, harpoon, hammer, knife, needle
         public int ToolTier;
         public int Heal;                      // food

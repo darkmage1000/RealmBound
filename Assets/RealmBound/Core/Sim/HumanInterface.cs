@@ -177,7 +177,7 @@ namespace RealmBound.Core.Sim
         {
             int q = H.Inv.Remove(item, qty);
             if (q == 0) { Message = "There's nothing to drop."; return; }
-            if (item == "coins") _s.CoinsDestroyed(q);
+            if (item == "coins") _s.CoinsDestroyed(q, "dropped");
             else _s.State.EconomyToday.ItemsDestroyed += q;
             Message = $"Dropped {Db.ItemName(item)} ×{q:N0}.";
         }
@@ -194,7 +194,8 @@ namespace RealmBound.Core.Sim
             int sold = _s.Shops.Sell(H, shop, item, qty);
             long paid = H.CoinsEarned - before;
             Message = sold > 0 ? $"Sold {Db.ItemName(item)} ×{sold:N0} for {paid:N0} {(paid == 1 ? "coin" : "coins")}."
-                : !_s.Shops.WillBuy(Db.Shops[shop], item) ? "This shop doesn't buy that item." : "There's nothing to sell.";
+                : !_s.Shops.WillBuy(Db.Shops[shop], item) ? "This shop doesn't buy that item."
+                : !_s.Shops.WillPay(Db.Shops[shop], item) ? "The shopkeeper won't pay anything for that. Someone at the Tradehall might." : "There's nothing to sell.";
             return sold;
         }
 

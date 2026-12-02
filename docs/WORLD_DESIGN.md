@@ -22,4 +22,22 @@
 
 **Quests:** Mudtooth Menace, The Smith's Apprentice, Supper at the Tipsy Trout, Tide and Tackle, Leather and Lace, Arrows for the Watch, Wolves of Ambergrove, The Barrow Whisper.
 
+## The Emberreach (levels 60–99)
+
+East of Raven's Rest the land climbs into snowy peaks and a sleeping volcano. Cragmoor Outpost is the base camp: bank, furnace, anvil, range, altar and Quartermaster Brenna's supplies.
+
+| Area | Content | Danger |
+|---|---|---|
+| Cragmoor Outpost | bank, forge, range, altar, Cragmoor Supplies; Quartermaster Brenna | – |
+| Velmora Estate | noble guests and strongboxes (Thieving 65/82), starbloom and voidmoss patches | – |
+| Elderwood | elder and spiritbark trees, lynx dens, canopy run (Agility 65) | – |
+| Frostfang Ridge | frost trolls | 55 |
+| Stormcrest Spire | Stormcrest climb (Agility 80), storm altar | – |
+| Cinderpeak Mine | emberite, starmetal, deep gems, coal | – |
+| Cinderpeak Caldera | cinder wyrmlings, salamander pools, lava | 70 |
+| Stormbreak Cove | brineback and deepwater fishing | – |
+| Vault of Echoes | hollow knights, the Ashen Warden (boss), void altar — **requires Embers of the Reach** | 85 |
+
+**Lore hook:** frost trolls carry sigils that never melt while the caldera glows; both come from the seal on the Vault of Echoes, where the Ashen Warden is waking.
+
 All names, places and lore are original.

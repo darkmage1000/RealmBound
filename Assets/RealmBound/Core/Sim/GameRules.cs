@@ -56,7 +56,8 @@ namespace RealmBound.Core.Sim
             if (d.Slot == EquipSlot.Shield && a.Gear.Def(sim.Db, EquipSlot.Weapon)?.TwoHanded == true)
             { a.Inv.Add(sim.Db, a.Gear.Get(EquipSlot.Weapon), 1); a.Gear.Worn.Remove(EquipSlot.Weapon); }
             a.Gear.Worn[d.Slot] = itemId;
-            if (d.Slot == EquipSlot.Weapon) a.PreferredStyle = d.WeaponStyle == CombatStyle.None ? CombatStyle.Melee : d.WeaponStyle;
+            // wielding a real weapon picks your fighting style; a pickaxe or axe for gathering does not
+            if (d.Slot == EquipSlot.Weapon && d.ToolType == null && d.Category != "tool") a.PreferredStyle = d.WeaponStyle == CombatStyle.None ? CombatStyle.Melee : d.WeaponStyle;
             return true;
         }
 
@@ -342,14 +343,30 @@ namespace RealmBound.Core.Sim
             return best;
         }
 
+        /// <summary>The rune the wielded staff supplies (kept for callers that only care about the weapon).</summary>
         public static string StaffRune(ContentDb db, Adventurer a) => a.Gear.Def(db, EquipSlot.Weapon)?.ProvidesRune;
+
+        /// <summary>Every rune supplied without limit by worn equipment: elemental staffs, tomes, pendants.</summary>
+        public static HashSet<string> ProvidedRunes(ContentDb db, Adventurer a)
+        {
+            var set = new HashSet<string>();
+            foreach (var kv in a.Gear.Worn) { var d = db.Item(kv.Value); if (!string.IsNullOrEmpty(d?.ProvidesRune)) set.Add(d.ProvidesRune); }
+            return set;
+        }
+
+        /// <summary>Coins of runes a spell burns per cast once equipment has supplied what it can.</summary>
+        public static int RuneCostPerCast(ContentDb db, Adventurer a, SpellDef s, Func<string, int> price)
+        {
+            var free = ProvidedRunes(db, a);
+            return s.Runes.Where(r => !free.Contains(r.Item)).Sum(r => r.Qty * Math.Max(1, price(r.Item)));
+        }
 
         public static bool HasRunesFor(ContentDb db, Adventurer a, SpellDef s, int casts, bool includeBank = false)
         {
-            var staff = StaffRune(db, a);
+            var free = ProvidedRunes(db, a);
             foreach (var r in s.Runes)
             {
-                if (r.Item == staff) continue;
+                if (free.Contains(r.Item)) continue;
                 int have = a.Inv.Count(r.Item) + (includeBank ? a.Bank.Count(r.Item) : 0);
                 if (have < r.Qty * casts) return false;
             }
@@ -358,8 +375,16 @@ namespace RealmBound.Core.Sim
 
         public static void ConsumeRunes(ContentDb db, Adventurer a, SpellDef s)
         {
-            var staff = StaffRune(db, a);
-            foreach (var r in s.Runes) if (r.Item != staff) a.Inv.Remove(r.Item, r.Qty);
+            var free = ProvidedRunes(db, a);
+            foreach (var r in s.Runes) if (!free.Contains(r.Item)) a.Inv.Remove(r.Item, r.Qty);
+        }
+
+        /// <summary>Chance (0..1) that a fired arrow is recovered: the best quiver worn counts (they don't stack).</summary>
+        public static float AmmoRecoverChance(ContentDb db, Adventurer a)
+        {
+            int best = 0;
+            foreach (var kv in a.Gear.Worn) { var d = db.Item(kv.Value); if (d != null && d.AmmoRecoverPct > best) best = d.AmmoRecoverPct; }
+            return Math.Min(90, best) / 100f;
         }
 
         public static bool CanUseRanged(ContentDb db, Adventurer a)

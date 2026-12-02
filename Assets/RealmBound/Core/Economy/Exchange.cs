@@ -126,7 +126,7 @@ namespace RealmBound.Core.Economy
             long gross = (long)price * qty;
             long tax = gross * GameRules.ExchangeTaxPercent / 100;
             _s.ReceiveCoins(seller, gross - tax, true);
-            _s.CoinsDestroyed(tax);
+            _s.CoinsDestroyed(tax, "Tradehall tax");
             var m = Market(buy.Item);
             double alpha = Math.Min(0.5, 0.04 * Math.Sqrt(qty));
             m.Guide = m.Guide * (1 - alpha) + price * alpha;

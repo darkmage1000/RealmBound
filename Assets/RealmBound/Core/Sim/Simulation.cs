@@ -177,8 +177,18 @@ namespace RealmBound.Core.Sim
             return added;
         }
 
-        public void CoinsCreated(long n) => State.EconomyToday.CoinsCreated += n;
-        public void CoinsDestroyed(long n) => State.EconomyToday.CoinsDestroyed += n;
+        public void CoinsCreated(long n, string source)
+        {
+            var d = State.EconomyToday; d.CoinsCreated += n;
+            d.CoinSources ??= new Dictionary<string, long>();
+            d.CoinSources[source] = (d.CoinSources.TryGetValue(source, out var v) ? v : 0) + n;
+        }
+        public void CoinsDestroyed(long n, string sink)
+        {
+            var d = State.EconomyToday; d.CoinsDestroyed += n;
+            d.CoinSinks ??= new Dictionary<string, long>();
+            d.CoinSinks[sink] = (d.CoinSinks.TryGetValue(sink, out var v) ? v : 0) + n;
+        }
 
         /// <summary>Takes coins from inventory first, then bank (bank only when at a bank or exchange).</summary>
         public bool PayCoins(Adventurer a, long amount, bool allowBank)

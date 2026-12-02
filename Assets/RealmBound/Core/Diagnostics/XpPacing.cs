@@ -70,11 +70,21 @@ namespace RealmBound.Core.Diagnostics
             return sb.ToString();
         }
 
+        /// <summary>Every method for one skill at one level, best first (for tuning content).</summary>
+        public static string Detail(ContentDb db, string skill, int lvl)
+        {
+            var all = new List<(double rate, string name)>();
+            Best(db, skill, lvl, (r, n) => all.Add((r, n)));
+            var sb = new StringBuilder(); sb.AppendLine($"{skill} at level {lvl}:");
+            foreach (var (r, n) in all.OrderByDescending(x => x.rate).Take(12)) sb.AppendLine($"  {r,9:N0} xp/h  {n}");
+            return sb.ToString();
+        }
+
         // ---------------- best method at a level ----------------
-        static (double rate, string name) Best(ContentDb db, string skill, int lvl)
+        static (double rate, string name) Best(ContentDb db, string skill, int lvl, Action<double, string> each = null)
         {
             double best = 0; string name = "";
-            void Consider(double r, string n) { if (r > best) { best = r; name = n; } }
+            void Consider(double r, string n) { each?.Invoke(r, n); if (r > best) { best = r; name = n; } }
             var cat = db.Skills[skill].Category;
             if (skill == SkillIds.Attack || skill == SkillIds.Strength || skill == SkillIds.Defense || skill == SkillIds.Ranged || skill == SkillIds.Magic)
             {
@@ -147,10 +157,11 @@ namespace RealmBound.Core.Diagnostics
             foreach (var s in SkillIds.Combat) a.Skills.Xp[s] = XpTable.XpForLevel(lvl);
             a.Skills.Xp[SkillIds.Constitution] = XpTable.XpForLevel(Math.Max(10, lvl));
             var style = skill == SkillIds.Ranged ? CombatStyle.Ranged : skill == SkillIds.Magic ? CombatStyle.Magic : CombatStyle.Melee;
-            // best gear the level allows
+            // best gear the level allows, leaving out rare-drop uniques (pacing is for the normal path)
+            var rares = new HashSet<string>(db.Monsters.Values.SelectMany(x => x.Rare).Select(x => x.Item));
             foreach (var slot in new[] { EquipSlot.Weapon, EquipSlot.Head, EquipSlot.Body, EquipSlot.Legs, EquipSlot.Shield, EquipSlot.Hands, EquipSlot.Feet, EquipSlot.Neck, EquipSlot.Cape })
             {
-                var cands = db.Items.Values.Where(d => d.Slot == slot && d.Category != "cosmetic" && d.Category != "tool" && GameRules.MeetsReqs(a, d.EquipReqs)
+                var cands = db.Items.Values.Where(d => d.Slot == slot && !rares.Contains(d.Id) && d.Category != "cosmetic" && d.Category != "tool" && GameRules.MeetsReqs(a, d.EquipReqs)
                                                        && (slot != EquipSlot.Weapon || d.WeaponStyle == style)).ToList();
                 if (slot == EquipSlot.Shield && style == CombatStyle.Ranged) continue;
                 var pick = cands.OrderByDescending(d => AI.Brain.GearScore(d, style)).FirstOrDefault();

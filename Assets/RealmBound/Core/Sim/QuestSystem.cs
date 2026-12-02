@@ -122,7 +122,7 @@ namespace RealmBound.Core.Sim
             p.Completed = true; p.CompletedTick = _s.Tick;
             foreach (var x in def.Reward.Xp) _s.AddXp(a, x.Skill, x.Amount);
             foreach (var it in def.Reward.Items) _s.Give(a, it.Item, it.Qty);
-            if (def.Reward.Coins > 0) { _s.ReceiveCoins(a, def.Reward.Coins, false); _s.CoinsCreated(def.Reward.Coins); }
+            if (def.Reward.Coins > 0) { _s.ReceiveCoins(a, def.Reward.Coins, false); _s.CoinsCreated(def.Reward.Coins, "quest rewards"); }
             a.Milestone(_s.Tick, $"Completed {def.Name}");
             a.Log(_s.Tick, $"Completed quest {def.Name}");
             _s.Publish(new SimEvent { Type = SimEventType.QuestCompleted, Actor = a.Id, Quest = def.Id, World = a.World });

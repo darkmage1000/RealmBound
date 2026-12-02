@@ -39,6 +39,11 @@ namespace RealmBound.Core.Diagnostics
             var days = st.EconomyHistory.Skip(Math.Max(0, st.EconomyHistory.Count - 7)).ToList();
             if (days.Count > 0)
                 sb.AppendLine($"Last {days.Count}d: coins created {days.Sum(d => d.CoinsCreated):N0}, destroyed {days.Sum(d => d.CoinsDestroyed):N0}, gathered {days.Sum(d => d.ItemsGathered):N0}, crafted {days.Sum(d => d.ItemsCrafted):N0}, consumed {days.Sum(d => d.ItemsConsumed):N0}, exchange vol {days.Sum(d => d.ExchangeVolume):N0} ({days.Sum(d => d.ExchangeValue):N0} coins)");
+                string Top(Func<EconomyDay, Dictionary<string, long>> f, int n) => string.Join(", ", days.Where(d => f(d) != null).SelectMany(d => f(d)).GroupBy(kv => kv.Key)
+                    .Select(g => (g.Key, g.Sum(kv => kv.Value))).OrderByDescending(x => x.Item2).Take(n).Select(x => $"{x.Key} {x.Item2:N0}"));
+                sb.AppendLine($"Coins in:  {Top(d => d.CoinSources, 8)}");
+                sb.AppendLine($"Coins out: {Top(d => d.CoinSinks, 8)}");
+                sb.AppendLine($"Most sold to NPC shops: {Top(d => d.ShopSales, 12)}");
             sb.AppendLine($"Open orders {st.Orders.Count} | trades logged {st.RecentTrades.Count}");
             var traded = st.Market.Where(kv => kv.Value.TotalVolume > 0).OrderByDescending(kv => kv.Value.TotalVolume).Take(verbose ? 30 : 12);
             sb.AppendLine("Market (guide / base value / volume): " + string.Join("; ", traded.Select(kv => $"{db.ItemName(kv.Key)} {kv.Value.Guide:0}/{db.Item(kv.Key).Value}/{kv.Value.TotalVolume}")));

@@ -341,6 +341,9 @@ namespace RealmBound.Core.AI
         {
             // boredom of other categories recovers when we switch
             foreach (var k in a.Boredom.Keys.ToList()) a.Boredom[k] = Math.Max(0, a.Boredom[k] - 0.25f);
+            // archers and mages who ran out of arrows or runes go back to their real style once they can afford it
+            if (a.NaturalStyle != CombatStyle.None && a.PreferredStyle != a.NaturalStyle && a.Coins > 300 && _s.Rng.Chance(0.4))
+            { a.PreferredStyle = a.NaturalStyle; a.NaturalStyle = CombatStyle.None; }
             var cands = new List<(Goal g, float score, string why)>();
             void Add(Goal g, float score, string why)
             {
@@ -478,7 +481,7 @@ namespace RealmBound.Core.AI
         public static int GearScore(ItemDef d, CombatStyle style)
         {
             if (d == null) return 0;
-            int off = style == CombatStyle.Ranged ? d.RangedBonus * 2 + d.RangedStrength : style == CombatStyle.Magic ? d.MagicBonus * 2 : d.AttackBonus + d.StrengthBonus;
+            int off = style == CombatStyle.Ranged ? d.RangedBonus * 2 + d.RangedStrength + d.AmmoRecoverPct / 4 : style == CombatStyle.Magic ? d.MagicBonus * 2 + (string.IsNullOrEmpty(d.ProvidesRune) ? 0 : 16) : d.AttackBonus + d.StrengthBonus;
             return off + (d.DefMelee + d.DefRanged) / 2;
         }
 

@@ -14,7 +14,7 @@ namespace RealmBound.Game.World
         public readonly ContentDb Db;
         public const float WaterLevel = 0f;
         public const float DistanceAttackReach = 13f;
-        public readonly Rect Bounds = new Rect(-175, -150, 380, 370);
+        public readonly Rect Bounds = new Rect(-175, -150, 555, 370);   // east of x = 205 is the Emberreach
         public readonly List<Vector2> River = new List<Vector2> { new Vector2(-175, 120), new Vector2(-140, 95), new Vector2(-104, 52), new Vector2(-92, 10), new Vector2(-90, -30), new Vector2(-82, -62), new Vector2(-66, -96), new Vector2(-60, -140) };
         public const float CoastZ = -112f;
 
@@ -84,6 +84,7 @@ namespace RealmBound.Game.World
                     + Mathf.PerlinNoise(x * 0.11f, z * 0.11f) * 0.5f;
             h += Mathf.Clamp01((z - 120f) / 60f) * 14f * Mathf.PerlinNoise(x * 0.03f + 5, z * 0.03f + 9);  // northern highlands
             h += Mathf.Clamp01((x - 120f) / 50f) * 8f;                                                         // eastern hills
+            h += Mathf.Clamp01((x - 250f) / 70f) * 12f * Mathf.Clamp01((z - (CoastZ + 25f)) / 40f);              // Emberreach mountains, falling to the sea
             return h + 1.2f;
         }
 

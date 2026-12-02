@@ -37,7 +37,7 @@ Hierarchical goals, dynamic planning, personalities, knowledge, schedules, login
 Tradehall with escrow/matching/tax/history, merchants, sinks, price floor via general store, wealth rankings — **Functional**, balance **in progress** (see KNOWN_ISSUES).
 
 ## Phase 5 — skills and item uses (started early, 0.2.0)
-21 skills, prayer book, potions and interlocking production chains — **Functional + tested** (24 EditMode tests; 7-day 500-adventurer run). Still planned: Slayer, Construction, Summoning, Archaeology, Sailing, and more regions.
+21 skills, prayer book, potions and interlocking production chains — **Functional + tested** (28 EditMode tests; 7-day 500-adventurer run). A second region, the Emberreach, adds level 60–99 content for every skill, two metal tiers, a quest-locked dungeon and the first boss. Still planned: Slayer, Construction, Summoning, Archaeology, Sailing, and more regions.
 
 ## Phases 5–10
 All **Planned**: more regions & skills (Prayer, Agility, Thieving, Farming, Hunting, Runecrafting, Construction, Summoning, Slayer, Archaeology, Sailing…), clans, parties, bosses, dungeons, raids, PvP/wilderness, housing, minigames, pets, collection-log UI, achievement diaries, specialised world types, large-scale optimisation, art/animation polish, Windows installer, APK packaging.
@@ -46,4 +46,4 @@ All **Planned**: more regions & skills (Prayer, Agility, Thieving, Farming, Hunt
 1. Measure frame rate, memory and heat on the phone per performance profile; play-test touch controls by hand.
 2. Economy balancing pass (raw-material prices below base; coin inflation ~+400k/week at 500 pop).
 3. Parties + first group boss (makes "join an AI group" real).
-4. Second region + 2–3 new skills, then clans.
+4. Group mechanics for the Ashen Warden (parties), then 2–3 new skills and clans.

@@ -48,7 +48,7 @@ namespace RealmBound.Game.World
             else if (def.Model == "npc") { Props.Person(full, ore); Props.Person(empty, ore * 0.7f); }
             else
             {
-                string kind = def.Model == "oak" ? "oak" : def.Model == "willow" ? "willow" : def.Model == "maple" ? "maple" : "normal";
+                string kind = def.Model == "oak" || def.Model == "willow" || def.Model == "maple" || def.Model == "elder" || def.Model == "spiritbark" ? def.Model : "normal";
                 Props.Tree(full, kind, seed, 1.15f);
                 Props.Stump(empty, seed);
             }

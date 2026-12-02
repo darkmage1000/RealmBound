@@ -32,6 +32,7 @@ namespace RealmBound.Headless
             Console.WriteLine($"Content: {db.Items.Count} items, {db.Nodes.Count} nodes, {db.Recipes.Count} recipes, {db.Monsters.Count} monsters, {db.Locations.Count} locations, {db.Quests.Count} quests, {db.Activities.Count} activities");
             foreach (var w in db.Warnings) Console.WriteLine("  WARN " + w);
             if (db.Warnings.Count > 0 && args.Contains("--strict")) return 2;
+            { int di = Array.IndexOf(args, "--pacing-detail"); if (di >= 0 && di + 2 < args.Length) { Console.WriteLine(RealmBound.Core.Diagnostics.XpPacing.Detail(db, args[di + 1], int.Parse(args[di + 2]))); return 0; } }
             if (args.Contains("--pacing")) { Console.WriteLine(RealmBound.Core.Diagnostics.XpPacing.Report(db)); return 0; }
 
             RealmBound.Core.Diagnostics.Prof.Enabled = args.Contains("--prof");
@@ -54,6 +55,19 @@ namespace RealmBound.Headless
             Console.WriteLine("--- sample adventurers ---");
             var rng = new Random(1);
             foreach (var a in sim.State.Adventurers.OrderBy(_ => rng.Next()).Take(inspect)) Console.WriteLine(WorldReport.Inspect(sim, a));
+            if (args.Contains("--styles"))
+                foreach (var g in sim.State.Adventurers.GroupBy(x => x.PreferredStyle))
+                    Console.WriteLine($"style {g.Key}: {g.Count()} adventurers, avg Ranged {g.Average(x => x.Skills.Level("ranged")):0.0}, avg Magic {g.Average(x => x.Skills.Level("magic")):0.0}, avg combat {g.Average(x => x.CombatLevel):0.0}");
+            if (args.Contains("--styles"))
+                foreach (var x in sim.State.Adventurers.Where(x => x.PreferredStyle != RealmBound.Core.Content.CombatStyle.Melee && x.Current?.Kind == RealmBound.Core.Model.GoalKind.CombatLevel).Take(2))
+                    Console.WriteLine(WorldReport.Inspect(sim, x));
+            string who = ArgS(args, "--who", null);   // e.g. --who Ranged : inspect adventurers whose goal or plan mentions it
+            if (who != null)
+            {
+                Console.WriteLine($"--- adventurers working on '{who}' ---");
+                foreach (var a in sim.State.Adventurers.Where(a => (a.Current?.Describe(sim.Db) ?? "").Contains(who) || a.Failures.Any(f => f.Text.Contains(who))).Take(3))
+                    Console.WriteLine(WorldReport.Inspect(sim, a));
+            }
             if (args.Contains("--stuck"))
             {
                 Console.WriteLine("--- stuck adventurers ---");

@@ -47,7 +47,7 @@ namespace RealmBound.Game.Player
             }
             var settings = NavMesh.GetSettingsByID(0);
             settings.agentRadius = 0.35f; settings.agentHeight = 1.8f; settings.agentClimb = 0.7f; settings.agentSlope = 42f;
-            var bounds = new Bounds(new Vector3(b.center.x, 0, b.center.y), new Vector3(b.width, 80, b.height));
+            var bounds = new Bounds(new Vector3(b.center.x, 0, b.center.y), new Vector3(b.width, 160, b.height));
             var data = NavMeshBuilder.BuildNavMeshData(settings, sources, bounds, Vector3.zero, Quaternion.identity);
             return NavMesh.AddNavMeshData(data);
         }

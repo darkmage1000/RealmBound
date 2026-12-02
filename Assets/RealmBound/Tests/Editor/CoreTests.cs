@@ -68,8 +68,9 @@ namespace RealmBound.Tests
         }
 
         [Test]
-        public void GeneralStorePaysForBurntFoodAndCheapStacks()
+        public void GeneralStoreRefusesWorthlessStacks()
         {
+            // shops never print coins for cheap goods: feathers go to fletchers on the Tradehall, burnt food is junk
             var db = Db();
             var sim = WorldFactory.Create(db, 7, 1, 0);
             var h = WorldFactory.CreateHuman(sim, "Cook", new Appearance());
@@ -82,16 +83,15 @@ namespace RealmBound.Tests
 
             Assert.AreEqual(0, sim.Player.Sell("tackle_shop", "burnt_food", 1));
             Assert.AreEqual(0, sim.Player.Sell("general_store", "goblin_banner", 1));
-            Assert.AreEqual(3, sim.Player.Sell("general_store", "burnt_food", 10));
-            Assert.AreEqual(200, sim.Player.Sell("general_store", "feather", 200));
+            Assert.AreEqual(0, sim.Player.Sell("general_store", "burnt_food", 10));
+            Assert.AreEqual(0, sim.Player.Sell("general_store", "feather", 200));
+            StringAssert.Contains("Tradehall", sim.Player.Message);
             Assert.AreEqual(0, sim.Player.Sell("general_store", "coins", 1));
-            Assert.AreEqual(0, sim.Player.Sell("general_store", "burnt_food", 1));
-            Assert.AreEqual(coins + 203, h.Coins);
+            Assert.AreEqual(coins, h.Coins);
             Assert.AreEqual(1, h.Inv.Count("goblin_banner"));
-            Assert.AreEqual(0, h.Inv.Count("burnt_food"));
-            Assert.AreEqual(0, h.Inv.Count("feather"));
-            Assert.AreEqual(3, sim.Shops.Stock("general_store", "burnt_food"));
-            Assert.AreEqual(feathers + 200, sim.Shops.Stock("general_store", "feather"));
+            Assert.AreEqual(3, h.Inv.Count("burnt_food"));
+            Assert.AreEqual(200, h.Inv.Count("feather"));
+            Assert.AreEqual(feathers, sim.Shops.Stock("general_store", "feather"));
         }
 
         [TestCase("burnt_food")]

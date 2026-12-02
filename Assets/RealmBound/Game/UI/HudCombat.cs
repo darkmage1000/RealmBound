@@ -123,13 +123,13 @@ namespace RealmBound.Game.UI
                 case CombatStyle.Magic:
                     int level = H.Skills.Level(SkillIds.Magic);
                     _combatHeading.text = $"Spellbook   ·   Magic level {level}";
-                    var staffRune = GameRules.StaffRune(Db, H);
+                    var provided = GameRules.ProvidedRunes(Db, H);
                     foreach (var entry in _spellButtons)
                     {
                         var s = entry.spell;
                         entry.button.interactable = s.Level <= level;
                         entry.button.image.color = s.Id == (H.AutoSpell ?? spell?.Id) ? UiKit.PlayCol : UiKit.ButtonCol;
-                        var costs = s.Runes.Select(r => r.Item == staffRune ? $"{Db.ItemName(r.Item)} (staff)"
+                        var costs = s.Runes.Select(r => provided.Contains(r.Item) ? $"<color=#90d890>{Db.ItemName(r.Item)} (free)</color>"
                             : $"<color={(H.Inv.Has(r.Item, r.Qty) ? "#c8c0a8" : "#ffac88")}>{r.Qty} {Db.ItemName(r.Item)}</color>");
                         entry.label.text = $"<b>{s.Name}</b>   ·   Lv {s.Level}\n<size=13>{string.Join("   ", costs)}</size>";
                     }
@@ -137,7 +137,8 @@ namespace RealmBound.Game.UI
                 case CombatStyle.Ranged:
                     _combatHeading.text = "Ranged equipment";
                     var ammo = H.Gear.Def(Db, EquipSlot.Ammo);
-                    _rangedGear.text = $"Weapon   {weapon}\n\nAmmunition   {(ammo == null ? "None" : $"{ammo.Name} ×{H.Gear.AmmoQty:N0}")}";
+                    int recover = Mathf.RoundToInt(GameRules.AmmoRecoverChance(Db, H) * 100);
+                    _rangedGear.text = $"Weapon   {weapon}\n\nAmmunition   {(ammo == null ? "None" : $"{ammo.Name} ×{H.Gear.AmmoQty:N0}")}" + (recover > 0 ? $"\n\nQuiver recovers {recover}% of arrows" : "");
                     break;
             }
             _combatSummary.text = $"Training {Db.Skills[focus].Name}" + (ready ? $"   ·   Max hit {GameRules.MaxHit(Db, H, style, spell)}" : "");

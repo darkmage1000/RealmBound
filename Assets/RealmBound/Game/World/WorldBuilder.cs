@@ -49,7 +49,7 @@ namespace RealmBound.Game.World
         {
             { "grass", MeshKit.Hex("#5c9a3c") }, { "forest", MeshKit.Hex("#4f8a38") }, { "dirt", MeshKit.Hex("#7d6244") }, { "cobble", MeshKit.Hex("#8a8378") },
             { "rock", MeshKit.Hex("#8c8478") }, { "sand", MeshKit.Hex("#d9c792") }, { "riverbank", MeshKit.Hex("#7aa34c") }, { "autumn", MeshKit.Hex("#a3893f") },
-            { "dead", MeshKit.Hex("#6f6c56") }, { "cave", MeshKit.Hex("#55504a") }
+            { "dead", MeshKit.Hex("#6f6c56") }, { "cave", MeshKit.Hex("#55504a") }, { "snow", MeshKit.Hex("#e6ecf0") }, { "ash", MeshKit.Hex("#4a4440") }
         };
 
         float RoadDist(float x, float z)
@@ -68,14 +68,14 @@ namespace RealmBound.Game.World
         Color GroundColor(float x, float z, float h, Vector3 n)
         {
             Color c = GroundCol["grass"];
-            float bestW = 0;
+            float bestW = 0; string locGround = null;
             foreach (var l in _db.LocationList)
             {
                 float d = Vector2.Distance(new Vector2(x, z), new Vector2(l.X, l.Z));
                 float r = l.Radius * (l.Ground == "forest" || l.Ground == "autumn" ? 2.6f : 1.5f);
                 if (d > r) continue;
                 float w = 1 - d / r;
-                if (w > bestW && GroundCol.TryGetValue(l.Ground, out var gc)) { c = Color.Lerp(GroundCol["grass"], gc, Mathf.SmoothStep(0, 1, w * 1.6f)); bestW = w; }
+                if (w > bestW && GroundCol.TryGetValue(l.Ground, out var gc)) { c = Color.Lerp(GroundCol["grass"], gc, Mathf.SmoothStep(0, 1, w * 1.6f)); bestW = w; locGround = l.Ground; }
             }
             float town = Mathf.Clamp01(1 - (new Vector2(x, z).magnitude - 22f) / 10f);
             if (town > 0) c = Color.Lerp(c, GroundCol["cobble"], town);
@@ -86,6 +86,8 @@ namespace RealmBound.Game.World
             float slope = 1 - n.y;
             if (slope > 0.25f) c = Color.Lerp(c, GroundCol["rock"], Mathf.Clamp01((slope - 0.25f) * 3));
             if (h > 13f) c = Color.Lerp(c, GroundCol["rock"], Mathf.Clamp01((h - 13f) / 6f));
+            if (h > 20f && locGround != "ash") c = Color.Lerp(c, GroundCol["snow"], Mathf.Clamp01((h - 20f) / 4f));   // snowy Emberreach peaks
+            if (x > 300f && z < 10f && locGround != "sand") c = Color.Lerp(c, GroundCol["ash"], Mathf.Clamp01((x - 300f) / 30f) * Mathf.Clamp01((10f - z) / 30f) * 0.8f);   // volcanic slopes
             float noise = Mathf.PerlinNoise(x * 0.15f, z * 0.15f) * 0.12f - 0.06f;
             return new Color(Mathf.Clamp01(c.r + noise), Mathf.Clamp01(c.g + noise * 1.2f), Mathf.Clamp01(c.b + noise * 0.6f), 1);
         }
@@ -320,6 +322,85 @@ namespace RealmBound.Game.World
                 case "willowbend":
                     for (int i = 0; i < 12; i++) { At(Around(l.Radius * 0.5f, l.Radius + 6)); mb.Box(new Vector3(0, 0.6f, 0), new Vector3(0.12f, 1.2f, 0.12f), MeshKit.Hex("#7a8a3a")); }
                     break;
+                case "cragmoor_outpost":
+                {
+                    var face = (Vector3.zero - c); face.y = 0; face.Normalize();
+                    var sideV = Vector3.Cross(Vector3.up, face);
+                    float yaw = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg;
+                    At(_L.Ground(c.x - face.x * 10 + sideV.x * 6, c.z - face.z * 10 + sideV.z * 6), yaw); Props.House(mb, 8, 6, 3.2f, MeshKit.Hex("#8a7a64"), Props.RoofSlate, 21);
+                    At(_L.Ground(c.x - face.x * 10 - sideV.x * 6, c.z - face.z * 10 - sideV.z * 6), yaw); Props.House(mb, 7, 6, 3f, MeshKit.Hex("#7a6a58"), Props.RoofSlate, 22);
+                    for (int i = 0; i < 4; i++) { At(Around(l.Radius * 0.8f, l.Radius + 4)); Props.Tent(mb, MeshKit.Vary(MeshKit.Hex("#6a5a48"), r, 0.15f)); }
+                    var fire = _L.Ground(c.x + sideV.x * 7f, c.z + sideV.z * 7f); At(fire); Props.Campfire(mb); AddFire(g, fire);
+                    break;
+                }
+                case "velmora_estate":
+                {
+                    At(_L.Ground(l.X, l.Z + l.Radius + 7), 180); Props.House(mb, 16, 10, 5.2f, Props.Plaster, Props.RoofBlue, 31);
+                    At(c); Props.Fountain(mb);
+                    mb.M = Matrix4x4.identity;
+                    for (int i = 0; i < 16; i++)   // hedge ring with a gap toward the manor
+                    {
+                        float a = i * Mathf.PI / 8;
+                        if (Mathf.Sin(a) > 0.85f) continue;
+                        var hp = _L.Ground(l.X + Mathf.Cos(a) * (l.Radius + 2), l.Z + Mathf.Sin(a) * (l.Radius + 2));
+                        mb.Box(hp + new Vector3(0, 0.6f, 0), new Vector3(2.6f, 1.2f, 1.2f), MeshKit.Hex("#3a6a2a"));
+                    }
+                    break;
+                }
+                case "elderwood":
+                    for (int i = 0; i < 6; i++) { At(Around(l.Radius + 2, l.Radius + 10), r.Next(360)); Props.Tree(mb, i % 3 == 0 ? "spiritbark" : "elder", 400 + i, 1.2f); }
+                    break;
+                case "frostfang_ridge":
+                    for (int i = 0; i < 8; i++) { At(Around(4, l.Radius + 6)); Props.Rock(mb, MeshKit.Hex("#c8d8e0"), 70 + i, true, 2f + (float)r.NextDouble() * 1.6f); }
+                    At(c + new Vector3(0, 0, l.Radius), 180); Props.CaveMouth(mb);
+                    break;
+                case "stormcrest_spire":
+                {
+                    At(_L.Ground(l.X + 6, l.Z + 6), 200); Props.Tower(mb);
+                    for (int i = 0; i < 6; i++) { float a = i * Mathf.PI / 3; At(_L.Ground(l.X + Mathf.Cos(a) * (l.Radius + 2), l.Z + Mathf.Sin(a) * (l.Radius + 2))); Props.StandingStone(mb, 90 + i); }
+                    var storm = new GameObject("storm glow"); storm.transform.SetParent(g, false); storm.transform.position = c + Vector3.up * 6;
+                    var sl = storm.AddComponent<Light>(); sl.type = LightType.Point; sl.color = MeshKit.Hex("#7ad0ff"); sl.range = 18; sl.intensity = 1.4f;
+                    break;
+                }
+                case "vault_of_echoes":
+                {
+                    for (int i = 0; i < 8; i++) { At(Around(3, l.Radius + 3)); Props.Crystal(mb, 120 + i, MeshKit.Hex("#8a5ae0")); }
+                    for (int i = 0; i < 8; i++) { float a = i * Mathf.PI / 4; At(_L.Ground(l.X + Mathf.Cos(a) * (l.Radius + 3), l.Z + Mathf.Sin(a) * (l.Radius + 3))); Props.StandingStone(mb, 130 + i); }
+                    At(c + new Vector3(l.Radius, 0, 0), -90); Props.CaveMouth(mb);
+                    var vg = new GameObject("void glow"); vg.transform.SetParent(g, false); vg.transform.position = c + Vector3.up * 4;
+                    var vl = vg.AddComponent<Light>(); vl.type = LightType.Point; vl.color = MeshKit.Hex("#8a5ae0"); vl.range = 24; vl.intensity = 1.6f;
+                    break;
+                }
+                case "cinderpeak_mine":
+                {
+                    At(c + new Vector3(l.Radius, 0, 0), -90); Props.CaveMouth(mb);
+                    for (int i = 0; i < 6; i++) { At(Around(l.Radius * 0.7f, l.Radius + 5)); Props.Rock(mb, MeshKit.Hex("#3a3430"), 140 + i, true, 1.8f); }
+                    var mg = new GameObject("ember glow"); mg.transform.SetParent(g, false); mg.transform.position = c + Vector3.up * 3;
+                    var ml = mg.AddComponent<Light>(); ml.type = LightType.Point; ml.color = MeshKit.Hex("#ff7a30"); ml.range = 16; ml.intensity = 1.2f;
+                    break;
+                }
+                case "cinderpeak_caldera":
+                    for (int i = 0; i < 5; i++)
+                    {
+                        var lp = Around(3, l.Radius + 2); At(lp);
+                        float rad = 1.6f + (float)r.NextDouble() * 1.4f;
+                        mb.Cylinder(new Vector3(0, 0.02f, 0), rad, rad, 0.12f, 12, MeshKit.Hex("#ff6a20"), true, MeshKit.Hex("#ffb040"));
+                        if (i < 3)
+                        {
+                            var lg = new GameObject("lava light"); lg.transform.SetParent(g, false); lg.transform.position = lp + Vector3.up * 1.5f;
+                            var ll = lg.AddComponent<Light>(); ll.type = LightType.Point; ll.color = MeshKit.Hex("#ff6a20"); ll.range = 8; ll.intensity = 1.5f; lg.AddComponent<Flicker>();
+                        }
+                    }
+                    for (int i = 0; i < 8; i++) { At(Around(l.Radius * 0.6f, l.Radius + 6)); Props.Rock(mb, MeshKit.Hex("#2a2420"), 150 + i, true, 1.5f + (float)r.NextDouble()); }
+                    break;
+                case "stormbreak_cove":
+                {
+                    At(c + new Vector3(-10, 0, 6), 90); Props.House(mb, 6, 5, 2.8f, MeshKit.Hex("#8aa0a8"), Props.RoofSlate, 41);
+                    var dock = _L.Ground(l.X + 4, l.Z - 8);
+                    mb.M = Matrix4x4.identity;
+                    for (int i = 0; i < 9; i++) mb.Box(new Vector3(dock.x, 0.45f, dock.z - i * 1.6f), new Vector3(2.6f, 0.2f, 1.5f), MeshKit.Hex("#7a5a40"));
+                    break;
+                }
                 case "redstone_quarry":
                     for (int i = 0; i < 5; i++) { At(Around(l.Radius * 0.7f, l.Radius + 5)); Props.Rock(mb, Props.Stone, 50 + i, true, 1.6f); }
                     At(Around(3, 6), 40); mb.Box(new Vector3(0, 0.6f, 0), new Vector3(1.4f, 0.8f, 2.2f), Props.Timber);
@@ -399,7 +480,7 @@ namespace RealmBound.Game.World
                             {
                                 float d = Vector2.Distance(new Vector2(px, pz), new Vector2(l.X, l.Z));
                                 if (d < l.Radius + 3) inLoc = true;
-                                if (d < l.Radius * 2.6f && (l.Ground == "forest" || l.Ground == "autumn" || l.Ground == "dead")) ground = l.Ground;
+                                if (d < l.Radius * 2.6f && (l.Ground == "forest" || l.Ground == "autumn" || l.Ground == "dead" || l.Ground == "snow" || l.Ground == "ash")) ground = l.Ground;
                             }
                             if (inLoc) continue;
                             double roll = rnd.NextDouble();
@@ -408,7 +489,7 @@ namespace RealmBound.Game.World
                             mb.M = Matrix4x4.TRS(pos, Quaternion.Euler(0, (float)rnd.NextDouble() * 360, 0), Vector3.one);
                             if (roll < density)
                             {
-                                string kind = ground == "autumn" ? (rnd.NextDouble() < 0.6 ? "maple" : "oak") : ground == "dead" ? "dead" : h > 11 ? "pine" : rnd.NextDouble() < 0.3 ? "oak" : rnd.NextDouble() < 0.25 ? "pine" : "normal";
+                                string kind = ground == "autumn" ? (rnd.NextDouble() < 0.6 ? "maple" : "oak") : ground == "dead" || ground == "ash" ? "dead" : ground == "snow" || h > 11 ? "pine" : rnd.NextDouble() < 0.3 ? "oak" : rnd.NextDouble() < 0.25 ? "pine" : "normal";
                                 Props.Tree(mb, kind, rnd.Next(), 1.1f);
                                 colliders.Add(pos);
                             }
@@ -475,6 +556,8 @@ namespace RealmBound.Game.World
                     case "earth_altar": Props.Altar(mb, MeshKit.Hex("#8d6e63")); break;
                     case "fire_altar": Props.Altar(mb, MeshKit.Hex("#ff7043")); break;
                     case "chaos_altar": Props.Altar(mb, MeshKit.Hex("#d4e157")); break;
+                    case "storm_altar": Props.Altar(mb, MeshKit.Hex("#7ad0ff")); break;
+                    case "void_altar": Props.Altar(mb, MeshKit.Hex("#7a4ad0")); break;
                 }
                 var c = _L.Center(loc);
                 var dir = c - pos; dir.y = 0;
@@ -495,7 +578,7 @@ namespace RealmBound.Game.World
             {
                 var c = _L.Center(l.Id);
                 var toSq = (Vector3.zero - c); toSq.y = 0; var facing = toSq.sqrMagnitude < 1 ? Vector3.back : toSq.normalized;
-                var p = c - facing * 2.8f;
+                var p = l.Stations.Count > 0 ? c + facing * 4f : c - facing * 2.8f;   // outposts: booth in front of the forge row
                 var mb = new MeshBuilder(); Props.Counter(mb, l.Exchange ? 5f : 3.5f, l.Exchange ? MeshKit.Hex("#c9a45c") : MeshKit.Hex("#7d1f1f"));
                 var go = MeshKit.Spawn(l.Exchange ? "Tradehall counter" : "Bank booth", mb.Build("counter"), g, _L.Ground(p.x, p.z));
                 go.transform.rotation = Quaternion.LookRotation(facing);
@@ -530,7 +613,8 @@ namespace RealmBound.Game.World
                 var c = _L.Center(l.Id);
                 var toSq = (Vector3.zero - c); toSq.y = 0; var facing = toSq.sqrMagnitude < 1 ? Vector3.back : toSq.normalized;
                 var side = Vector3.Cross(Vector3.up, facing);
-                var p = _L.Ground(c.x - side.x * 2.6f - facing.x * 1.5f, c.z - side.z * 2.6f - facing.z * 1.5f);
+                var off = l.Stations.Count > 0 ? side * -5.5f + facing * 1.5f : side * -2.6f - facing * 1.5f;   // keep clear of station rows
+                var p = _L.Ground(c.x + off.x, c.z + off.z);
                 var mb = new MeshBuilder(); Props.Counter(mb, 2.4f, MeshKit.Hex("#a07a4a"));
                 var counter = MeshKit.Spawn(shop.Name + " counter", mb.Build("counter"), g, p);
                 counter.transform.rotation = Quaternion.LookRotation(facing);

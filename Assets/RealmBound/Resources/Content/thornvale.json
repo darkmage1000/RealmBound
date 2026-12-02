@@ -2185,6 +2185,10 @@
         {
           "Item": "leather_cowl",
           "Qty": 2
+        },
+        {
+          "Item": "leather_quiver",
+          "Qty": 3
         }
       ]
     },
@@ -2227,7 +2231,19 @@
         },
         {
           "Item": "staff_of_air",
-          "Qty": 1
+          "Qty": 3
+        },
+        {
+          "Item": "staff_of_fire",
+          "Qty": 2
+        },
+        {
+          "Item": "staff_of_earth",
+          "Qty": 2
+        },
+        {
+          "Item": "staff_of_water",
+          "Qty": 2
         },
         {
           "Item": "wizard_hat",

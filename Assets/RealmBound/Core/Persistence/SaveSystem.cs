@@ -60,6 +60,19 @@ namespace RealmBound.Core.Persistence
                                 p.Value = XpTable.FromLegacy((long)p.Value);
                 }
             },
+            // v2 → v3: a starter-dagger bug had made every AI adventurer a melee fighter; restore the intended 70/15/15 melee/ranged/magic mix
+            { 2, o =>
+                {
+                    if (!(o["Adventurers"] is JArray advs)) return;
+                    foreach (var a in advs)
+                    {
+                        if ((bool?)a["IsHuman"] == true) continue;
+                        uint h = (uint)((int?)a["Id"] ?? 0) * 2654435761u;
+                        double roll = (h % 10000) / 10000.0;
+                        a["PreferredStyle"] = roll < 0.70 ? "Melee" : roll < 0.85 ? "Ranged" : "Magic";
+                    }
+                }
+            },
         };
 
         public static byte[] Serialize(WorldState state, string platform, string worldName)

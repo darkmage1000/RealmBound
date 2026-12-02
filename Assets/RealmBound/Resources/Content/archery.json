@@ -1,0 +1,148 @@
+{
+  "Items": [
+    {
+      "Id": "leather_quiver",
+      "Name": "Leather quiver",
+      "Value": 120,
+      "Category": "armour",
+      "Slot": "Cape",
+      "RangedBonus": 1,
+      "DefRanged": 1,
+      "AmmoRecoverPct": 40,
+      "Color": "#8a5a3a",
+      "Model": "cape",
+      "EquipReqs": [
+        {
+          "Skill": "ranged",
+          "Level": 10
+        }
+      ],
+      "Examine": "Catches some of your arrows so you can shoot them again."
+    },
+    {
+      "Id": "fox_quiver",
+      "Name": "Fox-tail quiver",
+      "Value": 600,
+      "Category": "armour",
+      "Slot": "Cape",
+      "RangedBonus": 3,
+      "DefRanged": 3,
+      "DefMelee": 2,
+      "AmmoRecoverPct": 60,
+      "Color": "#d0702a",
+      "Model": "cape",
+      "EquipReqs": [
+        {
+          "Skill": "ranged",
+          "Level": 30
+        }
+      ],
+      "Examine": "A fox-fur quiver that snags stray arrows."
+    },
+    {
+      "Id": "lynx_quiver",
+      "Name": "Lynx quiver",
+      "Value": 1600,
+      "Category": "armour",
+      "Slot": "Cape",
+      "RangedBonus": 5,
+      "DefRanged": 5,
+      "DefMelee": 3,
+      "AmmoRecoverPct": 75,
+      "Color": "#c8b8a0",
+      "Model": "cape",
+      "EquipReqs": [
+        {
+          "Skill": "ranged",
+          "Level": 50
+        }
+      ],
+      "Examine": "Few arrows escape a lynx-hide quiver."
+    }
+  ],
+  "Recipes": [
+    {
+      "Id": "craft_leather_quiver",
+      "Name": "Leather quiver",
+      "Skill": "crafting",
+      "Level": 12,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "leather",
+          "Qty": 2
+        },
+        {
+          "Item": "thread",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "leather_quiver",
+          "Qty": 1
+        }
+      ],
+      "Xp": 40,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_fox_quiver",
+      "Name": "Fox-tail quiver",
+      "Skill": "crafting",
+      "Level": 34,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "fox_pelt",
+          "Qty": 2
+        },
+        {
+          "Item": "leather",
+          "Qty": 1
+        },
+        {
+          "Item": "thread",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "fox_quiver",
+          "Qty": 1
+        }
+      ],
+      "Xp": 120,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_lynx_quiver",
+      "Name": "Lynx quiver",
+      "Skill": "crafting",
+      "Level": 62,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "lynx_pelt",
+          "Qty": 2
+        },
+        {
+          "Item": "leather",
+          "Qty": 1
+        },
+        {
+          "Item": "thread",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "lynx_quiver",
+          "Qty": 1
+        }
+      ],
+      "Xp": 210,
+      "Ticks": 4
+    }
+  ]
+}

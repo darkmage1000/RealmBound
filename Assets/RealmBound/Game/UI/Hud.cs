@@ -248,6 +248,8 @@ namespace RealmBound.Game.UI
                 if (d.RangedBonus != 0) b.Add($"Rng +{d.RangedBonus}"); if (d.RangedStrength != 0) b.Add($"Rng str +{d.RangedStrength}");
                 if (d.MagicBonus != 0) b.Add($"Mag +{d.MagicBonus}"); if (d.DefMelee != 0) b.Add($"Def +{d.DefMelee}");
                 if (b.Count > 0) s += "\n" + string.Join("  ", b);
+                if (d.AmmoRecoverPct > 0) s += $"\n<color=#90d890>Recovers {d.AmmoRecoverPct}% of fired arrows</color>";
+                if (!string.IsNullOrEmpty(d.ProvidesRune)) s += $"\n<color=#90d890>Unlimited {Db.ItemName(d.ProvidesRune).ToLower()}s</color>";
                 if (d.EquipReqs.Count > 0) s += "\nRequires " + string.Join(", ", d.EquipReqs.Select(r => $"{r.Level} {Db.Skills[r.Skill].Name}"));
             }
             if (d.Tradeable && id != "coins") s += $"\nTradehall ~{_sim.Exchange.Guide(id):N0} coins";
@@ -267,8 +269,12 @@ namespace RealmBound.Game.UI
             if (_shopOpen != null && _sim.Shops.WillBuy(Db.Shops[_shopOpen], s.Id))
             {
                 int price = _sim.Shops.BuyPrice(Db.Shops[_shopOpen], s.Id);
-                opts.Add(($"Sell 1 for {price:N0} {(price == 1 ? "coin" : "coins")}", () => SellFromPack(s.Id, 1)));
-                if (count > 1) opts.Add(($"Sell all ({count:N0})", () => SellFromPack(s.Id, count)));
+                if (price <= 0) opts.Add(("<color=#a0a0a0>Worth nothing to this shop (try the Tradehall)</color>", () => Game("The shopkeeper won't pay anything for that. Someone at the Tradehall might.")));
+                else
+                {
+                    opts.Add(($"Sell 1 for {price:N0} {(price == 1 ? "coin" : "coins")}", () => SellFromPack(s.Id, 1)));
+                    if (count > 1) opts.Add(($"Sell all ({count:N0})", () => SellFromPack(s.Id, count)));
+                }
             }
             if (d.Heal > 0) opts.Add(($"Eat <color=#ff9040>{d.Name}</color>", () => { if (_sim.Player.Eat(s.Id)) Sfx.Play("eat"); Game(_sim.Player.Message); }));
             if (GameRules.IsPotion(d)) opts.Add(($"Drink <color=#ff9040>{d.Name}</color>", () => { if (_sim.Player.Drink(s.Id)) Sfx.Play("eat"); Game(_sim.Player.Message); }));

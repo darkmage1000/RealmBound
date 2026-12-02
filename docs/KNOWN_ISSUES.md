@@ -9,19 +9,21 @@
 
 ## Simulation / AI
 - **Activity coverage at any instant is ~25%** with 500 adventurers (≈80 online across 3 worlds vs 107 registered activities, 28 of them individual smithing recipes). Over 14 simulated days only ~7 activities were never used. Higher populations are needed for simultaneous full coverage; the dashboard explains every gap.
-- AI rarely trains Ranged (max ~17) and Magic (max ~14) in 14-day runs: ammo/rune logistics are expensive for beginners.
+- Ranged still lags Magic (14-day runs: top Ranged 30–45, archers average combat ~9 vs mages ~12): beginner archers depend on buying arrows, while mages can train free with a staff. Fletchers' bows still end up in NPC shops because there are only ~50 archers per 500 adventurers.
 - Plan loops are still detected and broken automatically if they occur; the tanning-fee banking loop was fixed in 0.1.1 (none seen in three 300-adventurer, 3-day runs).
 - Abstract gathering resolves one item per wake (cost ~16–50k× real time headless with 200–500 adventurers). World creation with 30 days of history at 500 pop takes ~2.5 minutes on PC; longer on phones.
 
-- Times to 99 are reached with multipliers on today's mid-tier content (the best method at 98 is still e.g. Mossback ogres, maple trees, coal and the Thornwatch cliff run). When higher-tier monsters, trees, rocks or courses are added, rerun `dotnet run -c Release -- --pacing` and lower the matching `XpRates` so the targets in `XpPacing.TargetHours` still hold (a test checks every skill stays within ±20%).
+- Whenever training content changes, rerun `dotnet run -c Release -- --pacing` and adjust `XpRates` so the targets in `XpPacing.TargetHours` still hold (a test checks every skill stays within ±20%). Combat XP depends only on damage dealt, so Mossback ogres (low defence) still edge out the Emberreach monsters for pure XP by a few percent; the new monsters pay off in loot.
+- Emberreach content needs levels 60–99, so a fresh 500-adventurer world doesn't use it in its first week; AI adventurers move in as they level.
+- Cinder wyrmlings use the generic four-legged creature model (no wings yet), and the boss uses an enlarged humanoid rig.
 - With the faster early levels, top AI adventurers reach 70–80 in Thieving, Agility, Fishing and Firemaking within 7 days; contested gold/gem rocks and the gem stall then cause many "all nodes taken" retries (~450 per day at 500 population). More of those nodes would help.
 
 ## Economy
-- Since 0.2.0, pickpocketing and more monster coin drops push coin creation further ahead of destruction (about 548k created vs 265k destroyed per week at 500 adventurers). More coin sinks are needed.
+- Coins still grow: 14-day, 500-adventurer runs create 355–460k coins per week and destroy 225–235k (two seeds; the runs vary a lot). Selling to NPC shops is no longer the main source (110–140k, down from ~210k); monster drops, pickpocketing and quest rewards now are. Real coin sinks (services, upkeep, cosmetics) are the next step. `Coins in` / `Coins out` lines in the world report show the breakdown.
 - Herbalism is the slowest new skill to be adopted (top level ~11 after 7 days): herbs are scarce and expensive, so potions are rarely worth brewing yet. Flour and Prayer bones also have unmet buy orders.
+- AI adventurers often bid on the Tradehall for thread and flour below the shop price and wait ("Nobody sold Thread at 5"); they get there eventually, but buying from the general store would be faster.
 - Abstract (off-screen) AI fights resolve a whole kill at once, so an AI's prayers can outlast its points by a few seconds at the end of a fight.
-- Raw materials trade below base value (e.g. iron ore ~8 vs base 25) because supply outpaces demand; the general-store floor softens but doesn't remove this.
-- Net coin creation ≈ +420k/week at 500 population (created ~970k, destroyed ~545k). Needs more sinks (housing, services) in later phases.
+- Raw materials trade below base value (e.g. iron ore ~8 vs base 25) because supply outpaces demand. Shops now pay nothing for glutted goods, so there is no store floor for cheap items; they sell to players or not at all.
 
 ## Client
 - In the Unity editor, play mode only advances while the editor has focus (Run In Background is now enabled in Player Settings for builds).

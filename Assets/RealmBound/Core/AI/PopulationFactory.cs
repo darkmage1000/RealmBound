@@ -175,8 +175,10 @@ namespace RealmBound.Core.AI
                 if (s.Db.Items.ContainsKey(id)) a.Inv.Add(s.Db, id, 1);
             if (s.Db.Items.ContainsKey("bread")) a.Inv.Add(s.Db, "bread", 2);
             a.Inv.Add(s.Db, "coins", GameRules.StartingCoins);
-            s.CoinsCreated(GameRules.StartingCoins);
+            s.CoinsCreated(GameRules.StartingCoins, "starting coins");
+            var style = a.PreferredStyle;   // the starter dagger must not turn every archer and mage into a melee fighter
             if (a.Inv.Has("bronze_dagger")) GameRules.Equip(s, a, "bronze_dagger");
+            a.PreferredStyle = style;
             a.Location = s.Db.SpawnLocation;
             a.KnownLocations.Add(s.Db.SpawnLocation);
         }

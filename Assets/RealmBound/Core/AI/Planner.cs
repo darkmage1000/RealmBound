@@ -126,6 +126,10 @@ namespace RealmBound.Core.AI
             if (method == null) { trace.Add("no known training method"); return null; }
             trace.Add(method.Name);
             if (Db.Skills[skill].Category == SkillCategory.Combat && skill != SkillIds.Ranged && skill != SkillIds.Magic) a.TrainingFocus = skill == SkillIds.Constitution ? SkillIds.Strength : skill;
+            // training Ranged or Magic means fighting that way (and buying bows, arrows and runes from the players who make them)
+            if (skill == SkillIds.Ranged) a.PreferredStyle = CombatStyle.Ranged;
+            else if (skill == SkillIds.Magic) a.PreferredStyle = CombatStyle.Magic;
+            else if (skill == SkillIds.Attack || skill == SkillIds.Strength || skill == SkillIds.Defense) a.PreferredStyle = CombatStyle.Melee;
             var act = Execute(a, method, 0, trace, out bool impossible);
             if (impossible) { g.Method = null; return null; }
             return act;
@@ -461,10 +465,33 @@ namespace RealmBound.Core.AI
             {
                 var r = PlanRangedKit(a, trace);
                 if (r != null) return r;
-                if (!GameRules.CanUseRanged(Db, a)) { a.PreferredStyle = CombatStyle.Melee; trace.Add("gave up on ranged"); }
+                if (!GameRules.CanUseRanged(Db, a)) { a.NaturalStyle = CombatStyle.Ranged; a.PreferredStyle = CombatStyle.Melee; trace.Add("gave up on ranged for now"); }
             }
             if (a.PreferredStyle == CombatStyle.Magic)
             {
+                // like any sensible mage: wear the staff, tome or pendant that pays for your best one-rune spell
+                var freeSpell = Db.SpellList.LastOrDefault(s => s.Level <= a.Skills.Level(SkillIds.Magic) && s.Runes.Count == 1);
+                if (freeSpell != null && !GameRules.ProvidedRunes(Db, a).Contains(freeSpell.Runes[0].Item))
+                {
+                    string rune = freeSpell.Runes[0].Item;
+                    var givers = Db.Items.Values.Where(d => d.ProvidesRune == rune && GameRules.CanEquip(Db, a, d)).OrderBy(d => d.Value).ToList();
+                    var ownedGiver = givers.FirstOrDefault(d => a.Inv.Has(d.Id) || a.Bank.Count(d.Id) > 0);
+                    if (ownedGiver != null)
+                    {
+                        if (a.Inv.Has(ownedGiver.Id)) return new ActionState { Kind = ActionKind.Equip, Item = ownedGiver.Id, Reason = "wear " + ownedGiver.Name };
+                        var w = EnsureCarried(a, ownedGiver.Id, 1, 1, trace, out _); if (w != null) return w;
+                    }
+                    else
+                    {
+                        var cheapest = givers.FirstOrDefault(d => Obtainable(a, d.Id, 1));
+                        if (cheapest != null && a.Coins >= Math.Max(_s.Exchange.Guide(cheapest.Id), cheapest.Value) * 1.3)
+                        {
+                            trace.Add($"get {cheapest.Name} to cast {freeSpell.Name} for free");
+                            var buy = Obtain(a, cheapest.Id, 1, 1, trace, out bool noGiver);
+                            if (!noGiver && buy != null) return buy;
+                        }
+                    }
+                }
                 // a caster needs empty hands or a staff
                 var wpn = a.Gear.Def(Db, EquipSlot.Weapon);
                 if (wpn != null && wpn.WeaponStyle != CombatStyle.Magic)
@@ -479,21 +506,26 @@ namespace RealmBound.Core.AI
                 var spell = GameRules.BestSpell(Db, a, true);
                 if (spell == null)
                 {
-                    var want = GameRules.BestSpell(Db, a, false);
+                    // the strongest spell we can keep paying for (one-rune spells are often free with our gear)
+                    int Cost(SpellDef s) => GameRules.RuneCostPerCast(Db, a, s, _s.Exchange.Guide);
+                    var known = Db.SpellList.Where(s => s.Level <= a.Skills.Level(SkillIds.Magic)).ToList();
+                    var want = known.LastOrDefault(s => Cost(s) * 40L <= a.Coins * 0.6) ?? known.OrderBy(Cost).FirstOrDefault();
                     if (want != null)
                     {
-                        long perCast = want.Runes.Sum(r => (long)r.Qty * Math.Max(1, _s.Exchange.Guide(r.Item)));
+                        long perCast = Cost(want);
                         int casts = (int)Math.Max(20, Math.Min(200, a.Coins * 0.6 / Math.Max(1, perCast)));
                         foreach (var rq in want.Runes)
                         {
-                            if (rq.Item == GameRules.StaffRune(Db, a)) continue;
+                            if (GameRules.ProvidedRunes(Db, a).Contains(rq.Item)) continue;
                             var act = EnsureCarried(a, rq.Item, rq.Qty * casts, 1, trace, out bool imp);
                             if (act != null) return act;
-                            if (imp) { a.PreferredStyle = CombatStyle.Melee; break; }
+                            if (imp) { a.NaturalStyle = CombatStyle.Magic; a.PreferredStyle = CombatStyle.Melee; break; }
                         }
                     }
                 }
                 a.AutoSpell = GameRules.BestSpell(Db, a, true)?.Id;
+                if (a.AutoSpell == null && a.PreferredStyle == CombatStyle.Magic)
+                { a.NaturalStyle = CombatStyle.Magic; a.PreferredStyle = CombatStyle.Melee; trace.Add("no runes: melee for now, magic again once we can afford a staff"); }
             }
             if (a.PreferredStyle == CombatStyle.Melee && a.Gear.Def(Db, EquipSlot.Weapon)?.WeaponStyle != CombatStyle.Melee)
             {
@@ -577,7 +609,27 @@ namespace RealmBound.Core.AI
                 .OrderByDescending(d => a.Inv.Count(d.Id) + a.Bank.Count(d.Id) > 0 ? 1000 + d.AmmoTier : d.AmmoTier).FirstOrDefault();
             if (ammo == null) return null;
             if (a.Inv.Has(ammo.Id)) return new ActionState { Kind = ActionKind.Equip, Item = ammo.Id, Reason = "equip arrows" };
-            var r2 = EnsureCarried(a, ammo.Id, 150, 1, trace, out bool imp2);
+            // a quiver that catches arrows pays for itself quickly
+            if (GameRules.AmmoRecoverChance(Db, a) <= 0)
+            {
+                var quiver = Db.Items.Values.Where(d => d.AmmoRecoverPct > 0 && GameRules.CanEquip(Db, a, d)).OrderByDescending(d => d.AmmoRecoverPct).ToList();
+                var ownedQ = quiver.FirstOrDefault(d => a.Inv.Has(d.Id) || a.Bank.Count(d.Id) > 0);
+                if (ownedQ != null)
+                {
+                    if (a.Inv.Has(ownedQ.Id)) return new ActionState { Kind = ActionKind.Equip, Item = ownedQ.Id, Reason = "wear " + ownedQ.Name };
+                    var wq = EnsureCarried(a, ownedQ.Id, 1, 1, trace, out _); if (wq != null) return wq;
+                }
+                else
+                {
+                    var buyable = quiver.FirstOrDefault(d => a.Coins >= Math.Max(_s.Exchange.Guide(d.Id), d.Value) * 2 && Obtainable(a, d.Id, 1));
+                    if (buyable != null) { trace.Add("get a " + buyable.Name); var bq = Obtain(a, buyable.Id, 1, 1, trace, out bool noQ); if (!noQ && bq != null) return bq; }
+                }
+            }
+            // bring what we own; only buy more when we're nearly out, and only what we can afford
+            int haveAmmo = a.Inv.Count(ammo.Id) + a.Bank.Count(ammo.Id);
+            int each = Math.Max(1, _s.Exchange.Guide(ammo.Id));
+            int want = haveAmmo >= 30 ? haveAmmo : Math.Max(30, Math.Min(150, (int)(a.Coins * 0.6 / each)));
+            var r2 = EnsureCarried(a, ammo.Id, want, 1, trace, out bool imp2);
             return imp2 ? null : r2;
         }
 
@@ -825,7 +877,7 @@ namespace RealmBound.Core.AI
         int StoreFloor(string item)
         {
             var gs = _s.Shops.GeneralStore();
-            return gs == null || !_s.Shops.WillBuy(gs, item) ? 0 : Math.Max(1, (int)Math.Floor(Db.Item(item).Value * gs.BuyMultiplier));
+            return gs == null || !_s.Shops.WillBuy(gs, item) ? 0 : Math.Max(0, (int)Math.Floor(Db.Item(item).Value * gs.BuyMultiplier));
         }
 
         int SaleValue(Adventurer a, string item)
@@ -859,11 +911,12 @@ namespace RealmBound.Core.AI
             bool canExchange = !a.Ironman && Db.ExchangeLocation != null && a.KnownLocations.Contains(Db.ExchangeLocation) && a.Knowledge > 0.08f;
             // items nobody trades go to the general store (that's where new coins enter the economy)
             // a sensible seller never takes less than the general store pays: that is the market's price floor
-            var forExchange = canExchange ? surplus.Where(s => (_s.Exchange.HasAnyOrders(s.id) || _s.Exchange.Market(s.id).TotalVolume > 0 || Db.Item(s.id).Value >= 12 || _s.Rng.Chance(0.3 + a.Knowledge * 0.4))
+            var forExchange = canExchange ? surplus.Where(s => (_s.Exchange.HasAnyOrders(s.id) || _s.Exchange.Market(s.id).TotalVolume > 0 || Db.Item(s.id).Value >= 12
+                                                                || Db.RecipesUsing.ContainsKey(s.id) || Db.Item(s.id).Slot != EquipSlot.None || _s.Rng.Chance(0.3 + a.Knowledge * 0.4))
                                                                 && (_s.Exchange.Guide(s.id) >= StoreFloor(s.id) * 1.1f || _s.Exchange.BestBid(s.id)?.Price >= StoreFloor(s.id) || a.Knowledge < 0.3f)).ToList()
                                           : new List<(string id, int qty)>();
             bool impatient = a.P.Patience < 0.3f || a.Knowledge < 0.2f;
-            if (forExchange.Count > 0 && !(impatient && _s.Rng.Chance(0.5)))
+            if (forExchange.Count > 0 && !(impatient && _s.Rng.Chance(0.2)))
             {
                 surplus = forExchange;
                 var go = GoTo(a, Db.ExchangeLocation, "selling loot");
@@ -886,7 +939,7 @@ namespace RealmBound.Core.AI
             }
             var store = _s.Shops.GeneralStore();
             if (store == null) return null;
-            var sellable = surplus.Where(s => _s.Shops.WillBuy(store, s.id)).ToList();
+            var sellable = surplus.Where(s => _s.Shops.WillPay(store, s.id)).ToList();
             var first = sellable.FirstOrDefault(s => a.Inv.Has(s.id));          // sell what we're carrying first
             if (first.id == null) first = sellable.FirstOrDefault();
             if (first.id == null) return null;

@@ -1,7 +1,7 @@
 # Economy Design
 
 ## Sources (coins created)
-Monster coin drops, quest rewards, starting coins, and selling to NPC shops. The general store buys tradeable goods at 40% of value, scaled down as stock grows. Shops pay at least one coin per item they accept, including burnt food at the general store.
+Monster coin drops, pickpocketing, quest rewards, starting coins, and selling to NPC shops. The general store buys tradeable goods at 40% of value, scaled down as stock grows, and there is **no one-coin floor**: once an item would fetch less than a coin the shop refuses it. Every item has a use (a test enforces it), so cheap goods such as arrow shafts and feathers are meant to be traded to the players who level with them, not turned into new coins. Burnt food is worthless junk.
 
 ## Sinks (coins destroyed)
 Shop purchases (tools, runes, feathers, bowstrings, cosmetics, bread), tannery fees, the 2% Tradehall seller tax, and coins lost on death.
