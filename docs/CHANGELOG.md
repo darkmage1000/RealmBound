@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.2 (2026-12-01)
+- Chat sends with one tap on phones: the keyboard's Done key submits (uGUI onSubmit), and the typing bar's Send fires on touch-down so it works before the closing keyboard hides the bar.
+
 ## 0.3.1 (2026-12-01)
 - **Waystones (coin sink).** Seven waystones (Chapel of Dawn, Whisperwood, Saltmarsh Coast, Gloomhollow Mine, Cragmoor Outpost, Cinderpeak Mine, Stormcrest Spire) teleport you to any other for 25 coins plus 0.6 per metre (about 100–350 coins); the fee leaves the realm. AI adventurers with coins to spare use them on long trips, so the sink grows with wealth.
 - **Pickpocket fines (coin sink).** A failed pickpocket or stall theft has a 12% chance of getting you caught: a short stun and a fine of 3 + level/3 coins (never more than you carry). Thieves keep about half of what they steal.

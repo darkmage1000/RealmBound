@@ -195,7 +195,9 @@ namespace RealmBound.Game.UI
             _typingText = UiKit.Label(_typingBar, "", 20, UiKit.TextCol, TextAnchor.MiddleLeft);
             _typingText.rectTransform.Anchor(Vector2.zero, Vector2.one, new Vector2(14, 4), new Vector2(-132, -4));
             _typingText.horizontalOverflow = HorizontalWrapMode.Wrap;
-            var b = UiKit.Button(_typingBar, "Send", () => Send(_chatInput.text), UiKit.PlayCol, 18);
+            // send on touch-down: tapping anywhere closes the phone keyboard, which hides this bar before a normal click completes
+            var b = UiKit.Button(_typingBar, "Send", null, UiKit.PlayCol, 18);
+            b.gameObject.AddComponent<PressAction>().OnPress = () => { Sfx.Play("click"); Send(_chatInput.text); };
             b.GetComponent<RectTransform>().Anchor(new Vector2(1, 0), new Vector2(1, 1), new Vector2(-122, 8), new Vector2(-8, -8));
             _typingBar.gameObject.SetActive(false);
         }

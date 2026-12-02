@@ -129,13 +129,8 @@ namespace RealmBound.Game.UI
             var ph = Label(img.transform, placeholder, size, Dim); ph.rectTransform.Fill(6); ph.fontStyle = FontStyle.Italic;
             f.textComponent = txt; f.placeholder = ph;
             f.lineType = InputField.LineType.SingleLine;
-            if (onSubmit != null) f.onEndEdit.AddListener(s =>
-            {
-                var kb = UnityEngine.InputSystem.Keyboard.current;
-                bool enter = kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame);
-                bool phoneDone = f.touchScreenKeyboard != null && f.touchScreenKeyboard.status == TouchScreenKeyboard.Status.Done;
-                if (enter || phoneDone) onSubmit(s);
-            });
+            // fires for Enter on a keyboard and for the phone keyboard's Done/OK key; tapping elsewhere does not submit
+            if (onSubmit != null) f.onSubmit.AddListener(s => onSubmit(s));
             return f;
         }
 
@@ -244,6 +239,13 @@ namespace RealmBound.Game.UI
             if (e.button == PointerEventData.InputButton.Right || (heldTouch && OnRight != null)) OnRight?.Invoke();
             else if (e.button == PointerEventData.InputButton.Left) OnLeft?.Invoke();
         }
+    }
+
+    /// <summary>Runs on touch-down rather than release: needed for buttons that vanish when the phone keyboard closes.</summary>
+    public class PressAction : MonoBehaviour, IPointerDownHandler
+    {
+        public Action OnPress;
+        public void OnPointerDown(PointerEventData e) { if (e.button == PointerEventData.InputButton.Left) OnPress?.Invoke(); }
     }
 
     public static class Tooltip
