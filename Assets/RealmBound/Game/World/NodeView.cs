@@ -46,6 +46,8 @@ namespace RealmBound.Game.World
             else if (def.Model == "course") { Props.Course(full); Props.Course(empty); }
             else if (def.Model == "stall") { Props.Stall(full, ore, seed); Props.Stall(empty, ore * 0.6f, seed + 1); }
             else if (def.Model == "npc") { Props.Person(full, ore); Props.Person(empty, ore * 0.7f); }
+            else if (def.Model == "wisp") { Props.Wisp(full, ore, true, seed); Props.Wisp(empty, ore, false, seed); }
+            else if (def.Model == "digsite") { Props.DigSite(full, ore, true, seed); Props.DigSite(empty, ore, false, seed); }
             else
             {
                 string kind = def.Model == "oak" || def.Model == "willow" || def.Model == "maple" || def.Model == "elder" || def.Model == "spiritbark" ? def.Model : "normal";
@@ -73,6 +75,7 @@ namespace RealmBound.Game.World
             if (avail == _available) return;
             _available = avail;
             if (_empty != null) { _full.SetActive(avail); _empty.SetActive(!avail); }
+            else if (_full != null) _full.SetActive(avail);   // salvage spots vanish while they respawn
         }
     }
 }

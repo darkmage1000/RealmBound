@@ -95,6 +95,7 @@ namespace RealmBound.Core.Sim
             if (mi.RespawnTick > _s.Tick) { Message = "It's already dead."; return false; }
             if (mi.EngagedBy >= 0 && mi.EngagedBy != H.Id && _s.ById.TryGetValue(mi.EngagedBy, out var other) && other.Online && other.World == H.World && other.Action.Kind == ActionKind.Fight && other.Action.NodeIndex == idx && other.Action.Target == monster)
             { Message = $"{other.Name} is already fighting that."; return false; }
+            if (Db.Monsters.TryGetValue(monster, out var md) && !GameRules.CanFight(Db, H, md)) { Message = $"You need Slaying {md.SlayLevel} to fight {md.Name}."; return false; }
             if (!GameRules.CombatReady(Db, H, out _, out _, out Message)) return false;
             mi.EngagedBy = H.Id;
             Begin(new ActionState { Kind = ActionKind.Fight, Location = loc, Target = monster, NodeIndex = idx, Count = 1, NextAttackTick = _s.Tick + 1, MonsterNextAttackTick = _s.Tick + 2, ActivityId = $"combat:{monster}@{loc}" });
@@ -185,6 +186,14 @@ namespace RealmBound.Core.Sim
         public bool Deposit(string item, int qty) => _s.Actions.Deposit(H, item, qty);
         public bool Withdraw(string item, int qty) => _s.Actions.Withdraw(H, item, qty);
         public void DepositAll() { foreach (var s in H.Inv.Slots.ToList()) _s.Actions.Deposit(H, s.Id, s.Qty); }
+
+        public bool TakeSlayingTask(string loc)
+        {
+            H.Location = loc;
+            bool ok = _s.Actions.TakeSlayingTask(H, out var m);
+            Message = m;
+            return ok;
+        }
 
         public bool Teleport(string to)
         {

@@ -322,6 +322,13 @@ namespace RealmBound.Game.World
                 case "willowbend":
                     for (int i = 0; i < 12; i++) { At(Around(l.Radius * 0.5f, l.Radius + 6)); mb.Box(new Vector3(0, 0.6f, 0), new Vector3(0.12f, 1.2f, 0.12f), MeshKit.Hex("#7a8a3a")); }
                     break;
+                case "moonwell_circle":
+                    for (int i = 0; i < 8; i++) { float a = i * Mathf.PI / 4; At(_L.Ground(l.X + Mathf.Cos(a) * (l.Radius + 2), l.Z + Mathf.Sin(a) * (l.Radius + 2))); Props.StandingStone(mb, 200 + i); }
+                    break;
+                case "builders_yard":
+                    for (int i = 0; i < 3; i++) { At(Around(l.Radius * 0.6f, l.Radius + 4), r.Next(360)); for (int j = 0; j < 4; j++) mb.Box(new Vector3(0, 0.15f + j * 0.3f, 0), new Vector3(2.6f, 0.28f, 0.9f), MeshKit.Hex(j % 2 == 0 ? "#b08a5a" : "#9a7a4a")); }
+                    At(Around(l.Radius * 0.7f, l.Radius + 3), 30); Props.House(mb, 6, 5, 2.8f, MeshKit.Hex("#9a7a5a"), Props.Thatch, 51);
+                    break;
                 case "cragmoor_outpost":
                 {
                     var face = (Vector3.zero - c); face.y = 0; face.Normalize();
@@ -559,6 +566,14 @@ namespace RealmBound.Game.World
                     case "storm_altar": Props.Altar(mb, MeshKit.Hex("#7ad0ff")); break;
                     case "void_altar": Props.Altar(mb, MeshKit.Hex("#7a4ad0")); break;
                     case "waystone": Props.Waystone(mb); break;
+                    case "task_board": Props.TaskBoard(mb); break;
+                    case "sawmill": Props.Sawmill(mb); break;
+                    case "build_site": Props.BuildSite(mb); break;
+                    case "workbench": Props.Workbench(mb, MeshKit.Hex("#8a6a48")); break;
+                    case "restoration_bench": Props.Workbench(mb, MeshKit.Hex("#e8dcc2")); break;
+                    case "museum_display": Props.MuseumDisplay(mb); break;
+                    case "obelisk": Props.Obelisk(mb); break;
+                    case "ritual_circle": Props.RitualCircle(mb); break;
                 }
                 var c = _L.Center(loc);
                 var dir = c - pos; dir.y = 0;
@@ -567,6 +582,11 @@ namespace RealmBound.Game.World
                 var it = go.AddComponent<Interactable>();
                 it.Kind = InteractKind.Station; it.Location = loc; it.Id = station; it.Label = Characters.ActivityAnim.Pretty(station); it.Reach = 2.4f;
                 var bc = go.AddComponent<BoxCollider>(); bc.center = new Vector3(0, 0.8f, 0); bc.size = new Vector3(2f, 1.6f, 1.8f);
+                if (station == "obelisk" || station == "ritual_circle")
+                {
+                    var gl2 = new GameObject(station + " glow"); gl2.transform.SetParent(go.transform, false); gl2.transform.localPosition = new Vector3(0, 2f, 0);
+                    var gli = gl2.AddComponent<Light>(); gli.type = LightType.Point; gli.color = MeshKit.Hex(station == "obelisk" ? "#60e0d0" : "#a060ff"); gli.range = 6; gli.intensity = 1.2f; gli.shadows = LightShadows.None;
+                }
                 if (station == "waystone")
                 {
                     var wl = new GameObject("waystone glow"); wl.transform.SetParent(go.transform, false); wl.transform.localPosition = new Vector3(0, 2.6f, 0);

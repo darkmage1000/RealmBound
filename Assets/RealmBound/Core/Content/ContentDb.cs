@@ -192,7 +192,7 @@ namespace RealmBound.Core.Content
             foreach (var n in Nodes.Values) for (int i = 0; i < n.ProductXp.Count; i++) n.ProductXp[i] = (int)Math.Round(n.ProductXp[i] * XpRate(n.Skill));
             foreach (var r in Recipes.Values) r.Xp = (int)Math.Round(r.Xp * XpRate(r.Skill));
             foreach (var s in Spells.Values) s.Xp = (int)Math.Round(s.Xp * XpRate("magic"));
-            SkillList.AddRange(Skills.Values);
+            SkillList.AddRange(Skills.Values.OrderBy(s => s.Category).ThenBy(s => s.Order));   // stable: combat, gathering, production, support
             SpellList.AddRange(Spells.Values.OrderBy(s => s.Level));
             PrayerList.AddRange(Prayers.Values.OrderBy(s => s.Level));
             LocationList.AddRange(Locations.Values);

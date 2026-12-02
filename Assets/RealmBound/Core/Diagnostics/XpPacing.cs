@@ -22,6 +22,8 @@ namespace RealmBound.Core.Diagnostics
             { "mining", 150 }, { "woodcutting", 125 }, { "fishing", 130 }, { "smithing", 65 }, { "cooking", 50 },
             { "crafting", 70 }, { "fletching", 45 }, { "prayer", 45 }, { "agility", 160 }, { "thieving", 90 },
             { "farming", 90 }, { "hunter", 110 }, { "firemaking", 45 }, { "herbalism", 55 }, { "runebinding", 180 },
+            { "slaying", 160 }, { "construction", 60 }, { "summoning", 90 }, { "divination", 150 }, { "invention", 110 },
+            { "archaeology", 140 }, { "necromancy", 100 }, { "delving", 120 }, { "sailing", 130 },
         };
 
         public class Row
@@ -92,6 +94,18 @@ namespace RealmBound.Core.Diagnostics
                     Consider(CombatRate(db, skill, lvl, db.Monsters[a.Target]), db.Monsters[a.Target].Name);
                 return (best, name);
             }
+            if (skill == GameRules.SlayingSkill)
+            {
+                // task kills give the monster's life points as xp, plus a completion bonus (5x one kill, ~20-kill tasks)
+                foreach (var a in db.Activities.Where(x => x.Kind == ActivityKind.Combat))
+                {
+                    var m = db.Monsters[a.Target];
+                    if (m.SlayLevel > lvl) continue;
+                    double kills = CombatRate(db, SkillIds.Attack, lvl, m) / (m.Hitpoints * 4.0 * db.XpRate(SkillIds.Attack));
+                    Consider(kills * m.Hitpoints * db.XpRate(skill) * 1.25 * 0.85, m.Name + " (task)");
+                }
+                return (best, name);
+            }
             foreach (var loc in db.LocationList)
                 foreach (var np in loc.Nodes)
                 {
@@ -134,7 +148,8 @@ namespace RealmBound.Core.Diagnostics
             double ticksPer = n.AttemptTicks / p + (n.DepleteChance > 0.5 ? 2 : 0);
             // a solo player rotating between nodes can't beat their respawn
             if (n.DepleteChance > 0 && count > 0) ticksPer = Math.Max(ticksPer, n.RespawnTicks * n.DepleteChance / count);
-            if (qty <= 0) return xp / ticksPer * Simulation.TicksPerHour;   // laps, coins
+            bool stacks = elig.All(i => n.Products[i] == "coins" || db.Item(n.Products[i]).Stackable);
+            if (qty <= 0 || stacks) return xp / ticksPer * Simulation.TicksPerHour;   // laps, coins, stackable products (no bank trips)
             double perTrip = Inventory / qty;
             return xp * perTrip / (perTrip * ticksPer + Trip(db, loc.Id)) * Simulation.TicksPerHour;
         }

@@ -287,6 +287,96 @@ namespace RealmBound.Game.World
             b.Box(new Vector3(0, 2.9f, 3.7f), new Vector3(3.8f, 0.3f, 0.3f), Timber);
         }
 
+        // ---------------- props for the 30-skill roster ----------------
+        public static void Wisp(MeshBuilder b, Color col, bool full, int seed)
+        {
+            var r = new System.Random(seed);
+            float s = full ? 1f : 0.45f;
+            var c = full ? col : Color.Lerp(col, Color.gray, 0.6f);
+            b.Sphere(new Vector3(0, 1.4f, 0), Vector3.one * 0.55f * s, 5, 8, c);
+            b.Sphere(new Vector3(0, 1.4f, 0), Vector3.one * 0.85f * s, 5, 8, new Color(c.r, c.g, c.b) * 0.6f + Color.white * 0.4f, null, 0.2f, seed);
+            if (!full) return;
+            for (int i = 0; i < 5; i++)
+            {
+                float a = i * 1.257f + (float)r.NextDouble();
+                b.Sphere(new Vector3(Mathf.Cos(a) * 0.9f, 1.1f + (float)r.NextDouble() * 0.8f, Mathf.Sin(a) * 0.9f), Vector3.one * 0.14f, 3, 5, Color.Lerp(col, Color.white, 0.5f));
+            }
+        }
+
+        public static void DigSite(MeshBuilder b, Color col, bool full, int seed)
+        {
+            var r = new System.Random(seed);
+            b.Sphere(new Vector3(0, 0.05f, 0), new Vector3(1.6f, full ? 0.55f : 0.25f, 1.4f), 4, 8, C("#7d6244"), null, 0.1f, seed);
+            for (int i = 0; i < 4; i++)
+            {
+                float a = i * Mathf.PI / 2 + 0.4f;
+                b.Box(new Vector3(Mathf.Cos(a) * 1.7f, 0.45f, Mathf.Sin(a) * 1.7f), new Vector3(0.08f, 0.9f, 0.08f), Timber);
+            }
+            if (full) for (int i = 0; i < 3; i++) b.Box(new Vector3((float)(r.NextDouble() - 0.5), 0.55f, (float)(r.NextDouble() - 0.5)), new Vector3(0.25f, 0.12f, 0.18f), col);
+        }
+
+        public static void TaskBoard(MeshBuilder b)
+        {
+            b.Box(new Vector3(-0.9f, 1.1f, 0), new Vector3(0.14f, 2.2f, 0.14f), Timber);
+            b.Box(new Vector3(0.9f, 1.1f, 0), new Vector3(0.14f, 2.2f, 0.14f), Timber);
+            b.Box(new Vector3(0, 1.5f, 0), new Vector3(2f, 1.2f, 0.1f), C("#8a6a48"));
+            for (int i = 0; i < 4; i++) b.Box(new Vector3(-0.6f + i * 0.4f, 1.5f + (i % 2) * 0.2f, -0.07f), new Vector3(0.3f, 0.38f, 0.02f), C("#e8dcc2"));
+            b.Box(new Vector3(0, 2.25f, 0), new Vector3(2.3f, 0.14f, 0.4f), RoofRed);
+        }
+
+        public static void Workbench(MeshBuilder b, Color top)
+        {
+            b.Box(new Vector3(0, 0.85f, 0), new Vector3(2f, 0.12f, 0.9f), top);
+            foreach (var x in new[] { -0.9f, 0.9f }) foreach (var z in new[] { -0.38f, 0.38f }) b.Box(new Vector3(x, 0.4f, z), new Vector3(0.1f, 0.8f, 0.1f), Timber);
+            b.Box(new Vector3(-0.6f, 1.02f, 0), new Vector3(0.3f, 0.22f, 0.25f), C("#5c6470"));
+            b.Cylinder(new Vector3(0.5f, 0.92f, 0), 0.18f, 0.18f, 0.12f, 8, C("#d0a040"));
+        }
+
+        public static void Sawmill(MeshBuilder b)
+        {
+            b.Box(new Vector3(0, 0.8f, 0), new Vector3(2.6f, 0.15f, 1f), Timber);
+            foreach (var x in new[] { -1.1f, 1.1f }) b.Box(new Vector3(x, 0.4f, 0), new Vector3(0.15f, 0.8f, 0.9f), Timber);
+            var old = b.M; b.M = old * Matrix4x4.TRS(new Vector3(0, 1.1f, 0), Quaternion.Euler(0, 0, 90), Vector3.one);
+            b.Cylinder(Vector3.zero, 0.45f, 0.45f, 0.04f, 14, C("#c9d1d8"));
+            b.M = old;
+            b.Box(new Vector3(0.9f, 1.05f, 0), new Vector3(0.8f, 0.3f, 0.3f), C("#9a7040"));
+        }
+
+        public static void BuildSite(MeshBuilder b)
+        {
+            foreach (var x in new[] { -1.2f, 1.2f }) foreach (var z in new[] { -1f, 1f }) b.Box(new Vector3(x, 1.2f, z), new Vector3(0.16f, 2.4f, 0.16f), Timber);
+            b.Box(new Vector3(0, 2.4f, -1f), new Vector3(2.6f, 0.14f, 0.14f), Timber);
+            b.Box(new Vector3(0, 2.4f, 1f), new Vector3(2.6f, 0.14f, 0.14f), Timber);
+            for (int i = 0; i < 4; i++) b.Box(new Vector3(-0.6f + i * 0.4f, 0.1f + i * 0.12f, 1.6f), new Vector3(2f, 0.12f, 0.3f), C("#b08a5a"));
+        }
+
+        public static void Obelisk(MeshBuilder b)
+        {
+            b.Cylinder(Vector3.zero, 1f, 1.1f, 0.3f, 8, DarkStone);
+            b.Box(new Vector3(0, 1.8f, 0), new Vector3(0.7f, 3.2f, 0.7f), C("#3a4a4a"));
+            b.Cone(new Vector3(0, 3.4f, 0), 0.5f, 0.8f, 4, C("#60e0d0"));
+            b.Box(new Vector3(0, 2.2f, -0.36f), new Vector3(0.3f, 0.6f, 0.02f), C("#60e0d0"));
+        }
+
+        public static void RitualCircle(MeshBuilder b)
+        {
+            b.Cylinder(Vector3.zero, 1.6f, 1.6f, 0.03f, 18, C("#2a2030"));
+            for (int i = 0; i < 6; i++)
+            {
+                float a = i * Mathf.PI / 3;
+                b.Box(new Vector3(Mathf.Cos(a) * 1.7f, 0.35f, Mathf.Sin(a) * 1.7f), new Vector3(0.25f, 0.7f, 0.25f), C("#e0dccc"));
+                b.Cylinder(new Vector3(Mathf.Cos(a) * 1.7f, 0.7f, Mathf.Sin(a) * 1.7f), 0.06f, 0.04f, 0.25f, 5, C("#b080ff"));
+            }
+            b.Sphere(new Vector3(0, 0.25f, 0), new Vector3(0.35f, 0.3f, 0.35f), 4, 6, C("#e0dccc"));
+        }
+
+        public static void MuseumDisplay(MeshBuilder b)
+        {
+            b.Box(new Vector3(0, 0.5f, 0), new Vector3(0.9f, 1f, 0.9f), Plaster);
+            b.Box(new Vector3(0, 1.3f, 0), new Vector3(0.8f, 0.6f, 0.8f), new Color(0.75f, 0.9f, 1f, 1f) * 0.85f);
+            b.Sphere(new Vector3(0, 1.25f, 0), Vector3.one * 0.22f, 4, 6, Gold);
+        }
+
         /// <summary>A carved standing stone with a glowing rune band: the waystone network.</summary>
         public static void Waystone(MeshBuilder b)
         {

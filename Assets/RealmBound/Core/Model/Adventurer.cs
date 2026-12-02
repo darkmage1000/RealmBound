@@ -48,7 +48,7 @@ namespace RealmBound.Core.Model
         public int LengthMinutes = 90;
     }
 
-    public enum ActionKind { None, Idle, Travel, Gather, Craft, Fight, Bank, ShopBuy, ShopSell, Exchange, QuestTalk, Socialize, Equip, Pray, Teleport }
+    public enum ActionKind { None, Idle, Travel, Gather, Craft, Fight, Bank, ShopBuy, ShopSell, Exchange, QuestTalk, Socialize, Equip, Pray, Teleport, TakeTask }
 
     /// <summary>Serializable action state. Execution lives in Sim.ActionRunner so saves never contain code.</summary>
     public class ActionState
@@ -173,6 +173,8 @@ namespace RealmBound.Core.Model
         public Inventory Bank = new Inventory { Capacity = 400, StackAll = true };
         public Equipment Gear = new Equipment();
         public CombatStyle PreferredStyle = CombatStyle.Melee;
+        public string SlayTask;               // Slaying: monster to hunt
+        public int SlayLeft, SlayTasksDone;
         public CombatStyle NaturalStyle = CombatStyle.None;   // an archer or mage who fell back to melee for lack of supplies; they try again later
         public CombatStyle? SelectedStyle;  // human override; existing characters follow their weapon until they choose
         public string TrainingFocus = SkillIds.Attack;  // which melee skill combat xp goes into

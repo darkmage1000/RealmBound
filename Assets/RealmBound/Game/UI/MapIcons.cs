@@ -17,6 +17,7 @@ namespace RealmBound.Game.UI
         {
             "bank", "exchange", "shop", "town", "altar", "anvil", "range", "craft", "rune", "mining", "woodcutting", "fishing",
             "hunter", "farming", "agility", "thieving", "combat", "dungeon",
+            "slaying", "construction", "summoning", "divination", "invention", "archaeology", "necromancy", "delving", "sailing",
         };
 
         public static string Label(string kind)
@@ -41,6 +42,15 @@ namespace RealmBound.Game.UI
                 case "thieving": return "Thieving";
                 case "combat": return "Monsters";
                 case "dungeon": return "Dungeon";
+                case "slaying": return "Slaying";
+                case "construction": return "Building";
+                case "summoning": return "Summoning";
+                case "divination": return "Wisps";
+                case "invention": return "Invention";
+                case "archaeology": return "Digs";
+                case "necromancy": return "Rituals";
+                case "delving": return "Delving";
+                case "sailing": return "Sailing";
             }
             return kind;
         }
@@ -54,9 +64,19 @@ namespace RealmBound.Game.UI
             if (l.Kind == LocationKind.Shop) return "shop";
             if (l.Kind == LocationKind.Town) return "town";
             if (l.Stations.Any(s => s.EndsWith("_altar")) && l.Nodes.All(n => n.Node == "essence_rock")) return "rune";
-            if (l.Nodes.Count > 0)
+            // stations that define a place
+            if (l.Stations.Contains("sawmill") || l.Stations.Contains("build_site")) return "construction";
+            if (l.Stations.Contains("restoration_bench") || l.Stations.Contains("museum_display")) return "archaeology";
+            if (l.Stations.Contains("obelisk") && l.Kind == LocationKind.Landmark) return "summoning";
+            // a place is known for its main activity; side activities (digs, wisps, routes, voyages) only count when there is nothing else
+            var side = new HashSet<string> { "archaeology", "divination", "delving", "sailing" };
+            var valid = l.Nodes.Where(n => db.Nodes.ContainsKey(n.Node)).ToList();
+            var main = valid.Where(n => !side.Contains(db.Nodes[n.Node].Skill)).ToList();
+            if (main.Count == 0 && l.Monsters.Count > 0) valid = new List<NodePlacement>();
+            else if (main.Count > 0) valid = main;
+            if (valid.Count > 0)
             {
-                var skill = l.Nodes.Where(n => db.Nodes.ContainsKey(n.Node)).GroupBy(n => db.Nodes[n.Node].Skill)
+                var skill = valid.GroupBy(n => db.Nodes[n.Node].Skill)
                                    .OrderByDescending(g => g.Sum(n => Math.Max(1, n.Count))).First().Key;
                 switch (skill)
                 {
@@ -67,6 +87,10 @@ namespace RealmBound.Game.UI
                     case "farming": return "farming";
                     case "agility": return "agility";
                     case "thieving": return "thieving";
+                    case "divination": return "divination";
+                    case "archaeology": return "archaeology";
+                    case "delving": return "delving";
+                    case "sailing": return "sailing";
                 }
             }
             if (l.Monsters.Count > 0) return "combat";
@@ -76,6 +100,10 @@ namespace RealmBound.Game.UI
             if (l.Stations.Contains("tannery") || l.Stations.Contains("spinning_wheel")) return "craft";
             if (l.Stations.Any(s => s.EndsWith("_altar"))) return "rune";
             if (l.Stations.Contains("mill")) return "farming";
+            if (l.Stations.Contains("workbench")) return "invention";
+            if (l.Stations.Contains("ritual_circle")) return "necromancy";
+            if (l.Stations.Contains("obelisk")) return "summoning";
+            if (l.Stations.Contains("task_board")) return "slaying";
             if (!string.IsNullOrEmpty(l.Shop)) return "shop";
             return "town";
         }
@@ -224,6 +252,40 @@ namespace RealmBound.Game.UI
                         var p = Rot(p0, 45);
                         return U(Seg(p, 0, -0.18f, 0, 0.52f, 0.08f), Poly(p, -0.08f, 0.5f, 0.08f, 0.5f, 0, 0.66f), Seg(p, -0.26f, -0.2f, 0.26f, -0.2f, 0.06f), Seg(p, 0, -0.2f, 0, -0.5f, 0.05f), Circ(p, 0, -0.56f, 0.08f));
                     });
+                case "slaying":   // target
+                    return (H("#8a1e1e"), p => U(Ring(p, 0, 0, 0.48f, 0.07f), Ring(p, 0, 0, 0.26f, 0.07f), Circ(p, 0, 0, 0.09f), Seg(p, -0.62f, 0.62f, -0.05f, 0.05f, 0.05f)));
+                case "construction":   // hammer
+                    return (H("#8a6a3a"), p0 =>
+                    {
+                        var p = Rot(p0, -35);
+                        return U(Seg(p, 0, -0.55f, 0, 0.25f, 0.07f), Box(p, 0, 0.36f, 0.34f, 0.13f, 0.03f));
+                    });
+                case "summoning":   // crescent moon and star
+                    return (H("#1f8a80"), p => U(Cut(Circ(p, -0.05f, 0, 0.45f), Circ(p, 0.15f, 0.1f, 0.38f)), Poly(p, 0.32f, 0.1f, 0.38f, 0.26f, 0.44f, 0.1f, 0.38f, -0.06f)));
+                case "divination":   // wisp with a tail
+                    return (H("#7a5ab0"), p => U(Circ(p, 0.08f, 0.12f, 0.26f), Seg(p, -0.1f, -0.05f, -0.4f, -0.4f, 0.07f), Circ(p, -0.42f, 0.32f, 0.08f), Circ(p, 0.42f, -0.28f, 0.06f)));
+                case "invention":   // gear
+                    return (H("#a07820"), p =>
+                    {
+                        float ang = Mathf.Atan2(p.y, p.x), rad = p.magnitude;
+                        float teeth = rad - (0.38f + 0.1f * Mathf.Clamp(Mathf.Sin(ang * 8) * 3, -1, 1));
+                        return Cut(teeth, Circ(p, 0, 0, 0.15f));
+                    });
+                case "archaeology":   // trowel
+                    return (H("#8a6a40"), p0 =>
+                    {
+                        var p = Rot(p0, 40);
+                        return U(Poly(p, -0.22f, 0.0f, 0.22f, 0.0f, 0, 0.6f), Seg(p, 0, -0.02f, 0, -0.55f, 0.07f));
+                    });
+                case "necromancy":   // ghost
+                    return (H("#4a3a6a"), p => Cut(U(Circ(p, 0, 0.15f, 0.36f), Box(p, 0, -0.18f, 0.36f, 0.3f, 0),
+                        Circ(p, -0.24f, -0.48f, 0.12f), Circ(p, 0, -0.48f, 0.12f), Circ(p, 0.24f, -0.48f, 0.12f)), U(Circ(p, -0.13f, 0.18f, 0.08f), Circ(p, 0.13f, 0.18f, 0.08f))));
+                case "delving":   // ladder
+                    return (H("#5a4a3a"), p => U(Seg(p, -0.25f, -0.55f, -0.25f, 0.55f, 0.06f), Seg(p, 0.25f, -0.55f, 0.25f, 0.55f, 0.06f),
+                        Seg(p, -0.25f, -0.3f, 0.25f, -0.3f, 0.05f), Seg(p, -0.25f, 0.05f, 0.25f, 0.05f, 0.05f), Seg(p, -0.25f, 0.4f, 0.25f, 0.4f, 0.05f)));
+                case "sailing":   // anchor
+                    return (H("#2a5a8a"), p => U(Seg(p, 0, -0.5f, 0, 0.42f, 0.06f), Ring(p, 0, 0.5f, 0.1f, 0.05f), Seg(p, -0.25f, 0.25f, 0.25f, 0.25f, 0.05f),
+                        Cut(Ring(p, 0, -0.1f, 0.42f, 0.06f), Box(p, 0, 0.25f, 0.6f, 0.35f, 0))));
                 case "dungeon":   // skull
                     return (H("#3c3c44"), p => Cut(U(Circ(p, 0, 0.1f, 0.4f), Box(p, 0, -0.3f, 0.22f, 0.14f, 0.04f)), U(Circ(p, -0.15f, 0.08f, 0.11f), Circ(p, 0.15f, 0.08f, 0.11f), Poly(p, -0.05f, -0.1f, 0.05f, -0.1f, 0, 0.0f), Box(p, -0.08f, -0.38f, 0.025f, 0.08f, 0), Box(p, 0.08f, -0.38f, 0.025f, 0.08f, 0))));
             }

@@ -113,8 +113,31 @@ namespace RealmBound.Core.AI
         }
 
         // ===================== training =====================
+        /// <summary>Slaying: fetch a task from the nearest board, then hunt that monster wherever it is easiest to reach.</summary>
+        ActionState PlanSlaying(Adventurer a, List<string> trace)
+        {
+            if (a.SlayTask == null || a.SlayLeft <= 0 || !Db.Monsters.ContainsKey(a.SlayTask))
+            {
+                var boards = Db.LocationList.Where(l => l.Stations.Contains(GameRules.TaskBoard) && GameRules.LocationAccessible(Db, a, l.Id)).Select(l => l.Id).ToList();
+                if (boards.Count == 0) { trace.Add("no task board"); return null; }
+                var board = Db.NearestOf(a.Location ?? Db.SpawnLocation, boards);
+                var go = GoTo(a, board, "getting a slaying task");
+                if (go != null) return go;
+                trace.Add("take a slaying task");
+                return new ActionState { Kind = ActionKind.TakeTask, Location = board, Reason = "new slaying task" };
+            }
+            var acts = Db.Activities.Where(x => x.Kind == ActivityKind.Combat && x.Target == a.SlayTask && GameRules.LocationAccessible(Db, a, x.Location)).ToList();
+            if (acts.Count == 0) { a.SlayTask = null; a.SlayLeft = 0; trace.Add("task monster out of reach: dropped the task"); return null; }
+            var act = acts.OrderBy(x => Db.Distance(a.Location ?? Db.SpawnLocation, x.Location)).First();
+            trace.Add($"slaying task: {a.SlayLeft} x {Db.Monsters[a.SlayTask].Name}");
+            var r = Execute(a, act, 0, trace, out bool impossible);
+            if (impossible) { a.SlayTask = null; a.SlayLeft = 0; }
+            return r;
+        }
+
         ActionState PlanTrain(Adventurer a, string skill, Goal g, List<string> trace)
         {
+            if (skill == GameRules.SlayingSkill) return PlanSlaying(a, trace);
             ActivityDef method = null;
             if (g.Method != null && Db.ActivityById.TryGetValue(g.Method, out var m) && MethodStillValid(a, m, skill)) method = m;
             if (method == null)
@@ -160,6 +183,7 @@ namespace RealmBound.Core.AI
                     if (act.Kind != ActivityKind.Combat) continue;
                     if (!GameRules.LocationAccessible(Db, a, act.Location)) continue;
                     var md = Db.Monsters[act.Target];
+                    if (!GameRules.CanFight(Db, a, md)) continue;
                     GameRules.EstimateFight(Db, a, md, out float ttk, out float dmg);
                     if (ttk > 400) continue;
                     float danger = dmg / Math.Max(1, a.MaxHp);
@@ -428,6 +452,18 @@ namespace RealmBound.Core.AI
             string station = GameRules.StationLocationFor(Db, a, rc, a.Location);
             if (rc.Station != "none" && station == null) { impossible = true; trace.Add("no station"); return null; }
 
+            if (carried > 0)
+            {
+                // a full pack has no room for the product (e.g. a new stack of spirit shards): bank everything else first
+                int outSlots = rc.Outputs.Sum(o => Db.Item(o.Item).Stackable ? (a.Inv.Has(o.Item) ? 0 : 1) : o.Qty);
+                int freed = rc.Inputs.Sum(i => Db.Item(i.Item).Stackable ? 0 : i.Qty);
+                if (a.Inv.FreeSlots + freed < outSlots)
+                {
+                    var keepRoom = rc.Inputs.Select(i => i.Item).Concat(new[] { "coins" }).ToList();
+                    if (rc.Tool != null) { var tl0 = GameRules.CarriedTool(Db, a, rc.Tool); if (tl0 != null) keepRoom.Add(tl0.Id); }
+                    return BankTrip(a, null, keepRoom, "room for " + Db.Pretty(rc).ToLower(), trace);
+                }
+            }
             if (carried >= Math.Min(batch, 1) && carried > 0 && (carried >= batch || NoMoreInputsAnywhere(a, rc, carried)))
             {
                 var go = GoTo(a, station, "to " + rc.Station);

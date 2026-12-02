@@ -218,6 +218,13 @@ namespace RealmBound.Game.Player
                     o.Add(("Bank <color=#ffff40>Tradehall clerk</color>", () => GoAndDo(it, () => { H.Location = it.Location; _hud.OpenBank(); })));
                     break;
                 case InteractKind.Station:
+                    if (it.Id == GameRules.TaskBoard)
+                    {
+                        bool hasTask = H.SlayTask != null && H.SlayLeft > 0;
+                        o.Add((hasTask ? $"Swap-task <color=#ffd060>Task board</color> ({GameRules.TaskSkipFee} coins)" : "Get-task <color=#ffd060>Task board</color>",
+                            () => GoAndDo(it, () => { _sim.Player.TakeSlayingTask(it.Location); _hud.Game(_sim.Player.Message); })));
+                        break;
+                    }
                     if (it.Id == GameRules.Waystone) { o.Add(("Teleport-via <color=#60e0ff>Waystone</color>", () => GoAndDo(it, () => { H.Location = it.Location; _hud.OpenWaystones(it.Location); }))); break; }
                     if (it.Id == "altar") o.Add(("Pray-at <color=#ffd060>Altar</color>", () => GoAndDo(it, () => { _sim.Player.PrayAtAltar(it.Location); _hud.Game(_sim.Player.Message); Sfx.Play("quest", 0.5f); })));
                     o.Add(($"{(it.Id == "altar" ? "Offer bones at" : "Use")} <color=#ffd060>{it.Label}</color>", () => GoAndDo(it, () => { H.Location = it.Location; _hud.OpenCraft(it.Id, it.Location, null); })));

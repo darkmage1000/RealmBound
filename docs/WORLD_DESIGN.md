@@ -22,6 +22,12 @@
 
 **Quests:** Mudtooth Menace, The Smith's Apprentice, Supper at the Tipsy Trout, Tide and Tackle, Leather and Lace, Arrows for the Watch, Wolves of Ambergrove, The Barrow Whisper.
 
+## Around Brackenford (added with the 30-skill roster)
+- **Builders' Yard**: sawmill, build site and inventor's workbench; Builders' Supplies.
+- **Moonwell Circle**: obelisk, pale wisps and Moonwell Spirits (spirit shards).
+- **Brackenford Museum**: restoration bench, museum display and a mattock seller.
+- Task boards at the Tipsy Trout and Cragmoor Outpost; ritual circles at the Old Barrow and Whispering Stones; dig sites at the Old Barrow, Raven's Rest, Whispering Stones, Gloomhollow Depths and the Vault of Echoes; voyages and wrecks off Saltmarsh Coast and Stormbreak Cove.
+
 ## The Emberreach (levels 60–99)
 
 East of Raven's Rest the land climbs into snowy peaks and a sleeping volcano. Cragmoor Outpost is the base camp: bank, furnace, anvil, range, altar and Quartermaster Brenna's supplies.

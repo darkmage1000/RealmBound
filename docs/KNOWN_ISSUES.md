@@ -14,6 +14,8 @@
 - Abstract gathering resolves one item per wake (cost ~16–50k× real time headless with 200–500 adventurers). World creation with 30 days of history at 500 pop takes ~2.5 minutes on PC; longer on phones.
 
 - Whenever training content changes, rerun `dotnet run -c Release -- --pacing` and adjust `XpRates` so the targets in `XpPacing.TargetHours` still hold (a test checks every skill stays within ±20%). Combat XP depends only on damage dealt, so Mossback ogres (low defence) still edge out the Emberreach monsters for pure XP by a few percent; the new monsters pay off in loot.
+- The nine newest skills are simplified versions of their inspirations: Construction builds furniture without a player house, Summoning pouches and Necromancy thrall scrolls are timed combat boosts rather than companions that fight beside you, Delving routes are lap courses rather than generated dungeons, and Sailing voyages are laps without steering.
+- Divination is the easiest new skill for AI adventurers (no tools, energy stacks), so the top diviner races ahead in the first weeks; the 99 target (150 h) still holds for a single efficient player.
 - Emberreach content needs levels 60–99, so a fresh 500-adventurer world doesn't use it in its first week; AI adventurers move in as they level.
 - Cinder wyrmlings use the generic four-legged creature model (no wings yet), and the boss uses an enlarged humanoid rig.
 - With the faster early levels, top AI adventurers reach 70–80 in Thieving, Agility, Fishing and Firemaking within 7 days; contested gold/gem rocks and the gem stall then cause many "all nodes taken" retries (~450 per day at 500 population). More of those nodes would help.

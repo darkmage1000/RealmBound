@@ -379,6 +379,11 @@ namespace RealmBound.Core.Sim
             foreach (var r in s.Runes) if (!free.Contains(r.Item)) a.Inv.Remove(r.Item, r.Qty);
         }
 
+        // ---------------- Slaying ----------------
+        public const string SlayingSkill = "slaying", TaskBoard = "task_board";
+        public const int TaskSkipFee = 60;
+        public static bool CanFight(ContentDb db, Adventurer a, MonsterDef m) => m.SlayLevel <= a.Skills.Level(SlayingSkill);
+
         // ---------------- waystones & fines (coin sinks) ----------------
         public const string Waystone = "waystone";
         public static bool HasWaystone(ContentDb db, string loc) => loc != null && db.Locations.TryGetValue(loc, out var l) && l.Stations.Contains(Waystone);

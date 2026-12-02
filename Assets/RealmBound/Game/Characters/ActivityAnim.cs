@@ -17,6 +17,10 @@ namespace RealmBound.Game.Characters
                 case "hunter": tool = null; return RigAction.Craft;
                 case "thieving": tool = null; return nd.Model == "npc" ? RigAction.Wave : RigAction.Craft;
                 case "agility": tool = null; running = true; return RigAction.Idle;
+                case "delving": tool = null; running = true; return RigAction.Idle;
+                case "divination": tool = null; return RigAction.Cast;
+                case "archaeology": tool = "pickaxe"; return RigAction.Mine;
+                case "sailing": tool = null; return RigAction.Craft;
             }
             tool = null; return RigAction.Craft;
         }
@@ -26,7 +30,8 @@ namespace RealmBound.Game.Characters
             tool = null;
             if (rc.Station == "anvil") { tool = "hammer"; return RigAction.Smith; }
             if (rc.Skill == "fletching") { tool = "dagger"; return RigAction.Fletch; }
-            if (rc.Skill == "runebinding" || (rc.Skill == "prayer" && rc.Station != "none")) return RigAction.Cast;
+            if (rc.Skill == "runebinding" || rc.Skill == "summoning" || rc.Skill == "divination" || (rc.Skill == "necromancy" && rc.Station != "none") || (rc.Skill == "prayer" && rc.Station != "none")) return RigAction.Cast;
+            if (rc.Skill == "construction" || rc.Skill == "invention") { tool = "hammer"; return RigAction.Smith; }
             if (rc.Skill == "cooking" || rc.Station == "furnace" || rc.Skill == "firemaking") return RigAction.Cook;
             return RigAction.Craft;
         }
@@ -42,6 +47,10 @@ namespace RealmBound.Game.Characters
                 case "thieving": return nd.Model == "npc" ? "Pickpocket" : "Steal from";
                 case "agility": return "Run";
                 case "fishing": return nd.ToolType == "net" ? "Net" : nd.ToolType == "flyrod" ? "Lure" : nd.ToolType == "pot" ? "Cage" : "Harpoon";
+                case "divination": return "Harvest";
+                case "archaeology": return "Excavate";
+                case "delving": return "Delve";
+                case "sailing": return nd.Products.Count == 0 ? "Sail" : "Salvage";
             }
             return "Use";
         }

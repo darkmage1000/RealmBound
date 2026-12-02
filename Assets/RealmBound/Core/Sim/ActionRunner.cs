@@ -59,6 +59,10 @@ namespace RealmBound.Core.Sim
                 case ActionKind.Equip:
                     foreach (var id in (act.Item ?? "").Split(';').Where(x => x.Length > 0)) GameRules.Equip(_s, a, id);
                     result = StepResult.Completed; return 1;
+                case ActionKind.TakeTask:
+                    result = TakeSlayingTask(a, out var smsg) ? StepResult.Completed : StepResult.Failed;
+                    if (result == StepResult.Failed) Fail(a, smsg);
+                    return 3;
                 case ActionKind.Teleport:
                     result = Teleport(a, act.Target, out var tmsg) ? StepResult.Completed : StepResult.Failed;
                     if (result == StepResult.Failed) Fail(a, tmsg);
@@ -124,6 +128,44 @@ namespace RealmBound.Core.Sim
             a.KnownLocations.Add(to);
             msg = $"You pay {fee:N0} coins and step through to {Db.LocName(to)}.";
             return true;
+        }
+
+        /// <summary>A task board hands out a monster the adventurer can actually beat. Swapping an unfinished task costs a fee (a coin sink).</summary>
+        public bool TakeSlayingTask(Adventurer a, out string msg)
+        {
+            msg = null;
+            if (a.Location == null || !Db.Locations[a.Location].Stations.Contains(GameRules.TaskBoard)) { msg = "There's no task board here."; return false; }
+            if (a.SlayTask != null && a.SlayLeft > 0)
+            {
+                if (!_s.PayCoins(a, GameRules.TaskSkipFee, true)) { msg = $"Swapping a task costs {GameRules.TaskSkipFee} coins."; return false; }
+                _s.CoinsDestroyed(GameRules.TaskSkipFee, "task swaps");
+            }
+            var options = Db.Activities.Where(x => x.Kind == ActivityKind.Combat && GameRules.LocationAccessible(Db, a, x.Location))
+                .Select(x => Db.Monsters[x.Target]).Distinct()
+                .Where(m => m.Id != a.SlayTask && GameRules.CanFight(Db, a, m))
+                .Where(m => { GameRules.EstimateFight(Db, a, m, out float ttk, out float dmg); return ttk < 300 && dmg < a.MaxHp * 0.7f; })
+                .ToList();
+            if (options.Count == 0) { msg = "The board has nothing you could handle yet."; return false; }
+            var pick = options[_s.Rng.WeightedIndex(options.Select(m => (float)Math.Sqrt(m.Hitpoints) * (m.SlayLevel > 0 ? 2f : 1f)).ToList())];
+            a.SlayTask = pick.Id;
+            a.SlayLeft = _s.Rng.Range(12, 30) + a.Skills.Level(GameRules.SlayingSkill) / 4;
+            msg = $"New slaying task: kill {a.SlayLeft} {pick.Name}.";
+            a.Log(_s.Tick, msg);
+            return true;
+        }
+
+        void OnSlayingKill(Adventurer a, MonsterDef md)
+        {
+            if (a.SlayTask != md.Id || a.SlayLeft <= 0) return;
+            a.SlayLeft--;
+            _s.AddXp(a, GameRules.SlayingSkill, md.Hitpoints * Db.XpRate(GameRules.SlayingSkill));
+            if (a.SlayLeft == 0)
+            {
+                a.SlayTask = null; a.SlayTasksDone++;
+                _s.AddXp(a, GameRules.SlayingSkill, md.Hitpoints * 5 * Db.XpRate(GameRules.SlayingSkill));   // completion bonus
+                if (a.IsHuman) LastMessage = $"Slaying task complete! ({a.SlayTasksDone} done) Visit a task board for another.";
+            }
+            else if (a.IsHuman && a.SlayLeft % 5 == 0) LastMessage = $"{a.SlayLeft} {md.Name} left on your slaying task.";
         }
 
         void Caught(Adventurer a, ResourceNodeDef n)
@@ -463,6 +505,7 @@ namespace RealmBound.Core.Sim
                 rare = true;
             }
             _s.Quests.OnKill(a, md.Id, drops);
+            OnSlayingKill(a, md);
             foreach (var d in drops)
             {
                 int got = a.Inv.Add(Db, d.Item, d.Qty);   // loot that doesn't fit stays on the ground and is lost

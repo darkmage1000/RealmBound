@@ -976,6 +976,10 @@
         {
           "Item": "brightleaf_seed",
           "Weight": 2
+        },
+        {
+          "Item": "verdant_charm",
+          "Weight": 3
         }
       ],
       "NothingWeight": 8
@@ -1004,7 +1008,13 @@
           "Item": "raw_beef"
         }
       ],
-      "NothingWeight": 1
+      "NothingWeight": 1,
+      "Drops": [
+        {
+          "Item": "verdant_charm",
+          "Weight": 3
+        }
+      ]
     },
     {
       "Id": "goblin",
@@ -1072,6 +1082,10 @@
         {
           "Item": "brightleaf",
           "Weight": 4
+        },
+        {
+          "Item": "verdant_charm",
+          "Weight": 5
         }
       ],
       "NothingWeight": 14,
@@ -1150,6 +1164,14 @@
         {
           "Item": "marshwort",
           "Weight": 3
+        },
+        {
+          "Item": "verdant_charm",
+          "Weight": 3
+        },
+        {
+          "Item": "amber_charm",
+          "Weight": 3
         }
       ],
       "NothingWeight": 10
@@ -1219,6 +1241,14 @@
         {
           "Item": "emberroot",
           "Weight": 2
+        },
+        {
+          "Item": "verdant_charm",
+          "Weight": 2
+        },
+        {
+          "Item": "amber_charm",
+          "Weight": 4
         }
       ],
       "NothingWeight": 12,
@@ -1268,6 +1298,10 @@
         {
           "Item": "wolf_fang",
           "Weight": 12
+        },
+        {
+          "Item": "amber_charm",
+          "Weight": 5
         }
       ],
       "NothingWeight": 20,
@@ -1351,6 +1385,14 @@
         {
           "Item": "ruby",
           "Weight": 1
+        },
+        {
+          "Item": "amber_charm",
+          "Weight": 3
+        },
+        {
+          "Item": "crimson_charm",
+          "Weight": 3
         }
       ],
       "NothingWeight": 8
@@ -1422,6 +1464,10 @@
           "Min": 1,
           "Max": 2,
           "Weight": 3
+        },
+        {
+          "Item": "crimson_charm",
+          "Weight": 5
         }
       ],
       "NothingWeight": 8,
@@ -1459,7 +1505,10 @@
         "redstone_quarry",
         "whisperwood",
         "willowbend",
-        "saltmarsh_coast"
+        "saltmarsh_coast",
+        "builders_yard",
+        "moonwell_circle",
+        "brackenford_museum"
       ],
       "Npcs": [
         {
@@ -1675,6 +1724,9 @@
           "Role": "Innkeeper",
           "Greeting": "Sit, sit! Kitchen's always hungry for more fish."
         }
+      ],
+      "Stations": [
+        "task_board"
       ]
     },
     {
@@ -1822,6 +1874,22 @@
         {
           "Node": "harpoon_spot",
           "Count": 3
+        },
+        {
+          "Node": "coastal_voyage",
+          "Count": 2
+        },
+        {
+          "Node": "reef_run",
+          "Count": 2
+        },
+        {
+          "Node": "flotsam",
+          "Count": 3
+        },
+        {
+          "Node": "shipwreck",
+          "Count": 2
         }
       ],
       "Npcs": [
@@ -1856,6 +1924,12 @@
           "Monster": "goblin",
           "Count": 8
         }
+      ],
+      "Nodes": [
+        {
+          "Node": "mudtooth_tunnels",
+          "Count": 2
+        }
       ]
     },
     {
@@ -1877,7 +1951,13 @@
           "Count": 6
         }
       ],
-      "Description": "An abandoned waystation taken over by bandits."
+      "Description": "An abandoned waystation taken over by bandits.",
+      "Nodes": [
+        {
+          "Node": "bandit_dig",
+          "Count": 3
+        }
+      ]
     },
     {
       "Id": "gloomhollow_mine",
@@ -1909,11 +1989,21 @@
         {
           "Node": "gem_rock",
           "Count": 2
+        },
+        {
+          "Node": "gloomhollow_delve",
+          "Count": 2
         }
       ],
       "Stations": [
         "fire_altar",
         "waystone"
+      ],
+      "Monsters": [
+        {
+          "Monster": "gloomwing",
+          "Count": 4
+        }
       ]
     },
     {
@@ -1935,7 +2025,20 @@
           "Count": 6
         }
       ],
-      "Description": "Ancient burial mounds where the dead do not rest."
+      "Description": "Ancient burial mounds where the dead do not rest.",
+      "Nodes": [
+        {
+          "Node": "barrow_spoil",
+          "Count": 3
+        },
+        {
+          "Node": "barrow_delve",
+          "Count": 2
+        }
+      ],
+      "Stations": [
+        "ritual_circle"
+      ]
     },
     {
       "Id": "ambergrove",
@@ -1956,6 +2059,10 @@
         },
         {
           "Node": "oak_tree",
+          "Count": 3
+        },
+        {
+          "Node": "glowing_wisp",
           "Count": 3
         }
       ],
@@ -2028,6 +2135,14 @@
         {
           "Node": "coal_rock",
           "Count": 3
+        },
+        {
+          "Node": "delver_dig",
+          "Count": 3
+        },
+        {
+          "Node": "depths_delve",
+          "Count": 2
         }
       ],
       "Monsters": [
@@ -2296,6 +2411,10 @@
         {
           "Item": "harpoon",
           "Qty": 3
+        },
+        {
+          "Item": "rowboat",
+          "Qty": 2
         }
       ]
     },

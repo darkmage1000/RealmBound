@@ -18,6 +18,7 @@ namespace RealmBound.Core.Content
         public SkillCategory Category;
         public string Description;
         public string Color = "#ffffff";
+        public int Order;                     // sorts after other skills of the same category (newer skills use 1)
     }
 
     public class Requirement
@@ -130,6 +131,7 @@ namespace RealmBound.Core.Content
         public int AttackSpeed = 4;
         public bool Aggressive;
         public int RespawnTicks = 25;
+        public int SlayLevel;                 // Slaying level needed to fight it at all (0 = anyone)
         public List<LootEntry> Always = new List<LootEntry>();
         public List<LootEntry> Drops = new List<LootEntry>();
         public int DropRolls = 1;

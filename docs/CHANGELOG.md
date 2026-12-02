@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.4.0 (2026-12-02) — "Thirty Skills"
+- **Nine new skills (30 in total)**, each built on systems the AI already plans with, so AI adventurers train and trade them too:
+  - **Slaying**: task boards (Tipsy Trout, Cragmoor Outpost) hand out kill tasks; task kills give Slaying xp plus a completion bonus. Gloomwings (Slaying 35, Gloomhollow Mine) and Ashen shades (Slaying 70, Cinderpeak Caldera) can only be fought by slayers. Swapping a task costs 60 coins (sink).
+  - **Construction**: saw planks at the Builders' Yard sawmill (fee per plank, a coin sink), smith nails, build furniture at the build site, and build boats (rowboat, sloop, galleon).
+  - **Summoning**: infuse spirit pouches at obelisks (Moonwell Circle, Cragmoor) from charms (monster drops), spirit shards and a secondary ingredient; pouches are combat boosts.
+  - **Divination**: harvest wisps (Moonwell, Greenhollow, Ambergrove, Elderwood, Stormcrest) for energy; weave energy into spirit shards.
+  - **Invention**: take surplus gear and bows apart for parts at the workbench, build devices, the Geared pickaxe/hatchet (best tools in the game) and the Clockwork quiver (85% arrow recovery).
+  - **Archaeology**: excavate dig sites with a mattock, restore relics at the Brackenford Museum, and present them to the curator.
+  - **Necromancy**: mix inks from bones and energy, perform rituals at ritual circles (Old Barrow, Whispering Stones), bind thrall scrolls (combat boosts).
+  - **Delving**: routes through the realm's dungeons (Old Barrow, Mudtooth tunnels, Gloomhollow, the Depths, the Vault).
+  - **Sailing**: voyages and wreck salvage from Saltmarsh Coast and Stormbreak Cove, with boats built by Construction (rowboats also sold at Bram's Tackle).
+- Three new places: Builders' Yard, Moonwell Circle and Brackenford Museum. Charms added to every monster's drops.
+- XP rates tuned so every skill's time to 99 matches its target; the pacing calculator now models Slaying tasks and stackable products.
+- Skills tab groups skills (combat, gathering, production, support) and fits all 30. Map icons and legend entries for the new activities; new props for wisps, dig sites, task boards, obelisks, ritual circles, sawmill, build site, workbenches and museum displays.
+- AI crafters bank to make room when a product needs a new slot (fixed repeated "Not enough inventory space").
+
 ## 0.3.2 (2026-12-01)
 - Chat sends with one tap on phones: the keyboard's Done key submits (uGUI onSubmit), and the typing bar's Send fires on touch-down so it works before the closing keyboard hides the bar.
 

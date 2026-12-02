@@ -1,0 +1,3256 @@
+{
+  "Skills": [
+    {
+      "Id": "slaying",
+      "Name": "Slaying",
+      "Category": "Support",
+      "Color": "#9a2a2a",
+      "Order": 1,
+      "Description": "Take hunting tasks from a task board. Task kills give Slaying xp; some monsters can only be fought by skilled slayers."
+    },
+    {
+      "Id": "construction",
+      "Name": "Construction",
+      "Category": "Production",
+      "Color": "#a07848",
+      "Order": 1,
+      "Description": "Saw logs into planks, then build furniture and boats with planks and nails."
+    },
+    {
+      "Id": "summoning",
+      "Name": "Summoning",
+      "Category": "Production",
+      "Color": "#3ab0a0",
+      "Order": 1,
+      "Description": "Infuse spirit pouches at an obelisk from charms, spirit shards and a secondary ingredient. Pouches call a spirit that empowers you in battle."
+    },
+    {
+      "Id": "divination",
+      "Name": "Divination",
+      "Category": "Gathering",
+      "Color": "#c8a8f0",
+      "Order": 1,
+      "Description": "Harvest drifting wisps for energy, and weave energy into spirit shards."
+    },
+    {
+      "Id": "invention",
+      "Name": "Invention",
+      "Category": "Production",
+      "Color": "#d0a040",
+      "Order": 1,
+      "Description": "Take apart surplus gear for parts, then build devices and gear nobody else can make."
+    },
+    {
+      "Id": "archaeology",
+      "Name": "Archaeology",
+      "Category": "Gathering",
+      "Color": "#b08a60",
+      "Order": 1,
+      "Description": "Excavate dig sites with a mattock, restore what you find, and present it to the museum."
+    },
+    {
+      "Id": "necromancy",
+      "Name": "Necromancy",
+      "Category": "Production",
+      "Color": "#6a4a8a",
+      "Order": 1,
+      "Description": "Mix inks from bones and energy, perform rituals, and bind thralls that fight beside you."
+    },
+    {
+      "Id": "delving",
+      "Name": "Delving",
+      "Category": "Support",
+      "Color": "#7a6a5a",
+      "Order": 1,
+      "Description": "Explore the deep routes of the realm's dungeons."
+    },
+    {
+      "Id": "sailing",
+      "Name": "Sailing",
+      "Category": "Support",
+      "Color": "#3a7ab0",
+      "Order": 1,
+      "Description": "Take a boat out on voyages and salvage wrecks. Boats are built with Construction."
+    }
+  ],
+  "Items": [
+    {
+      "Id": "plank",
+      "Name": "Plank",
+      "Value": 12,
+      "Category": "plank",
+      "Color": "#b08a5a",
+      "Model": "log"
+    },
+    {
+      "Id": "oak_plank",
+      "Name": "Oak plank",
+      "Value": 30,
+      "Category": "plank",
+      "Color": "#9a7040",
+      "Model": "log"
+    },
+    {
+      "Id": "maple_plank",
+      "Name": "Maple plank",
+      "Value": 70,
+      "Category": "plank",
+      "Color": "#b5523b",
+      "Model": "log"
+    },
+    {
+      "Id": "elder_plank",
+      "Name": "Elder plank",
+      "Value": 160,
+      "Category": "plank",
+      "Color": "#6a4a5a",
+      "Model": "log"
+    },
+    {
+      "Id": "bronze_nails",
+      "Name": "Bronze nails",
+      "Value": 1,
+      "Category": "nails",
+      "Color": "#b87333",
+      "Model": "fragment",
+      "Stackable": true
+    },
+    {
+      "Id": "iron_nails",
+      "Name": "Iron nails",
+      "Value": 2,
+      "Category": "nails",
+      "Color": "#8a8d91",
+      "Model": "fragment",
+      "Stackable": true
+    },
+    {
+      "Id": "steel_nails",
+      "Name": "Steel nails",
+      "Value": 5,
+      "Category": "nails",
+      "Color": "#c9d1d8",
+      "Model": "fragment",
+      "Stackable": true
+    },
+    {
+      "Id": "rowboat",
+      "Name": "Rowboat",
+      "Value": 300,
+      "Category": "tool",
+      "Color": "#9a7a50",
+      "Model": "log",
+      "ToolType": "boat",
+      "ToolTier": 1,
+      "EquipReqs": [
+        {
+          "Skill": "sailing",
+          "Level": 1
+        }
+      ],
+      "Examine": "Small enough to carry. Just about."
+    },
+    {
+      "Id": "sloop",
+      "Name": "Sloop",
+      "Value": 1800,
+      "Category": "tool",
+      "Color": "#7a5a3a",
+      "Model": "log",
+      "ToolType": "boat",
+      "ToolTier": 2,
+      "EquipReqs": [
+        {
+          "Skill": "sailing",
+          "Level": 35
+        }
+      ],
+      "Examine": "A quick single-masted boat."
+    },
+    {
+      "Id": "galleon",
+      "Name": "Galleon",
+      "Value": 9000,
+      "Category": "tool",
+      "Color": "#5a3a2a",
+      "Model": "log",
+      "ToolType": "boat",
+      "ToolTier": 3,
+      "EquipReqs": [
+        {
+          "Skill": "sailing",
+          "Level": 65
+        }
+      ],
+      "Examine": "A proper ship. The deed, anyway."
+    },
+    {
+      "Id": "spirit_shard",
+      "Name": "Spirit shard",
+      "Value": 3,
+      "Category": "summoning",
+      "Color": "#60e0d0",
+      "Model": "rune",
+      "Stackable": true
+    },
+    {
+      "Id": "verdant_charm",
+      "Name": "Verdant charm",
+      "Value": 20,
+      "Category": "charm",
+      "Color": "#50c050",
+      "Model": "fragment",
+      "Stackable": true
+    },
+    {
+      "Id": "amber_charm",
+      "Name": "Amber charm",
+      "Value": 45,
+      "Category": "charm",
+      "Color": "#e0a030",
+      "Model": "fragment",
+      "Stackable": true
+    },
+    {
+      "Id": "crimson_charm",
+      "Name": "Crimson charm",
+      "Value": 90,
+      "Category": "charm",
+      "Color": "#d03030",
+      "Model": "fragment",
+      "Stackable": true
+    },
+    {
+      "Id": "azure_charm",
+      "Name": "Azure charm",
+      "Value": 160,
+      "Category": "charm",
+      "Color": "#3080e0",
+      "Model": "fragment",
+      "Stackable": true
+    },
+    {
+      "Id": "wolf_pouch",
+      "Name": "Wolf spirit pouch",
+      "Value": 60,
+      "Category": "pouch",
+      "Color": "#9a9a9a",
+      "Model": "pot",
+      "BoostSkills": [
+        "strength"
+      ],
+      "BoostFlat": 2,
+      "BoostPercent": 6,
+      "BoostMinutes": 10
+    },
+    {
+      "Id": "owl_pouch",
+      "Name": "Owl spirit pouch",
+      "Value": 90,
+      "Category": "pouch",
+      "Color": "#c8b080",
+      "Model": "pot",
+      "BoostSkills": [
+        "magic"
+      ],
+      "BoostFlat": 2,
+      "BoostPercent": 6,
+      "BoostMinutes": 10
+    },
+    {
+      "Id": "hawk_pouch",
+      "Name": "Hawk spirit pouch",
+      "Value": 150,
+      "Category": "pouch",
+      "Color": "#a07040",
+      "Model": "pot",
+      "BoostSkills": [
+        "ranged"
+      ],
+      "BoostFlat": 3,
+      "BoostPercent": 8,
+      "BoostMinutes": 10
+    },
+    {
+      "Id": "boar_pouch",
+      "Name": "Boar spirit pouch",
+      "Value": 220,
+      "Category": "pouch",
+      "Color": "#7a5a40",
+      "Model": "pot",
+      "BoostSkills": [
+        "defense"
+      ],
+      "BoostFlat": 3,
+      "BoostPercent": 8,
+      "BoostMinutes": 10
+    },
+    {
+      "Id": "ogre_pouch",
+      "Name": "Ogre spirit pouch",
+      "Value": 380,
+      "Category": "pouch",
+      "Color": "#556b2f",
+      "Model": "pot",
+      "BoostSkills": [
+        "strength"
+      ],
+      "BoostFlat": 4,
+      "BoostPercent": 10,
+      "BoostMinutes": 10
+    },
+    {
+      "Id": "lynx_pouch",
+      "Name": "Lynx spirit pouch",
+      "Value": 520,
+      "Category": "pouch",
+      "Color": "#c8b8a0",
+      "Model": "pot",
+      "BoostSkills": [
+        "ranged",
+        "attack"
+      ],
+      "BoostFlat": 4,
+      "BoostPercent": 10,
+      "BoostMinutes": 10
+    },
+    {
+      "Id": "troll_pouch",
+      "Name": "Troll spirit pouch",
+      "Value": 700,
+      "Category": "pouch",
+      "Color": "#9ec8dc",
+      "Model": "pot",
+      "BoostSkills": [
+        "defense",
+        "strength"
+      ],
+      "BoostFlat": 5,
+      "BoostPercent": 12,
+      "BoostMinutes": 10
+    },
+    {
+      "Id": "wyrm_pouch",
+      "Name": "Wyrm spirit pouch",
+      "Value": 1100,
+      "Category": "pouch",
+      "Color": "#b8401e",
+      "Model": "pot",
+      "BoostSkills": [
+        "attack",
+        "strength",
+        "defense"
+      ],
+      "BoostFlat": 6,
+      "BoostPercent": 14,
+      "BoostMinutes": 10
+    },
+    {
+      "Id": "pale_energy",
+      "Name": "Pale energy",
+      "Value": 2,
+      "Category": "energy",
+      "Color": "#e0e0f0",
+      "Model": "rune",
+      "Stackable": true
+    },
+    {
+      "Id": "flickering_energy",
+      "Name": "Flickering energy",
+      "Value": 4,
+      "Category": "energy",
+      "Color": "#a0e0ff",
+      "Model": "rune",
+      "Stackable": true
+    },
+    {
+      "Id": "glowing_energy",
+      "Name": "Glowing energy",
+      "Value": 8,
+      "Category": "energy",
+      "Color": "#a0ffa0",
+      "Model": "rune",
+      "Stackable": true
+    },
+    {
+      "Id": "radiant_energy",
+      "Name": "Radiant energy",
+      "Value": 15,
+      "Category": "energy",
+      "Color": "#ffe080",
+      "Model": "rune",
+      "Stackable": true
+    },
+    {
+      "Id": "starlit_energy",
+      "Name": "Starlit energy",
+      "Value": 30,
+      "Category": "energy",
+      "Color": "#c0a0ff",
+      "Model": "rune",
+      "Stackable": true
+    },
+    {
+      "Id": "simple_parts",
+      "Name": "Simple parts",
+      "Value": 4,
+      "Category": "parts",
+      "Color": "#a08060",
+      "Model": "ore",
+      "Stackable": true
+    },
+    {
+      "Id": "flexible_parts",
+      "Name": "Flexible parts",
+      "Value": 6,
+      "Category": "parts",
+      "Color": "#b09040",
+      "Model": "ore",
+      "Stackable": true
+    },
+    {
+      "Id": "sturdy_parts",
+      "Name": "Sturdy parts",
+      "Value": 10,
+      "Category": "parts",
+      "Color": "#8090a0",
+      "Model": "ore",
+      "Stackable": true
+    },
+    {
+      "Id": "geared_pickaxe",
+      "Name": "Geared pickaxe",
+      "Value": 9000,
+      "Category": "tool",
+      "Color": "#d0a040",
+      "Model": "pickaxe",
+      "ToolType": "pickaxe",
+      "ToolTier": 7,
+      "Slot": "Weapon",
+      "WeaponStyle": "Melee",
+      "AttackBonus": 14,
+      "StrengthBonus": 14,
+      "AttackSpeed": 5,
+      "EquipReqs": [
+        {
+          "Skill": "mining",
+          "Level": 70
+        },
+        {
+          "Skill": "invention",
+          "Level": 60
+        }
+      ],
+      "Examine": "Gears do the swinging. Faster than any forged pickaxe."
+    },
+    {
+      "Id": "geared_hatchet",
+      "Name": "Geared hatchet",
+      "Value": 9000,
+      "Category": "tool",
+      "Color": "#d0a040",
+      "Model": "axe",
+      "ToolType": "axe",
+      "ToolTier": 7,
+      "Slot": "Weapon",
+      "WeaponStyle": "Melee",
+      "AttackBonus": 14,
+      "StrengthBonus": 14,
+      "AttackSpeed": 5,
+      "EquipReqs": [
+        {
+          "Skill": "woodcutting",
+          "Level": 70
+        },
+        {
+          "Skill": "invention",
+          "Level": 62
+        }
+      ],
+      "Examine": "Cuts faster than any forged axe."
+    },
+    {
+      "Id": "clockwork_quiver",
+      "Name": "Clockwork quiver",
+      "Value": 12000,
+      "Category": "armour",
+      "Color": "#d0a040",
+      "Model": "cape",
+      "Slot": "Cape",
+      "RangedBonus": 7,
+      "DefRanged": 6,
+      "DefMelee": 4,
+      "AmmoRecoverPct": 85,
+      "EquipReqs": [
+        {
+          "Skill": "ranged",
+          "Level": 70
+        },
+        {
+          "Skill": "invention",
+          "Level": 72
+        }
+      ],
+      "Examine": "Snatches arrows out of the air."
+    },
+    {
+      "Id": "mattock",
+      "Name": "Mattock",
+      "Value": 40,
+      "Category": "tool",
+      "Color": "#8a7a5a",
+      "Model": "pickaxe",
+      "ToolType": "mattock",
+      "ToolTier": 1,
+      "Examine": "For careful digging."
+    },
+    {
+      "Id": "barrow_shard",
+      "Name": "Barrow urn shard",
+      "Value": 15,
+      "Category": "artefact",
+      "Color": "#8a7a60",
+      "Model": "fragment"
+    },
+    {
+      "Id": "bandit_trinket",
+      "Name": "Tarnished trinket",
+      "Value": 40,
+      "Category": "artefact",
+      "Color": "#a08040",
+      "Model": "fragment"
+    },
+    {
+      "Id": "glyph_shard",
+      "Name": "Glyph shard",
+      "Value": 90,
+      "Category": "artefact",
+      "Color": "#8a8aa8",
+      "Model": "fragment"
+    },
+    {
+      "Id": "delver_idol_shard",
+      "Name": "Delver idol shard",
+      "Value": 180,
+      "Category": "artefact",
+      "Color": "#37474f",
+      "Model": "fragment"
+    },
+    {
+      "Id": "warden_relic_shard",
+      "Name": "Warden relic shard",
+      "Value": 320,
+      "Category": "artefact",
+      "Color": "#8a6a5a",
+      "Model": "fragment"
+    },
+    {
+      "Id": "restored_barrow_urn",
+      "Name": "Restored barrow urn",
+      "Value": 90,
+      "Category": "relic",
+      "Color": "#8a7a60",
+      "Model": "pot"
+    },
+    {
+      "Id": "restored_trinket",
+      "Name": "Restored bandit trinket",
+      "Value": 220,
+      "Category": "relic",
+      "Color": "#c0a040",
+      "Model": "amulet"
+    },
+    {
+      "Id": "restored_glyph_stone",
+      "Name": "Restored glyph stone",
+      "Value": 600,
+      "Category": "relic",
+      "Color": "#8a8aa8",
+      "Model": "fragment"
+    },
+    {
+      "Id": "restored_delver_idol",
+      "Name": "Restored delver idol",
+      "Value": 1300,
+      "Category": "relic",
+      "Color": "#37474f",
+      "Model": "fragment"
+    },
+    {
+      "Id": "restored_warden_crest",
+      "Name": "Restored warden crest",
+      "Value": 2600,
+      "Category": "relic",
+      "Color": "#8a6a5a",
+      "Model": "banner"
+    },
+    {
+      "Id": "ghostly_ink",
+      "Name": "Ghostly ink",
+      "Value": 30,
+      "Category": "ink",
+      "Color": "#d0d0e8",
+      "Model": "pot"
+    },
+    {
+      "Id": "spectral_ink",
+      "Name": "Spectral ink",
+      "Value": 120,
+      "Category": "ink",
+      "Color": "#90e0c0",
+      "Model": "pot"
+    },
+    {
+      "Id": "abyssal_ink",
+      "Name": "Abyssal ink",
+      "Value": 380,
+      "Category": "ink",
+      "Color": "#5a3a8a",
+      "Model": "pot"
+    },
+    {
+      "Id": "skeleton_thrall_scroll",
+      "Name": "Skeleton thrall scroll",
+      "Value": 120,
+      "Category": "scroll",
+      "Color": "#e0dccc",
+      "Model": "banner",
+      "BoostSkills": [
+        "attack"
+      ],
+      "BoostFlat": 3,
+      "BoostPercent": 8,
+      "BoostMinutes": 10
+    },
+    {
+      "Id": "ghost_thrall_scroll",
+      "Name": "Ghost thrall scroll",
+      "Value": 420,
+      "Category": "scroll",
+      "Color": "#90e0c0",
+      "Model": "banner",
+      "BoostSkills": [
+        "strength",
+        "defense"
+      ],
+      "BoostFlat": 4,
+      "BoostPercent": 10,
+      "BoostMinutes": 10
+    },
+    {
+      "Id": "lich_thrall_scroll",
+      "Name": "Lich thrall scroll",
+      "Value": 1200,
+      "Category": "scroll",
+      "Color": "#5a3a8a",
+      "Model": "banner",
+      "BoostSkills": [
+        "magic",
+        "ranged"
+      ],
+      "BoostFlat": 5,
+      "BoostPercent": 14,
+      "BoostMinutes": 10
+    },
+    {
+      "Id": "gloom_lash",
+      "Name": "Gloom lash",
+      "Value": 30000,
+      "Category": "weapon",
+      "Color": "#4a3a5a",
+      "Model": "sword",
+      "Slot": "Weapon",
+      "WeaponStyle": "Melee",
+      "AttackBonus": 72,
+      "StrengthBonus": 62,
+      "AttackSpeed": 4,
+      "EquipReqs": [
+        {
+          "Skill": "attack",
+          "Level": 60
+        }
+      ],
+      "Examine": "Cracks like thunder in a cave."
+    },
+    {
+      "Id": "shade_scythe",
+      "Name": "Shade scythe",
+      "Value": 90000,
+      "Category": "weapon",
+      "Color": "#2a2a32",
+      "Model": "battleaxe",
+      "Slot": "Weapon",
+      "WeaponStyle": "Melee",
+      "AttackBonus": 88,
+      "StrengthBonus": 98,
+      "AttackSpeed": 5,
+      "TwoHanded": true,
+      "EquipReqs": [
+        {
+          "Skill": "attack",
+          "Level": 75
+        }
+      ],
+      "Examine": "Reaps more than wheat."
+    }
+  ],
+  "Nodes": [
+    {
+      "Id": "pale_wisp",
+      "Name": "Pale wisp",
+      "Skill": "divination",
+      "Level": 1,
+      "Products": [
+        "pale_energy"
+      ],
+      "ProductXp": [
+        10
+      ],
+      "ProductQty": [
+        3
+      ],
+      "BaseChance": 0.6,
+      "LevelScaling": 0.004,
+      "AttemptTicks": 4,
+      "DepleteChance": 0.0,
+      "RespawnTicks": 1,
+      "Color": "#e0e0f0",
+      "Model": "wisp"
+    },
+    {
+      "Id": "flickering_wisp",
+      "Name": "Flickering wisp",
+      "Skill": "divination",
+      "Level": 20,
+      "Products": [
+        "flickering_energy"
+      ],
+      "ProductXp": [
+        28
+      ],
+      "ProductQty": [
+        3
+      ],
+      "BaseChance": 0.55,
+      "LevelScaling": 0.004,
+      "AttemptTicks": 4,
+      "DepleteChance": 0.0,
+      "RespawnTicks": 1,
+      "Color": "#a0e0ff",
+      "Model": "wisp"
+    },
+    {
+      "Id": "glowing_wisp",
+      "Name": "Glowing wisp",
+      "Skill": "divination",
+      "Level": 40,
+      "Products": [
+        "glowing_energy"
+      ],
+      "ProductXp": [
+        55
+      ],
+      "ProductQty": [
+        3
+      ],
+      "BaseChance": 0.5,
+      "LevelScaling": 0.004,
+      "AttemptTicks": 4,
+      "DepleteChance": 0.0,
+      "RespawnTicks": 1,
+      "Color": "#a0ffa0",
+      "Model": "wisp"
+    },
+    {
+      "Id": "radiant_wisp",
+      "Name": "Radiant wisp",
+      "Skill": "divination",
+      "Level": 60,
+      "Products": [
+        "radiant_energy"
+      ],
+      "ProductXp": [
+        95
+      ],
+      "ProductQty": [
+        3
+      ],
+      "BaseChance": 0.45,
+      "LevelScaling": 0.004,
+      "AttemptTicks": 4,
+      "DepleteChance": 0.0,
+      "RespawnTicks": 1,
+      "Color": "#ffe080",
+      "Model": "wisp"
+    },
+    {
+      "Id": "starlit_wisp",
+      "Name": "Starlit wisp",
+      "Skill": "divination",
+      "Level": 80,
+      "Products": [
+        "starlit_energy"
+      ],
+      "ProductXp": [
+        150
+      ],
+      "ProductQty": [
+        3
+      ],
+      "BaseChance": 0.4,
+      "LevelScaling": 0.004,
+      "AttemptTicks": 4,
+      "DepleteChance": 0.0,
+      "RespawnTicks": 1,
+      "Color": "#c0a0ff",
+      "Model": "wisp"
+    },
+    {
+      "Id": "barrow_spoil",
+      "Name": "Barrow spoil heap",
+      "Skill": "archaeology",
+      "Level": 1,
+      "ToolType": "mattock",
+      "Products": [
+        "barrow_shard"
+      ],
+      "ProductXp": [
+        16
+      ],
+      "BaseChance": 0.5,
+      "LevelScaling": 0.006,
+      "AttemptTicks": 5,
+      "DepleteChance": 0.4,
+      "RespawnTicks": 25,
+      "Color": "#8a7a60",
+      "Model": "digsite"
+    },
+    {
+      "Id": "bandit_dig",
+      "Name": "Collapsed waystation",
+      "Skill": "archaeology",
+      "Level": 20,
+      "ToolType": "mattock",
+      "Products": [
+        "bandit_trinket"
+      ],
+      "ProductXp": [
+        40
+      ],
+      "BaseChance": 0.45,
+      "LevelScaling": 0.006,
+      "AttemptTicks": 5,
+      "DepleteChance": 0.4,
+      "RespawnTicks": 30,
+      "Color": "#a08040",
+      "Model": "digsite"
+    },
+    {
+      "Id": "stones_dig",
+      "Name": "Stone circle trench",
+      "Skill": "archaeology",
+      "Level": 40,
+      "ToolType": "mattock",
+      "Products": [
+        "glyph_shard"
+      ],
+      "ProductXp": [
+        75
+      ],
+      "BaseChance": 0.4,
+      "LevelScaling": 0.006,
+      "AttemptTicks": 5,
+      "DepleteChance": 0.4,
+      "RespawnTicks": 35,
+      "Color": "#8a8aa8",
+      "Model": "digsite"
+    },
+    {
+      "Id": "delver_dig",
+      "Name": "Delver burial niche",
+      "Skill": "archaeology",
+      "Level": 60,
+      "ToolType": "mattock",
+      "Products": [
+        "delver_idol_shard"
+      ],
+      "ProductXp": [
+        120
+      ],
+      "BaseChance": 0.35,
+      "LevelScaling": 0.006,
+      "AttemptTicks": 5,
+      "DepleteChance": 0.4,
+      "RespawnTicks": 40,
+      "Color": "#37474f",
+      "Model": "digsite"
+    },
+    {
+      "Id": "warden_dig",
+      "Name": "Throne-room rubble",
+      "Skill": "archaeology",
+      "Level": 80,
+      "ToolType": "mattock",
+      "Products": [
+        "warden_relic_shard"
+      ],
+      "ProductXp": [
+        180
+      ],
+      "BaseChance": 0.3,
+      "LevelScaling": 0.006,
+      "AttemptTicks": 5,
+      "DepleteChance": 0.4,
+      "RespawnTicks": 45,
+      "Color": "#8a6a5a",
+      "Model": "digsite"
+    },
+    {
+      "Id": "barrow_delve",
+      "Name": "Barrow passages",
+      "Skill": "delving",
+      "Level": 1,
+      "ProductXp": [
+        30
+      ],
+      "BaseChance": 0.85,
+      "LevelScaling": 0.003,
+      "AttemptTicks": 30,
+      "DepleteChance": 0.0,
+      "RespawnTicks": 1,
+      "Color": "#5a5a4a",
+      "Model": "course"
+    },
+    {
+      "Id": "mudtooth_tunnels",
+      "Name": "Mudtooth tunnels",
+      "Skill": "delving",
+      "Level": 15,
+      "ProductXp": [
+        62
+      ],
+      "BaseChance": 0.82,
+      "LevelScaling": 0.003,
+      "AttemptTicks": 36,
+      "DepleteChance": 0.0,
+      "RespawnTicks": 1,
+      "Color": "#6b5a3a",
+      "Model": "course"
+    },
+    {
+      "Id": "gloomhollow_delve",
+      "Name": "Gloomhollow shafts",
+      "Skill": "delving",
+      "Level": 35,
+      "ProductXp": [
+        135
+      ],
+      "BaseChance": 0.8,
+      "LevelScaling": 0.003,
+      "AttemptTicks": 45,
+      "DepleteChance": 0.0,
+      "RespawnTicks": 1,
+      "Color": "#4a4a4a",
+      "Model": "course"
+    },
+    {
+      "Id": "depths_delve",
+      "Name": "Sealed depths",
+      "Skill": "delving",
+      "Level": 55,
+      "ProductXp": [
+        235
+      ],
+      "BaseChance": 0.78,
+      "LevelScaling": 0.003,
+      "AttemptTicks": 55,
+      "DepleteChance": 0.0,
+      "RespawnTicks": 1,
+      "Color": "#37474f",
+      "Model": "course"
+    },
+    {
+      "Id": "vault_delve",
+      "Name": "Echoing labyrinth",
+      "Skill": "delving",
+      "Level": 75,
+      "ProductXp": [
+        380
+      ],
+      "BaseChance": 0.75,
+      "LevelScaling": 0.003,
+      "AttemptTicks": 62,
+      "DepleteChance": 0.0,
+      "RespawnTicks": 1,
+      "Color": "#3a3f55",
+      "Model": "course"
+    },
+    {
+      "Id": "coastal_voyage",
+      "Name": "Coastal voyage",
+      "Skill": "sailing",
+      "Level": 1,
+      "ToolType": "boat",
+      "ProductXp": [
+        36
+      ],
+      "BaseChance": 0.85,
+      "LevelScaling": 0.003,
+      "ToolScaling": 0.04,
+      "AttemptTicks": 30,
+      "DepleteChance": 0.0,
+      "RespawnTicks": 1,
+      "Color": "#3a7ab0",
+      "Model": "fishspot"
+    },
+    {
+      "Id": "reef_run",
+      "Name": "Reef run",
+      "Skill": "sailing",
+      "Level": 35,
+      "ToolType": "boat",
+      "ProductXp": [
+        145
+      ],
+      "BaseChance": 0.8,
+      "LevelScaling": 0.003,
+      "ToolScaling": 0.04,
+      "AttemptTicks": 45,
+      "DepleteChance": 0.0,
+      "RespawnTicks": 1,
+      "Color": "#2a6aa0",
+      "Model": "fishspot"
+    },
+    {
+      "Id": "deep_sea_voyage",
+      "Name": "Deep-sea voyage",
+      "Skill": "sailing",
+      "Level": 65,
+      "ToolType": "boat",
+      "ProductXp": [
+        330
+      ],
+      "BaseChance": 0.75,
+      "LevelScaling": 0.003,
+      "ToolScaling": 0.04,
+      "AttemptTicks": 55,
+      "DepleteChance": 0.0,
+      "RespawnTicks": 1,
+      "Color": "#1a4a7a",
+      "Model": "fishspot"
+    },
+    {
+      "Id": "flotsam",
+      "Name": "Floating flotsam",
+      "Skill": "sailing",
+      "Level": 10,
+      "ToolType": "boat",
+      "Products": [
+        "logs",
+        "oak_logs"
+      ],
+      "ProductLevels": [
+        10,
+        20
+      ],
+      "ProductXp": [
+        25,
+        35
+      ],
+      "BaseChance": 0.5,
+      "LevelScaling": 0.006,
+      "ToolScaling": 0.04,
+      "AttemptTicks": 5,
+      "DepleteChance": 0.3,
+      "RespawnTicks": 40,
+      "Color": "#8a7a50",
+      "Model": "fishspot"
+    },
+    {
+      "Id": "shipwreck",
+      "Name": "Shipwreck",
+      "Skill": "sailing",
+      "Level": 40,
+      "ToolType": "boat",
+      "Products": [
+        "iron_bar",
+        "steel_bar"
+      ],
+      "ProductLevels": [
+        40,
+        48
+      ],
+      "ProductXp": [
+        70,
+        85
+      ],
+      "BaseChance": 0.4,
+      "LevelScaling": 0.006,
+      "ToolScaling": 0.04,
+      "AttemptTicks": 5,
+      "DepleteChance": 0.3,
+      "RespawnTicks": 50,
+      "Color": "#5a4a3a",
+      "Model": "fishspot"
+    },
+    {
+      "Id": "sunken_galleon",
+      "Name": "Sunken galleon",
+      "Skill": "sailing",
+      "Level": 70,
+      "ToolType": "boat",
+      "Products": [
+        "gold_bar",
+        "emerald",
+        "ruby"
+      ],
+      "ProductLevels": [
+        70,
+        74,
+        78
+      ],
+      "ProductXp": [
+        140,
+        150,
+        170
+      ],
+      "BaseChance": 0.32,
+      "LevelScaling": 0.006,
+      "ToolScaling": 0.04,
+      "AttemptTicks": 5,
+      "DepleteChance": 0.3,
+      "RespawnTicks": 60,
+      "Color": "#3a2a1a",
+      "Model": "fishspot"
+    }
+  ],
+  "Recipes": [
+    {
+      "Id": "saw_plank",
+      "Name": "Plank",
+      "Skill": "construction",
+      "Level": 1,
+      "Station": "sawmill",
+      "Inputs": [
+        {
+          "Item": "logs",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "plank",
+          "Qty": 1
+        }
+      ],
+      "Xp": 4,
+      "Ticks": 2,
+      "CoinCost": 5
+    },
+    {
+      "Id": "saw_oak_plank",
+      "Name": "Oak plank",
+      "Skill": "construction",
+      "Level": 15,
+      "Station": "sawmill",
+      "Inputs": [
+        {
+          "Item": "oak_logs",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "oak_plank",
+          "Qty": 1
+        }
+      ],
+      "Xp": 8,
+      "Ticks": 2,
+      "CoinCost": 12
+    },
+    {
+      "Id": "saw_maple_plank",
+      "Name": "Maple plank",
+      "Skill": "construction",
+      "Level": 45,
+      "Station": "sawmill",
+      "Inputs": [
+        {
+          "Item": "maple_logs",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "maple_plank",
+          "Qty": 1
+        }
+      ],
+      "Xp": 14,
+      "Ticks": 2,
+      "CoinCost": 25
+    },
+    {
+      "Id": "saw_elder_plank",
+      "Name": "Elder plank",
+      "Skill": "construction",
+      "Level": 65,
+      "Station": "sawmill",
+      "Inputs": [
+        {
+          "Item": "elder_logs",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "elder_plank",
+          "Qty": 1
+        }
+      ],
+      "Xp": 22,
+      "Ticks": 2,
+      "CoinCost": 50
+    },
+    {
+      "Id": "smith_bronze_nails",
+      "Name": "Bronze nails",
+      "Skill": "smithing",
+      "Level": 4,
+      "Station": "anvil",
+      "Tool": "hammer",
+      "Inputs": [
+        {
+          "Item": "bronze_bar",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "bronze_nails",
+          "Qty": 15
+        }
+      ],
+      "Xp": 12,
+      "Ticks": 4
+    },
+    {
+      "Id": "smith_iron_nails",
+      "Name": "Iron nails",
+      "Skill": "smithing",
+      "Level": 19,
+      "Station": "anvil",
+      "Tool": "hammer",
+      "Inputs": [
+        {
+          "Item": "iron_bar",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "iron_nails",
+          "Qty": 15
+        }
+      ],
+      "Xp": 25,
+      "Ticks": 4
+    },
+    {
+      "Id": "smith_steel_nails",
+      "Name": "Steel nails",
+      "Skill": "smithing",
+      "Level": 34,
+      "Station": "anvil",
+      "Tool": "hammer",
+      "Inputs": [
+        {
+          "Item": "steel_bar",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "steel_nails",
+          "Qty": 15
+        }
+      ],
+      "Xp": 38,
+      "Ticks": 4
+    },
+    {
+      "Id": "build_chair",
+      "Name": "Wooden chair",
+      "Skill": "construction",
+      "Level": 1,
+      "Station": "build_site",
+      "Tool": "hammer",
+      "Inputs": [
+        {
+          "Item": "plank",
+          "Qty": 2
+        },
+        {
+          "Item": "bronze_nails",
+          "Qty": 2
+        }
+      ],
+      "Xp": 30,
+      "Ticks": 4
+    },
+    {
+      "Id": "build_bookcase",
+      "Name": "Bookcase",
+      "Skill": "construction",
+      "Level": 8,
+      "Station": "build_site",
+      "Tool": "hammer",
+      "Inputs": [
+        {
+          "Item": "plank",
+          "Qty": 4
+        },
+        {
+          "Item": "bronze_nails",
+          "Qty": 4
+        }
+      ],
+      "Xp": 60,
+      "Ticks": 4
+    },
+    {
+      "Id": "build_oak_table",
+      "Name": "Oak table",
+      "Skill": "construction",
+      "Level": 20,
+      "Station": "build_site",
+      "Tool": "hammer",
+      "Inputs": [
+        {
+          "Item": "oak_plank",
+          "Qty": 4
+        },
+        {
+          "Item": "iron_nails",
+          "Qty": 4
+        }
+      ],
+      "Xp": 130,
+      "Ticks": 4
+    },
+    {
+      "Id": "build_oak_staircase",
+      "Name": "Oak staircase",
+      "Skill": "construction",
+      "Level": 30,
+      "Station": "build_site",
+      "Tool": "hammer",
+      "Inputs": [
+        {
+          "Item": "oak_plank",
+          "Qty": 8
+        },
+        {
+          "Item": "iron_nails",
+          "Qty": 8
+        }
+      ],
+      "Xp": 270,
+      "Ticks": 4
+    },
+    {
+      "Id": "build_maple_wardrobe",
+      "Name": "Maple wardrobe",
+      "Skill": "construction",
+      "Level": 45,
+      "Station": "build_site",
+      "Tool": "hammer",
+      "Inputs": [
+        {
+          "Item": "maple_plank",
+          "Qty": 3
+        },
+        {
+          "Item": "steel_nails",
+          "Qty": 3
+        }
+      ],
+      "Xp": 300,
+      "Ticks": 4
+    },
+    {
+      "Id": "build_stone_fireplace",
+      "Name": "Stone fireplace",
+      "Skill": "construction",
+      "Level": 55,
+      "Station": "build_site",
+      "Tool": "hammer",
+      "Inputs": [
+        {
+          "Item": "maple_plank",
+          "Qty": 2
+        },
+        {
+          "Item": "steel_bar",
+          "Qty": 2
+        },
+        {
+          "Item": "coal",
+          "Qty": 2
+        }
+      ],
+      "Xp": 420,
+      "Ticks": 4
+    },
+    {
+      "Id": "build_elder_throne",
+      "Name": "Elder throne",
+      "Skill": "construction",
+      "Level": 65,
+      "Station": "build_site",
+      "Tool": "hammer",
+      "Inputs": [
+        {
+          "Item": "elder_plank",
+          "Qty": 4
+        },
+        {
+          "Item": "gold_bar",
+          "Qty": 1
+        },
+        {
+          "Item": "steel_nails",
+          "Qty": 4
+        }
+      ],
+      "Xp": 720,
+      "Ticks": 4
+    },
+    {
+      "Id": "build_gilded_altar",
+      "Name": "Gilded altar",
+      "Skill": "construction",
+      "Level": 80,
+      "Station": "build_site",
+      "Tool": "hammer",
+      "Inputs": [
+        {
+          "Item": "elder_plank",
+          "Qty": 6
+        },
+        {
+          "Item": "gold_bar",
+          "Qty": 3
+        },
+        {
+          "Item": "ruby",
+          "Qty": 1
+        }
+      ],
+      "Xp": 1250,
+      "Ticks": 4
+    },
+    {
+      "Id": "build_star_portal",
+      "Name": "Starmetal portal frame",
+      "Skill": "construction",
+      "Level": 90,
+      "Station": "build_site",
+      "Tool": "hammer",
+      "Inputs": [
+        {
+          "Item": "elder_plank",
+          "Qty": 6
+        },
+        {
+          "Item": "starmetal_bar",
+          "Qty": 2
+        },
+        {
+          "Item": "void_rune",
+          "Qty": 20
+        }
+      ],
+      "Xp": 1900,
+      "Ticks": 4
+    },
+    {
+      "Id": "build_rowboat",
+      "Name": "Rowboat",
+      "Skill": "construction",
+      "Level": 15,
+      "Station": "build_site",
+      "Tool": "hammer",
+      "Inputs": [
+        {
+          "Item": "plank",
+          "Qty": 6
+        },
+        {
+          "Item": "bronze_nails",
+          "Qty": 10
+        },
+        {
+          "Item": "silk",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "rowboat",
+          "Qty": 1
+        }
+      ],
+      "Xp": 120,
+      "Ticks": 4
+    },
+    {
+      "Id": "build_sloop",
+      "Name": "Sloop",
+      "Skill": "construction",
+      "Level": 45,
+      "Station": "build_site",
+      "Tool": "hammer",
+      "Inputs": [
+        {
+          "Item": "maple_plank",
+          "Qty": 8
+        },
+        {
+          "Item": "steel_nails",
+          "Qty": 20
+        },
+        {
+          "Item": "silk",
+          "Qty": 4
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "sloop",
+          "Qty": 1
+        }
+      ],
+      "Xp": 650,
+      "Ticks": 4
+    },
+    {
+      "Id": "build_galleon",
+      "Name": "Galleon",
+      "Skill": "construction",
+      "Level": 75,
+      "Station": "build_site",
+      "Tool": "hammer",
+      "Inputs": [
+        {
+          "Item": "elder_plank",
+          "Qty": 12
+        },
+        {
+          "Item": "steel_nails",
+          "Qty": 40
+        },
+        {
+          "Item": "silk",
+          "Qty": 10
+        },
+        {
+          "Item": "emberite_bar",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "galleon",
+          "Qty": 1
+        }
+      ],
+      "Xp": 2400,
+      "Ticks": 4
+    },
+    {
+      "Id": "infuse_wolf_pouch",
+      "Name": "Wolf spirit pouch",
+      "Skill": "summoning",
+      "Level": 1,
+      "Station": "obelisk",
+      "Inputs": [
+        {
+          "Item": "verdant_charm",
+          "Qty": 1
+        },
+        {
+          "Item": "spirit_shard",
+          "Qty": 7
+        },
+        {
+          "Item": "bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "wolf_pouch",
+          "Qty": 1
+        }
+      ],
+      "Xp": 14,
+      "Ticks": 3
+    },
+    {
+      "Id": "infuse_owl_pouch",
+      "Name": "Owl spirit pouch",
+      "Skill": "summoning",
+      "Level": 10,
+      "Station": "obelisk",
+      "Inputs": [
+        {
+          "Item": "verdant_charm",
+          "Qty": 1
+        },
+        {
+          "Item": "spirit_shard",
+          "Qty": 10
+        },
+        {
+          "Item": "feather",
+          "Qty": 5
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "owl_pouch",
+          "Qty": 1
+        }
+      ],
+      "Xp": 24,
+      "Ticks": 3
+    },
+    {
+      "Id": "infuse_hawk_pouch",
+      "Name": "Hawk spirit pouch",
+      "Skill": "summoning",
+      "Level": 20,
+      "Station": "obelisk",
+      "Inputs": [
+        {
+          "Item": "amber_charm",
+          "Qty": 1
+        },
+        {
+          "Item": "spirit_shard",
+          "Qty": 14
+        },
+        {
+          "Item": "raw_bird",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "hawk_pouch",
+          "Qty": 1
+        }
+      ],
+      "Xp": 42,
+      "Ticks": 3
+    },
+    {
+      "Id": "infuse_boar_pouch",
+      "Name": "Boar spirit pouch",
+      "Skill": "summoning",
+      "Level": 32,
+      "Station": "obelisk",
+      "Inputs": [
+        {
+          "Item": "amber_charm",
+          "Qty": 1
+        },
+        {
+          "Item": "spirit_shard",
+          "Qty": 20
+        },
+        {
+          "Item": "raw_beef",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "boar_pouch",
+          "Qty": 1
+        }
+      ],
+      "Xp": 62,
+      "Ticks": 3
+    },
+    {
+      "Id": "infuse_ogre_pouch",
+      "Name": "Ogre spirit pouch",
+      "Skill": "summoning",
+      "Level": 46,
+      "Station": "obelisk",
+      "Inputs": [
+        {
+          "Item": "crimson_charm",
+          "Qty": 1
+        },
+        {
+          "Item": "spirit_shard",
+          "Qty": 28
+        },
+        {
+          "Item": "ogre_tusk",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "ogre_pouch",
+          "Qty": 1
+        }
+      ],
+      "Xp": 95,
+      "Ticks": 3
+    },
+    {
+      "Id": "infuse_lynx_pouch",
+      "Name": "Lynx spirit pouch",
+      "Skill": "summoning",
+      "Level": 60,
+      "Station": "obelisk",
+      "Inputs": [
+        {
+          "Item": "crimson_charm",
+          "Qty": 1
+        },
+        {
+          "Item": "spirit_shard",
+          "Qty": 36
+        },
+        {
+          "Item": "lynx_pelt",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "lynx_pouch",
+          "Qty": 1
+        }
+      ],
+      "Xp": 130,
+      "Ticks": 3
+    },
+    {
+      "Id": "infuse_troll_pouch",
+      "Name": "Troll spirit pouch",
+      "Skill": "summoning",
+      "Level": 72,
+      "Station": "obelisk",
+      "Inputs": [
+        {
+          "Item": "azure_charm",
+          "Qty": 1
+        },
+        {
+          "Item": "spirit_shard",
+          "Qty": 45
+        },
+        {
+          "Item": "troll_tusk",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "troll_pouch",
+          "Qty": 1
+        }
+      ],
+      "Xp": 170,
+      "Ticks": 3
+    },
+    {
+      "Id": "infuse_wyrm_pouch",
+      "Name": "Wyrm spirit pouch",
+      "Skill": "summoning",
+      "Level": 86,
+      "Station": "obelisk",
+      "Inputs": [
+        {
+          "Item": "azure_charm",
+          "Qty": 1
+        },
+        {
+          "Item": "spirit_shard",
+          "Qty": 60
+        },
+        {
+          "Item": "wyrm_scale",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "wyrm_pouch",
+          "Qty": 1
+        }
+      ],
+      "Xp": 240,
+      "Ticks": 3
+    },
+    {
+      "Id": "weave_pale_shards",
+      "Name": "Spirit shards (pale)",
+      "Skill": "divination",
+      "Level": 5,
+      "Inputs": [
+        {
+          "Item": "pale_energy",
+          "Qty": 10
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "spirit_shard",
+          "Qty": 20
+        }
+      ],
+      "Xp": 18,
+      "Ticks": 3
+    },
+    {
+      "Id": "weave_flickering_shards",
+      "Name": "Spirit shards (flickering)",
+      "Skill": "divination",
+      "Level": 25,
+      "Inputs": [
+        {
+          "Item": "flickering_energy",
+          "Qty": 8
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "spirit_shard",
+          "Qty": 30
+        }
+      ],
+      "Xp": 40,
+      "Ticks": 3
+    },
+    {
+      "Id": "disassemble_bronze_platebody",
+      "Name": "Bronze platebody",
+      "Skill": "invention",
+      "Level": 1,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "bronze_platebody",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "simple_parts",
+          "Qty": 5
+        }
+      ],
+      "Xp": 39,
+      "Ticks": 2
+    },
+    {
+      "Id": "disassemble_bronze_platelegs",
+      "Name": "Bronze platelegs",
+      "Skill": "invention",
+      "Level": 1,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "bronze_platelegs",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "simple_parts",
+          "Qty": 3
+        }
+      ],
+      "Xp": 27,
+      "Ticks": 2
+    },
+    {
+      "Id": "disassemble_bronze_shield",
+      "Name": "Bronze shield",
+      "Skill": "invention",
+      "Level": 1,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "bronze_shield",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "simple_parts",
+          "Qty": 3
+        }
+      ],
+      "Xp": 27,
+      "Ticks": 2
+    },
+    {
+      "Id": "disassemble_bronze_battleaxe",
+      "Name": "Bronze battleaxe",
+      "Skill": "invention",
+      "Level": 1,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "bronze_battleaxe",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "simple_parts",
+          "Qty": 3
+        }
+      ],
+      "Xp": 27,
+      "Ticks": 2
+    },
+    {
+      "Id": "disassemble_bronze_sword",
+      "Name": "Bronze sword",
+      "Skill": "invention",
+      "Level": 1,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "bronze_sword",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "simple_parts",
+          "Qty": 1
+        }
+      ],
+      "Xp": 15,
+      "Ticks": 2
+    },
+    {
+      "Id": "disassemble_iron_platebody",
+      "Name": "Iron platebody",
+      "Skill": "invention",
+      "Level": 10,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "iron_platebody",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "simple_parts",
+          "Qty": 10
+        }
+      ],
+      "Xp": 45,
+      "Ticks": 2
+    },
+    {
+      "Id": "disassemble_iron_platelegs",
+      "Name": "Iron platelegs",
+      "Skill": "invention",
+      "Level": 10,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "iron_platelegs",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "simple_parts",
+          "Qty": 6
+        }
+      ],
+      "Xp": 33,
+      "Ticks": 2
+    },
+    {
+      "Id": "disassemble_iron_shield",
+      "Name": "Iron shield",
+      "Skill": "invention",
+      "Level": 10,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "iron_shield",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "simple_parts",
+          "Qty": 6
+        }
+      ],
+      "Xp": 33,
+      "Ticks": 2
+    },
+    {
+      "Id": "disassemble_iron_battleaxe",
+      "Name": "Iron battleaxe",
+      "Skill": "invention",
+      "Level": 10,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "iron_battleaxe",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "simple_parts",
+          "Qty": 6
+        }
+      ],
+      "Xp": 33,
+      "Ticks": 2
+    },
+    {
+      "Id": "disassemble_iron_sword",
+      "Name": "Iron sword",
+      "Skill": "invention",
+      "Level": 10,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "iron_sword",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "simple_parts",
+          "Qty": 2
+        }
+      ],
+      "Xp": 21,
+      "Ticks": 2
+    },
+    {
+      "Id": "disassemble_steel_platebody",
+      "Name": "Steel platebody",
+      "Skill": "invention",
+      "Level": 25,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "steel_platebody",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "sturdy_parts",
+          "Qty": 5
+        }
+      ],
+      "Xp": 57,
+      "Ticks": 2
+    },
+    {
+      "Id": "disassemble_steel_platelegs",
+      "Name": "Steel platelegs",
+      "Skill": "invention",
+      "Level": 25,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "steel_platelegs",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "sturdy_parts",
+          "Qty": 3
+        }
+      ],
+      "Xp": 45,
+      "Ticks": 2
+    },
+    {
+      "Id": "disassemble_steel_shield",
+      "Name": "Steel shield",
+      "Skill": "invention",
+      "Level": 25,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "steel_shield",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "sturdy_parts",
+          "Qty": 3
+        }
+      ],
+      "Xp": 45,
+      "Ticks": 2
+    },
+    {
+      "Id": "disassemble_steel_battleaxe",
+      "Name": "Steel battleaxe",
+      "Skill": "invention",
+      "Level": 25,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "steel_battleaxe",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "sturdy_parts",
+          "Qty": 3
+        }
+      ],
+      "Xp": 45,
+      "Ticks": 2
+    },
+    {
+      "Id": "disassemble_steel_sword",
+      "Name": "Steel sword",
+      "Skill": "invention",
+      "Level": 25,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "steel_sword",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "sturdy_parts",
+          "Qty": 1
+        }
+      ],
+      "Xp": 33,
+      "Ticks": 2
+    },
+    {
+      "Id": "disassemble_verdite_platebody",
+      "Name": "Verdite platebody",
+      "Skill": "invention",
+      "Level": 40,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "verdite_platebody",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "sturdy_parts",
+          "Qty": 10
+        }
+      ],
+      "Xp": 69,
+      "Ticks": 2
+    },
+    {
+      "Id": "disassemble_verdite_platelegs",
+      "Name": "Verdite platelegs",
+      "Skill": "invention",
+      "Level": 40,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "verdite_platelegs",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "sturdy_parts",
+          "Qty": 6
+        }
+      ],
+      "Xp": 57,
+      "Ticks": 2
+    },
+    {
+      "Id": "disassemble_verdite_shield",
+      "Name": "Verdite shield",
+      "Skill": "invention",
+      "Level": 40,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "verdite_shield",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "sturdy_parts",
+          "Qty": 6
+        }
+      ],
+      "Xp": 57,
+      "Ticks": 2
+    },
+    {
+      "Id": "disassemble_verdite_battleaxe",
+      "Name": "Verdite battleaxe",
+      "Skill": "invention",
+      "Level": 40,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "verdite_battleaxe",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "sturdy_parts",
+          "Qty": 6
+        }
+      ],
+      "Xp": 57,
+      "Ticks": 2
+    },
+    {
+      "Id": "disassemble_verdite_sword",
+      "Name": "Verdite sword",
+      "Skill": "invention",
+      "Level": 40,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "verdite_sword",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "sturdy_parts",
+          "Qty": 2
+        }
+      ],
+      "Xp": 45,
+      "Ticks": 2
+    },
+    {
+      "Id": "disassemble_shortbow",
+      "Name": "Shortbow",
+      "Skill": "invention",
+      "Level": 1,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "shortbow",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "flexible_parts",
+          "Qty": 2
+        }
+      ],
+      "Xp": 12,
+      "Ticks": 2
+    },
+    {
+      "Id": "disassemble_oak_shortbow",
+      "Name": "Oak shortbow",
+      "Skill": "invention",
+      "Level": 10,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "oak_shortbow",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "flexible_parts",
+          "Qty": 3
+        }
+      ],
+      "Xp": 21,
+      "Ticks": 2
+    },
+    {
+      "Id": "disassemble_willow_shortbow",
+      "Name": "Willow shortbow",
+      "Skill": "invention",
+      "Level": 25,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "willow_shortbow",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "flexible_parts",
+          "Qty": 4
+        }
+      ],
+      "Xp": 36,
+      "Ticks": 2
+    },
+    {
+      "Id": "disassemble_maple_shortbow",
+      "Name": "Maple shortbow",
+      "Skill": "invention",
+      "Level": 40,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "maple_shortbow",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "flexible_parts",
+          "Qty": 6
+        }
+      ],
+      "Xp": 51,
+      "Ticks": 2
+    },
+    {
+      "Id": "tinker_training_device",
+      "Name": "Training device",
+      "Skill": "invention",
+      "Level": 5,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "simple_parts",
+          "Qty": 6
+        }
+      ],
+      "Xp": 70,
+      "Ticks": 4
+    },
+    {
+      "Id": "tinker_spring_mechanism",
+      "Name": "Spring mechanism",
+      "Skill": "invention",
+      "Level": 20,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "simple_parts",
+          "Qty": 8
+        },
+        {
+          "Item": "flexible_parts",
+          "Qty": 4
+        }
+      ],
+      "Xp": 150,
+      "Ticks": 4
+    },
+    {
+      "Id": "tinker_lock_mechanism",
+      "Name": "Lock mechanism",
+      "Skill": "invention",
+      "Level": 35,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "sturdy_parts",
+          "Qty": 6
+        },
+        {
+          "Item": "iron_bar",
+          "Qty": 1
+        }
+      ],
+      "Xp": 240,
+      "Ticks": 4
+    },
+    {
+      "Id": "tinker_automaton",
+      "Name": "Clockwork automaton",
+      "Skill": "invention",
+      "Level": 50,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "sturdy_parts",
+          "Qty": 10
+        },
+        {
+          "Item": "simple_parts",
+          "Qty": 10
+        },
+        {
+          "Item": "gold_bar",
+          "Qty": 1
+        }
+      ],
+      "Xp": 240,
+      "Ticks": 4
+    },
+    {
+      "Id": "tinker_steam_engine",
+      "Name": "Steam engine",
+      "Skill": "invention",
+      "Level": 85,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "sturdy_parts",
+          "Qty": 30
+        },
+        {
+          "Item": "starmetal_bar",
+          "Qty": 1
+        },
+        {
+          "Item": "starlit_energy",
+          "Qty": 6
+        }
+      ],
+      "Xp": 700,
+      "Ticks": 4
+    },
+    {
+      "Id": "build_geared_pickaxe",
+      "Name": "Geared pickaxe",
+      "Skill": "invention",
+      "Level": 60,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "sturdy_parts",
+          "Qty": 20
+        },
+        {
+          "Item": "emberite_bar",
+          "Qty": 2
+        },
+        {
+          "Item": "radiant_energy",
+          "Qty": 10
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "geared_pickaxe",
+          "Qty": 1
+        }
+      ],
+      "Xp": 450,
+      "Ticks": 4
+    },
+    {
+      "Id": "build_geared_hatchet",
+      "Name": "Geared hatchet",
+      "Skill": "invention",
+      "Level": 62,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "sturdy_parts",
+          "Qty": 18
+        },
+        {
+          "Item": "flexible_parts",
+          "Qty": 10
+        },
+        {
+          "Item": "emberite_bar",
+          "Qty": 1
+        },
+        {
+          "Item": "radiant_energy",
+          "Qty": 10
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "geared_hatchet",
+          "Qty": 1
+        }
+      ],
+      "Xp": 460,
+      "Ticks": 4
+    },
+    {
+      "Id": "build_clockwork_quiver",
+      "Name": "Clockwork quiver",
+      "Skill": "invention",
+      "Level": 72,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "flexible_parts",
+          "Qty": 25
+        },
+        {
+          "Item": "sturdy_parts",
+          "Qty": 10
+        },
+        {
+          "Item": "starlit_energy",
+          "Qty": 8
+        },
+        {
+          "Item": "lynx_quiver",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "clockwork_quiver",
+          "Qty": 1
+        }
+      ],
+      "Xp": 620,
+      "Ticks": 4
+    },
+    {
+      "Id": "restore_restored_barrow_urn",
+      "Name": "Barrow urn",
+      "Skill": "archaeology",
+      "Level": 5,
+      "Station": "restoration_bench",
+      "Inputs": [
+        {
+          "Item": "barrow_shard",
+          "Qty": 3
+        },
+        {
+          "Item": "bronze_bar",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "restored_barrow_urn",
+          "Qty": 1
+        }
+      ],
+      "Xp": 35,
+      "Ticks": 4
+    },
+    {
+      "Id": "present_restored_barrow_urn",
+      "Name": "Barrow urn",
+      "Skill": "archaeology",
+      "Level": 5,
+      "Station": "museum_display",
+      "Inputs": [
+        {
+          "Item": "restored_barrow_urn",
+          "Qty": 1
+        }
+      ],
+      "Xp": 70,
+      "Ticks": 3
+    },
+    {
+      "Id": "restore_restored_trinket",
+      "Name": "Bandit trinket",
+      "Skill": "archaeology",
+      "Level": 22,
+      "Station": "restoration_bench",
+      "Inputs": [
+        {
+          "Item": "bandit_trinket",
+          "Qty": 3
+        },
+        {
+          "Item": "silk",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "restored_trinket",
+          "Qty": 1
+        }
+      ],
+      "Xp": 80,
+      "Ticks": 4
+    },
+    {
+      "Id": "present_restored_trinket",
+      "Name": "Bandit trinket",
+      "Skill": "archaeology",
+      "Level": 22,
+      "Station": "museum_display",
+      "Inputs": [
+        {
+          "Item": "restored_trinket",
+          "Qty": 1
+        }
+      ],
+      "Xp": 170,
+      "Ticks": 3
+    },
+    {
+      "Id": "restore_restored_glyph_stone",
+      "Name": "Glyph stone",
+      "Skill": "archaeology",
+      "Level": 42,
+      "Station": "restoration_bench",
+      "Inputs": [
+        {
+          "Item": "glyph_shard",
+          "Qty": 3
+        },
+        {
+          "Item": "emerald",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "restored_glyph_stone",
+          "Qty": 1
+        }
+      ],
+      "Xp": 150,
+      "Ticks": 4
+    },
+    {
+      "Id": "present_restored_glyph_stone",
+      "Name": "Glyph stone",
+      "Skill": "archaeology",
+      "Level": 42,
+      "Station": "museum_display",
+      "Inputs": [
+        {
+          "Item": "restored_glyph_stone",
+          "Qty": 1
+        }
+      ],
+      "Xp": 320,
+      "Ticks": 3
+    },
+    {
+      "Id": "restore_restored_delver_idol",
+      "Name": "Delver idol",
+      "Skill": "archaeology",
+      "Level": 62,
+      "Station": "restoration_bench",
+      "Inputs": [
+        {
+          "Item": "delver_idol_shard",
+          "Qty": 3
+        },
+        {
+          "Item": "gold_bar",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "restored_delver_idol",
+          "Qty": 1
+        }
+      ],
+      "Xp": 250,
+      "Ticks": 4
+    },
+    {
+      "Id": "present_restored_delver_idol",
+      "Name": "Delver idol",
+      "Skill": "archaeology",
+      "Level": 62,
+      "Station": "museum_display",
+      "Inputs": [
+        {
+          "Item": "restored_delver_idol",
+          "Qty": 1
+        }
+      ],
+      "Xp": 540,
+      "Ticks": 3
+    },
+    {
+      "Id": "restore_restored_warden_crest",
+      "Name": "Warden crest",
+      "Skill": "archaeology",
+      "Level": 82,
+      "Station": "restoration_bench",
+      "Inputs": [
+        {
+          "Item": "warden_relic_shard",
+          "Qty": 3
+        },
+        {
+          "Item": "diamond",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "restored_warden_crest",
+          "Qty": 1
+        }
+      ],
+      "Xp": 400,
+      "Ticks": 4
+    },
+    {
+      "Id": "present_restored_warden_crest",
+      "Name": "Warden crest",
+      "Skill": "archaeology",
+      "Level": 82,
+      "Station": "museum_display",
+      "Inputs": [
+        {
+          "Item": "restored_warden_crest",
+          "Qty": 1
+        }
+      ],
+      "Xp": 880,
+      "Ticks": 3
+    },
+    {
+      "Id": "mix_ghostly_ink",
+      "Name": "Ghostly ink",
+      "Skill": "necromancy",
+      "Level": 1,
+      "Inputs": [
+        {
+          "Item": "vial_of_water",
+          "Qty": 1
+        },
+        {
+          "Item": "bones",
+          "Qty": 1
+        },
+        {
+          "Item": "pale_energy",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "ghostly_ink",
+          "Qty": 1
+        }
+      ],
+      "Xp": 12,
+      "Ticks": 3
+    },
+    {
+      "Id": "mix_spectral_ink",
+      "Name": "Spectral ink",
+      "Skill": "necromancy",
+      "Level": 40,
+      "Inputs": [
+        {
+          "Item": "vial_of_water",
+          "Qty": 1
+        },
+        {
+          "Item": "big_bones",
+          "Qty": 1
+        },
+        {
+          "Item": "glowing_energy",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "spectral_ink",
+          "Qty": 1
+        }
+      ],
+      "Xp": 45,
+      "Ticks": 3
+    },
+    {
+      "Id": "mix_abyssal_ink",
+      "Name": "Abyssal ink",
+      "Skill": "necromancy",
+      "Level": 75,
+      "Inputs": [
+        {
+          "Item": "vial_of_water",
+          "Qty": 1
+        },
+        {
+          "Item": "ancient_bones",
+          "Qty": 1
+        },
+        {
+          "Item": "starlit_energy",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "abyssal_ink",
+          "Qty": 1
+        }
+      ],
+      "Xp": 110,
+      "Ticks": 3
+    },
+    {
+      "Id": "ritual_lesser",
+      "Name": "Lesser ritual",
+      "Skill": "necromancy",
+      "Level": 1,
+      "Station": "ritual_circle",
+      "Inputs": [
+        {
+          "Item": "ghostly_ink",
+          "Qty": 2
+        },
+        {
+          "Item": "bones",
+          "Qty": 3
+        }
+      ],
+      "Xp": 45,
+      "Ticks": 5
+    },
+    {
+      "Id": "ritual_communion",
+      "Name": "Ritual of communion",
+      "Skill": "necromancy",
+      "Level": 20,
+      "Station": "ritual_circle",
+      "Inputs": [
+        {
+          "Item": "ghostly_ink",
+          "Qty": 3
+        },
+        {
+          "Item": "big_bones",
+          "Qty": 2
+        }
+      ],
+      "Xp": 120,
+      "Ticks": 5
+    },
+    {
+      "Id": "ritual_greater",
+      "Name": "Greater ritual",
+      "Skill": "necromancy",
+      "Level": 40,
+      "Station": "ritual_circle",
+      "Inputs": [
+        {
+          "Item": "spectral_ink",
+          "Qty": 2
+        },
+        {
+          "Item": "big_bones",
+          "Qty": 3
+        }
+      ],
+      "Xp": 260,
+      "Ticks": 5
+    },
+    {
+      "Id": "ritual_dark",
+      "Name": "Dark ritual",
+      "Skill": "necromancy",
+      "Level": 60,
+      "Station": "ritual_circle",
+      "Inputs": [
+        {
+          "Item": "spectral_ink",
+          "Qty": 3
+        },
+        {
+          "Item": "delver_bones",
+          "Qty": 2
+        }
+      ],
+      "Xp": 480,
+      "Ticks": 5
+    },
+    {
+      "Id": "ritual_powerful",
+      "Name": "Powerful ritual",
+      "Skill": "necromancy",
+      "Level": 75,
+      "Station": "ritual_circle",
+      "Inputs": [
+        {
+          "Item": "abyssal_ink",
+          "Qty": 2
+        },
+        {
+          "Item": "ancient_bones",
+          "Qty": 2
+        }
+      ],
+      "Xp": 820,
+      "Ticks": 5
+    },
+    {
+      "Id": "bind_skeleton_thrall",
+      "Name": "Skeleton thrall scroll",
+      "Skill": "necromancy",
+      "Level": 10,
+      "Station": "ritual_circle",
+      "Inputs": [
+        {
+          "Item": "ghostly_ink",
+          "Qty": 2
+        },
+        {
+          "Item": "bones",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "skeleton_thrall_scroll",
+          "Qty": 1
+        }
+      ],
+      "Xp": 40,
+      "Ticks": 4
+    },
+    {
+      "Id": "bind_ghost_thrall",
+      "Name": "Ghost thrall scroll",
+      "Skill": "necromancy",
+      "Level": 45,
+      "Station": "ritual_circle",
+      "Inputs": [
+        {
+          "Item": "spectral_ink",
+          "Qty": 2
+        },
+        {
+          "Item": "big_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "ghost_thrall_scroll",
+          "Qty": 1
+        }
+      ],
+      "Xp": 150,
+      "Ticks": 4
+    },
+    {
+      "Id": "bind_lich_thrall",
+      "Name": "Lich thrall scroll",
+      "Skill": "necromancy",
+      "Level": 80,
+      "Station": "ritual_circle",
+      "Inputs": [
+        {
+          "Item": "abyssal_ink",
+          "Qty": 2
+        },
+        {
+          "Item": "ancient_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "lich_thrall_scroll",
+          "Qty": 1
+        }
+      ],
+      "Xp": 420,
+      "Ticks": 4
+    }
+  ],
+  "Monsters": [
+    {
+      "Id": "gloomwing",
+      "Name": "Gloomwing",
+      "Hitpoints": 52,
+      "Attack": 38,
+      "Strength": 36,
+      "Defense": 34,
+      "MaxHit": 6,
+      "AttackSpeed": 4,
+      "DefMelee": 15,
+      "DefRanged": 30,
+      "DefMagic": 10,
+      "Aggressive": true,
+      "RespawnTicks": 35,
+      "SlayLevel": 35,
+      "Color": "#4a3a5a",
+      "Model": "bird",
+      "Scale": 1.1,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Min": 20,
+          "Max": 90,
+          "Weight": 18
+        },
+        {
+          "Item": "amber_charm",
+          "Weight": 6
+        },
+        {
+          "Item": "crimson_charm",
+          "Weight": 3
+        },
+        {
+          "Item": "glimmer_shard",
+          "Weight": 4
+        },
+        {
+          "Item": "marshwort_seed",
+          "Weight": 2
+        },
+        {
+          "Item": "flickering_energy",
+          "Min": 3,
+          "Max": 8,
+          "Weight": 4
+        }
+      ],
+      "NothingWeight": 8,
+      "Rare": [
+        {
+          "Item": "gloom_lash"
+        }
+      ],
+      "RareChance": 350
+    },
+    {
+      "Id": "ashen_shade",
+      "Name": "Ashen shade",
+      "Hitpoints": 135,
+      "Attack": 75,
+      "Strength": 74,
+      "Defense": 64,
+      "MaxHit": 15,
+      "AttackSpeed": 4,
+      "DefMelee": 40,
+      "DefRanged": 40,
+      "DefMagic": 30,
+      "Aggressive": true,
+      "RespawnTicks": 50,
+      "SlayLevel": 70,
+      "Color": "#2a2a32",
+      "Model": "humanoid",
+      "Scale": 1.3,
+      "Always": [
+        {
+          "Item": "ancient_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Min": 150,
+          "Max": 600,
+          "Weight": 22
+        },
+        {
+          "Item": "azure_charm",
+          "Weight": 6
+        },
+        {
+          "Item": "starmetal_ore",
+          "Weight": 2
+        },
+        {
+          "Item": "void_rune",
+          "Min": 4,
+          "Max": 10,
+          "Weight": 3
+        },
+        {
+          "Item": "voidmoss_seed",
+          "Weight": 2
+        },
+        {
+          "Item": "starlit_energy",
+          "Min": 3,
+          "Max": 6,
+          "Weight": 4
+        }
+      ],
+      "NothingWeight": 8,
+      "Rare": [
+        {
+          "Item": "shade_scythe"
+        }
+      ],
+      "RareChance": 400
+    }
+  ],
+  "Locations": [
+    {
+      "Id": "builders_yard",
+      "Name": "Builders' Yard",
+      "Kind": "Station",
+      "X": -40,
+      "Z": -32,
+      "Radius": 10,
+      "Ground": "dirt",
+      "Links": [
+        "brackenford_square",
+        "chapel_of_dawn"
+      ],
+      "Description": "Sawmill, build site and an inventor's workbench. Bring logs, nails and patience.",
+      "Stations": [
+        "sawmill",
+        "build_site",
+        "workbench"
+      ],
+      "Shop": "builders_supplies"
+    },
+    {
+      "Id": "moonwell_circle",
+      "Name": "Moonwell Circle",
+      "Kind": "Landmark",
+      "X": -56,
+      "Z": -8,
+      "Radius": 12,
+      "Ground": "grass",
+      "Links": [
+        "brackenford_square",
+        "willowbend",
+        "builders_yard"
+      ],
+      "Description": "A ring of moonstones where wisps drift and spirits answer the obelisk.",
+      "Stations": [
+        "obelisk"
+      ],
+      "Nodes": [
+        {
+          "Node": "pale_wisp",
+          "Count": 4
+        }
+      ],
+      "Shop": "summoning_supplies"
+    },
+    {
+      "Id": "brackenford_museum",
+      "Name": "Brackenford Museum",
+      "Kind": "Station",
+      "X": 26,
+      "Z": -32,
+      "Radius": 8,
+      "Ground": "cobble",
+      "Links": [
+        "brackenford_square",
+        "chapel_of_dawn"
+      ],
+      "Description": "Restore what you dig up, then present it to the curator.",
+      "Stations": [
+        "restoration_bench",
+        "museum_display"
+      ],
+      "Shop": "museum_shop"
+    }
+  ],
+  "Shops": [
+    {
+      "Id": "builders_supplies",
+      "Name": "Builders' Supplies",
+      "Location": "builders_yard",
+      "Keeper": "Tobin",
+      "SellMultiplier": 1.15,
+      "BuyMultiplier": 0.4,
+      "RestockTicks": 200,
+      "Stock": [
+        {
+          "Item": "hammer",
+          "Qty": 5
+        },
+        {
+          "Item": "bronze_nails",
+          "Qty": 400
+        },
+        {
+          "Item": "iron_nails",
+          "Qty": 200
+        },
+        {
+          "Item": "plank",
+          "Qty": 40
+        },
+        {
+          "Item": "mattock",
+          "Qty": 3
+        }
+      ]
+    },
+    {
+      "Id": "summoning_supplies",
+      "Name": "Moonwell Spirits",
+      "Location": "moonwell_circle",
+      "Keeper": "Old Maren",
+      "SellMultiplier": 1.0,
+      "BuyMultiplier": 0.4,
+      "RestockTicks": 150,
+      "Stock": [
+        {
+          "Item": "spirit_shard",
+          "Qty": 6000
+        },
+        {
+          "Item": "vial_of_water",
+          "Qty": 40
+        }
+      ]
+    },
+    {
+      "Id": "museum_shop",
+      "Name": "Museum Shop",
+      "Location": "brackenford_museum",
+      "Keeper": "Curator Hale",
+      "SellMultiplier": 1.1,
+      "BuyMultiplier": 0.4,
+      "RestockTicks": 300,
+      "Stock": [
+        {
+          "Item": "mattock",
+          "Qty": 5
+        }
+      ]
+    }
+  ]
+}

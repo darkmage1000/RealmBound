@@ -1760,6 +1760,14 @@
         {
           "Item": "emerald",
           "Weight": 2
+        },
+        {
+          "Item": "crimson_charm",
+          "Weight": 4
+        },
+        {
+          "Item": "azure_charm",
+          "Weight": 2
         }
       ],
       "NothingWeight": 8,
@@ -1838,6 +1846,10 @@
         {
           "Item": "salamander_hide",
           "Weight": 2
+        },
+        {
+          "Item": "azure_charm",
+          "Weight": 5
         }
       ],
       "NothingWeight": 8,
@@ -1916,6 +1928,10 @@
           "Min": 1,
           "Max": 2,
           "Weight": 3
+        },
+        {
+          "Item": "azure_charm",
+          "Weight": 6
         }
       ],
       "NothingWeight": 8,
@@ -1985,6 +2001,12 @@
         {
           "Item": "starmetal_sword",
           "Weight": 3
+        },
+        {
+          "Item": "azure_charm",
+          "Min": 3,
+          "Max": 6,
+          "Weight": 10
         }
       ],
       "DropRolls": 2,
@@ -2141,7 +2163,9 @@
         "anvil",
         "range",
         "altar",
-        "waystone"
+        "waystone",
+        "task_board",
+        "obelisk"
       ],
       "Description": "The last bank and forge before the Emberreach. Everyone heading east stops here.",
       "Bank": true,
@@ -2220,6 +2244,10 @@
         {
           "Node": "canopy_course",
           "Count": 2
+        },
+        {
+          "Node": "radiant_wisp",
+          "Count": 3
         }
       ],
       "Description": "Ancient trees older than Brackenford. Lynxes hunt beneath the canopy."
@@ -2266,6 +2294,10 @@
         {
           "Node": "stormcrest_course",
           "Count": 2
+        },
+        {
+          "Node": "starlit_wisp",
+          "Count": 3
         }
       ],
       "Stations": [
@@ -2288,6 +2320,16 @@
         "stormcrest_spire"
       ],
       "DangerLevel": 85,
+      "Nodes": [
+        {
+          "Node": "warden_dig",
+          "Count": 3
+        },
+        {
+          "Node": "vault_delve",
+          "Count": 2
+        }
+      ],
       "Monsters": [
         {
           "Monster": "hollow_knight",
@@ -2365,6 +2407,10 @@
         {
           "Monster": "cinder_wyrmling",
           "Count": 5
+        },
+        {
+          "Monster": "ashen_shade",
+          "Count": 3
         }
       ],
       "Description": "Lava pools and the young wyrms that bathe in them."
@@ -2391,6 +2437,14 @@
         {
           "Node": "deepwater_spot",
           "Count": 3
+        },
+        {
+          "Node": "deep_sea_voyage",
+          "Count": 2
+        },
+        {
+          "Node": "sunken_galleon",
+          "Count": 2
         }
       ],
       "Description": "Deep, cold water where the big fish run."

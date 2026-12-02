@@ -277,7 +277,7 @@ namespace RealmBound.Game.UI
                 }
             }
             if (d.Heal > 0) opts.Add(($"Eat <color=#ff9040>{d.Name}</color>", () => { if (_sim.Player.Eat(s.Id)) Sfx.Play("eat"); Game(_sim.Player.Message); }));
-            if (GameRules.IsPotion(d)) opts.Add(($"Drink <color=#ff9040>{d.Name}</color>", () => { if (_sim.Player.Drink(s.Id)) Sfx.Play("eat"); Game(_sim.Player.Message); }));
+            if (GameRules.IsPotion(d)) opts.Add(($"{(d.Category == "pouch" ? "Summon" : d.Category == "scroll" ? "Conjure" : "Drink")} <color=#ff9040>{d.Name}</color>", () => { if (_sim.Player.Drink(s.Id)) Sfx.Play("eat"); Game(_sim.Player.Message); }));
             if (d.Slot != EquipSlot.None) opts.Add(($"{(d.Slot == EquipSlot.Weapon ? "Wield" : "Wear")} <color=#ff9040>{d.Name}</color>", () => { if (!_sim.Player.Equip(s.Id)) Game(_sim.Player.Message); }));
             var uses = _sim.Player.RecipesAt(null, s.Id);
             if (uses.Count > 0) opts.Add(($"Use <color=#ff9040>{d.Name}</color>", () => OpenCraft(null, H.Location, s.Id)));
@@ -348,17 +348,24 @@ namespace RealmBound.Game.UI
         // ---- skills ----
         readonly List<(string skill, Text text, Image fill)> _skillRows = new List<(string, Text, Image)>();
         Text _totalText;
+        bool _compactSkills;
+
         void SkillsTab()
         {
             _skillRows.Clear();
             var grid = UiKit.Rect("grid", _sideBody).Anchor(new Vector2(0, 0.1f), Vector2.one);
-            var gl = grid.gameObject.AddComponent<GridLayoutGroup>(); gl.cellSize = new Vector2(100, 46); gl.spacing = new Vector2(4, 4); gl.constraint = GridLayoutGroup.Constraint.FixedColumnCount; gl.constraintCount = 3;
+            int rows = Mathf.CeilToInt(Db.SkillList.Count / 3f);
+            float cellH = Mathf.Clamp(372f / rows - 3f, 30f, 46f);   // 30 skills fit without scrolling
+            var gl = grid.gameObject.AddComponent<GridLayoutGroup>(); gl.cellSize = new Vector2(100, cellH); gl.spacing = new Vector2(4, 3); gl.constraint = GridLayoutGroup.Constraint.FixedColumnCount; gl.constraintCount = 3;
+            _compactSkills = cellH < 40;
             foreach (var sk in Db.SkillList)
             {
                 var id = sk.Id;
                 var bg = UiKit.Panel(grid, sk.Name, new Color(0.13f, 0.11f, 0.09f, 0.9f), false);
-                var t = UiKit.Label(bg.transform, "", 14, UiKit.TextCol, TextAnchor.UpperCenter); t.rectTransform.Fill(2);
-                var bar = UiKit.Bar(bg.transform, MeshKit.Hex(sk.Color), out var fill); bar.rectTransform.Anchor(new Vector2(0, 0), new Vector2(1, 0), new Vector2(6, 4), new Vector2(-6, 12));
+                var t = UiKit.Label(bg.transform, "", _compactSkills ? 12 : 14, UiKit.TextCol, _compactSkills ? TextAnchor.MiddleCenter : TextAnchor.UpperCenter);
+                if (_compactSkills) t.rectTransform.Anchor(Vector2.zero, Vector2.one, new Vector2(2, 7), new Vector2(-2, 0)); else t.rectTransform.Fill(2);
+                var bar = UiKit.Bar(bg.transform, MeshKit.Hex(sk.Color), out var fill);
+                bar.rectTransform.Anchor(new Vector2(0, 0), new Vector2(1, 0), new Vector2(6, _compactSkills ? 2 : 4), new Vector2(-6, _compactSkills ? 7 : 12));
                 var h = bg.gameObject.AddComponent<UiHover>();
                 h.Tip = () =>
                 {
@@ -377,7 +384,7 @@ namespace RealmBound.Game.UI
             foreach (var (skill, text, fill) in _skillRows)
             {
                 int lvl = H.Skills.Level(skill);
-                text.text = $"{Db.Skills[skill].Name}\n<b>{lvl}</b>";
+                text.text = _compactSkills ? $"{Db.Skills[skill].Name} <b>{lvl}</b>" : $"{Db.Skills[skill].Name}\n<b>{lvl}</b>";
                 UiKit.SetFill(fill, XpTable.ProgressToNext(H.Skills.GetXp(skill)));
             }
             if (_totalText) _totalText.text = $"Total level: {H.Skills.Total(Db.Skills.Keys)}   Combat: {H.CombatLevel}";
@@ -555,7 +562,8 @@ namespace RealmBound.Game.UI
                 _hpText.text = $"Life points {H.Hitpoints} / {H.MaxHp}";
                 _worldInfo.text = $"World {H.World} — {_sim.OnlineCount(H.World)} online ({_sim.State.Adventurers.Count(a => a.Online)} across all worlds)\n{ActionLine()}";
                 var t = _sim.Now;
-                _clock.text = $"{Db.LocName(H.Location)} · Realm day {_sim.Day + 1}, {((_sim.Tick % 6000) / 250):00}:{((_sim.Tick % 250) * 60 / 250):00} · {H.Coins:N0} coins";
+                _clock.text = $"{Db.LocName(H.Location)} · Realm day {_sim.Day + 1}, {((_sim.Tick % 6000) / 250):00}:{((_sim.Tick % 250) * 60 / 250):00} · {H.Coins:N0} coins"
+                              + (H.SlayTask != null && H.SlayLeft > 0 && Db.Monsters.TryGetValue(H.SlayTask, out var task) ? $" · Task: {H.SlayLeft} {task.Name}" : "");
                 RefreshSide(false);
                 RefreshWindows();
                 XpDrops();
