@@ -242,9 +242,22 @@ namespace RealmBound.Core.Social
             }
             else
             {
+                if (e.Skill == null) return;
                 subject = Skill(e.Skill);
                 question = ChatStyler.Pick(_s.Rng, new[] { $"where's a good place to train {subject}?", $"best place for {subject} at level {a.Skills.Level(e.Skill)}?", $"how do I level {subject}?" });
-                subject = "";
+                // answer with a real training spot for that skill (not wherever the asker happens to be standing)
+                answerLoc = BestSpotFor(e.Skill, a, 0.7f, out var how);
+                subject = how ?? "";
+                if (answerLoc == null && how != null)
+                {
+                    Post(a, ChatChannel.Help, question, Delay(a));
+                    var anyHelper = OnlineIn(a.World).Where(o => o.Id != a.Id && o.Knowledge > 0.45f && o.Skills.Level(e.Skill) > a.Skills.Level(e.Skill))
+                        .OrderByDescending(o => o.Chat.Helpfulness + _s.Rng.Value() * 0.5f).FirstOrDefault();
+                    if (anyHelper == null || !_s.Rng.Chance(0.3 + anyHelper.Chat.Helpfulness)) return;
+                    Post(anyHelper, ChatChannel.Help, $"{how}, you can do that anywhere", Delay(anyHelper, 30, 80));
+                    _s.Social.Interact(a, anyHelper, 0.15f, "helped with training");
+                    return;
+                }
             }
             if (answerLoc == null) return;
             Post(a, ChatChannel.Help, question, Delay(a));

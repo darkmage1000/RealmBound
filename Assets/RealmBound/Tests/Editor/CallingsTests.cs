@@ -63,6 +63,24 @@ namespace RealmBound.Tests
         }
 
         [Test]
+        public void HelpChatNamesARealPlaceForEverySkill()
+        {
+            var (sim, h) = World();
+            foreach (var sk in sim.Db.SkillList)
+            {
+                var loc = sim.Chat.BestSpotFor(sk.Id, h, 0.9f, out var how);
+                Assert.IsTrue(loc != null || how != null, $"no answer for {sk.Name}");
+                if (loc == null) continue;
+                bool trainsThere = sk.Id == GameRules.SlayingSkill ? sim.Db.Locations[loc].Stations.Contains(GameRules.TaskBoard)
+                    : sim.Db.Skills[sk.Id].Category == SkillCategory.Combat ? sim.Db.Locations[loc].Monsters.Count > 0
+                    : sim.Db.Activities.Any(a => a.Skill == sk.Id && (a.Location == loc || (a.Kind == ActivityKind.Craft && sim.Db.Recipes[a.Target].Station != "none"
+                                                  && sim.Db.Locations[loc].Stations.Contains(sim.Db.Recipes[a.Target].Station))));
+                Assert.IsTrue(trainsThere, $"{sk.Name}: {how} at {loc} doesn't train it");
+            }
+            Assert.AreEqual("builders_yard", sim.Chat.BestSpotFor("construction", h, 0.9f, out _));
+        }
+
+        [Test]
         public void PouchesAndThrallsAreUsableBoosts()
         {
             var db = Db();

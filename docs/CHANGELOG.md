@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.2 (2026-12-02)
+- Help chat gives real directions: when an AI adventurer asks where to train a skill, the answer is a place that trains it (it used to be wherever the asker was standing). Answers only suggest places the asker can use (no quest-locked areas or slayer-only monsters), send Slaying questions to the nearest task board, pick the nearest of equally good spots (Hilda's Forge, not the Cragmoor forge), and say "you can do that anywhere" for Fletching, Firemaking and Herbalism. New skills get proper verbs (sawing, infusing, taking apart, restoring, performing) and chat understands short names (slayer, con, summon, div, arch, necro, dung, sail, rc, herb). `HeadlessSim --help-answers` prints every skill's answer.
+
 ## 0.4.1 (2026-12-02)
 - Tooltips always stay fully on screen: sized to their real text (wrapped), opening left of or above the pointer near the edges, then clamped. On phones a tapped tooltip stays up for 5 seconds instead of vanishing when the finger lifts.
 

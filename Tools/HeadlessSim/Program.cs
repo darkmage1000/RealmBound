@@ -35,6 +35,23 @@ namespace RealmBound.Headless
             { int di = Array.IndexOf(args, "--pacing-detail"); if (di >= 0 && di + 2 < args.Length) { Console.WriteLine(RealmBound.Core.Diagnostics.XpPacing.Detail(db, args[di + 1], int.Parse(args[di + 2]))); return 0; } }
             if (args.Contains("--pacing")) { Console.WriteLine(RealmBound.Core.Diagnostics.XpPacing.Report(db)); return 0; }
 
+            if (args.Contains("--help-answers"))
+            {
+                // what a helpful veteran would tell a new player (level 1) and a level-60 player about every skill
+                var hs = WorldFactory.Create(db, seed, 5, 0);
+                var asker = hs.State.Adventurers[0];
+                foreach (int lvl in new[] { 1, 60 })
+                {
+                    foreach (var sk in db.SkillList) asker.Skills.Xp[sk.Id] = RealmBound.Core.Model.XpTable.XpForLevel(lvl);
+                    Console.WriteLine($"--- asker at level {lvl} ---");
+                    foreach (var sk in db.SkillList)
+                    {
+                        var loc = hs.Chat.BestSpotFor(sk.Id, asker, 0.9f, out var how);
+                        Console.WriteLine($"  {sk.Name,-12} {(loc == null ? (how == null ? "(no answer)" : how + ", anywhere") : $"{how} at {db.LocName(loc)}")}");
+                    }
+                }
+                return 0;
+            }
             RealmBound.Core.Diagnostics.Prof.Enabled = args.Contains("--prof");
             var sw = Stopwatch.StartNew();
             // create with no history, then run the requested days in report chunks

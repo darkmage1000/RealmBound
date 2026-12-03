@@ -320,7 +320,17 @@ namespace RealmBound.Core.Content
             var o = r.Outputs.Count > 0 && Items.TryGetValue(r.Outputs[0].Item, out var it) ? it.Name : r.Name;
             string verb = r.Skill == "cooking" ? "Cooking" : r.Skill == "smithing" ? (r.Station == "furnace" ? "Smelting" : "Smithing") : r.Skill == "fletching" ? "Fletching"
                 : r.Skill == "firemaking" ? "Burning" : r.Skill == "prayer" ? (r.Station == "none" ? "Burying" : "Offering") : r.Skill == "herbalism" ? "Brewing"
-                : r.Skill == "runebinding" ? "Binding" : "Crafting";
+                : r.Skill == "runebinding" ? "Binding"
+                : r.Skill == "construction" ? (r.Id.StartsWith("saw_") ? "Sawing" : "Building")
+                : r.Skill == "summoning" ? "Infusing" : r.Skill == "divination" ? "Weaving"
+                : r.Skill == "invention" ? (r.Id.StartsWith("disassemble_") ? "Taking apart" : "Building")
+                : r.Skill == "archaeology" ? (r.Id.StartsWith("present_") ? "Presenting" : "Restoring")
+                : r.Skill == "necromancy" ? (r.Id.StartsWith("mix_") ? "Mixing" : r.Id.StartsWith("ritual_") ? "Performing" : "Binding")
+                : "Crafting";
+            // taking something apart names what goes in, not the parts that come out
+            if (r.Id.StartsWith("disassemble_") && r.Inputs.Count > 0 && Items.TryGetValue(r.Inputs[0].Item, out var src)) o = src.Name;
+            // xp-only builds, rituals and presentations name the recipe itself
+            if (r.Outputs.Count == 0 || r.Id.StartsWith("restore_")) o = r.Name;
             return verb + " " + o;
         }
 

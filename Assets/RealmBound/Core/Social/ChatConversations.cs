@@ -212,7 +212,11 @@ namespace RealmBound.Core.Social
                         string loc = it.Location, how = null;
                         if (loc == null && it.Item != null) loc = WhereToGet(it.Item, out how);
                         if (loc == null && it.Monster != null && Db.MonsterLocations.TryGetValue(it.Monster, out var ml)) loc = ml[0].Id;
-                        if (loc == null && it.Skill != null) loc = BestSpotFor(it.Skill, h.Skills.Level(it.Skill), r.Knowledge, out how);
+                        if (loc == null && it.Skill != null)
+                        {
+                            loc = BestSpotFor(it.Skill, h, r.Knowledge, out how);
+                            if (loc == null && how != null) { Say($"{how}, you can do that anywhere"); return true; }
+                        }
                         if (loc == null) return false;
                         if (!r.KnownLocations.Contains(loc)) { Say("no idea sorry"); return true; }
                         Say((how != null ? how + ", " : "") + $"{Db.LocName(loc)}, {Directions(loc)}");
@@ -221,7 +225,8 @@ namespace RealmBound.Core.Social
                 case IntentKind.Advice:
                     {
                         if (it.Skill == null) return false;
-                        var spot = BestSpotFor(it.Skill, h.Skills.Level(it.Skill), r.Knowledge, out var how);
+                        var spot = BestSpotFor(it.Skill, h, r.Knowledge, out var how);
+                        if (spot == null && how != null) { Say($"at {h.Skills.Level(it.Skill)} {Skill(it.Skill).ToLower()}? {how}, you can do that anywhere"); return true; }
                         if (spot == null) { Say($"not sure about {Skill(it.Skill)} tbh"); return true; }
                         Say($"at {h.Skills.Level(it.Skill)} {Skill(it.Skill).ToLower()}? {how} at {Db.LocName(spot)}");
                         return true;
@@ -310,16 +315,52 @@ namespace RealmBound.Core.Social
             return "not much";
         }
 
-        /// <summary>Advice uses the responder's knowledge: veterans name the best unlocked method, beginners something they know.</summary>
-        string BestSpotFor(string skill, int level, float knowledge, out string how)
+        /// <summary>
+        /// Where the asker should train a skill. Advice uses the responder's knowledge (veterans name the best unlocked
+        /// method, beginners something they know) but only suggests places the asker can actually use. Returns null with
+        /// <paramref name="how"/> set when the skill is trained anywhere (fletching, brewing...), and null with no how when unknown.
+        /// </summary>
+        public string BestSpotFor(string skill, Adventurer asker, float knowledge, out string how)
         {
             how = null;
-            var acts = Db.Activities.Where(a => a.Skill == skill && a.Level <= level && a.Location != null && (a.Kind == ActivityKind.Gather || a.Kind == ActivityKind.Craft)).ToList();
-            if (Db.Skills.TryGetValue(skill, out var sd) && sd.Category == SkillCategory.Combat)
-                acts = Db.Activities.Where(a => a.Kind == ActivityKind.Combat && a.Level <= Math.Max(3, level + 2)).ToList();
-            if (acts.Count == 0) return null;
-            var pick = knowledge > 0.5f ? acts.OrderByDescending(a => a.Level).First() : acts[_s.Rng.Range(0, acts.Count)];
-            how = pick.Kind == ActivityKind.Combat ? $"{Db.Monsters[pick.Target].Name}s" : pick.Name.Split('(')[0].Trim().ToLower();
+            if (skill == null || !Db.Skills.TryGetValue(skill, out var sd)) return null;
+            int level = asker.Skills.Level(skill);
+            string here = asker.Location ?? Db.SpawnLocation;
+            if (skill == GameRules.SlayingSkill)
+            {
+                var boards = Db.LocationList.Where(l => l.Stations.Contains(GameRules.TaskBoard) && GameRules.LocationAccessible(Db, asker, l.Id)).Select(l => l.Id).ToList();
+                if (boards.Count == 0) return null;
+                how = "grab a task from the task board";
+                return Db.NearestOf(here, boards);
+            }
+            string Describe(ActivityDef a) => a.Kind == ActivityKind.Combat ? $"{Db.Monsters[a.Target].Name}s" : a.Name.Split('(')[0].Trim().ToLower();
+            List<ActivityDef> acts;
+            if (sd.Category == SkillCategory.Combat)
+                acts = Db.Activities.Where(a => a.Kind == ActivityKind.Combat && a.Level <= Math.Max(3, asker.CombatLevel + 2)
+                                                && GameRules.CanFight(Db, asker, Db.Monsters[a.Target])).ToList();
+            else
+                acts = Db.Activities.Where(a => a.Skill == skill && a.Level <= level && (a.Kind == ActivityKind.Gather || a.Kind == ActivityKind.Craft)).ToList();
+            var located = acts.Where(a => a.Location != null && GameRules.LocationAccessible(Db, asker, a.Location)).ToList();
+            if (located.Count == 0)
+            {
+                // trained with a tool anywhere (fletching, brewing, burning logs...)
+                var anywhere = acts.Where(a => a.Location == null).OrderByDescending(a => a.Level).FirstOrDefault();
+                if (anywhere != null) { how = Describe(anywhere); return null; }
+                // nothing unlocked yet: point at the first way in and say when it opens up
+                var first = Db.Activities.Where(a => a.Skill == skill && a.Location != null && GameRules.LocationAccessible(Db, asker, a.Location)).OrderBy(a => a.Level).FirstOrDefault();
+                if (first == null) return null;
+                how = $"{Describe(first)} once you're level {first.Level}";
+                return first.Location;
+            }
+            // the best unlocked method; among equally good ones, the nearest (the forge in town, not one at the far outpost)
+            var pick = knowledge > 0.5f ? located.OrderByDescending(a => a.Level).ThenBy(a => Db.Distance(here, a.Location)).First() : located[_s.Rng.Range(0, located.Count)];
+            how = Describe(pick);
+            // a recipe can be made at any of its stations: name the nearest one the asker can reach
+            if (pick.Kind == ActivityKind.Craft && Db.Recipes.TryGetValue(pick.Target, out var rc) && rc.Station != "none" && Db.StationLocations.TryGetValue(rc.Station, out var at))
+            {
+                var near = Db.NearestOf(here, at.Where(l => GameRules.LocationAccessible(Db, asker, l.Id)).Select(l => l.Id));
+                if (near != null) return near;
+            }
             return pick.Location;
         }
 
@@ -453,6 +494,18 @@ namespace RealmBound.Core.Social
                 else if (t.Contains(" cook")) it.Skill = SkillIds.Cooking;
                 else if (t.Contains(" smith") || t.Contains(" smelt")) it.Skill = SkillIds.Smithing;
                 else if (t.Contains(" combat ") || t.Contains(" att ") || t.Contains(" str ")) it.Skill = SkillIds.Attack;
+                // common short names for the newer skills
+                else if (t.Contains(" slayer") || t.Contains(" slay")) it.Skill = "slaying";
+                else if (t.Contains(" con ") || t.Contains(" construct") || t.Contains(" build")) it.Skill = "construction";
+                else if (t.Contains(" summon")) it.Skill = "summoning";
+                else if (t.Contains(" div ") || t.Contains(" wisp")) it.Skill = "divination";
+                else if (t.Contains(" invent")) it.Skill = "invention";
+                else if (t.Contains(" arch ") || t.Contains(" arch?") || t.Contains(" dig")) it.Skill = "archaeology";
+                else if (t.Contains(" necro") || t.Contains(" ritual")) it.Skill = "necromancy";
+                else if (t.Contains(" dung") || t.Contains(" delv")) it.Skill = "delving";
+                else if (t.Contains(" sail") || t.Contains(" boat")) it.Skill = "sailing";
+                else if (t.Contains(" rc ") || t.Contains(" runecraft")) it.Skill = "runebinding";
+                else if (t.Contains(" herb")) it.Skill = "herbalism";
             }
             // "mine iron", "chop maples", "catch lobster": a skill verb plus a material names the gathered item
             if (it.Item == null && it.Skill != null)
