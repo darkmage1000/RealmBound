@@ -1,0 +1,1642 @@
+{
+  "Items": [
+    {
+      "Id": "wool",
+      "Name": "Wool",
+      "Value": 6,
+      "Category": "misc",
+      "Examine": "Fresh off a Goldfurrow sheep. Spin it into thread.",
+      "Color": "#f4efe2",
+      "Model": "thread"
+    },
+    {
+      "Id": "stolen_tithe",
+      "Name": "Stolen tithe",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "A purse stamped with the Steward's seal.",
+      "QuestItem": true,
+      "Tradeable": false,
+      "Color": "#c9a45c",
+      "Model": "coins"
+    },
+    {
+      "Id": "chapel_bell",
+      "Name": "Chapel bell",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "A small bronze bell, green with fen-water. It won't stop ringing.",
+      "QuestItem": true,
+      "Tradeable": false,
+      "Color": "#8aa070",
+      "Model": "coins"
+    }
+  ],
+  "Nodes": [
+    {
+      "Id": "noble_mark",
+      "Name": "Noble",
+      "Skill": "thieving",
+      "Level": 32,
+      "Products": [
+        "coins",
+        "sapphire"
+      ],
+      "ProductLevels": [
+        32,
+        40
+      ],
+      "ProductXp": [
+        48,
+        70
+      ],
+      "ProductQty": [
+        30,
+        1
+      ],
+      "BaseChance": 0.32,
+      "AttemptTicks": 5,
+      "DepleteChance": 0.12,
+      "RespawnTicks": 24,
+      "Color": "#6a3a8a",
+      "Model": "npc"
+    },
+    {
+      "Id": "practice_chest",
+      "Name": "Practice chest",
+      "Skill": "thieving",
+      "Level": 25,
+      "Products": [
+        "coins",
+        "thread",
+        "gold_ore"
+      ],
+      "ProductLevels": [
+        25,
+        25,
+        30
+      ],
+      "ProductXp": [
+        38,
+        38,
+        44
+      ],
+      "ProductQty": [
+        18,
+        10,
+        1
+      ],
+      "BaseChance": 0.38,
+      "AttemptTicks": 6,
+      "DepleteChance": 0.35,
+      "RespawnTicks": 30,
+      "Color": "#8a6a3a",
+      "Model": "stall"
+    }
+  ],
+  "Recipes": [
+    {
+      "Id": "spin_wool",
+      "Name": "Thread (wool)",
+      "Skill": "crafting",
+      "Level": 1,
+      "Station": "spinning_wheel",
+      "Inputs": [
+        {
+          "Item": "wool",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "thread",
+          "Qty": 3
+        }
+      ],
+      "Xp": 4,
+      "Ticks": 3
+    }
+  ],
+  "Monsters": [
+    {
+      "Id": "sheep",
+      "Name": "Sheep",
+      "Hitpoints": 6,
+      "Attack": 1,
+      "Strength": 1,
+      "Defense": 1,
+      "MaxHit": 1,
+      "AttackSpeed": 4,
+      "DefMelee": 0,
+      "DefRanged": 0,
+      "DefMagic": 0,
+      "RespawnTicks": 30,
+      "Color": "#ece6d8",
+      "Model": "quadruped",
+      "Scale": 0.75,
+      "Always": [
+        {
+          "Item": "bones"
+        },
+        {
+          "Item": "wool"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "wool",
+          "Weight": 10
+        }
+      ],
+      "NothingWeight": 10
+    },
+    {
+      "Id": "barn_rat",
+      "Name": "Barn rat",
+      "Hitpoints": 5,
+      "Attack": 3,
+      "Strength": 3,
+      "Defense": 2,
+      "MaxHit": 1,
+      "AttackSpeed": 4,
+      "DefMelee": 0,
+      "DefRanged": 0,
+      "DefMagic": 0,
+      "RespawnTicks": 30,
+      "Color": "#6d5f55",
+      "Model": "quadruped",
+      "Scale": 0.45,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 10,
+          "Min": 1,
+          "Max": 8
+        },
+        {
+          "Item": "potato_seed",
+          "Weight": 4,
+          "Min": 1,
+          "Max": 3
+        },
+        {
+          "Item": "wheat_seed",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 2
+        }
+      ],
+      "NothingWeight": 12
+    },
+    {
+      "Id": "highwayman",
+      "Name": "Highwayman",
+      "Hitpoints": 30,
+      "Attack": 22,
+      "Strength": 22,
+      "Defense": 18,
+      "MaxHit": 4,
+      "AttackSpeed": 4,
+      "DefMelee": 10,
+      "DefRanged": 8,
+      "DefMagic": 4,
+      "RespawnTicks": 30,
+      "Color": "#3e3a5a",
+      "Model": "humanoid",
+      "Scale": 1.0,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 30,
+          "Min": 20,
+          "Max": 80
+        },
+        {
+          "Item": "iron_sword",
+          "Weight": 3
+        },
+        {
+          "Item": "steel_dagger",
+          "Weight": 2
+        },
+        {
+          "Item": "cooked_trout",
+          "Weight": 3
+        },
+        {
+          "Item": "sapphire",
+          "Weight": 1
+        },
+        {
+          "Item": "emerald",
+          "Weight": 1
+        },
+        {
+          "Item": "chaos_rune",
+          "Weight": 2,
+          "Min": 1,
+          "Max": 3
+        }
+      ],
+      "NothingWeight": 10
+    },
+    {
+      "Id": "bog_lurker",
+      "Name": "Bog lurker",
+      "Hitpoints": 50,
+      "Attack": 34,
+      "Strength": 36,
+      "Defense": 30,
+      "MaxHit": 6,
+      "AttackSpeed": 4,
+      "DefMelee": 14,
+      "DefRanged": 12,
+      "DefMagic": 6,
+      "RespawnTicks": 30,
+      "Color": "#4a5a30",
+      "Model": "humanoid",
+      "Scale": 1.15,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 15,
+          "Min": 20,
+          "Max": 90
+        },
+        {
+          "Item": "marshwort",
+          "Weight": 6
+        },
+        {
+          "Item": "marshwort_seed",
+          "Weight": 4
+        },
+        {
+          "Item": "emberroot_seed",
+          "Weight": 2
+        },
+        {
+          "Item": "eye_of_newt",
+          "Weight": 4,
+          "Min": 1,
+          "Max": 3
+        },
+        {
+          "Item": "crimson_charm",
+          "Weight": 4
+        },
+        {
+          "Item": "earth_rune",
+          "Weight": 4,
+          "Min": 5,
+          "Max": 15
+        }
+      ],
+      "NothingWeight": 10,
+      "Hostile": true
+    },
+    {
+      "Id": "fen_wraith",
+      "Name": "Fen wraith",
+      "Hitpoints": 64,
+      "Attack": 44,
+      "Strength": 44,
+      "Defense": 40,
+      "MaxHit": 7,
+      "AttackSpeed": 4,
+      "DefMelee": 18,
+      "DefRanged": 22,
+      "DefMagic": 10,
+      "RespawnTicks": 30,
+      "Color": "#9ab0a8",
+      "Model": "humanoid",
+      "Scale": 1.1,
+      "Always": [
+        {
+          "Item": "ancient_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 15,
+          "Min": 40,
+          "Max": 150
+        },
+        {
+          "Item": "chaos_rune",
+          "Weight": 6,
+          "Min": 2,
+          "Max": 6
+        },
+        {
+          "Item": "spectral_ink",
+          "Weight": 3
+        },
+        {
+          "Item": "azure_charm",
+          "Weight": 3
+        },
+        {
+          "Item": "ruby",
+          "Weight": 1
+        },
+        {
+          "Item": "ghostly_ink",
+          "Weight": 4
+        }
+      ],
+      "NothingWeight": 10
+    }
+  ],
+  "Locations": [
+    {
+      "Id": "crossroads_inn",
+      "Name": "Crossroads Inn",
+      "Kind": "Social",
+      "Region": "westmarch",
+      "X": -205,
+      "Z": 30,
+      "Radius": 10,
+      "Ground": "dirt",
+      "Links": [
+        "whispering_stones",
+        "millbrook",
+        "huntsmans_camp",
+        "mirrowmere_shore"
+      ],
+      "Nodes": [],
+      "Monsters": [],
+      "Stations": [
+        "task_board",
+        "waystone",
+        "range"
+      ],
+      "Npcs": [
+        {
+          "Id": "innkeep_bertil",
+          "Name": "Bertil",
+          "Role": "Innkeeper",
+          "Greeting": "West to Millbrook and the farms, north-west up the King's Road to Highcrown, north to the lake. Mind the highwaymen."
+        }
+      ],
+      "Social": true,
+      "Description": "A busy coaching inn where the western roads meet."
+    },
+    {
+      "Id": "kings_road",
+      "Name": "King's Road",
+      "Kind": "Hunting",
+      "Region": "westmarch",
+      "X": -320,
+      "Z": 100,
+      "Radius": 14,
+      "Ground": "dirt",
+      "Links": [
+        "huntsmans_camp",
+        "highcrown_plaza"
+      ],
+      "Nodes": [],
+      "Monsters": [
+        {
+          "Monster": "highwayman",
+          "Count": 5
+        }
+      ],
+      "Stations": [],
+      "Npcs": [],
+      "DangerLevel": 22,
+      "Description": "The paved road to Highcrown, where highwaymen lie in wait."
+    },
+    {
+      "Id": "huntsmans_camp",
+      "Name": "Huntsman's Camp",
+      "Kind": "Hunting",
+      "Region": "westmarch",
+      "X": -262,
+      "Z": 68,
+      "Radius": 14,
+      "Ground": "grass",
+      "Links": [
+        "crossroads_inn",
+        "kings_road"
+      ],
+      "Nodes": [
+        {
+          "Node": "bird_snare_spot",
+          "Count": 3
+        },
+        {
+          "Node": "rabbit_burrow",
+          "Count": 3
+        }
+      ],
+      "Monsters": [],
+      "Stations": [
+        "range"
+      ],
+      "Npcs": [
+        {
+          "Id": "huntsman_garrow",
+          "Name": "Garrow",
+          "Role": "Huntsman",
+          "Greeting": "Snares, bows and a fire to cook on. Highwaymen up the road, so keep your quiver full."
+        }
+      ],
+      "Shop": "huntsman_supplies",
+      "Description": "A hunters' camp of tents and drying racks on the road between the Crossroads and Highcrown."
+    },
+    {
+      "Id": "millbrook",
+      "Name": "Millbrook",
+      "Kind": "Town",
+      "Region": "westmarch",
+      "X": -300,
+      "Z": -45,
+      "Radius": 14,
+      "Ground": "grass",
+      "Links": [
+        "crossroads_inn",
+        "goldfurrow_farm",
+        "gullhaven"
+      ],
+      "Nodes": [],
+      "Monsters": [],
+      "Stations": [
+        "range",
+        "mill",
+        "spinning_wheel",
+        "waystone"
+      ],
+      "Npcs": [
+        {
+          "Id": "mag_hollin",
+          "Name": "Mag Hollin",
+          "Role": "Hedge witch",
+          "Greeting": "Goblins, is it? I've a brew for that. Everything's got a price, dearie."
+        },
+        {
+          "Id": "ranger_holt",
+          "Name": "Ranger Holt",
+          "Role": "Fen warden",
+          "Greeting": "Something's stirring in Blackfen. The lurkers have never come this close to the fields."
+        }
+      ],
+      "Bank": true,
+      "Shop": "millbrook_store",
+      "Town": "millbrook",
+      "Description": "A farming town with a watermill, the last bank before the western coast."
+    },
+    {
+      "Id": "goldfurrow_farm",
+      "Name": "Goldfurrow Farmstead",
+      "Kind": "Hunting",
+      "Region": "westmarch",
+      "X": -405,
+      "Z": -50,
+      "Radius": 26,
+      "Ground": "field",
+      "Links": [
+        "millbrook",
+        "gullhaven",
+        "blackfen"
+      ],
+      "Nodes": [
+        {
+          "Node": "potato_patch",
+          "Count": 3
+        },
+        {
+          "Node": "wheat_patch",
+          "Count": 4
+        },
+        {
+          "Node": "flax_patch",
+          "Count": 3
+        },
+        {
+          "Node": "brightleaf_patch",
+          "Count": 2
+        },
+        {
+          "Node": "marshwort_patch",
+          "Count": 2
+        },
+        {
+          "Node": "emberroot_patch",
+          "Count": 2
+        },
+        {
+          "Node": "farmer_pocket",
+          "Count": 3
+        }
+      ],
+      "Monsters": [
+        {
+          "Monster": "cow",
+          "Count": 4
+        },
+        {
+          "Monster": "sheep",
+          "Count": 5
+        },
+        {
+          "Monster": "chicken",
+          "Count": 4
+        },
+        {
+          "Monster": "barn_rat",
+          "Count": 4
+        }
+      ],
+      "Stations": [
+        "mill"
+      ],
+      "Npcs": [
+        {
+          "Id": "reeve_tamsin",
+          "Name": "Reeve Tamsin",
+          "Role": "Farm reeve",
+          "Greeting": "Goldfurrow feeds half of Highcrown. Rats in the barns, weeds in the rows, never enough hands."
+        }
+      ],
+      "Description": "The realm's biggest farm: wide fields of crops, flocks and herds, a barn and a windmill."
+    },
+    {
+      "Id": "gullhaven",
+      "Name": "Gullhaven",
+      "Kind": "Fishing",
+      "Region": "westmarch",
+      "X": -525,
+      "Z": -98,
+      "Radius": 16,
+      "Ground": "sand",
+      "Links": [
+        "millbrook",
+        "goldfurrow_farm",
+        "blackfen"
+      ],
+      "Nodes": [
+        {
+          "Node": "net_spot",
+          "Count": 2
+        },
+        {
+          "Node": "cage_spot",
+          "Count": 4
+        },
+        {
+          "Node": "harpoon_spot",
+          "Count": 3
+        },
+        {
+          "Node": "reef_run",
+          "Count": 2
+        },
+        {
+          "Node": "shipwreck",
+          "Count": 2
+        }
+      ],
+      "Monsters": [],
+      "Stations": [
+        "range",
+        "waystone"
+      ],
+      "Npcs": [
+        {
+          "Id": "harbourmaster_quenby",
+          "Name": "Harbourmaster Quenby",
+          "Role": "Harbourmaster",
+          "Greeting": "Lobster in the cages, swordfish off the point. Gullhaven's catch is the best in the realm."
+        }
+      ],
+      "Bank": true,
+      "Shop": "gullhaven_tackle",
+      "Town": "gullhaven",
+      "Description": "A fishing port on the western bay, where the deep-water fish come close in."
+    },
+    {
+      "Id": "blackfen",
+      "Name": "Blackfen",
+      "Kind": "Hunting",
+      "Region": "westmarch",
+      "X": -590,
+      "Z": 10,
+      "Radius": 22,
+      "Ground": "swamp",
+      "Links": [
+        "goldfurrow_farm",
+        "gullhaven",
+        "sunken_chapel"
+      ],
+      "Nodes": [
+        {
+          "Node": "glowing_wisp",
+          "Count": 2
+        }
+      ],
+      "Monsters": [
+        {
+          "Monster": "bog_lurker",
+          "Count": 5
+        }
+      ],
+      "Stations": [],
+      "Npcs": [],
+      "DangerLevel": 40,
+      "Description": "A reeking swamp. Bog lurkers rise from the pools at anyone who wanders in."
+    },
+    {
+      "Id": "sunken_chapel",
+      "Name": "Sunken Chapel",
+      "Kind": "Dungeon",
+      "Region": "westmarch",
+      "X": -660,
+      "Z": 75,
+      "Radius": 14,
+      "Ground": "dead",
+      "Links": [
+        "blackfen"
+      ],
+      "Nodes": [],
+      "Monsters": [
+        {
+          "Monster": "fen_wraith",
+          "Count": 4
+        }
+      ],
+      "Stations": [
+        "ritual_circle"
+      ],
+      "Npcs": [],
+      "DangerLevel": 52,
+      "Description": "A drowned chapel, half under the fen. Its wraiths still ring the bell."
+    },
+    {
+      "Id": "highcrown_plaza",
+      "Name": "Highcrown Plaza",
+      "Kind": "Town",
+      "Region": "highcrown",
+      "X": -440,
+      "Z": 175,
+      "Radius": 16,
+      "Ground": "cobble",
+      "Links": [
+        "kings_road",
+        "highcrown_bank",
+        "highcrown_counting_house",
+        "highcrown_armoury",
+        "highcrown_forge",
+        "gilded_goose",
+        "highcrown_cathedral",
+        "thieves_guild",
+        "mirrowmere_shore"
+      ],
+      "Nodes": [
+        {
+          "Node": "silk_stall",
+          "Count": 3
+        },
+        {
+          "Node": "gem_stall",
+          "Count": 2
+        },
+        {
+          "Node": "noble_mark",
+          "Count": 3
+        }
+      ],
+      "Monsters": [],
+      "Stations": [],
+      "Npcs": [
+        {
+          "Id": "crier_maddox",
+          "Name": "Maddox",
+          "Role": "Town crier",
+          "Greeting": "Hear ye! The Steward seeks brave hands against the highwaymen of the King's Road!"
+        },
+        {
+          "Id": "sergeant_brannoc",
+          "Name": "Sergeant Brannoc",
+          "Role": "Highcrown Watch",
+          "Greeting": "The Watch pays for every brigand who won't be robbing our farms again. Ask about a contract."
+        }
+      ],
+      "Town": "highcrown_plaza",
+      "City": true,
+      "Social": true,
+      "Description": "The great square of the capital, ringed by its finest halls."
+    },
+    {
+      "Id": "highcrown_bank",
+      "Name": "Bank of Highcrown",
+      "Kind": "Bank",
+      "Region": "highcrown",
+      "X": -420,
+      "Z": 192,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "highcrown_plaza"
+      ],
+      "Nodes": [],
+      "Monsters": [],
+      "Stations": [],
+      "Npcs": [],
+      "Bank": true,
+      "Town": "highcrown_plaza"
+    },
+    {
+      "Id": "highcrown_counting_house",
+      "Name": "The Counting House",
+      "Kind": "Bank",
+      "Region": "highcrown",
+      "X": -406,
+      "Z": 140,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "highcrown_plaza"
+      ],
+      "Nodes": [],
+      "Monsters": [],
+      "Stations": [],
+      "Npcs": [],
+      "Bank": true,
+      "Town": "highcrown_plaza",
+      "Description": "Highcrown's second bank, a step from the Tradehall."
+    },
+    {
+      "Id": "highcrown_armoury",
+      "Name": "Steelwright's Armoury",
+      "Kind": "Shop",
+      "Region": "highcrown",
+      "X": -460,
+      "Z": 192,
+      "Radius": 6,
+      "Ground": "cobble",
+      "Links": [
+        "highcrown_plaza"
+      ],
+      "Nodes": [],
+      "Monsters": [],
+      "Stations": [],
+      "Npcs": [],
+      "Shop": "highcrown_armoury",
+      "Town": "highcrown_plaza"
+    },
+    {
+      "Id": "highcrown_forge",
+      "Name": "Royal Forge",
+      "Kind": "Station",
+      "Region": "highcrown",
+      "X": -462,
+      "Z": 158,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "highcrown_plaza"
+      ],
+      "Nodes": [],
+      "Monsters": [],
+      "Stations": [
+        "furnace",
+        "anvil"
+      ],
+      "Npcs": [],
+      "Town": "highcrown_plaza"
+    },
+    {
+      "Id": "gilded_goose",
+      "Name": "The Gilded Goose",
+      "Kind": "Social",
+      "Region": "highcrown",
+      "X": -418,
+      "Z": 158,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "highcrown_plaza"
+      ],
+      "Nodes": [],
+      "Monsters": [],
+      "Stations": [
+        "range",
+        "task_board"
+      ],
+      "Npcs": [],
+      "Social": true,
+      "Town": "highcrown_plaza",
+      "Description": "The city's best inn. Cooks, gossip and a task board."
+    },
+    {
+      "Id": "highcrown_cathedral",
+      "Name": "Cathedral of the Dawn",
+      "Kind": "Station",
+      "Region": "highcrown",
+      "X": -440,
+      "Z": 205,
+      "Radius": 8,
+      "Ground": "cobble",
+      "Links": [
+        "highcrown_plaza",
+        "crown_keep"
+      ],
+      "Nodes": [],
+      "Monsters": [],
+      "Stations": [
+        "altar",
+        "waystone"
+      ],
+      "Npcs": [],
+      "Town": "highcrown_plaza"
+    },
+    {
+      "Id": "crown_keep",
+      "Name": "Crown Keep",
+      "Kind": "Landmark",
+      "Region": "highcrown",
+      "X": -440,
+      "Z": 238,
+      "Radius": 14,
+      "Ground": "cobble",
+      "Links": [
+        "highcrown_cathedral"
+      ],
+      "Nodes": [],
+      "Monsters": [],
+      "Stations": [],
+      "Npcs": [
+        {
+          "Id": "steward_corvin",
+          "Name": "Steward Corvin",
+          "Role": "Steward of Highcrown",
+          "Greeting": "The King's Road is the city's lifeline, and highwaymen are bleeding it dry."
+        }
+      ],
+      "Description": "The royal keep on the crown of the hill."
+    },
+    {
+      "Id": "thieves_guild",
+      "Name": "The Lantern Cellar",
+      "Kind": "Station",
+      "Region": "highcrown",
+      "X": -492,
+      "Z": 150,
+      "Radius": 9,
+      "Ground": "cobble",
+      "Links": [
+        "highcrown_plaza"
+      ],
+      "Nodes": [
+        {
+          "Node": "practice_chest",
+          "Count": 3
+        },
+        {
+          "Node": "noble_mark",
+          "Count": 2
+        }
+      ],
+      "Monsters": [],
+      "Stations": [],
+      "Npcs": [
+        {
+          "Id": "guildmaster_vesna",
+          "Name": "Guildmaster Vesna",
+          "Role": "Thieves' Guild",
+          "Greeting": "You didn't see this door, and we didn't see you. Unless you're here to learn."
+        }
+      ],
+      "Shop": "guild_fence",
+      "Town": "highcrown_plaza",
+      "Description": "Home of the Thieves' Guild, under a lantern-maker's shop in the lower quarter."
+    }
+  ],
+  "Shops": [
+    {
+      "Id": "millbrook_store",
+      "Name": "Millbrook Stores",
+      "Location": "millbrook",
+      "Keeper": "Hobb",
+      "BuysAnything": true,
+      "SellMultiplier": 1.05,
+      "BuyMultiplier": 0.4,
+      "RestockTicks": 120,
+      "Stock": [
+        {
+          "Item": "hammer",
+          "Qty": 4
+        },
+        {
+          "Item": "knife",
+          "Qty": 4
+        },
+        {
+          "Item": "needle",
+          "Qty": 4
+        },
+        {
+          "Item": "thread",
+          "Qty": 300
+        },
+        {
+          "Item": "tinderbox",
+          "Qty": 4
+        },
+        {
+          "Item": "bronze_axe",
+          "Qty": 3
+        },
+        {
+          "Item": "bronze_pickaxe",
+          "Qty": 3
+        },
+        {
+          "Item": "bread",
+          "Qty": 20
+        },
+        {
+          "Item": "potato_seed",
+          "Qty": 40
+        },
+        {
+          "Item": "wheat_seed",
+          "Qty": 40
+        },
+        {
+          "Item": "flax_seed",
+          "Qty": 30
+        },
+        {
+          "Item": "brightleaf_seed",
+          "Qty": 20
+        },
+        {
+          "Item": "marshwort_seed",
+          "Qty": 10
+        },
+        {
+          "Item": "vial_of_water",
+          "Qty": 40
+        },
+        {
+          "Item": "eye_of_newt",
+          "Qty": 30
+        }
+      ]
+    },
+    {
+      "Id": "huntsman_supplies",
+      "Name": "Garrow's Pack",
+      "Location": "huntsmans_camp",
+      "Keeper": "Garrow",
+      "SellMultiplier": 1.15,
+      "BuyMultiplier": 0.45,
+      "RestockTicks": 150,
+      "Stock": [
+        {
+          "Item": "shortbow",
+          "Qty": 4
+        },
+        {
+          "Item": "bronze_arrows",
+          "Qty": 300
+        },
+        {
+          "Item": "feather",
+          "Qty": 400
+        },
+        {
+          "Item": "bowstring",
+          "Qty": 30
+        },
+        {
+          "Item": "knife",
+          "Qty": 3
+        },
+        {
+          "Item": "snare",
+          "Qty": 4
+        },
+        {
+          "Item": "box_trap",
+          "Qty": 3
+        },
+        {
+          "Item": "bread",
+          "Qty": 15
+        }
+      ]
+    },
+    {
+      "Id": "gullhaven_tackle",
+      "Name": "Gullhaven Tackle",
+      "Location": "gullhaven",
+      "Keeper": "Pim",
+      "SellMultiplier": 1.1,
+      "BuyMultiplier": 0.45,
+      "RestockTicks": 150,
+      "Stock": [
+        {
+          "Item": "small_net",
+          "Qty": 4
+        },
+        {
+          "Item": "fly_rod",
+          "Qty": 4
+        },
+        {
+          "Item": "lobster_pot",
+          "Qty": 4
+        },
+        {
+          "Item": "harpoon",
+          "Qty": 4
+        },
+        {
+          "Item": "feather",
+          "Qty": 1000
+        },
+        {
+          "Item": "cooked_lobster",
+          "Qty": 20
+        },
+        {
+          "Item": "rowboat",
+          "Qty": 1
+        },
+        {
+          "Item": "sloop",
+          "Qty": 1
+        }
+      ]
+    },
+    {
+      "Id": "highcrown_armoury",
+      "Name": "Steelwright's Armoury",
+      "Location": "highcrown_armoury",
+      "Keeper": "Oda Steelwright",
+      "SellMultiplier": 1.3,
+      "BuyMultiplier": 0.5,
+      "RestockTicks": 300,
+      "Stock": [
+        {
+          "Item": "iron_sword",
+          "Qty": 3
+        },
+        {
+          "Item": "iron_helm",
+          "Qty": 3
+        },
+        {
+          "Item": "iron_shield",
+          "Qty": 3
+        },
+        {
+          "Item": "iron_platelegs",
+          "Qty": 2
+        },
+        {
+          "Item": "iron_platebody",
+          "Qty": 2
+        },
+        {
+          "Item": "steel_dagger",
+          "Qty": 3
+        },
+        {
+          "Item": "steel_sword",
+          "Qty": 2
+        },
+        {
+          "Item": "steel_helm",
+          "Qty": 2
+        },
+        {
+          "Item": "steel_shield",
+          "Qty": 2
+        },
+        {
+          "Item": "steel_platelegs",
+          "Qty": 1
+        },
+        {
+          "Item": "steel_platebody",
+          "Qty": 1
+        },
+        {
+          "Item": "steel_pickaxe",
+          "Qty": 2
+        },
+        {
+          "Item": "steel_axe",
+          "Qty": 2
+        },
+        {
+          "Item": "steel_arrows",
+          "Qty": 300
+        }
+      ]
+    },
+    {
+      "Id": "guild_fence",
+      "Name": "The Guild Fence",
+      "Location": "thieves_guild",
+      "Keeper": "Whisper",
+      "BuysAnything": true,
+      "SellMultiplier": 1.2,
+      "BuyMultiplier": 0.55,
+      "RestockTicks": 200,
+      "Stock": [
+        {
+          "Item": "knife",
+          "Qty": 4
+        },
+        {
+          "Item": "plumed_hat",
+          "Qty": 1
+        },
+        {
+          "Item": "red_cape",
+          "Qty": 2
+        },
+        {
+          "Item": "blue_cape",
+          "Qty": 2
+        }
+      ]
+    }
+  ],
+  "Quests": [
+    {
+      "Id": "goblin_guise",
+      "Name": "The Goblin Guise",
+      "Difficulty": "Intermediate",
+      "StartNpc": "mag_hollin",
+      "StartLocation": "millbrook",
+      "Summary": "Goblins are massing in the Gnarl Hills. Mag Hollin can brew a glamour that makes you look like one of them, so you can walk into Gnarlwick and find out why.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "mag_hollin",
+          "Journal": "Speak to Mag Hollin in Millbrook.",
+          "Dialogue": [
+            "Mag Hollin: Goblins don't attack goblins, dearie. So we'll make you one.",
+            "Mag Hollin: I need rags that smell of goblin. The Mudtooth lot near Brackenford will do. And two eyes of newt for the brew."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "goblin",
+          "Qty": 4,
+          "Journal": "Take 4 goblin rags from the goblins of Mudtooth Camp.",
+          "Item": "goblin_rag",
+          "DropChance": 0.5
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "mag_hollin",
+          "Item": "goblin_rag",
+          "Qty": 4,
+          "Journal": "Bring the goblin rags to Mag Hollin.",
+          "Dialogue": [
+            "Mag Hollin: Phew. Perfect."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "mag_hollin",
+          "Item": "eye_of_newt",
+          "Qty": 2,
+          "Journal": "Bring Mag Hollin 2 eyes of newt.",
+          "Dialogue": [
+            "Mag Hollin: Into the pot... and there! Put it on and look in a puddle. Ugly as sin.",
+            "Mag Hollin: Wear the guise in the Gnarl Hills and the goblins will take you for kin. Find a goblin called Ratchet; he'll sell anything."
+          ],
+          "Gives": [
+            {
+              "Item": "goblin_guise",
+              "Qty": 1
+            }
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "ratchet",
+          "Journal": "Wearing the goblin guise, find Ratchet the tinker in Gnarlwick.",
+          "Dialogue": [
+            "Ratchet: Oi, new face. Funny-lookin' even for a goblin. Whatcha want?",
+            "Ratchet: Warboss's plans? Hah! Bring me 5 iron bars an' I'll 'find' a copy."
+          ],
+          "Wear": "goblin_guise"
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "ratchet",
+          "Item": "iron_bar",
+          "Qty": 5,
+          "Journal": "Bring Ratchet 5 iron bars.",
+          "Dialogue": [
+            "Ratchet: Lovely shiny bars. Here, plans. Don't say where you got 'em."
+          ],
+          "Gives": [
+            {
+              "Item": "krugg_war_plans",
+              "Qty": 1
+            }
+          ],
+          "Wear": "goblin_guise"
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "mag_hollin",
+          "Item": "krugg_war_plans",
+          "Qty": 1,
+          "Journal": "Take Warboss Krugg's war plans back to Mag Hollin.",
+          "Dialogue": [
+            "Mag Hollin: A raid on Millbrook at the next new moon! Thornwatch will hear of this. Keep the guise, dearie; you've earned it."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 900,
+        "Xp": [
+          {
+            "Skill": "thieving",
+            "Amount": 1200
+          },
+          {
+            "Skill": "attack",
+            "Amount": 1500
+          },
+          {
+            "Skill": "defense",
+            "Amount": 1000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "cooked_trout",
+            "Qty": 5
+          }
+        ]
+      },
+      "RequiredCombat": 15
+    },
+    {
+      "Id": "lesson_in_lockwork",
+      "Name": "A Lesson in Lockwork",
+      "Difficulty": "Intermediate",
+      "StartNpc": "guildmaster_vesna",
+      "StartLocation": "thieves_guild",
+      "Summary": "Guildmaster Vesna will teach you the Guild's ways, if you can prove your fingers are quick enough.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "guildmaster_vesna",
+          "Journal": "Speak to Guildmaster Vesna in the Lantern Cellar.",
+          "Dialogue": [
+            "Guildmaster Vesna: Quick fingers? Prove it. Silk from the market stalls, three bolts, and nobody calls the watch."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "guildmaster_vesna",
+          "Item": "silk",
+          "Qty": 3,
+          "Journal": "Bring Vesna 3 bolts of silk from a market stall.",
+          "Dialogue": [
+            "Guildmaster Vesna: Not bad. Now walk round Crown Keep and count the guards."
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "crown_keep",
+          "Journal": "Case Crown Keep for the Guild.",
+          "Dialogue": [
+            "You note the patrols, the gates and the loose bars of a cellar window."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "guildmaster_vesna",
+          "Item": "gold_bar",
+          "Qty": 2,
+          "Journal": "Bring Vesna 2 gold bars to cast a master key.",
+          "Dialogue": [
+            "Guildmaster Vesna: You learn fast. Welcome to the Guild. The practice chests are yours to crack."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 700,
+        "Xp": [
+          {
+            "Skill": "thieving",
+            "Amount": 4000
+          },
+          {
+            "Skill": "agility",
+            "Amount": 800
+          }
+        ],
+        "Items": []
+      },
+      "Requirements": [
+        {
+          "Skill": "thieving",
+          "Level": 20
+        }
+      ]
+    },
+    {
+      "Id": "harvest_home",
+      "Name": "Harvest Home",
+      "Difficulty": "Novice",
+      "StartNpc": "reeve_tamsin",
+      "StartLocation": "goldfurrow_farm",
+      "Summary": "Reeve Tamsin needs help bringing the Goldfurrow harvest in before the rats eat it.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "reeve_tamsin",
+          "Journal": "Speak to Reeve Tamsin at Goldfurrow Farmstead.",
+          "Dialogue": [
+            "Reeve Tamsin: Rats in the grain store, wheat in the fields and the miller waiting. Can you lend a hand?"
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "barn_rat",
+          "Qty": 6,
+          "Journal": "Clear 6 barn rats from the farmstead."
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "reeve_tamsin",
+          "Item": "wheat",
+          "Qty": 10,
+          "Journal": "Harvest 10 wheat for Reeve Tamsin.",
+          "Dialogue": [
+            "Reeve Tamsin: Good, golden heads. Now grind some into flour."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "reeve_tamsin",
+          "Item": "flour",
+          "Qty": 5,
+          "Journal": "Mill 5 pots of flour for the harvest feast.",
+          "Dialogue": [
+            "Reeve Tamsin: That's the feast sorted! Take some seed for your own patch."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 500,
+        "Xp": [
+          {
+            "Skill": "farming",
+            "Amount": 2500
+          },
+          {
+            "Skill": "cooking",
+            "Amount": 1000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "emberroot_seed",
+            "Qty": 3
+          },
+          {
+            "Item": "marshwort_seed",
+            "Qty": 5
+          }
+        ]
+      },
+      "Requirements": [
+        {
+          "Skill": "farming",
+          "Level": 10
+        }
+      ]
+    },
+    {
+      "Id": "fog_on_the_fen",
+      "Name": "Fog on the Fen",
+      "Difficulty": "Experienced",
+      "StartNpc": "ranger_holt",
+      "StartLocation": "millbrook",
+      "Summary": "Ranger Holt wants to know why the bog lurkers are creeping toward the farms, and what's ringing in the Sunken Chapel.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "ranger_holt",
+          "Journal": "Speak to Ranger Holt in Millbrook.",
+          "Dialogue": [
+            "Ranger Holt: The lurkers are on the move, and at night there's a bell out on the fen. Thin them out and find that bell."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "bog_lurker",
+          "Qty": 5,
+          "Journal": "Kill 5 bog lurkers in Blackfen."
+        },
+        {
+          "Kind": "Visit",
+          "Location": "sunken_chapel",
+          "Journal": "Find the Sunken Chapel at the heart of Blackfen.",
+          "Dialogue": [
+            "The bell tolls under the water. Shapes drift between the drowned pews."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "fen_wraith",
+          "Qty": 1,
+          "Journal": "Take the chapel bell from a fen wraith.",
+          "Item": "chapel_bell",
+          "DropChance": 0.3
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "ranger_holt",
+          "Item": "chapel_bell",
+          "Qty": 1,
+          "Journal": "Bring the chapel bell to Ranger Holt.",
+          "Dialogue": [
+            "Ranger Holt: Silence, at last. Without it calling, the lurkers should settle. You have my thanks."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 1500,
+        "Xp": [
+          {
+            "Skill": "prayer",
+            "Amount": 3000
+          },
+          {
+            "Skill": "attack",
+            "Amount": 2500
+          },
+          {
+            "Skill": "defense",
+            "Amount": 2500
+          }
+        ],
+        "Items": [
+          {
+            "Item": "cooked_lobster",
+            "Qty": 5
+          }
+        ]
+      },
+      "RequiredCombat": 35
+    },
+    {
+      "Id": "crowns_highway",
+      "Name": "The Crown's Highway",
+      "Difficulty": "Intermediate",
+      "StartNpc": "steward_corvin",
+      "StartLocation": "crown_keep",
+      "Summary": "Highwaymen have been robbing the tithe carts on the King's Road. The Steward wants the tithes back.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "steward_corvin",
+          "Journal": "Speak to Steward Corvin at Crown Keep.",
+          "Dialogue": [
+            "Steward Corvin: Three tithe purses stolen this month. Bring them back and the crown will be generous."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "highwayman",
+          "Qty": 3,
+          "Journal": "Recover 3 stolen tithes from the highwaymen on the King's Road.",
+          "Item": "stolen_tithe",
+          "DropChance": 0.4
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "steward_corvin",
+          "Item": "stolen_tithe",
+          "Qty": 3,
+          "Journal": "Return the stolen tithes to Steward Corvin.",
+          "Dialogue": [
+            "Steward Corvin: Every coin accounted for. The crown thanks you."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 1500,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 2000
+          },
+          {
+            "Skill": "strength",
+            "Amount": 2000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 2000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "steel_helm",
+            "Qty": 1
+          }
+        ]
+      },
+      "Series": "The Crown's Peace",
+      "SeriesPart": 1,
+      "RequiredCombat": 20
+    },
+    {
+      "Id": "gullhavens_catch",
+      "Name": "Gullhaven's Catch",
+      "Difficulty": "Intermediate",
+      "StartNpc": "harbourmaster_quenby",
+      "StartLocation": "gullhaven",
+      "Summary": "The Harbourmaster has a feast to supply and not enough boats. Bring in the catch.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "harbourmaster_quenby",
+          "Journal": "Speak to Harbourmaster Quenby in Gullhaven.",
+          "Dialogue": [
+            "Harbourmaster Quenby: Guild feast in Highcrown and half my boats are in for repair. Lobster, and plenty of it."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "harbourmaster_quenby",
+          "Item": "raw_lobster",
+          "Qty": 10,
+          "Journal": "Bring 10 raw lobsters to Quenby.",
+          "Dialogue": [
+            "Harbourmaster Quenby: Good, lively ones. Now some cooked for the cart."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "harbourmaster_quenby",
+          "Item": "cooked_lobster",
+          "Qty": 5,
+          "Journal": "Bring 5 cooked lobsters to Quenby.",
+          "Dialogue": [
+            "Harbourmaster Quenby: The feast is saved. Here's your share, and something to keep you afloat."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 900,
+        "Xp": [
+          {
+            "Skill": "fishing",
+            "Amount": 3500
+          },
+          {
+            "Skill": "cooking",
+            "Amount": 2000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "harpoon",
+            "Qty": 1
+          }
+        ]
+      },
+      "Requirements": [
+        {
+          "Skill": "fishing",
+          "Level": 40
+        }
+      ]
+    }
+  ]
+}

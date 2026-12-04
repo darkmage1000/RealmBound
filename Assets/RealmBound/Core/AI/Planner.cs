@@ -261,7 +261,7 @@ namespace RealmBound.Core.AI
             if (depth > 3) return false;
             if (a.Inv.Has(item) || a.Bank.Has(item)) return true;
             if (Db.ShopsSelling.ContainsKey(item)) return true;
-            if (!a.Ironman && _s.Exchange.BestAsk(item) != null) return true;
+            if (!a.Ironman && _s.Exchange.AskQtyAtOrBelow(item, int.MaxValue, a.Id) > 0) return true;
             if (Db.NodesProducing.TryGetValue(item, out var ns) && ns.Any(n => a.Skills.Level(n.Skill) >= n.Level && Db.NodeLocations.ContainsKey(n.Id))) return true;
             if (Db.RecipesProducing.TryGetValue(item, out var rs) && rs.Any(r => a.Skills.Level(r.Skill) >= r.Level && InputsObtainable(a, r, depth))) return true;
             if (Db.MonstersDropping.TryGetValue(item, out var ms) && ms.Any(m => ContentDb.CombatLevelOf(m) <= a.CombatLevel + 5)) return true;
@@ -603,7 +603,17 @@ namespace RealmBound.Core.AI
             {
                 var r = PlanRangedKit(a, trace);
                 if (r != null) return r;
-                if (!GameRules.CanUseRanged(Db, a)) { a.NaturalStyle = CombatStyle.Ranged; a.PreferredStyle = CombatStyle.Melee; trace.Add("gave up on ranged for now"); }
+                if (!GameRules.CanUseRanged(Db, a))
+                {
+                    a.NaturalStyle = CombatStyle.Ranged; a.PreferredStyle = CombatStyle.Melee; trace.Add("gave up on ranged for now");
+                    // a wielded bow forces Ranged, so swap to a melee weapon we carry, or put the bow away and use fists
+                    if (a.Gear.Def(Db, EquipSlot.Weapon)?.WeaponStyle == CombatStyle.Ranged)
+                    {
+                        var melee = a.Inv.Slots.Select(s => Db.Item(s.Id)).Where(d => d != null && d.Slot == EquipSlot.Weapon && d.WeaponStyle == CombatStyle.Melee && GameRules.CanEquip(Db, a, d))
+                            .OrderByDescending(d => d.AttackBonus + d.StrengthBonus).FirstOrDefault();
+                        if (melee != null || a.Inv.FreeSlots > 0) return new ActionState { Kind = ActionKind.Equip, Item = melee?.Id ?? "-Weapon", Location = a.Location, Reason = "put the bow away" };
+                    }
+                }
             }
             if (a.PreferredStyle == CombatStyle.Magic)
             {
@@ -785,6 +795,8 @@ namespace RealmBound.Core.AI
                 else
                 {
                     var buyable = quiver.FirstOrDefault(d => a.Coins >= Math.Max(_s.Exchange.Guide(d.Id), d.Value) * 2 && Obtainable(a, d.Id, 1));
+                    // it's an optional upgrade: if a bid for a quiver or what goes into one just went unfilled, carry on without it for now
+                    if (buyable != null && QuiverBidFailedRecently(a, quiver)) { trace.Add("no quiver for sale right now"); buyable = null; }
                     if (buyable != null) { trace.Add("get a " + buyable.Name); var bq = Obtain(a, buyable.Id, 1, 1, trace, out bool noQ); if (!noQ && bq != null) return bq; }
                 }
             }
@@ -794,6 +806,19 @@ namespace RealmBound.Core.AI
             int want = haveAmmo >= 30 ? haveAmmo : Math.Max(30, Math.Min(150, (int)(a.Coins * 0.6 / each)));
             var r2 = EnsureCarried(a, ammo.Id, want, 1, trace, out bool imp2);
             return imp2 ? null : r2;
+        }
+
+        bool QuiverBidFailedRecently(Adventurer a, List<ItemDef> quivers)
+        {
+            var recent = a.Failures.Where(f => f.Tick > _s.Tick - 2 * Simulation.TicksPerHour && f.Text.StartsWith("Nobody sold ")).Select(f => f.Text).ToList();
+            if (recent.Count == 0) return false;
+            var names = new HashSet<string>();
+            foreach (var q in quivers)
+            {
+                names.Add(q.Name);
+                if (Db.RecipesProducing.TryGetValue(q.Id, out var rs)) foreach (var r in rs) foreach (var i in r.Inputs) names.Add(Db.ItemName(i.Item));
+            }
+            return recent.Any(t => names.Any(n => t.StartsWith("Nobody sold " + n + " at")));
         }
 
         string PickFood(Adventurer a)
@@ -814,6 +839,7 @@ namespace RealmBound.Core.AI
                 var d = Db.Item(s.Id);
                 if (d == null || d.Slot == EquipSlot.None || d.Slot == EquipSlot.Ammo || d.Category == "tool") continue;
                 if (d.Slot == EquipSlot.Weapon && d.WeaponStyle != style) continue;
+                if (d.Slot == EquipSlot.Shield && a.Gear.Def(Db, EquipSlot.Weapon)?.TwoHanded == true) continue;   // would take the bow off: the two swap forever
                 if (!GameRules.CanEquip(Db, a, d)) continue;
                 if (GearScore(d, style) > GearScore(a.Gear.Def(Db, d.Slot), style) && !list.Contains(d.Id)) list.Add(d.Id);
             }
@@ -877,9 +903,12 @@ namespace RealmBound.Core.AI
                 int price = ExchangeBuyPrice(a, item, qty);
                 // sellers listed right now make a bid quick; past trading only counts when no shop stocks it,
                 // otherwise a low bid just waits for hours while the general store has it ("Nobody sold Thread at 5")
-                int asks = _s.Exchange.AskQtyAtOrBelow(item, price);
+                int asks = _s.Exchange.AskQtyAtOrBelow(item, price, a.Id);
                 bool supply = asks >= Math.Min(qty, 5) || (shop == null && _s.Exchange.Market(item).TotalVolume > 0);
-                if (price > 0) opts.Add(("exchange", null, (long)price * qty * thrift / cpt + Db.Distance(a.Location, Db.ExchangeLocation) / 3f + (supply ? 50 : 900)));
+                // a bid for this that just went unfilled: nobody is selling, so don't stand at the Tradehall again for a while
+                string unsold = "Nobody sold " + d.Name + " at";
+                bool justFailed = asks < qty && a.Failures.Any(f => f.Tick > _s.Tick - 2 * Simulation.TicksPerHour && f.Text.StartsWith(unsold));
+                if (price > 0 && !justFailed) opts.Add(("exchange", null, (long)price * qty * thrift / cpt + Db.Distance(a.Location, Db.ExchangeLocation) / 3f + (supply ? 50 : 900)));
             }
             if (Db.NodesProducing.TryGetValue(item, out var nodes))
                 foreach (var n in nodes)
@@ -1013,7 +1042,7 @@ namespace RealmBound.Core.AI
             int guide = _s.Exchange.Guide(item);
             // walk the ask book to find a price covering qty, capped by willingness to pay
             int acc = 0, price = 0;
-            foreach (var o in _s.Exchange.OrdersFor(item, false).OrderBy(o => o.Price))
+            foreach (var o in _s.Exchange.OrdersFor(item, false).Where(o => o.Owner != a.Id).OrderBy(o => o.Price))
             {
                 acc += o.Remaining; price = o.Price;
                 if (acc >= qty) break;
@@ -1174,7 +1203,7 @@ namespace RealmBound.Core.AI
         ActionState PlanQuest(Adventurer a, string qid, List<string> trace, int depth)
         {
             var q = Db.Quests[qid];
-            if (a.QuestDone(qid)) return null;
+            if (_s.Quests.Status(a, qid) == QuestStatus.Completed) return null;
             trace.Add(q.Name);
             if (depth > 3) return null;
             var status = _s.Quests.Status(a, qid);
@@ -1199,6 +1228,7 @@ namespace RealmBound.Core.AI
                 if (go != null) return go;
                 return new ActionState { Kind = ActionKind.QuestTalk, Target = qid, Location = loc, Reason = "start quest", ActivityId = "quest:" + qid };
             }
+            _s.Quests.RecoverLostItems(a, qid);
             var st = _s.Quests.CurrentStep(a, qid);
             if (st == null) return new ActionState { Kind = ActionKind.QuestTalk, Target = qid, Location = a.Location, Reason = "finish quest", ActivityId = "quest:" + qid };
             trace.Add(st.Journal);
@@ -1207,6 +1237,13 @@ namespace RealmBound.Core.AI
                 case QuestStepKind.Talk:
                 case QuestStepKind.Visit:
                     {
+                        if (st.Wear != null && !GameRules.Wearing(a, st.Wear))
+                        {
+                            var e = EnsureCarried(a, st.Wear, 1, 1, trace, out bool imp);
+                            if (imp) return null;
+                            if (e != null) return e;
+                            return new ActionState { Kind = ActionKind.Equip, Item = st.Wear, Location = a.Location, Reason = "putting on the " + Db.ItemName(st.Wear).ToLower(), ActivityId = "quest:" + qid };
+                        }
                         var go = GoTo(a, loc, st.Journal);
                         if (go != null) { go.ActivityId = "quest:" + qid; return go; }
                         return new ActionState { Kind = ActionKind.QuestTalk, Target = qid, Location = loc, Reason = st.Journal, ActivityId = "quest:" + qid };

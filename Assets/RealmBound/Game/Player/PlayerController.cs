@@ -74,8 +74,33 @@ namespace RealmBound.Game.Player
             }
             else CancelPending();
             UpdateSimState();
+            CheckAmbush();
             Animate();
             PlayerAnchor.Position = transform.position;
+        }
+
+        // ---------------- hostile monsters ----------------
+        float _nextAmbushCheck, _ambushQuietUntil;
+        PopulationPresenter _pres;
+
+        /// <summary>Hostile monsters (goblins of the Gnarl Hills, bog lurkers) set on you when you come close, unless you're strong enough or disguised.</summary>
+        void CheckAmbush()
+        {
+            if (Time.time < _nextAmbushCheck) return;
+            _nextAmbushCheck = Time.time + 0.4f;
+            if (Time.time < _ambushQuietUntil || H.Action.Kind == ActionKind.Fight || H.Delve != null || H.Voyage != null || H.Hitpoints <= 0) return;
+            if (_pres == null) _pres = FindFirstObjectByType<PopulationPresenter>();
+            if (_pres == null) return;
+            foreach (var mv in _pres.MonstersNear(transform.position, 7.5f))
+            {
+                if (!GameRules.WillAggro(_sim.Db, H, mv.Def)) continue;
+                var it = mv.GetComponent<Interactable>();
+                if (it == null || _sim.Monster(H.World, it.Location, it.Id, it.Index).RespawnTick > _sim.Tick) continue;
+                _ambushQuietUntil = Time.time + 3f;
+                _hud.Game($"<color=#ff7060>A {mv.Def.Name.ToLower()} attacks you!</color>");
+                Attack(it);
+                return;
+            }
         }
 
         // ---------------- input ----------------
@@ -130,6 +155,7 @@ namespace RealmBound.Game.Player
                 dir = Vector3.ClampMagnitude(dir, 1);
                 _agent.Move(dir * _agent.speed * Time.deltaTime);
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), Time.deltaTime * 12);
+                PushGate(dir);
             }
         }
 
@@ -220,6 +246,16 @@ namespace RealmBound.Game.Player
                         o.Add(($"Buy-deed <color=#ffd060>House</color> ({GameRules.HouseCost:N0} coins)", () => GoAndDo(it, () => { if (_sim.Player.BuyHouse()) Sfx.Play("quest", 0.7f); _hud.Game(_sim.Player.Message); })));
                     o.Add(("View <color=#ffd060>Your house</color>", () => GoAndDo(it, () => _hud.OpenHouse())));
                     break;
+                case InteractKind.Ferry:
+                    o.Add(($"Board <color=#60e0ff>{it.Label}</color>", () => GoAndDo(it, () =>
+                    {
+                        if (!_sim.Player.TakeFerry(it.Location)) { _hud.Game(_sim.Player.Message); return; }
+                        var L = App.GameApp.I.Layout;
+                        if (L.Ferries.TryGetValue(it.Id, out var land)) WarpTo(land.dock); else WarpTo(L.Center(it.Id));
+                        Sfx.Play("splash", 0.6f);
+                        _hud.Game(_sim.Player.Message);
+                    })));
+                    break;
                 case InteractKind.Portal:
                     o.Add(($"Climb-out <color=#60e0ff>{it.Label}</color>", () => GoAndDo(it, () => { _sim.Player.LeaveDelve(); _hud.Game(_sim.Player.Message); })));
                     break;
@@ -278,12 +314,61 @@ namespace RealmBound.Game.Player
         // ---------------- movement & arrival ----------------
         public void WalkTo(Vector3 p, float searchRadius = 6f)
         {
+            _ambushQuietUntil = Time.time + 5f;   // a moment to run for it
             CancelPending(); _follow = -1;
             StopNonCombatAction();
             var layout = App.GameApp.I != null ? App.GameApp.I.Layout : null;
             bool underground = DungeonView.I != null && DungeonView.I.Inside;
             if (!underground) p.y = layout != null ? Mathf.Max(0f, layout.Sample(p.x, p.z)) : transform.position.y;   // map clicks arrive at y = 0
-            if (NavMesh.SamplePosition(p, out var hit, searchRadius, NavMesh.AllAreas)) { _agent.SetDestination(hit.position); _hud.ClickMarker(hit.position, false); }
+            if (NavMesh.SamplePosition(p, out var hit, searchRadius, NavMesh.AllAreas)) { _agent.SetDestination(hit.position); _hud.ClickMarker(hit.position, false); _walkGoal = hit.position; }
+        }
+
+        // ---------------- field gates ----------------
+        // The player uses the paddock gate the way AI adventurers do: heading for something on the other side of the
+        // fence walks you to the gate, opens it and carries on; walking into a closed gate with the keys or joystick opens it.
+        FieldGate _gate; bool _gateSearched;
+        Vector3? _walkGoal; bool _walkDetour;
+        float _gateMsgAt;
+
+        FieldGate Gate
+        {
+            get
+            {
+                if (!_gateSearched) { _gate = FindFirstObjectByType<FieldGate>(); _gateSearched = true; }
+                return _gate;
+            }
+        }
+
+        /// <summary>True while the gate is in the way of reaching <paramref name="dest"/> (the player is then being walked to it or opening it).</summary>
+        bool ThroughGate(Vector3 dest)
+        {
+            var g = Gate;
+            if (g == null || (DungeonView.I != null && DungeonView.I.Inside)) return false;
+            if (g.IsOpen)   // still swinging: wait a moment beside it so the path isn't planned round the moving leaf
+                return g.enabled && (g.Entrance - transform.position).sqrMagnitude < 12f;
+            bool inside = g.Field.Contains(transform.position);
+            if (inside == g.Field.Contains(dest)) return false;
+            var spot = g.Entrance + (inside ? Vector3.right : Vector3.left) * 1.8f;
+            var flat = spot - transform.position; flat.y = 0;
+            if (flat.sqrMagnitude < 1.4f)
+            {
+                _agent.ResetPath();
+                if (!g.SetOpen(true, transform.position) && Time.time > _gateMsgAt) { _gateMsgAt = Time.time + 3f; _hud.Game("Something is standing in the gateway."); }
+                return true;
+            }
+            if (!_agent.hasPath || _agent.pathPending == false && (_agent.destination - spot).sqrMagnitude > 1.5f)
+                if (NavMesh.SamplePosition(spot, out var hit, 2.5f, NavMesh.AllAreas)) _agent.SetDestination(hit.position);
+            return true;
+        }
+
+        void PushGate(Vector3 dir)
+        {
+            var g = Gate;
+            if (g == null || g.IsOpen) return;
+            var d = g.Entrance - transform.position; d.y = 0;
+            if (d.sqrMagnitude > 2.6f * 2.6f) return;
+            var through = g.Field.Contains(transform.position) ? Vector3.left : Vector3.right;
+            if (Vector3.Dot(dir.normalized, through) > 0.3f) g.SetOpen(true, transform.position);
         }
 
         /// <summary>Instantly move the player (waystones).</summary>
@@ -307,7 +392,7 @@ namespace RealmBound.Game.Player
             _hud.ClickMarker(it.Point, true);
         }
 
-        void CancelPending() { _pending = null; _pendingAct = null; }
+        void CancelPending() { _pending = null; _pendingAct = null; _walkGoal = null; _walkDetour = false; }
 
         void StopNonCombatAction()
         {
@@ -333,11 +418,21 @@ namespace RealmBound.Game.Player
                 }
             }
             if (_pending != null) ApproachPending();
+            else if (_walkGoal.HasValue && _follow < 0)
+            {
+                if (ThroughGate(_walkGoal.Value)) _walkDetour = true;
+                else
+                {
+                    if (_walkDetour) { _walkDetour = false; _agent.SetDestination(_walkGoal.Value); }
+                    else if (!_agent.pathPending && _agent.remainingDistance < 0.3f) _walkGoal = null;
+                }
+            }
         }
 
         void ApproachPending()
         {
             var target = _pending.Point;
+            if (_pending.Kind != InteractKind.Gate && ThroughGate(target)) { _approachTarget = null; return; }
             var d = target - transform.position; d.y = 0;
             bool attacking = _pending.Kind == InteractKind.Monster;
             bool close = attacking ? _pending.GetComponent<MonsterView>().InReach(transform.position, GameRules.StyleOf(_sim.Db, H))

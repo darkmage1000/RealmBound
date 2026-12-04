@@ -1492,14 +1492,9 @@
       "Ground": "cobble",
       "Links": [
         "brackenford_bank",
-        "tradehall",
         "general_store",
         "smithy",
         "cookhouse",
-        "arcanist",
-        "archery",
-        "tailor",
-        "tannery",
         "tipsy_trout",
         "haverley_fields",
         "redstone_quarry",
@@ -1515,24 +1510,12 @@
           "Id": "captain_aldric",
           "Name": "Captain Aldric",
           "Role": "Captain of the Watch",
-          "Greeting": "Keep your blade sharp. The goblins have been bold this season."
+          "Greeting": "Keep your blade sharp. The goblins have been bold this season. Want the Tradehall or a proper rune shop? That's Highcrown, out west past the Crossroads."
         }
       ],
       "Description": "The heart of Brackenford, where every adventurer's journey begins.",
-      "Nodes": [
-        {
-          "Node": "bakery_stall",
-          "Count": 2
-        },
-        {
-          "Node": "silk_stall",
-          "Count": 2
-        },
-        {
-          "Node": "gem_stall",
-          "Count": 1
-        }
-      ]
+      "Nodes": [],
+      "Town": "brackenford_square"
     },
     {
       "Id": "brackenford_bank",
@@ -1545,26 +1528,26 @@
       "Ground": "cobble",
       "Links": [
         "brackenford_square",
-        "cookhouse",
-        "tannery"
-      ]
+        "cookhouse"
+      ],
+      "Town": "brackenford_square"
     },
     {
       "Id": "tradehall",
       "Name": "The Tradehall",
       "Kind": "Exchange",
-      "X": -16,
-      "Z": 9,
+      "Region": "highcrown",
+      "X": -440,
+      "Z": 130,
       "Radius": 8,
       "Exchange": true,
       "Social": true,
       "Ground": "cobble",
       "Links": [
-        "brackenford_square",
-        "arcanist",
-        "tipsy_trout"
+        "highcrown_plaza"
       ],
-      "Description": "Buy and sell with every adventurer in the realm. Sellers pay a 2% tax."
+      "Description": "Buy and sell with every adventurer in the realm. Sellers pay a 2% tax. The only exchange in the realm.",
+      "Town": "highcrown_plaza"
     },
     {
       "Id": "general_store",
@@ -1577,7 +1560,8 @@
       "Ground": "cobble",
       "Links": [
         "brackenford_square"
-      ]
+      ],
+      "Town": "brackenford_square"
     },
     {
       "Id": "smithy",
@@ -1602,7 +1586,8 @@
           "Role": "Smith",
           "Greeting": "Mind the sparks. You here to work or to watch?"
         }
-      ]
+      ],
+      "Town": "brackenford_square"
     },
     {
       "Id": "cookhouse",
@@ -1618,20 +1603,21 @@
       "Links": [
         "brackenford_square",
         "brackenford_bank"
-      ]
+      ],
+      "Town": "brackenford_square"
     },
     {
       "Id": "arcanist",
       "Name": "The Arcanist's Nook",
       "Kind": "Shop",
-      "X": -28,
-      "Z": -2,
+      "Region": "highcrown",
+      "X": -482,
+      "Z": 204,
       "Radius": 5,
       "Shop": "magic_shop",
       "Ground": "cobble",
       "Links": [
-        "brackenford_square",
-        "tradehall"
+        "highcrown_plaza"
       ],
       "Npcs": [
         {
@@ -1640,20 +1626,22 @@
           "Role": "Arcanist",
           "Greeting": "Runes are only words the world remembers."
         }
-      ]
+      ],
+      "Town": "highcrown_plaza",
+      "Description": "Runes, staffs and robes for the city's mages."
     },
     {
       "Id": "archery",
       "Name": "Fletch & Quiver",
       "Kind": "Shop",
-      "X": 7,
-      "Z": 24,
+      "Region": "highcrown",
+      "X": -494,
+      "Z": 178,
       "Radius": 5,
       "Shop": "archery_shop",
       "Ground": "cobble",
       "Links": [
-        "brackenford_square",
-        "tailor"
+        "highcrown_plaza"
       ],
       "Npcs": [
         {
@@ -1662,28 +1650,32 @@
           "Role": "Fletcher",
           "Greeting": "Straight shafts, true flights. Need anything?"
         }
-      ]
+      ],
+      "Town": "highcrown_plaza",
+      "Description": "Bows, arrows and fletching supplies."
     },
     {
       "Id": "tailor",
       "Name": "Velvet & Vane",
       "Kind": "Shop",
-      "X": -7,
-      "Z": 24,
+      "Region": "highcrown",
+      "X": -470,
+      "Z": 226,
       "Radius": 5,
       "Shop": "tailor_shop",
       "Ground": "cobble",
       "Links": [
-        "brackenford_square",
-        "archery"
-      ]
+        "highcrown_plaza"
+      ],
+      "Town": "highcrown_plaza",
+      "Description": "Fine hats and capes for the well-off."
     },
     {
       "Id": "tannery",
       "Name": "Oswin's Tannery",
       "Kind": "Station",
-      "X": 29,
-      "Z": 15,
+      "X": -168,
+      "Z": -50,
       "Radius": 5,
       "Stations": [
         "tannery",
@@ -1691,17 +1683,17 @@
       ],
       "Ground": "dirt",
       "Links": [
-        "brackenford_square",
-        "brackenford_bank"
+        "fernley"
       ],
       "Npcs": [
         {
           "Id": "tanner_oswin",
           "Name": "Oswin the Tanner",
           "Role": "Tanner",
-          "Greeting": "Three coins a hide. Best leather in Thornvale."
+          "Greeting": "Three coins a hide. Best leather between Brackenford and the city."
         }
-      ]
+      ],
+      "Town": "fernley"
     },
     {
       "Id": "tipsy_trout",
@@ -1714,8 +1706,7 @@
       "Shop": "inn_shop",
       "Ground": "cobble",
       "Links": [
-        "brackenford_square",
-        "tradehall"
+        "brackenford_square"
       ],
       "Npcs": [
         {
@@ -1727,7 +1718,8 @@
       ],
       "Stations": [
         "task_board"
-      ]
+      ],
+      "Town": "brackenford_square"
     },
     {
       "Id": "haverley_fields",
@@ -1830,7 +1822,8 @@
         "brackenford_square",
         "whisperwood",
         "saltmarsh_coast",
-        "old_barrow"
+        "old_barrow",
+        "fernley"
       ],
       "Nodes": [
         {
@@ -1846,6 +1839,41 @@
           "Count": 4
         }
       ]
+    },
+    {
+      "Id": "fernley",
+      "Name": "Fernley",
+      "Kind": "Town",
+      "X": -180,
+      "Z": -36,
+      "Radius": 12,
+      "Ground": "grass",
+      "Links": [
+        "willowbend",
+        "crossroads_inn",
+        "millbrook",
+        "tannery"
+      ],
+      "Town": "fernley",
+      "Social": true,
+      "Stations": [
+        "range"
+      ],
+      "Nodes": [
+        {
+          "Node": "bakery_stall",
+          "Count": 2
+        }
+      ],
+      "Npcs": [
+        {
+          "Id": "baker_wenna",
+          "Name": "Wenna",
+          "Role": "Baker",
+          "Greeting": "Fresh loaves for travellers! Mind your fingers near my stall, I've seen that look before."
+        }
+      ],
+      "Description": "A quiet hamlet on the south road: a bakery, a well and Oswin's tannery."
     },
     {
       "Id": "saltmarsh_coast",
@@ -1865,14 +1893,6 @@
       "Nodes": [
         {
           "Node": "net_spot",
-          "Count": 3
-        },
-        {
-          "Node": "cage_spot",
-          "Count": 4
-        },
-        {
-          "Node": "harpoon_spot",
           "Count": 3
         },
         {
@@ -1903,7 +1923,8 @@
       "Stations": [
         "water_altar",
         "waystone"
-      ]
+      ],
+      "Ferry": "dawnmere_jetty"
     },
     {
       "Id": "mudtooth_camp",
@@ -1983,14 +2004,6 @@
           "Count": 6
         },
         {
-          "Node": "gold_rock",
-          "Count": 3
-        },
-        {
-          "Node": "gem_rock",
-          "Count": 2
-        },
-        {
           "Node": "gloomhollow_delve",
           "Count": 2
         }
@@ -2054,15 +2067,15 @@
       ],
       "Nodes": [
         {
-          "Node": "maple_tree",
-          "Count": 5
-        },
-        {
           "Node": "oak_tree",
           "Count": 3
         },
         {
           "Node": "glowing_wisp",
+          "Count": 3
+        },
+        {
+          "Node": "willow_tree",
           "Count": 3
         }
       ],
@@ -2104,7 +2117,8 @@
       "DangerLevel": 30,
       "Ground": "rock",
       "Links": [
-        "mossback_ridge"
+        "mossback_ridge",
+        "stonebrook_camp"
       ],
       "Description": "A ruined watchtower overlooking all of Thornvale.",
       "Nodes": [
@@ -2155,6 +2169,43 @@
       "Stations": [
         "chaos_altar"
       ]
+    },
+    {
+      "Id": "stonebrook_camp",
+      "Name": "Stonebrook Camp",
+      "Kind": "Mine",
+      "X": -8,
+      "Z": 250,
+      "Radius": 14,
+      "Ground": "rock",
+      "Links": [
+        "thornwatch",
+        "thornback_pass"
+      ],
+      "Stations": [
+        "furnace",
+        "range"
+      ],
+      "Nodes": [
+        {
+          "Node": "iron_rock",
+          "Count": 4
+        },
+        {
+          "Node": "coal_rock",
+          "Count": 3
+        }
+      ],
+      "Shop": "stonebrook_pedlar",
+      "Npcs": [
+        {
+          "Id": "prospector_hesk",
+          "Name": "Hesk",
+          "Role": "Prospector",
+          "Greeting": "Iron in the brook-bank, coal up the slope, and a fire to smelt it on. Hammerdeep's further north if you want gold."
+        }
+      ],
+      "Description": "A prospectors' camp of tents and a smelting furnace beside an iron-rich brook, halfway between Thornwatch and the mountains."
     }
   ],
   "Shops": [
@@ -2245,10 +2296,6 @@
         },
         {
           "Item": "iron_dagger",
-          "Qty": 2
-        },
-        {
-          "Item": "iron_sword",
           "Qty": 2
         },
         {
@@ -2461,6 +2508,41 @@
         {
           "Item": "bread",
           "Qty": 20
+        }
+      ]
+    },
+    {
+      "Id": "stonebrook_pedlar",
+      "Name": "Hesk's Pack",
+      "Location": "stonebrook_camp",
+      "Keeper": "Hesk",
+      "SellMultiplier": 1.15,
+      "BuyMultiplier": 0.45,
+      "RestockTicks": 200,
+      "Stock": [
+        {
+          "Item": "bronze_pickaxe",
+          "Qty": 3
+        },
+        {
+          "Item": "iron_pickaxe",
+          "Qty": 2
+        },
+        {
+          "Item": "hammer",
+          "Qty": 3
+        },
+        {
+          "Item": "tinderbox",
+          "Qty": 3
+        },
+        {
+          "Item": "bread",
+          "Qty": 20
+        },
+        {
+          "Item": "cooked_trout",
+          "Qty": 15
         }
       ]
     }
@@ -2708,7 +2790,7 @@
         {
           "Kind": "Talk",
           "Npc": "tanner_oswin",
-          "Journal": "Speak to Oswin at the tannery."
+          "Journal": "Speak to Oswin at his tannery in Fernley."
         },
         {
           "Kind": "Deliver",
@@ -2747,12 +2829,12 @@
       "Difficulty": "Novice",
       "StartNpc": "fletcher_quinn",
       "StartLocation": "archery",
-      "Summary": "The town watch is short of arrows and Quinn is short of hands.",
+      "Summary": "The Highcrown city watch is short of arrows and Quinn is short of hands.",
       "Steps": [
         {
           "Kind": "Talk",
           "Npc": "fletcher_quinn",
-          "Journal": "Speak to Quinn at Fletch & Quiver."
+          "Journal": "Speak to Quinn at Fletch & Quiver in Highcrown."
         },
         {
           "Kind": "Deliver",
@@ -2849,7 +2931,7 @@
         {
           "Kind": "Talk",
           "Npc": "scholar_ysolde",
-          "Journal": "Ask Scholar Ysolde at the Arcanist's Nook.",
+          "Journal": "Ask Scholar Ysolde at the Arcanist's Nook in Highcrown.",
           "Dialogue": [
             "Scholar Ysolde: The seal was made with a barrow amulet. It was broken into three pieces and buried with the dead."
           ]

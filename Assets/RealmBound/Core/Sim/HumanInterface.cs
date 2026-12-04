@@ -289,6 +289,21 @@ namespace RealmBound.Core.Sim
             return ok;
         }
 
+        public bool TakeSupplies(string npc)
+        {
+            bool ok = _s.Actions.TakeSupplies(H, npc, out var m);
+            Message = m;
+            return ok;
+        }
+
+        public bool TakeFerry(string loc)
+        {
+            H.Location = loc;
+            bool ok = _s.Actions.TakeFerry(H, out var m);
+            Message = m;
+            return ok;
+        }
+
         public bool Teleport(string to)
         {
             bool ok = _s.Actions.Teleport(H, to, out var m);

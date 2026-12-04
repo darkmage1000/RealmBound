@@ -14,24 +14,137 @@ namespace RealmBound.Game.World
         public readonly ContentDb Db;
         public const float WaterLevel = 0f;
         public const float DistanceAttackReach = 13f;
-        public readonly Rect Bounds = new Rect(-175, -150, 555, 370);   // east of x = 205 is the Emberreach
-        public readonly List<Vector2> River = new List<Vector2> { new Vector2(-175, 120), new Vector2(-140, 95), new Vector2(-104, 52), new Vector2(-92, 10), new Vector2(-90, -30), new Vector2(-82, -62), new Vector2(-66, -96), new Vector2(-60, -140) };
+        // The realm: southern sea (with Dawnmere Isle), western highlands, northern peaks, the Emberreach to the east (x > 205).
+        public readonly Rect Bounds = new Rect(-760, -345, 1160, 915);
+        // the Brackwater flows from Lake Mirrowmere, past Brackenford's west side, into the sea
+        public readonly List<Vector2> River = new List<Vector2> { new Vector2(-236, 287), new Vector2(-224, 250), new Vector2(-206, 205), new Vector2(-190, 160), new Vector2(-175, 120), new Vector2(-148, 90), new Vector2(-128, 52), new Vector2(-130, 14), new Vector2(-108, -30), new Vector2(-84, -62), new Vector2(-66, -96), new Vector2(-60, -140) };
         public const float CoastZ = -112f;
+        public static readonly Vector2 Lake = new Vector2(-250, 340); public const float LakeR = 56f, IsletR = 16f;   // Lake Mirrowmere and the Azure Spire's islet
+        public static readonly Vector2 Isle = new Vector2(-20, -250); public const float IsleR = 78f;                 // Dawnmere Isle (tutorial)
+        public static readonly Vector2 Fen = new Vector2(-590, 10); public const float FenR = 120f;                   // Blackfen lowland
+
+        /// <summary>Roads between linked places, and the bridges (or causeways) that carry them over water.</summary>
+        public readonly List<(Vector2 a, Vector2 b)> Roads = new List<(Vector2, Vector2)>();
+        public readonly List<Bridge> Bridges = new List<Bridge>();
+        public struct Bridge { public Vector3 A, B; public float Width; }
+        /// <summary>Town plazas (a location whose Town names itself): where streets, houses and walls go.</summary>
+        public readonly List<LocationDef> Plazas = new List<LocationDef>();
 
         readonly Dictionary<string, Vector3> _nodePos = new Dictionary<string, Vector3>();
         readonly Dictionary<string, Vector3> _monsterPos = new Dictionary<string, Vector3>();
         readonly Dictionary<string, Vector3> _npcPos = new Dictionary<string, Vector3>();
         readonly Dictionary<string, Vector3> _stationPos = new Dictionary<string, Vector3>();
         public readonly Dictionary<string, (Vector3 pos, float yaw, Vector2 size)> Buildings = new Dictionary<string, (Vector3, float, Vector2)>();
+        /// <summary>Ferry landings: where you stand on the jetty, where the boat floats, and which way it points.</summary>
+        public readonly Dictionary<string, (Vector3 dock, Vector3 boat, float yaw)> Ferries = new Dictionary<string, (Vector3, Vector3, float)>();
 
         float[,] _grid;
-        const float Cell = 1f;
+        const float Cell = 2f;
+        // locations bucketed on a coarse grid so the per-sample flattening only looks at nearby places
+        const float Bucket = 64f;
+        readonly Dictionary<long, List<LocationDef>> _buckets = new Dictionary<long, List<LocationDef>>();
 
         public WorldLayout(ContentDb db)
         {
             Db = db;
+            foreach (var l in db.LocationList)
+            {
+                if (l.Town == l.Id) Plazas.Add(l);
+                if (l.Town != null) _townSize[l.Town] = (_townSize.TryGetValue(l.Town, out var n) ? n : 0) + 1;
+                float reach = l.Radius * 2.2f + 8f;
+                for (int bx = Mathf.FloorToInt((l.X - reach) / Bucket); bx <= Mathf.FloorToInt((l.X + reach) / Bucket); bx++)
+                    for (int bz = Mathf.FloorToInt((l.Z - reach) / Bucket); bz <= Mathf.FloorToInt((l.Z + reach) / Bucket); bz++)
+                    {
+                        long k = ((long)bx << 32) ^ (uint)bz;
+                        if (!_buckets.TryGetValue(k, out var list)) _buckets[k] = list = new List<LocationDef>();
+                        list.Add(l);
+                    }
+            }
             BuildGrid();
+            BuildRoads();
             foreach (var l in db.LocationList) Place(l);
+        }
+
+        static readonly List<LocationDef> NoLocs = new List<LocationDef>();
+        List<LocationDef> Near(float x, float z) => _buckets.TryGetValue(((long)Mathf.FloorToInt(x / Bucket) << 32) ^ (uint)Mathf.FloorToInt(z / Bucket), out var l) ? l : NoLocs;
+
+        public LocationDef PlazaOf(LocationDef l) => l.Town != null && Db.Locations.TryGetValue(l.Town, out var p) ? p : null;
+        readonly Dictionary<string, int> _townSize = new Dictionary<string, int>();
+        /// <summary>How far a town's streets and houses reach from its plaza: a city is walled and wide, a market town
+        /// (many buildings round its square, like Brackenford) is broad, a village is small.</summary>
+        public float TownReach(LocationDef plaza) => plaza.City ? 82f : IsMarketTown(plaza) ? 56f : 36f;
+        public bool IsMarketTown(LocationDef plaza) => !plaza.City && _townSize.TryGetValue(plaza.Id, out var n) && n >= 6;
+
+        // ---------------- roads and bridges ----------------
+        public static Vector2 RoadPoint(Vector2 a, Vector2 b, float t)
+        {
+            var ab = b - a;
+            return a + ab * t + new Vector2(-ab.y, ab.x).normalized * Mathf.Sin(t * Mathf.PI) * 3f;   // gentle curve
+        }
+
+        public float RoadDist(float x, float z)
+        {
+            var p = new Vector2(x, z); float best = float.MaxValue;
+            foreach (var (a, b) in Roads)
+            {
+                var ab = b - a;
+                // cheap reject: outside the segment's padded box
+                if (p.x < Mathf.Min(a.x, b.x) - 12 || p.x > Mathf.Max(a.x, b.x) + 12 || p.y < Mathf.Min(a.y, b.y) - 12 || p.y > Mathf.Max(a.y, b.y) + 12) continue;
+                float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+                best = Mathf.Min(best, Vector2.Distance(p, RoadPoint(a, b, t)));
+            }
+            return best;
+        }
+
+        void BuildRoads()
+        {
+            foreach (var l in Db.LocationList)
+                foreach (var t in l.Links)
+                {
+                    if (string.CompareOrdinal(l.Id, t) >= 0 || !Db.Locations.TryGetValue(t, out var o)) continue;
+                    if (l.Ferry == o.Id || o.Ferry == l.Id) continue;   // crossed by ferry, not on foot
+                    var a = new Vector2(l.X, l.Z); var b = new Vector2(o.X, o.Z);
+                    Roads.Add((a, b));
+                    // walk the road and bridge every stretch of water it crosses
+                    float len = Vector2.Distance(a, b); int steps = Mathf.CeilToInt(len);
+                    int wetFrom = -1;
+                    for (int i = 0; i <= steps; i++)
+                    {
+                        var q = RoadPoint(a, b, i / (float)steps);
+                        bool wet = Sample(q.x, q.y) < WaterLevel + 0.15f;
+                        if (wet && wetFrom < 0) wetFrom = i;
+                        if ((!wet || i == steps) && wetFrom >= 0)
+                        {
+                            int i0 = Mathf.Max(0, wetFrom - 6), i1 = Mathf.Min(steps, i + 5);   // land well clear of the banks
+                            if (i1 - i0 <= 75)
+                            {
+                                var p0 = RoadPoint(a, b, i0 / (float)steps); var p1 = RoadPoint(a, b, i1 / (float)steps);
+                                Bridges.Add(new Bridge
+                                {
+                                    A = new Vector3(p0.x, Mathf.Max(Sample(p0.x, p0.y), WaterLevel + 0.3f) + 0.2f, p0.y),
+                                    B = new Vector3(p1.x, Mathf.Max(Sample(p1.x, p1.y), WaterLevel + 0.3f) + 0.2f, p1.y),
+                                    Width = 3.4f
+                                });
+                            }
+                            wetFrom = -1;
+                        }
+                    }
+                }
+        }
+
+        /// <summary>Height of a bridge deck at this point, if there is one.</summary>
+        public bool OnBridge(float x, float z, out float y)
+        {
+            var p = new Vector2(x, z);
+            foreach (var br in Bridges)
+            {
+                var a = new Vector2(br.A.x, br.A.z); var b = new Vector2(br.B.x, br.B.z); var ab = b - a;
+                float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+                if (Vector2.Distance(p, a + ab * t) > br.Width * 0.5f + 0.2f) continue;
+                y = Mathf.Lerp(br.A.y, br.B.y, t) + 0.12f;
+                return true;
+            }
+            y = 0; return false;
         }
 
         void BuildGrid()
@@ -60,7 +173,14 @@ namespace RealmBound.Game.World
             return Ground(l.X, l.Z);
         }
 
-        public Vector3 Ground(float x, float z) => new Vector3(x, _grid != null ? Mathf.Max(Sample(x, z), WaterLevel - 0.3f) : Height(x, z), z);
+        public Vector3 Ground(float x, float z)
+        {
+            float h = _grid != null ? Mathf.Max(Sample(x, z), WaterLevel - 0.3f) : Height(x, z);
+            if (Bridges.Count > 0 && h < WaterLevel + 1.2f && OnBridge(x, z, out var deck) && deck > h) h = deck;
+            return new Vector3(x, h, z);
+        }
+
+        static float Bump(float x, float z, Vector2 c, float r) { float d = Vector2.Distance(new Vector2(x, z), c); return d >= r ? 0 : Mathf.SmoothStep(0, 1, 1 - d / r); }
 
         // ---------------- terrain ----------------
         public float DistToRiver(float x, float z)
@@ -85,6 +205,12 @@ namespace RealmBound.Game.World
             h += Mathf.Clamp01((z - 120f) / 60f) * 14f * Mathf.PerlinNoise(x * 0.03f + 5, z * 0.03f + 9);  // northern highlands
             h += Mathf.Clamp01((x - 120f) / 50f) * 8f;                                                         // eastern hills
             h += Mathf.Clamp01((x - 250f) / 70f) * 12f * Mathf.Clamp01((z - (CoastZ + 25f)) / 40f);              // Emberreach mountains, falling to the sea
+            h += Mathf.Clamp01((z - 380f) / 140f) * 34f * (0.55f + 0.45f * Mathf.PerlinNoise(x * 0.02f + 3f, z * 0.02f + 8f));   // the northern peaks
+            h += Mathf.Clamp01((-650f - x) / 90f) * 22f * (0.5f + 0.5f * Mathf.PerlinNoise(x * 0.025f, z * 0.025f + 4f));      // western highlands
+            h += Bump(x, z, new Vector2(170, 340), 140f) * 9f * (0.4f + 0.6f * Mathf.PerlinNoise(x * 0.05f + 1f, z * 0.05f + 2f)); // the Gnarl Hills
+            h += Bump(x, z, new Vector2(-445, 190), 115f) * 5f;                                                    // Highcrown's hill
+            float fen = Bump(x, z, Fen, FenR);
+            if (fen > 0) h = Mathf.Lerp(h, 0.8f + Mathf.PerlinNoise(x * 0.06f, z * 0.06f) * 1.4f, Mathf.Clamp01(fen * 1.6f));   // Blackfen lowland
             return h + 1.2f;
         }
 
@@ -93,7 +219,7 @@ namespace RealmBound.Game.World
             float h = RawHeight(x, z);
             // flatten around every location (towns, quarries, camps)
             float wSum = 0, hFlat = 0;
-            foreach (var l in Db.LocationList)
+            foreach (var l in Near(x, z))
             {
                 float d = Vector2.Distance(new Vector2(x, z), new Vector2(l.X, l.Z));
                 float r = l.Radius * (l.Kind == LocationKind.Town || l.Region == "town" ? 2.2f : 1.6f) + 6f;
@@ -101,15 +227,37 @@ namespace RealmBound.Game.World
                 float w = 1 - Mathf.SmoothStep(0, 1, d / r);
                 wSum += w; hFlat += w * Mathf.Max(1.4f, RawHeight(l.X, l.Z) * 0.6f + 0.8f);
             }
-            // Brackenford sits on a broad plateau
-            float town = Mathf.Clamp01(1 - (new Vector2(x, z).magnitude - 40f) / 30f);
-            if (town > 0) { wSum += town * 2; hFlat += town * 2 * 2.0f; }
+            // every town sits on a broad plateau (the city a little higher, on its hill)
+            foreach (var pz in Plazas)
+            {
+                float reach = TownReach(pz), d = Vector2.Distance(new Vector2(x, z), new Vector2(pz.X, pz.Z));
+                if (d > reach + 30f) continue;
+                float tw = Mathf.Clamp01(1 - (d - reach) / 30f);
+                float level = pz.City ? RawHeight(pz.X, pz.Z) : Mathf.Max(1.4f, RawHeight(pz.X, pz.Z) * 0.6f + 0.8f);
+                wSum += tw * 2; hFlat += tw * 2 * level;
+            }
             if (wSum > 0) h = Mathf.Lerp(h, hFlat / wSum, Mathf.Clamp01(wSum));
+            // Blackfen's pools (kept clear of the places people stand)
+            float fen = Bump(x, z, Fen, FenR * 0.85f);
+            if (fen > 0.15f && wSum < 0.3f && Mathf.PerlinNoise(x * 0.07f + 13f, z * 0.07f + 7f) < 0.36f) h = Mathf.Min(h, -0.8f);
             // river and coast carve below the water line
             float dr = DistToRiver(x, z);
             if (dr < 14f) h = Mathf.Lerp(-2.2f, h, Mathf.SmoothStep(0, 1, (dr - 5f) / 9f));
+            // Lake Mirrowmere, with the Azure Spire's islet in the middle
+            float dl = Vector2.Distance(new Vector2(x, z), Lake);
+            if (dl < LakeR + 45f) h = Mathf.Lerp(h, Mathf.Min(h, 3.4f), Mathf.SmoothStep(0, 1, (LakeR + 45f - dl) / 45f));   // the lake sits in a gentle basin
+            if (dl < LakeR + 10f)
+            {
+                float water = (1 - Mathf.SmoothStep(0, 1, (dl - (LakeR - 8f)) / 16f)) * Mathf.SmoothStep(0, 1, (dl - IsletR) / 6f);
+                if (dl < IsletR + 6f) h = Mathf.Clamp(h, 2.2f, 3.4f);   // a low, flat islet so the bridge lands gently
+                h = Mathf.Lerp(h, -2.4f, water);
+            }
+            float land = h;
             float coast = CoastZ + Mathf.Sin(x * 0.05f) * 5f;
             if (z < coast + 14f) h = Mathf.Lerp(-3.5f, h, Mathf.SmoothStep(0, 1, (z - coast) / 14f));
+            // Dawnmere Isle rises out of the southern sea
+            float di = Vector2.Distance(new Vector2(x, z), Isle);
+            if (di < IsleR) h = Mathf.Lerp(h, 1.3f + Mathf.Max(0, land - 1.3f) * 0.35f, Mathf.SmoothStep(0, 1, (IsleR - di) / 18f));
             return h;
         }
 
@@ -152,6 +300,15 @@ namespace RealmBound.Game.World
                 }
                 return Ground(c.x, c.z);
             }
+            if (l.Ferry != null && Db.Locations.TryGetValue(l.Ferry, out var across))
+            {
+                var dir = new Vector3(across.X - l.X, 0, across.Z - l.Z).normalized;
+                var dock = c;
+                for (float d = 0; d < 90; d += 1f) { var q = c + dir * d; if (Height(q.x, q.z) < 0.5f) break; dock = q; }
+                var boat = dock + dir * 6f;
+                Ferries[l.Id] = (Ground(dock.x, dock.z), new Vector3(boat.x, WaterLevel, boat.z), Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg);
+                used.Add(dock);
+            }
             foreach (var np in l.Nodes)
             {
                 var nd = Db.Nodes[np.Node];
@@ -169,8 +326,9 @@ namespace RealmBound.Game.World
             }
             foreach (var mp in l.Monsters)
                 for (int i = 0; i < mp.Count; i++) _monsterPos[Key(l.Id, mp.Monster, i)] = Spiral(4f);
-            // stations & npcs sit near the centre, buildings behind them (facing the square)
-            var toSquare = (Vector3.zero - c); toSquare.y = 0;
+            // stations & npcs sit near the centre, buildings behind them (facing their town's plaza; elsewhere, facing Brackenford)
+            var plaza = PlazaOf(l);
+            var toSquare = (plaza != null ? new Vector3(plaza.X, 0, plaza.Z) : Vector3.zero) - c; toSquare.y = 0;
             var facing = toSquare.sqrMagnitude < 1 ? Vector3.back : toSquare.normalized;
             int si = 0;
             foreach (var st in l.Stations)
@@ -188,12 +346,13 @@ namespace RealmBound.Game.World
                 _npcPos[npc.Id] = Ground(p.x, p.z);
                 ni++;
             }
-            bool building = l.Kind == LocationKind.Bank || l.Kind == LocationKind.Exchange || l.Kind == LocationKind.Shop || (l.Kind == LocationKind.Station && l.Region == "thornvale" && new Vector2(l.X, l.Z).magnitude < 45) || l.Id == "tipsy_trout";
-            if (building && new Vector2(l.X, l.Z).magnitude < 45)
+            bool building = plaza != null && plaza != l && l.Kind != LocationKind.Landmark;
+            if (building)
             {
-                var bp = c - facing * 7.5f;
                 float yaw = Mathf.Atan2(facing.x, facing.z) * Mathf.Rad2Deg;
-                var size = l.Kind == LocationKind.Exchange ? new Vector2(14, 10) : l.Kind == LocationKind.Bank ? new Vector2(11, 8) : new Vector2(8, 7);
+                var size = l.Kind == LocationKind.Exchange ? new Vector2(14, 10) : l.Kind == LocationKind.Bank ? new Vector2(11, 8)
+                         : l.Id == "highcrown_cathedral" ? new Vector2(12, 14) : l.Kind == LocationKind.Social ? new Vector2(10, 8) : new Vector2(8, 7);
+                var bp = c - facing * (4.5f + size.y / 2);
                 Buildings[l.Id] = (Ground(bp.x, bp.z), yaw, size);
             }
         }

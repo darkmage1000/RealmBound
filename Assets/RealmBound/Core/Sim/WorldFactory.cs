@@ -36,7 +36,7 @@ namespace RealmBound.Core.Sim
                     while (j < joinTicks.Count && joinTicks[j] <= sim.Tick) { Join(sim, factory); j++; }
                     sim.StepTick();
                 }
-                progress?.Invoke($"Simulating the realm's history: day {sim.Day + 1:0} of {Math.Ceiling(historyDays)}", (float)end / Math.Max(1, historyTicks));
+                progress?.Invoke($"Simulating the realm's history: day {Math.Min(sim.Day + 1, Math.Ceiling(historyDays)):0} of {Math.Ceiling(historyDays)}", (float)end / Math.Max(1, historyTicks));
             }
             while (j < joinTicks.Count) { Join(sim, factory); j++; }
             sim.State.RngState = sim.Rng.State;
@@ -57,6 +57,8 @@ namespace RealmBound.Core.Sim
             var a = new Adventurer { Name = name, IsHuman = true, Look = look ?? new Appearance(), Ironman = ironman, Archetype = Archetype.Beginner, Knowledge = 0 };
             a.Chat.Talkativeness = 0;
             PopulationFactory.StarterKit(sim, a);
+            a.Location = sim.Db.HumanSpawnLocation;   // humans begin on the tutorial island; AI arrive on the mainland
+            a.KnownLocations.Add(a.Location);
             sim.AddAdventurer(a);
             sim.State.HumanId = a.Id;
             return a;

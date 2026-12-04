@@ -29,7 +29,8 @@ namespace RealmBound.Core.Diagnostics
                 sb.AppendLine($"Combat level min {cbs.First()} | median {cbs[cbs.Count / 2]} | p90 {cbs[(int)(cbs.Count * 0.9)]} | max {cbs.Last()}");
             }
             sb.AppendLine("Highest levels: " + string.Join(", ", db.SkillList.Select(sk => $"{sk.Name} {ai.Select(a => a.Skills.Level(sk.Id)).DefaultIfEmpty(1).Max()}")));
-            sb.AppendLine("Quests completed: " + string.Join(", ", db.QuestList.Select(q => $"{q.Name} {ai.Count(a => a.QuestDone(q.Id))}")));
+            sb.AppendLine("Quests completed: " + string.Join(", ", db.QuestList.Where(q => !q.Repeatable).Select(q => $"{q.Name} {ai.Count(a => a.QuestDone(q.Id))}")));
+            sb.AppendLine("Contracts done (times): " + string.Join(", ", db.QuestList.Where(q => q.Repeatable).Select(q => $"{q.Name} {ai.Sum(a => a.Quests.TryGetValue(q.Id, out var p) ? p.Times : 0)}")));
 
             // economy
             long coins = ai.Sum(a => a.Coins);

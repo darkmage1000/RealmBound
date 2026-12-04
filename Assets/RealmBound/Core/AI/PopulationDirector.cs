@@ -116,7 +116,8 @@ namespace RealmBound.Core.AI
                 case ActivityKind.Combat:
                     return a.CombatLevel + 8 >= act.Level;
                 case ActivityKind.Quest:
-                    return !a.QuestDone(act.Target);
+                    return _s.Db.Quests[act.Target].Repeatable ? _s.Quests.Status(a, act.Target) != QuestStatus.Completed && _s.Quests.MeetsRequirements(a, _s.Db.Quests[act.Target], out _)
+                                                               : !a.QuestDone(act.Target);
                 case ActivityKind.Trade:
                     return !a.Ironman && a.Coins > 100;
                 case ActivityKind.Social:

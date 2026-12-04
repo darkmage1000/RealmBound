@@ -57,7 +57,8 @@ namespace RealmBound.Core.Economy
         public IEnumerable<MarketOrder> OrdersFor(string item, bool buy) => (_byItem.TryGetValue(item, out var l) ? l : Empty).Where(o => o.Buy == buy && o.Remaining > 0);
         public MarketOrder BestAsk(string item) => OrdersFor(item, false).OrderBy(o => o.Price).ThenBy(o => o.Tick).FirstOrDefault();
         public MarketOrder BestBid(string item) => OrdersFor(item, true).OrderByDescending(o => o.Price).ThenBy(o => o.Tick).FirstOrDefault();
-        public int AskQtyAtOrBelow(string item, int price) => OrdersFor(item, false).Where(o => o.Price <= price).Sum(o => o.Remaining);
+        /// <summary>Units offered at or below the price, not counting the asker's own listings (nobody can buy from themselves).</summary>
+        public int AskQtyAtOrBelow(string item, int price, int exceptOwner = -1) => OrdersFor(item, false).Where(o => o.Price <= price && o.Owner != exceptOwner).Sum(o => o.Remaining);
         public IEnumerable<MarketOrder> OrdersOf(int owner) => (_byOwner.TryGetValue(owner, out var l) ? l : Empty).Where(o => o.Remaining > 0);
         public bool HasAnyOrders(string item) => _byItem.TryGetValue(item, out var l) && l.Count > 0;
 

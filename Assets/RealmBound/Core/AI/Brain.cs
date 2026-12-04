@@ -307,7 +307,7 @@ namespace RealmBound.Core.AI
             {
                 case GoalKind.ReachLevel: return a.Skills.Level(g.Skill) >= g.Target;
                 case GoalKind.CombatLevel: return a.CombatLevel >= g.Target;
-                case GoalKind.CompleteQuest: return a.QuestDone(g.Quest);
+                case GoalKind.CompleteQuest: return _s.Quests.Status(a, g.Quest) == QuestStatus.Completed;
                 case GoalKind.EarnCoins: return a.Coins >= g.Target;
                 case GoalKind.AcquireItem: return (g.Method == "buy" && g.Cycles > 0) || a.Inv.Count(g.Item) + a.Bank.Count(g.Item) + (a.Gear.Worn.ContainsValue(g.Item) ? 1 : 0) >= g.Target;
                 case GoalKind.KillMonster: return (a.KillCounts.TryGetValue(g.Monster, out var k) ? k : 0) >= g.Target;
@@ -388,10 +388,13 @@ namespace RealmBound.Core.AI
             Add(new Goal { Kind = GoalKind.CombatLevel, Target = cb + (cb < 20 ? 3 : 2) }, 0.9f + Like(a, "combat") * 1.9f + _s.Director.CombatNeed(a) * 1.2f, "wants to get stronger");
             foreach (var q in Db.QuestList)
             {
-                if (a.QuestDone(q.Id)) continue;
+                var qs = _s.Quests.Status(a, q.Id);
+                if (qs == QuestStatus.Completed) continue;
                 bool ready = _s.Quests.MeetsRequirements(a, q, out _);
+                if (q.Repeatable && !ready) continue;   // contracts are taken when you can do them, never trained for
                 float s = (ready ? 0.9f : 0.25f) + Like(a, "quest") * 1.4f + _s.Director.QuestNeed(q.Id) * 1.0f;
-                if (a.Quests.ContainsKey(q.Id)) s += 0.6f;  // already started: wants to finish
+                if (q.Repeatable) s = 0.55f + Like(a, "combat") * 0.9f + Like(a, "quest") * 0.5f;   // a paid outing for fighters
+                if (qs == QuestStatus.InProgress) s += 0.6f;  // already started: wants to finish
                 Add(new Goal { Kind = GoalKind.CompleteQuest, Quest = q.Id }, s, ready ? "quest available" : "working toward quest requirements");
             }
             // a place of their own: homebodies and builders save up for a deed (selling surplus is the usual way to raise it)
@@ -468,7 +471,7 @@ namespace RealmBound.Core.AI
                     add(new Goal { Kind = GoalKind.CombatLevel, Target = a.CombatLevel + 3 }, W + a.P.Competitiveness, "ambition: combat mastery");
                     break;
                 case AmbitionKind.AllQuests:
-                    foreach (var q in Db.QuestList.Where(q => !a.QuestDone(q.Id)).Take(2))
+                    foreach (var q in Db.QuestList.Where(q => !q.Repeatable && !a.QuestDone(q.Id)).Take(2))
                         add(new Goal { Kind = GoalKind.CompleteQuest, Quest = q.Id }, W, "ambition: complete every quest");
                     break;
                 case AmbitionKind.Collector:

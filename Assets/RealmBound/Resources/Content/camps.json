@@ -1,0 +1,2058 @@
+{
+  "Items": [
+    {
+      "Id": "poachers_snare",
+      "Name": "Poacher's snare",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "Wire and a peg. The gamekeeper wants to see every one.",
+      "QuestItem": true,
+      "Tradeable": false,
+      "Color": "#8a8d91",
+      "Model": "coins"
+    },
+    {
+      "Id": "stolen_flour_sack",
+      "Name": "Stolen flour sack",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "Stamped with Wenna's oven mark. Somewhat damp.",
+      "QuestItem": true,
+      "Tradeable": false,
+      "Color": "#e8e0c8",
+      "Model": "hide"
+    },
+    {
+      "Id": "smugglers_ledger",
+      "Name": "Smuggler's ledger",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "Names, dates and a lot of crates. Someone in Brackenford is buying.",
+      "QuestItem": true,
+      "Tradeable": false,
+      "Color": "#4a3a2a",
+      "Model": "hide"
+    },
+    {
+      "Id": "garrows_longbow",
+      "Name": "Garrow's longbow",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "A hunter's yew longbow with GARROW burned into the grip.",
+      "QuestItem": true,
+      "Tradeable": false,
+      "Color": "#8a6a3a",
+      "Model": "bow"
+    },
+    {
+      "Id": "brigand_warrant",
+      "Name": "Brigand warrant",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "The captain's commission, signed by someone who should know better.",
+      "QuestItem": true,
+      "Tradeable": false,
+      "Color": "#c8b890",
+      "Model": "hide"
+    },
+    {
+      "Id": "umbral_writ",
+      "Name": "Umbral writ",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "Orders in Vael's hand, written in ink that will not dry.",
+      "QuestItem": true,
+      "Tradeable": false,
+      "Color": "#3a2a5a",
+      "Model": "hide"
+    },
+    {
+      "Id": "warchief_horn",
+      "Name": "Warchief's horn",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "A great curled horn. The raiders gather when it sounds.",
+      "QuestItem": true,
+      "Tradeable": false,
+      "Color": "#d8c8a0",
+      "Model": "fragment"
+    },
+    {
+      "Id": "marauder_orders",
+      "Name": "Marauder orders",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "Scorched orders naming the roads to burn next.",
+      "QuestItem": true,
+      "Tradeable": false,
+      "Color": "#8a3a20",
+      "Model": "hide"
+    }
+  ],
+  "Monsters": [
+    {
+      "Id": "poacher",
+      "Name": "Poacher",
+      "Hitpoints": 14,
+      "Attack": 9,
+      "Strength": 9,
+      "Defense": 7,
+      "MaxHit": 2,
+      "AttackSpeed": 4,
+      "DefMelee": 3,
+      "DefRanged": 2,
+      "DefMagic": 1,
+      "RespawnTicks": 30,
+      "Color": "#5a6a3a",
+      "Model": "outlaw",
+      "Scale": 0.95,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 12,
+          "Min": 3,
+          "Max": 20
+        },
+        {
+          "Item": "raw_beef",
+          "Weight": 5
+        },
+        {
+          "Item": "raw_bird",
+          "Weight": 5
+        },
+        {
+          "Item": "cowhide",
+          "Weight": 4
+        },
+        {
+          "Item": "bronze_arrows",
+          "Weight": 4,
+          "Min": 5,
+          "Max": 15
+        },
+        {
+          "Item": "snare",
+          "Weight": 2
+        },
+        {
+          "Item": "iron_dagger",
+          "Weight": 1
+        }
+      ],
+      "NothingWeight": 10
+    },
+    {
+      "Id": "poacher_hound",
+      "Name": "Poacher's hound",
+      "Hitpoints": 12,
+      "Attack": 8,
+      "Strength": 9,
+      "Defense": 5,
+      "MaxHit": 2,
+      "AttackSpeed": 4,
+      "DefMelee": 0,
+      "DefRanged": 0,
+      "DefMagic": 0,
+      "RespawnTicks": 30,
+      "Color": "#6a5040",
+      "Model": "quadruped",
+      "Scale": 0.6,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "raw_beef",
+          "Weight": 3
+        }
+      ],
+      "NothingWeight": 12
+    },
+    {
+      "Id": "smuggler",
+      "Name": "Smuggler",
+      "Hitpoints": 22,
+      "Attack": 16,
+      "Strength": 16,
+      "Defense": 13,
+      "MaxHit": 3,
+      "AttackSpeed": 4,
+      "DefMelee": 5,
+      "DefRanged": 4,
+      "DefMagic": 2,
+      "RespawnTicks": 30,
+      "Color": "#3a4a5a",
+      "Model": "outlaw",
+      "Scale": 1.0,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 15,
+          "Min": 10,
+          "Max": 45
+        },
+        {
+          "Item": "cooked_trout",
+          "Weight": 5
+        },
+        {
+          "Item": "raw_lobster",
+          "Weight": 3
+        },
+        {
+          "Item": "iron_sword",
+          "Weight": 2
+        },
+        {
+          "Item": "iron_arrows",
+          "Weight": 3,
+          "Min": 5,
+          "Max": 20
+        },
+        {
+          "Item": "sapphire",
+          "Weight": 1
+        },
+        {
+          "Item": "emerald",
+          "Weight": 1
+        },
+        {
+          "Item": "bronze_bar",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 3
+        }
+      ],
+      "NothingWeight": 10
+    },
+    {
+      "Id": "smuggler_bosun",
+      "Name": "Smuggler bosun",
+      "Hitpoints": 34,
+      "Attack": 22,
+      "Strength": 24,
+      "Defense": 19,
+      "MaxHit": 4,
+      "AttackSpeed": 4,
+      "DefMelee": 8,
+      "DefRanged": 6,
+      "DefMagic": 3,
+      "RespawnTicks": 90,
+      "Color": "#2a3a4a",
+      "Model": "outlaw",
+      "Scale": 1.1,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 15,
+          "Min": 40,
+          "Max": 120
+        },
+        {
+          "Item": "steel_dagger",
+          "Weight": 3
+        },
+        {
+          "Item": "gold_bar",
+          "Weight": 2
+        },
+        {
+          "Item": "ruby",
+          "Weight": 1
+        },
+        {
+          "Item": "cooked_lobster",
+          "Weight": 4
+        }
+      ],
+      "NothingWeight": 6
+    },
+    {
+      "Id": "brigand",
+      "Name": "Brigand",
+      "Hitpoints": 32,
+      "Attack": 24,
+      "Strength": 24,
+      "Defense": 20,
+      "MaxHit": 4,
+      "AttackSpeed": 4,
+      "DefMelee": 9,
+      "DefRanged": 7,
+      "DefMagic": 4,
+      "RespawnTicks": 30,
+      "Color": "#6a3a2a",
+      "Model": "outlaw",
+      "Scale": 1.0,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 15,
+          "Min": 15,
+          "Max": 60
+        },
+        {
+          "Item": "steel_dagger",
+          "Weight": 2
+        },
+        {
+          "Item": "steel_helm",
+          "Weight": 1
+        },
+        {
+          "Item": "iron_platelegs",
+          "Weight": 2
+        },
+        {
+          "Item": "cooked_salmon",
+          "Weight": 4
+        },
+        {
+          "Item": "iron_bar",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 3
+        },
+        {
+          "Item": "emerald",
+          "Weight": 1
+        }
+      ],
+      "NothingWeight": 10,
+      "Hostile": true
+    },
+    {
+      "Id": "brigand_crossbowman",
+      "Name": "Brigand crossbowman",
+      "Hitpoints": 28,
+      "Attack": 14,
+      "Strength": 14,
+      "Defense": 18,
+      "MaxHit": 4,
+      "AttackSpeed": 4,
+      "DefMelee": 6,
+      "DefRanged": 10,
+      "DefMagic": 4,
+      "RespawnTicks": 30,
+      "Color": "#7a4a2a",
+      "Model": "outlaw",
+      "Scale": 1.0,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 15,
+          "Min": 15,
+          "Max": 60
+        },
+        {
+          "Item": "steel_arrows",
+          "Weight": 6,
+          "Min": 8,
+          "Max": 25
+        },
+        {
+          "Item": "iron_arrows",
+          "Weight": 4,
+          "Min": 10,
+          "Max": 30
+        },
+        {
+          "Item": "willow_shortbow",
+          "Weight": 1
+        },
+        {
+          "Item": "feather",
+          "Weight": 4,
+          "Min": 20,
+          "Max": 50
+        }
+      ],
+      "NothingWeight": 10,
+      "AttackStyle": "Ranged",
+      "Ranged": 32,
+      "Hostile": true
+    },
+    {
+      "Id": "brigand_captain",
+      "Name": "Brigand captain",
+      "Hitpoints": 52,
+      "Attack": 32,
+      "Strength": 34,
+      "Defense": 34,
+      "MaxHit": 6,
+      "AttackSpeed": 4,
+      "DefMelee": 22,
+      "DefRanged": 18,
+      "DefMagic": 8,
+      "RespawnTicks": 150,
+      "Color": "#4a2a1a",
+      "Model": "outlaw",
+      "Scale": 1.15,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 15,
+          "Min": 80,
+          "Max": 250
+        },
+        {
+          "Item": "steel_sword",
+          "Weight": 3
+        },
+        {
+          "Item": "steel_platelegs",
+          "Weight": 2
+        },
+        {
+          "Item": "steel_shield",
+          "Weight": 2
+        },
+        {
+          "Item": "ruby",
+          "Weight": 2
+        },
+        {
+          "Item": "gold_bar",
+          "Weight": 2
+        }
+      ],
+      "NothingWeight": 4,
+      "Rare": [
+        {
+          "Item": "verdite_sword"
+        }
+      ],
+      "RareChance": 25,
+      "Hostile": true
+    },
+    {
+      "Id": "umbral_cultist",
+      "Name": "Umbral cultist",
+      "Hitpoints": 40,
+      "Attack": 18,
+      "Strength": 18,
+      "Defense": 26,
+      "MaxHit": 6,
+      "AttackSpeed": 4,
+      "DefMelee": 8,
+      "DefRanged": 10,
+      "DefMagic": 22,
+      "RespawnTicks": 30,
+      "Color": "#2a2040",
+      "Model": "wizard",
+      "Scale": 1.0,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "chaos_rune",
+          "Weight": 6,
+          "Min": 3,
+          "Max": 10
+        },
+        {
+          "Item": "fire_rune",
+          "Weight": 5,
+          "Min": 10,
+          "Max": 25
+        },
+        {
+          "Item": "earth_rune",
+          "Weight": 5,
+          "Min": 10,
+          "Max": 25
+        },
+        {
+          "Item": "coins",
+          "Weight": 6,
+          "Min": 20,
+          "Max": 70
+        },
+        {
+          "Item": "staff_of_earth",
+          "Weight": 1
+        },
+        {
+          "Item": "silk_robe",
+          "Weight": 2
+        },
+        {
+          "Item": "wizard_skirt",
+          "Weight": 2
+        },
+        {
+          "Item": "spectral_ink",
+          "Weight": 2
+        }
+      ],
+      "NothingWeight": 8,
+      "AttackStyle": "Magic",
+      "Magic": 46,
+      "Rare": [
+        {
+          "Item": "tome_of_stone"
+        }
+      ],
+      "RareChance": 40,
+      "Hostile": true
+    },
+    {
+      "Id": "cult_enforcer",
+      "Name": "Cult enforcer",
+      "Hitpoints": 48,
+      "Attack": 34,
+      "Strength": 36,
+      "Defense": 30,
+      "MaxHit": 6,
+      "AttackSpeed": 4,
+      "DefMelee": 14,
+      "DefRanged": 12,
+      "DefMagic": 8,
+      "RespawnTicks": 30,
+      "Color": "#3a2a4a",
+      "Model": "outlaw",
+      "Scale": 1.1,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 15,
+          "Min": 25,
+          "Max": 90
+        },
+        {
+          "Item": "steel_battleaxe",
+          "Weight": 2
+        },
+        {
+          "Item": "steel_platebody",
+          "Weight": 1
+        },
+        {
+          "Item": "chaos_rune",
+          "Weight": 4,
+          "Min": 2,
+          "Max": 6
+        },
+        {
+          "Item": "cooked_salmon",
+          "Weight": 4
+        },
+        {
+          "Item": "sapphire",
+          "Weight": 2
+        }
+      ],
+      "NothingWeight": 10,
+      "Hostile": true
+    },
+    {
+      "Id": "highland_raider",
+      "Name": "Highland raider",
+      "Hitpoints": 62,
+      "Attack": 40,
+      "Strength": 42,
+      "Defense": 38,
+      "MaxHit": 7,
+      "AttackSpeed": 4,
+      "DefMelee": 18,
+      "DefRanged": 14,
+      "DefMagic": 8,
+      "RespawnTicks": 30,
+      "Color": "#7a6a50",
+      "Model": "outlaw",
+      "Scale": 1.1,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 15,
+          "Min": 40,
+          "Max": 140
+        },
+        {
+          "Item": "verdite_dagger",
+          "Weight": 2
+        },
+        {
+          "Item": "steel_platelegs",
+          "Weight": 2
+        },
+        {
+          "Item": "gold_ore",
+          "Weight": 4,
+          "Min": 1,
+          "Max": 3
+        },
+        {
+          "Item": "cooked_swordfish",
+          "Weight": 4
+        },
+        {
+          "Item": "emerald",
+          "Weight": 2
+        },
+        {
+          "Item": "verdite_bar",
+          "Weight": 1
+        }
+      ],
+      "NothingWeight": 10,
+      "Hostile": true
+    },
+    {
+      "Id": "raider_berserker",
+      "Name": "Raider berserker",
+      "Hitpoints": 70,
+      "Attack": 46,
+      "Strength": 50,
+      "Defense": 40,
+      "MaxHit": 9,
+      "AttackSpeed": 4,
+      "DefMelee": 20,
+      "DefRanged": 16,
+      "DefMagic": 8,
+      "RespawnTicks": 30,
+      "Color": "#8a5a40",
+      "Model": "outlaw",
+      "Scale": 1.2,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 15,
+          "Min": 60,
+          "Max": 180
+        },
+        {
+          "Item": "verdite_battleaxe",
+          "Weight": 1
+        },
+        {
+          "Item": "steel_battleaxe",
+          "Weight": 3
+        },
+        {
+          "Item": "ruby",
+          "Weight": 2
+        },
+        {
+          "Item": "cooked_swordfish",
+          "Weight": 4
+        }
+      ],
+      "NothingWeight": 10,
+      "Hostile": true
+    },
+    {
+      "Id": "raider_warchief",
+      "Name": "Raider warchief",
+      "Hitpoints": 110,
+      "Attack": 50,
+      "Strength": 52,
+      "Defense": 46,
+      "MaxHit": 10,
+      "AttackSpeed": 5,
+      "DefMelee": 26,
+      "DefRanged": 22,
+      "DefMagic": 10,
+      "RespawnTicks": 200,
+      "Color": "#5a4a30",
+      "Model": "outlaw",
+      "Scale": 1.35,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 15,
+          "Min": 200,
+          "Max": 500
+        },
+        {
+          "Item": "verdite_platelegs",
+          "Weight": 2
+        },
+        {
+          "Item": "verdite_helm",
+          "Weight": 3
+        },
+        {
+          "Item": "diamond",
+          "Weight": 1
+        },
+        {
+          "Item": "gold_bar",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 3
+        }
+      ],
+      "NothingWeight": 4,
+      "Rare": [
+        {
+          "Item": "verdite_platebody"
+        }
+      ],
+      "RareChance": 20,
+      "Hostile": true
+    },
+    {
+      "Id": "ashen_marauder",
+      "Name": "Ashen marauder",
+      "Hitpoints": 90,
+      "Attack": 54,
+      "Strength": 56,
+      "Defense": 50,
+      "MaxHit": 10,
+      "AttackSpeed": 4,
+      "DefMelee": 26,
+      "DefRanged": 22,
+      "DefMagic": 12,
+      "RespawnTicks": 30,
+      "Color": "#6a3020",
+      "Model": "outlaw",
+      "Scale": 1.15,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 15,
+          "Min": 80,
+          "Max": 260
+        },
+        {
+          "Item": "emberite_ore",
+          "Weight": 4,
+          "Min": 1,
+          "Max": 3
+        },
+        {
+          "Item": "verdite_sword",
+          "Weight": 2
+        },
+        {
+          "Item": "verdite_platelegs",
+          "Weight": 1
+        },
+        {
+          "Item": "cooked_swordfish",
+          "Weight": 4
+        },
+        {
+          "Item": "diamond",
+          "Weight": 1
+        }
+      ],
+      "NothingWeight": 10,
+      "Rare": [
+        {
+          "Item": "ember_core"
+        }
+      ],
+      "RareChance": 50,
+      "Hostile": true
+    },
+    {
+      "Id": "marauder_pyromancer",
+      "Name": "Marauder pyromancer",
+      "Hitpoints": 80,
+      "Attack": 30,
+      "Strength": 30,
+      "Defense": 46,
+      "MaxHit": 11,
+      "AttackSpeed": 4,
+      "DefMelee": 16,
+      "DefRanged": 20,
+      "DefMagic": 32,
+      "RespawnTicks": 30,
+      "Color": "#8a2a10",
+      "Model": "wizard",
+      "Scale": 1.0,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 10,
+          "Min": 80,
+          "Max": 260
+        },
+        {
+          "Item": "fire_rune",
+          "Weight": 6,
+          "Min": 30,
+          "Max": 80
+        },
+        {
+          "Item": "chaos_rune",
+          "Weight": 5,
+          "Min": 8,
+          "Max": 20
+        },
+        {
+          "Item": "fire_battlestaff",
+          "Weight": 1
+        },
+        {
+          "Item": "ember_tome",
+          "Weight": 1
+        },
+        {
+          "Item": "ruby",
+          "Weight": 2
+        }
+      ],
+      "NothingWeight": 8,
+      "AttackStyle": "Magic",
+      "Magic": 72,
+      "Hostile": true
+    }
+  ],
+  "Locations": [
+    {
+      "Id": "poachers_camp",
+      "Name": "Poachers' Camp",
+      "Kind": "Hunting",
+      "Region": "thornvale",
+      "X": 178,
+      "Z": -58,
+      "Radius": 14,
+      "Ground": "grass",
+      "Links": [
+        "foxglove_heath"
+      ],
+      "Nodes": [],
+      "Monsters": [
+        {
+          "Monster": "poacher",
+          "Count": 7
+        },
+        {
+          "Monster": "poacher_hound",
+          "Count": 5
+        }
+      ],
+      "Stations": [],
+      "Npcs": [],
+      "DangerLevel": 8,
+      "Description": "Poachers bleed the heath of game and sell it on the quiet. Their hounds don't care for visitors."
+    },
+    {
+      "Id": "smugglers_cove",
+      "Name": "Smugglers' Cove",
+      "Kind": "Hunting",
+      "Region": "thornvale",
+      "X": -240,
+      "Z": -88,
+      "Radius": 14,
+      "Ground": "sand",
+      "Links": [
+        "fernley"
+      ],
+      "Nodes": [],
+      "Monsters": [
+        {
+          "Monster": "smuggler",
+          "Count": 6
+        },
+        {
+          "Monster": "smuggler_bosun",
+          "Count": 1
+        }
+      ],
+      "Stations": [],
+      "Npcs": [],
+      "DangerLevel": 16,
+      "Description": "A hidden cove on the south coast where smugglers land their crates by night."
+    },
+    {
+      "Id": "brigand_fort",
+      "Name": "Brigand Fort",
+      "Kind": "Hunting",
+      "Region": "highcrown",
+      "X": -575,
+      "Z": 228,
+      "Radius": 16,
+      "Ground": "dirt",
+      "Links": [
+        "highcrown_plaza"
+      ],
+      "Nodes": [],
+      "Monsters": [
+        {
+          "Monster": "brigand",
+          "Count": 5
+        },
+        {
+          "Monster": "brigand_crossbowman",
+          "Count": 3
+        },
+        {
+          "Monster": "brigand_captain",
+          "Count": 1
+        }
+      ],
+      "Stations": [],
+      "Npcs": [],
+      "DangerLevel": 28,
+      "Description": "A stockade in the hills west of Highcrown. The brigands raid the city's farms and attack strangers on sight."
+    },
+    {
+      "Id": "umbral_encampment",
+      "Name": "Umbral Encampment",
+      "Kind": "Hunting",
+      "Region": "northreach",
+      "X": -178,
+      "Z": 402,
+      "Radius": 16,
+      "Ground": "dead",
+      "Links": [
+        "silverpine"
+      ],
+      "Nodes": [],
+      "Monsters": [
+        {
+          "Monster": "umbral_cultist",
+          "Count": 5
+        },
+        {
+          "Monster": "cult_enforcer",
+          "Count": 3
+        }
+      ],
+      "Stations": [],
+      "Npcs": [],
+      "DangerLevel": 38,
+      "Description": "Where Magister Vael's followers gather beyond the lake: black tents, a ritual fire and cultists who strike first."
+    },
+    {
+      "Id": "raiders_hold",
+      "Name": "Raiders' Hold",
+      "Kind": "Hunting",
+      "Region": "northreach",
+      "X": -175,
+      "Z": 558,
+      "Radius": 18,
+      "Ground": "rock",
+      "Links": [
+        "crag_heights"
+      ],
+      "Nodes": [],
+      "Monsters": [
+        {
+          "Monster": "highland_raider",
+          "Count": 5
+        },
+        {
+          "Monster": "raider_berserker",
+          "Count": 2
+        },
+        {
+          "Monster": "raider_warchief",
+          "Count": 1
+        }
+      ],
+      "Stations": [],
+      "Npcs": [],
+      "DangerLevel": 50,
+      "Description": "A raiders' hold of hide tents high in the northern crags, ruled by a warchief who answers to no crown."
+    },
+    {
+      "Id": "marauder_camp",
+      "Name": "Ashen Marauders' Camp",
+      "Kind": "Hunting",
+      "Region": "emberreach",
+      "X": 252,
+      "Z": 192,
+      "Radius": 16,
+      "Ground": "rock",
+      "Links": [
+        "elderwood"
+      ],
+      "Nodes": [],
+      "Monsters": [
+        {
+          "Monster": "ashen_marauder",
+          "Count": 5
+        },
+        {
+          "Monster": "marauder_pyromancer",
+          "Count": 2
+        }
+      ],
+      "Stations": [],
+      "Npcs": [],
+      "DangerLevel": 62,
+      "Description": "Marauders from the burning east camp at the edge of Elderwood, stripping travellers bound for the peaks."
+    }
+  ],
+  "Quests": [
+    {
+      "Id": "heath_poachers",
+      "Name": "Poachers on the Heath",
+      "Difficulty": "Novice",
+      "StartNpc": "gamekeeper_tobin",
+      "StartLocation": "foxglove_heath",
+      "Summary": "Poachers are stripping Foxglove Heath of game. Gamekeeper Tobin wants their hounds dealt with and their snares brought in.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "gamekeeper_tobin",
+          "Journal": "Speak to Gamekeeper Tobin on Foxglove Heath.",
+          "Dialogue": [
+            "Gamekeeper Tobin: There's a camp of poachers east of the heath. Their hounds run down anything that moves.",
+            "Gamekeeper Tobin: Put down a few hounds, then bring me their snares, three will prove it to the magistrate."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "poacher_hound",
+          "Qty": 4,
+          "Journal": "Deal with 4 poachers' hounds at the Poachers' Camp."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "poacher",
+          "Qty": 3,
+          "Journal": "Take 3 snares from the poachers.",
+          "Item": "poachers_snare",
+          "DropChance": 0.5
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "gamekeeper_tobin",
+          "Item": "poachers_snare",
+          "Qty": 3,
+          "Journal": "Bring the 3 snares to Gamekeeper Tobin.",
+          "Dialogue": [
+            "Gamekeeper Tobin: That's the proof I needed. The heath can breathe again."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 350,
+        "Xp": [
+          {
+            "Skill": "hunter",
+            "Amount": 1500
+          },
+          {
+            "Skill": "attack",
+            "Amount": 800
+          },
+          {
+            "Skill": "defense",
+            "Amount": 600
+          }
+        ],
+        "Items": []
+      },
+      "RequiredCombat": 8
+    },
+    {
+      "Id": "flour_and_falsehoods",
+      "Name": "Flour and Falsehoods",
+      "Difficulty": "Novice",
+      "StartNpc": "baker_wenna",
+      "StartLocation": "fernley",
+      "Summary": "Someone keeps lifting flour from Wenna's bakery in Fernley, and the tracks lead down to the south coast.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "baker_wenna",
+          "Journal": "Speak to Wenna at her bakery in Fernley.",
+          "Dialogue": [
+            "Wenna: Three sacks gone this week! The tracks lead down to that cove south of the village.",
+            "Wenna: Smugglers, mark me. Get my flour back and you'll eat well."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "smuggler",
+          "Qty": 3,
+          "Journal": "Recover 3 stolen flour sacks from the smugglers at Smugglers' Cove.",
+          "Item": "stolen_flour_sack",
+          "DropChance": 0.45
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "baker_wenna",
+          "Item": "stolen_flour_sack",
+          "Qty": 3,
+          "Journal": "Bring the 3 flour sacks back to Wenna.",
+          "Dialogue": [
+            "Wenna: Damp, but I'll make do. They had a ledger on that boat, you know. Captain Aldric would want to see it."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 400,
+        "Xp": [
+          {
+            "Skill": "cooking",
+            "Amount": 1500
+          },
+          {
+            "Skill": "thieving",
+            "Amount": 800
+          }
+        ],
+        "Items": [
+          {
+            "Item": "bread",
+            "Qty": 10
+          }
+        ]
+      },
+      "Series": "Smugglers of the South Coast",
+      "SeriesPart": 1,
+      "RequiredCombat": 12
+    },
+    {
+      "Id": "bosuns_ledger",
+      "Name": "The Bosun's Ledger",
+      "Difficulty": "Intermediate",
+      "StartNpc": "captain_aldric",
+      "StartLocation": "brackenford_square",
+      "Summary": "The smugglers' bosun keeps a ledger of who buys their crates. Captain Aldric wants it.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "captain_aldric",
+          "Journal": "Speak to Captain Aldric in Brackenford.",
+          "Dialogue": [
+            "Captain Aldric: Smugglers selling to someone in my town? The bosun will have the names. Bring me that ledger."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "smuggler_bosun",
+          "Qty": 1,
+          "Journal": "Take the ledger from the smugglers' bosun at Smugglers' Cove.",
+          "Item": "smugglers_ledger",
+          "DropChance": 1.0
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "captain_aldric",
+          "Item": "smugglers_ledger",
+          "Qty": 1,
+          "Journal": "Bring the ledger to Captain Aldric.",
+          "Dialogue": [
+            "Captain Aldric: Well, well. I know half these names. Leave the rest to the Watch, and take this for your trouble."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 900,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 2500
+          },
+          {
+            "Skill": "strength",
+            "Amount": 2000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 1500
+          }
+        ],
+        "Items": []
+      },
+      "Series": "Smugglers of the South Coast",
+      "SeriesPart": 2,
+      "RequiredCombat": 18,
+      "RequiredQuests": [
+        "flour_and_falsehoods"
+      ]
+    },
+    {
+      "Id": "seam_at_stonebrook",
+      "Name": "A Seam at Stonebrook",
+      "Difficulty": "Novice",
+      "StartNpc": "prospector_hesk",
+      "StartLocation": "stonebrook_camp",
+      "Summary": "Prospector Hesk has struck iron by the brook and needs proof it's worth a proper mine.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "prospector_hesk",
+          "Journal": "Speak to Prospector Hesk at Stonebrook Camp.",
+          "Dialogue": [
+            "Prospector Hesk: Ten good ores and five bars off my furnace, and the guild in Highcrown will fund a real mine."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "prospector_hesk",
+          "Item": "iron_ore",
+          "Qty": 10,
+          "Journal": "Bring Hesk 10 iron ore.",
+          "Dialogue": [
+            "Prospector Hesk: Good ore, that. Now let's see it smelted."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "prospector_hesk",
+          "Item": "iron_bar",
+          "Qty": 5,
+          "Journal": "Bring Hesk 5 iron bars.",
+          "Dialogue": [
+            "Prospector Hesk: Clean bars! The guild can't argue with these. Here's your share."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 400,
+        "Xp": [
+          {
+            "Skill": "mining",
+            "Amount": 2500
+          },
+          {
+            "Skill": "smithing",
+            "Amount": 2000
+          }
+        ],
+        "Items": []
+      },
+      "Requirements": [
+        {
+          "Skill": "mining",
+          "Level": 15
+        },
+        {
+          "Skill": "smithing",
+          "Level": 15
+        }
+      ]
+    },
+    {
+      "Id": "garrows_larder",
+      "Name": "Garrow's Larder",
+      "Difficulty": "Novice",
+      "StartNpc": "huntsman_garrow",
+      "StartLocation": "huntsmans_camp",
+      "Summary": "Huntsman Garrow's larder is empty and a highwayman walked off with his best bow.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "huntsman_garrow",
+          "Journal": "Speak to Garrow at the Huntsman's Camp.",
+          "Dialogue": [
+            "Garrow: Larder's bare. Six birds from the snares and three rabbit pelts, and I'll show you a trick or two."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "huntsman_garrow",
+          "Item": "raw_bird",
+          "Qty": 6,
+          "Journal": "Bring Garrow 6 raw birds.",
+          "Dialogue": [
+            "Garrow: That'll feed the camp. Pelts next."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "huntsman_garrow",
+          "Item": "rabbit_pelt",
+          "Qty": 3,
+          "Journal": "Bring Garrow 3 rabbit pelts.",
+          "Dialogue": [
+            "Garrow: Good, clean skins. One more thing: a highwayman on the King's Road took my longbow. I want it back."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "highwayman",
+          "Qty": 1,
+          "Journal": "Get Garrow's longbow back from the highwaymen on the King's Road.",
+          "Item": "garrows_longbow",
+          "DropChance": 0.35
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "huntsman_garrow",
+          "Item": "garrows_longbow",
+          "Qty": 1,
+          "Journal": "Return the longbow to Garrow.",
+          "Dialogue": [
+            "Garrow: There she is. Here, take some coin, and remember: snares downwind."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 500,
+        "Xp": [
+          {
+            "Skill": "hunter",
+            "Amount": 2500
+          },
+          {
+            "Skill": "ranged",
+            "Amount": 1500
+          }
+        ],
+        "Items": []
+      },
+      "Requirements": [
+        {
+          "Skill": "hunter",
+          "Level": 15
+        }
+      ],
+      "RequiredCombat": 18
+    },
+    {
+      "Id": "city_of_crowns",
+      "Name": "City of Crowns",
+      "Difficulty": "Novice",
+      "StartNpc": "crier_maddox",
+      "StartLocation": "highcrown_plaza",
+      "Summary": "Maddox the town crier shows newcomers what Highcrown has that the villages don't.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "crier_maddox",
+          "Journal": "Speak to Maddox in Highcrown Plaza.",
+          "Dialogue": [
+            "Maddox: New in the city? Then hear ye: the Tradehall, the Spire's own arcanist, the best bows in the realm and a bank on every corner.",
+            "Maddox: Go and see them all, then come back and tell me Highcrown isn't the finest city there is."
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "tradehall",
+          "Journal": "Visit the Tradehall, where everyone buys and sells.",
+          "Dialogue": [
+            "Clerks shout prices across the hall. Anything anyone has made can be bought here."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "scholar_ysolde",
+          "Journal": "Meet Scholar Ysolde at the arcanist's.",
+          "Dialogue": [
+            "Scholar Ysolde: Runes and staffs for anyone with the coin. Air and mind runes are where every mage begins."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "fletcher_quinn",
+          "Journal": "Meet Quinn the Fletcher at the bowyer's.",
+          "Dialogue": [
+            "Quinn the Fletcher: Bows and arrows. Match your arrows to your bow, mind, or they'll stay in the quiver."
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "highcrown_counting_house",
+          "Journal": "Visit the Counting House, Highcrown's second bank.",
+          "Dialogue": [
+            "Rows of strongboxes. Your bank here is the same bank as everywhere else."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "crier_maddox",
+          "Journal": "Tell Maddox what you thought of the city.",
+          "Dialogue": [
+            "Maddox: Finest city there is, told you! Here, a welcome gift from the Steward."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 300,
+        "Xp": [
+          {
+            "Skill": "magic",
+            "Amount": 300
+          },
+          {
+            "Skill": "ranged",
+            "Amount": 300
+          }
+        ],
+        "Items": [
+          {
+            "Item": "air_rune",
+            "Qty": 30
+          },
+          {
+            "Item": "mind_rune",
+            "Qty": 30
+          },
+          {
+            "Item": "bronze_arrows",
+            "Qty": 50
+          }
+        ]
+      }
+    },
+    {
+      "Id": "storming_the_stockade",
+      "Name": "Storming the Stockade",
+      "Difficulty": "Experienced",
+      "StartNpc": "steward_corvin",
+      "StartLocation": "crown_keep",
+      "Summary": "With the King's Road clear, the brigands of the western hills are the last threat to Highcrown's farms. The Steward wants their fort broken.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "steward_corvin",
+          "Journal": "Speak to Steward Corvin at Crown Keep.",
+          "Dialogue": [
+            "Steward Corvin: The brigands' fort west of the city. Their captain carries a warrant someone in my court signed. I want it."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "sergeant_brannoc",
+          "Journal": "Ask Sergeant Brannoc in Highcrown Plaza about the fort.",
+          "Dialogue": [
+            "Sergeant Brannoc: Crossbows on the stockade, blades at the gate. Thin them out before you go for the captain."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "brigand",
+          "Qty": 5,
+          "Journal": "Defeat 5 brigands at the Brigand Fort."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "brigand_crossbowman",
+          "Qty": 2,
+          "Journal": "Defeat 2 brigand crossbowmen."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "brigand_captain",
+          "Qty": 1,
+          "Journal": "Take the warrant from the brigand captain.",
+          "Item": "brigand_warrant",
+          "DropChance": 1.0
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "steward_corvin",
+          "Item": "brigand_warrant",
+          "Qty": 1,
+          "Journal": "Bring the warrant to Steward Corvin.",
+          "Dialogue": [
+            "Steward Corvin: That seal... I'll deal with its owner. The crown owes you a great deal."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 2500,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 4000
+          },
+          {
+            "Skill": "strength",
+            "Amount": 4000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 4000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "steel_shield",
+            "Qty": 1
+          }
+        ]
+      },
+      "Series": "The Crown's Peace",
+      "SeriesPart": 2,
+      "RequiredCombat": 30,
+      "RequiredQuests": [
+        "crowns_highway"
+      ]
+    },
+    {
+      "Id": "beyond_the_lake",
+      "Name": "Beyond the Lake",
+      "Difficulty": "Experienced",
+      "StartNpc": "archmage_ilvara",
+      "StartLocation": "azure_spire",
+      "Summary": "Magister Vael is beaten, but his followers have gathered in a camp beyond the lake and are still taking orders from somewhere.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "archmage_ilvara",
+          "Journal": "Speak to Archmage Ilvara at the Azure Spire.",
+          "Dialogue": [
+            "Archmage Ilvara: Vael's followers camp beyond the lake, past Silverpine. Someone is still writing their orders."
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "umbral_encampment",
+          "Journal": "Find the Umbral Encampment beyond Silverpine.",
+          "Dialogue": [
+            "Black tents around a ritual fire. The cultists look up as one."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "umbral_cultist",
+          "Qty": 4,
+          "Journal": "Take 4 umbral writs from the cultists.",
+          "Item": "umbral_writ",
+          "DropChance": 0.4
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "archmage_ilvara",
+          "Item": "umbral_writ",
+          "Qty": 4,
+          "Journal": "Bring the 4 writs to Archmage Ilvara.",
+          "Dialogue": [
+            "Archmage Ilvara: Vael's own hand, from wherever he hides. The enforcers keep them in line. Break them."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "cult_enforcer",
+          "Qty": 3,
+          "Journal": "Defeat 3 cult enforcers at the Umbral Encampment."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "archmage_ilvara",
+          "Journal": "Report to Archmage Ilvara.",
+          "Dialogue": [
+            "Archmage Ilvara: Without its enforcers the cult will scatter. For now. Take these runes; we will need you again."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 2000,
+        "Xp": [
+          {
+            "Skill": "magic",
+            "Amount": 8000
+          },
+          {
+            "Skill": "prayer",
+            "Amount": 3000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 3000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "chaos_rune",
+            "Qty": 100
+          }
+        ]
+      },
+      "Series": "The Umbral Schism",
+      "SeriesPart": 2,
+      "Requirements": [
+        {
+          "Skill": "magic",
+          "Level": 30
+        }
+      ],
+      "RequiredCombat": 38,
+      "RequiredQuests": [
+        "spire_divided"
+      ]
+    },
+    {
+      "Id": "warchiefs_horn",
+      "Name": "The Warchief's Horn",
+      "Difficulty": "Experienced",
+      "StartNpc": "foreman_durga",
+      "StartLocation": "hammerdeep",
+      "Summary": "Raiders from the northern crags have been robbing Hammerdeep's ore carts. When their warchief's horn sounds, they come down the mountain.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "foreman_durga",
+          "Journal": "Speak to Foreman Durga in Hammerdeep.",
+          "Dialogue": [
+            "Foreman Durga: Raiders off the crags again. Every time that horn sounds we lose a cart. Get me the horn."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "highland_raider",
+          "Qty": 5,
+          "Journal": "Defeat 5 highland raiders at Raiders' Hold."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "raider_berserker",
+          "Qty": 2,
+          "Journal": "Defeat 2 raider berserkers."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "raider_warchief",
+          "Qty": 1,
+          "Journal": "Take the warchief's horn.",
+          "Item": "warchief_horn",
+          "DropChance": 1.0
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "foreman_durga",
+          "Item": "warchief_horn",
+          "Qty": 1,
+          "Journal": "Bring the horn to Foreman Durga.",
+          "Dialogue": [
+            "Foreman Durga: No horn, no raid. I'll hang it over the forge. Here, gold from the carts you saved."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 3500,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 7000
+          },
+          {
+            "Skill": "strength",
+            "Amount": 7000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 5000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "gold_bar",
+            "Qty": 5
+          }
+        ]
+      },
+      "RequiredCombat": 50
+    },
+    {
+      "Id": "ashes_on_the_wind",
+      "Name": "Ashes on the Wind",
+      "Difficulty": "Master",
+      "StartNpc": "quartermaster_brenna",
+      "StartLocation": "cragmoor_outpost",
+      "Summary": "Ashen marauders are burning their way along the Elderwood road toward Cragmoor. Their pyromancers carry the orders.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "quartermaster_brenna",
+          "Journal": "Speak to Quartermaster Brenna at Cragmoor Outpost.",
+          "Dialogue": [
+            "Quartermaster Brenna: Marauders at the edge of Elderwood. Someone is telling them which roads to burn."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "ashen_marauder",
+          "Qty": 5,
+          "Journal": "Defeat 5 ashen marauders at their camp by Elderwood."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "marauder_pyromancer",
+          "Qty": 2,
+          "Journal": "Take 2 sets of orders from the marauder pyromancers.",
+          "Item": "marauder_orders",
+          "DropChance": 0.5
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "quartermaster_brenna",
+          "Item": "marauder_orders",
+          "Qty": 2,
+          "Journal": "Bring the orders to Quartermaster Brenna.",
+          "Dialogue": [
+            "Quartermaster Brenna: Now we know their roads before they do. Cragmoor won't forget this."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 5000,
+        "Xp": [
+          {
+            "Skill": "strength",
+            "Amount": 12000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 12000
+          },
+          {
+            "Skill": "magic",
+            "Amount": 6000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "diamond",
+            "Qty": 2
+          }
+        ]
+      },
+      "Series": "The Burning East",
+      "SeriesPart": 2,
+      "RequiredCombat": 60,
+      "RequiredQuests": [
+        "embers_of_the_reach"
+      ]
+    },
+    {
+      "Id": "contract_poachers",
+      "Name": "Contract: Poachers",
+      "Difficulty": "Novice",
+      "StartNpc": "gamekeeper_tobin",
+      "StartLocation": "foxglove_heath",
+      "Summary": "The gamekeeper pays for every poacher run off the heath.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "gamekeeper_tobin",
+          "Journal": "Take the contract from Gamekeeper Tobin.",
+          "Dialogue": [
+            "Gamekeeper Tobin: The usual terms. Do the work, come back, get paid."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "poacher",
+          "Qty": 6,
+          "Journal": "Defeat 6 poachers at the Poachers' Camp."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "gamekeeper_tobin",
+          "Journal": "Return to Gamekeeper Tobin for your pay.",
+          "Dialogue": [
+            "Gamekeeper Tobin: Good work. Here's your pay. There'll be more tomorrow."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 100,
+        "Xp": [
+          {
+            "Skill": "slaying",
+            "Amount": 400
+          }
+        ],
+        "Items": []
+      },
+      "Repeatable": true,
+      "CooldownHours": 20,
+      "RequiredCombat": 8
+    },
+    {
+      "Id": "contract_smugglers",
+      "Name": "Contract: Smugglers",
+      "Difficulty": "Novice",
+      "StartNpc": "captain_aldric",
+      "StartLocation": "brackenford_square",
+      "Summary": "The Brackenford Watch pays for smugglers taken at the cove.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "captain_aldric",
+          "Journal": "Take the contract from Captain Aldric.",
+          "Dialogue": [
+            "Captain Aldric: The usual terms. Do the work, come back, get paid."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "smuggler",
+          "Qty": 6,
+          "Journal": "Defeat 6 smugglers at Smugglers' Cove."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "captain_aldric",
+          "Journal": "Return to Captain Aldric for your pay.",
+          "Dialogue": [
+            "Captain Aldric: Good work. Here's your pay. There'll be more tomorrow."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 180,
+        "Xp": [
+          {
+            "Skill": "slaying",
+            "Amount": 700
+          }
+        ],
+        "Items": []
+      },
+      "Repeatable": true,
+      "CooldownHours": 20,
+      "RequiredCombat": 15
+    },
+    {
+      "Id": "contract_brigands",
+      "Name": "Contract: Brigands",
+      "Difficulty": "Intermediate",
+      "StartNpc": "sergeant_brannoc",
+      "StartLocation": "highcrown_plaza",
+      "Summary": "The Highcrown Watch pays for every brigand who won't raid the farms again.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "sergeant_brannoc",
+          "Journal": "Take the contract from Sergeant Brannoc.",
+          "Dialogue": [
+            "Sergeant Brannoc: The usual terms. Do the work, come back, get paid."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "brigand",
+          "Qty": 5,
+          "Journal": "Defeat 5 brigands at the Brigand Fort."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "brigand_crossbowman",
+          "Qty": 2,
+          "Journal": "Defeat 2 brigand crossbowmen."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "sergeant_brannoc",
+          "Journal": "Return to Sergeant Brannoc for your pay.",
+          "Dialogue": [
+            "Sergeant Brannoc: Good work. Here's your pay. There'll be more tomorrow."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 400,
+        "Xp": [
+          {
+            "Skill": "slaying",
+            "Amount": 1500
+          }
+        ],
+        "Items": []
+      },
+      "Repeatable": true,
+      "CooldownHours": 20,
+      "RequiredCombat": 28
+    },
+    {
+      "Id": "contract_cultists",
+      "Name": "Contract: Umbral Cult",
+      "Difficulty": "Experienced",
+      "StartNpc": "archmage_ilvara",
+      "StartLocation": "azure_spire",
+      "Summary": "The Spire pays to keep the umbral cult from regrouping.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "archmage_ilvara",
+          "Journal": "Take the contract from Archmage Ilvara.",
+          "Dialogue": [
+            "Archmage Ilvara: The usual terms. Do the work, come back, get paid."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "umbral_cultist",
+          "Qty": 6,
+          "Journal": "Defeat 6 umbral cultists at the Umbral Encampment."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "archmage_ilvara",
+          "Journal": "Return to Archmage Ilvara for your pay.",
+          "Dialogue": [
+            "Archmage Ilvara: Good work. Here's your pay. There'll be more tomorrow."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 450,
+        "Xp": [
+          {
+            "Skill": "slaying",
+            "Amount": 2000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "chaos_rune",
+            "Qty": 15
+          }
+        ]
+      },
+      "Repeatable": true,
+      "CooldownHours": 20,
+      "RequiredCombat": 38
+    },
+    {
+      "Id": "contract_raiders",
+      "Name": "Contract: Raiders",
+      "Difficulty": "Experienced",
+      "StartNpc": "foreman_durga",
+      "StartLocation": "hammerdeep",
+      "Summary": "Hammerdeep pays for every raider who won't come down the mountain.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "foreman_durga",
+          "Journal": "Take the contract from Foreman Durga.",
+          "Dialogue": [
+            "Foreman Durga: The usual terms. Do the work, come back, get paid."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "highland_raider",
+          "Qty": 6,
+          "Journal": "Defeat 6 highland raiders at Raiders' Hold."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "foreman_durga",
+          "Journal": "Return to Foreman Durga for your pay.",
+          "Dialogue": [
+            "Foreman Durga: Good work. Here's your pay. There'll be more tomorrow."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 650,
+        "Xp": [
+          {
+            "Skill": "slaying",
+            "Amount": 3000
+          }
+        ],
+        "Items": []
+      },
+      "Repeatable": true,
+      "CooldownHours": 20,
+      "RequiredCombat": 50
+    },
+    {
+      "Id": "contract_marauders",
+      "Name": "Contract: Marauders",
+      "Difficulty": "Master",
+      "StartNpc": "quartermaster_brenna",
+      "StartLocation": "cragmoor_outpost",
+      "Summary": "Cragmoor pays for marauders driven off the Elderwood road.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "quartermaster_brenna",
+          "Journal": "Take the contract from Quartermaster Brenna.",
+          "Dialogue": [
+            "Quartermaster Brenna: The usual terms. Do the work, come back, get paid."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "ashen_marauder",
+          "Qty": 6,
+          "Journal": "Defeat 6 ashen marauders at their camp."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "quartermaster_brenna",
+          "Journal": "Return to Quartermaster Brenna for your pay.",
+          "Dialogue": [
+            "Quartermaster Brenna: Good work. Here's your pay. There'll be more tomorrow."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 850,
+        "Xp": [
+          {
+            "Skill": "slaying",
+            "Amount": 4000
+          }
+        ],
+        "Items": []
+      },
+      "Repeatable": true,
+      "CooldownHours": 20,
+      "RequiredCombat": 60
+    }
+  ]
+}

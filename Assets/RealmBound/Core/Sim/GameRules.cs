@@ -22,6 +22,38 @@ namespace RealmBound.Core.Sim
         public static bool CanEquip(ContentDb db, Adventurer a, ItemDef d) =>
             d != null && d.Slot != EquipSlot.None && MeetsReqs(a, d.EquipReqs);
 
+        // ---------------- hostile monsters, disguises, tutors, ferries ----------------
+        public static bool Wearing(Adventurer a, string item) => item != null && a.Gear.Worn.ContainsValue(item);
+
+        /// <summary>A hostile monster goes for anyone under twice its combat level, unless they wear its disguise.</summary>
+        public static bool WillAggro(ContentDb db, Adventurer a, MonsterDef m) =>
+            m != null && m.Hostile && a.CombatLevel < ContentDb.CombatLevelOf(m) * 2 && !Wearing(a, m.PeaceItem);
+
+        /// <summary>The first monster at this location that would set on the adventurer, or null.</summary>
+        public static MonsterDef Ambusher(ContentDb db, Adventurer a, string loc)
+        {
+            if (loc == null || !db.Locations.TryGetValue(loc, out var l)) return null;
+            foreach (var mp in l.Monsters)
+                if (db.Monsters.TryGetValue(mp.Monster, out var md) && WillAggro(db, a, md)) return md;
+            return null;
+        }
+
+        public const int TutorCooldownTicks = 30 * Simulation.TicksPerMinute;
+
+        /// <summary>What a tutor would hand over now: each starter item topped up to its amount (counting pack, bank and gear) while the skill is low.</summary>
+        public static List<ItemQty> TutorSupplies(ContentDb db, Adventurer a, NpcDef npc)
+        {
+            var list = new List<ItemQty>();
+            foreach (var sp in npc.Supplies)
+            {
+                if (sp.Skill != null && a.Skills.Level(sp.Skill) >= sp.Below) continue;
+                int have = a.Inv.Count(sp.Item) + a.Bank.Count(sp.Item) + (Wearing(a, sp.Item) ? 1 : 0)
+                           + (a.Gear.Get(EquipSlot.Ammo) == sp.Item ? a.Gear.AmmoQty : 0);
+                if (have < sp.Qty) list.Add(new ItemQty(sp.Item, sp.Qty - have));
+            }
+            return list;
+        }
+
         public static bool LocationAccessible(ContentDb db, Adventurer a, string loc)
         {
             var l = db.Locations[loc];

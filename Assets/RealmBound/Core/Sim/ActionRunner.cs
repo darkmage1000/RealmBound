@@ -22,12 +22,37 @@ namespace RealmBound.Core.Sim
         // Live encounters use the scene's current positions and walkable terrain.
         public Func<Adventurer, CombatStyle, bool> InAttackReach;
 
+        /// <summary>A hostile monster here that is alive and free to set on the adventurer (a dead boss ambushes nobody).</summary>
+        MonsterDef LiveAmbusher(Adventurer a)
+        {
+            if (GameRules.Ambusher(Db, a, a.Location) == null) return null;
+            foreach (var mp in Db.Locations[a.Location].Monsters)
+                if (Db.Monsters.TryGetValue(mp.Monster, out var md) && GameRules.WillAggro(Db, a, md) && _s.FindMonster(a.World, a.Location, md.Id, a.Id) >= 0) return md;
+            return null;
+        }
+
         /// <summary>Runs the current unit of work. Returns ticks until the next wake.</summary>
         public long Step(Adventurer a, out StepResult result)
         {
             bool fine = a.IsHuman || _s.Materialized.Contains(a.Id);
             var act = a.Action;
             result = StepResult.Continue;
+            // hostile ground: anything but fighting gets interrupted by whatever sets on you (the human is jumped by the live monsters in the scene).
+            // A quest step there ("find the camp") only needs you to arrive, and changing gear is instant, so neither is interrupted.
+            if (!a.IsHuman && act.Kind != ActionKind.Fight && act.Kind != ActionKind.Travel && act.Kind != ActionKind.None && act.Kind != ActionKind.QuestTalk && act.Kind != ActionKind.Equip && a.Delve == null && a.Voyage == null
+                && a.Location != null && act.Location == a.Location && LiveAmbusher(a) is MonsterDef amb)
+            {
+                a.Log(_s.Tick, $"Was set upon by a {amb.Name.ToLower()} at {Db.LocName(a.Location)}");
+                // caught with a bow and nothing to shoot: draw a melee weapon from the pack, or fight bare-handed
+                if (!GameRules.CombatReady(Db, a, out _, out _, out _) && a.Gear.Def(Db, EquipSlot.Weapon)?.WeaponStyle == CombatStyle.Ranged)
+                {
+                    var melee = a.Inv.Slots.Select(s => Db.Item(s.Id)).Where(d => d != null && d.Slot == EquipSlot.Weapon && d.WeaponStyle == CombatStyle.Melee && GameRules.CanEquip(Db, a, d))
+                        .OrderByDescending(d => d.AttackBonus + d.StrengthBonus).FirstOrDefault();
+                    if (melee != null) GameRules.Equip(_s, a, melee.Id); else if (a.Inv.FreeSlots > 0) GameRules.Unequip(_s, a, EquipSlot.Weapon);
+                }
+                a.Action = act = new ActionState { Kind = ActionKind.Fight, Location = a.Location, Target = amb.Id, NodeIndex = -1, Count = 1, StartTick = _s.Tick,
+                                                   Reason = $"fighting off a {amb.Name.ToLower()}", ActivityId = $"combat:{amb.Id}@{a.Location}" };
+            }
             switch (act.Kind)
             {
                 case ActionKind.None: result = StepResult.Completed; return 1;
@@ -57,7 +82,12 @@ namespace RealmBound.Core.Sim
                     GameRules.RechargePrayer(a);
                     result = StepResult.Completed; return 3;
                 case ActionKind.Equip:
-                    foreach (var id in (act.Item ?? "").Split(';').Where(x => x.Length > 0)) GameRules.Equip(_s, a, id);
+                    foreach (var id in (act.Item ?? "").Split(';').Where(x => x.Length > 0))
+                    {
+                        // "-Weapon" takes off whatever is in that slot (same rule a player uses to unequip)
+                        if (id[0] == '-') { if (System.Enum.TryParse<EquipSlot>(id.Substring(1), out var slot)) GameRules.Unequip(_s, a, slot); }
+                        else GameRules.Equip(_s, a, id);
+                    }
                     result = StepResult.Completed; return 1;
                 case ActionKind.TakeTask:
                     result = TakeSlayingTask(a, out var smsg) ? StepResult.Completed : StepResult.Failed;
@@ -117,6 +147,40 @@ namespace RealmBound.Core.Sim
                 Kind = ActionKind.Travel, Location = dest, Route = route, StartTick = _s.Tick,
                 EndTick = _s.Tick + Math.Max(2, (long)(dist / (Simulation.TravelMetersPerTick * GameRules.AgilitySpeed(a)))), Reason = reason
             };
+        }
+
+        /// <summary>Free supplies from a tutor (the same rule for everyone; a short cooldown stops it being a coin mill).</summary>
+        public bool TakeSupplies(Adventurer a, string npcId, out string msg)
+        {
+            msg = null;
+            if (!Db.Npcs.TryGetValue(npcId, out var npc) || !Db.NpcLocation.TryGetValue(npcId, out var where) || where != a.Location) { msg = "There's nobody here to ask."; return false; }
+            if (npc.Supplies.Count == 0) { msg = $"{npc.Name} has nothing to hand out."; return false; }
+            if (a.TutorTicks.TryGetValue(npcId, out var last) && _s.Tick - last < GameRules.TutorCooldownTicks) { msg = $"{npc.Name}: \"I've just given you a kit. Come back in a little while.\""; return false; }
+            var give = GameRules.TutorSupplies(Db, a, npc);
+            if (give.Count == 0)
+            {
+                bool outgrown = npc.Supplies.All(sp => sp.Skill != null && a.Skills.Level(sp.Skill) >= sp.Below);
+                msg = outgrown ? $"{npc.Name}: \"You've outgrown my starter kit. The shops on the mainland will serve you better.\"" : $"{npc.Name}: \"You've already got everything I hand out.\"";
+                return false;
+            }
+            if (a.Inv.FreeSlots < give.Count(g => !Db.Items[g.Item].Stackable || !a.Inv.Has(g.Item))) { msg = "Make some room in your pack first."; return false; }
+            foreach (var g in give) _s.Give(a, g.Item, g.Qty);
+            a.TutorTicks[npcId] = _s.Tick;
+            msg = $"{npc.Name} hands you " + string.Join(", ", give.Select(g => g.Qty > 1 ? $"{g.Qty}x {Db.ItemName(g.Item)}" : Db.ItemName(g.Item))) + ".";
+            a.Log(_s.Tick, $"Got starter supplies from {npc.Name}");
+            return true;
+        }
+
+        /// <summary>Take the ferry from here to where it sails (free).</summary>
+        public bool TakeFerry(Adventurer a, out string msg)
+        {
+            msg = null;
+            var here = a.Location != null && Db.Locations.TryGetValue(a.Location, out var l) ? l : null;
+            if (here?.Ferry == null) { msg = "There's no ferry here."; return false; }
+            a.Location = here.Ferry;
+            a.KnownLocations.Add(here.Ferry);
+            msg = $"The ferry carries you across to {Db.LocName(here.Ferry)}.";
+            return true;
         }
 
         /// <summary>Pay the waystone fee (coins leave the realm) and arrive at another stone.</summary>

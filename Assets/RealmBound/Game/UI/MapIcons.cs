@@ -123,6 +123,8 @@ namespace RealmBound.Game.UI
             if (mons.Count > 0) lines.Add("Monsters: " + string.Join(", ", mons.Select(m => $"{m.Name} ({m.Hitpoints} life points)")));
             if (l.DangerLevel > h.CombatLevel) lines.Add($"<color=#ff7060>Dangerous for you (danger {l.DangerLevel})</color>");
             if (!string.IsNullOrEmpty(l.RequiresQuest) && db.Quests.TryGetValue(l.RequiresQuest, out var q)) lines.Add($"<color=#ffb060>Requires quest: {q.Name}</color>");
+            var starts = db.QuestList.Where(x => x.StartLocation == l.Id && (x.Repeatable || !h.QuestDone(x.Id))).ToList();
+            if (starts.Count > 0) lines.Add("<color=#ffd040>" + string.Join("\n", starts.Select(x => (x.Repeatable ? "Contract: " : "Quest: ") + x.Name)) + "</color>");
             lines.Add("<color=#bbbbbb>Click to walk there</color>");
             return string.Join("\n", lines);
         }

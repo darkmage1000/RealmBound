@@ -1,0 +1,523 @@
+{
+  "Locations": [
+    {
+      "Id": "dawnmere_landing",
+      "Name": "Dawnmere Landing",
+      "Kind": "Town",
+      "Region": "dawnmere",
+      "X": -20,
+      "Z": -250,
+      "Radius": 12,
+      "Ground": "grass",
+      "Links": [
+        "dawnmere_grove",
+        "dawnmere_quarry",
+        "dawnmere_shore",
+        "dawnmere_yard",
+        "dawnmere_jetty"
+      ],
+      "Nodes": [],
+      "Monsters": [],
+      "Stations": [
+        "range",
+        "furnace",
+        "anvil",
+        "altar"
+      ],
+      "Npcs": [
+        {
+          "Id": "guide_rowan",
+          "Name": "Guide Rowan",
+          "Role": "Island guide",
+          "Greeting": "Welcome to Dawnmere! Every tutor here will give you a starter kit for free. When you're ready, the ferry at the jetty sails to the mainland.",
+          "Supplies": [
+            {
+              "Item": "bread",
+              "Qty": 5,
+              "Skill": "constitution",
+              "Below": 20
+            }
+          ]
+        },
+        {
+          "Id": "tutor_ingrid",
+          "Name": "Ingrid",
+          "Role": "Smithing & Prayer tutor",
+          "Greeting": "Smelt copper and tin at the furnace, then hammer the bar at the anvil. Bury bones for Prayer.",
+          "Supplies": [
+            {
+              "Item": "hammer",
+              "Qty": 1,
+              "Skill": "smithing",
+              "Below": 15
+            },
+            {
+              "Item": "copper_ore",
+              "Qty": 5,
+              "Skill": "smithing",
+              "Below": 10
+            },
+            {
+              "Item": "tin_ore",
+              "Qty": 5,
+              "Skill": "smithing",
+              "Below": 10
+            }
+          ]
+        }
+      ],
+      "Bank": true,
+      "HumanSpawn": true,
+      "Town": "dawnmere_landing",
+      "Description": "Where every new adventurer steps ashore. A bank chest, a range, a furnace and an anvil stand round the green."
+    },
+    {
+      "Id": "dawnmere_grove",
+      "Name": "Fernlight Grove",
+      "Kind": "Forest",
+      "Region": "dawnmere",
+      "X": -64,
+      "Z": -228,
+      "Radius": 12,
+      "Ground": "forest",
+      "Links": [
+        "dawnmere_landing",
+        "dawnmere_shore"
+      ],
+      "Nodes": [
+        {
+          "Node": "tree",
+          "Count": 6
+        }
+      ],
+      "Monsters": [],
+      "Stations": [],
+      "Npcs": [
+        {
+          "Id": "tutor_willa",
+          "Name": "Willa",
+          "Role": "Woodcutting & Firemaking tutor",
+          "Greeting": "Swing at the trunk, not your toes. Light the logs with a tinderbox to train Firemaking.",
+          "Supplies": [
+            {
+              "Item": "bronze_axe",
+              "Qty": 1,
+              "Skill": "woodcutting",
+              "Below": 15
+            },
+            {
+              "Item": "tinderbox",
+              "Qty": 1,
+              "Skill": "firemaking",
+              "Below": 15
+            }
+          ]
+        },
+        {
+          "Id": "tutor_moss",
+          "Name": "Moss",
+          "Role": "Crafting & Fletching tutor",
+          "Greeting": "A knife turns logs into arrow shafts; a needle and thread turn leather into armour.",
+          "Supplies": [
+            {
+              "Item": "knife",
+              "Qty": 1,
+              "Skill": "fletching",
+              "Below": 15
+            },
+            {
+              "Item": "needle",
+              "Qty": 1,
+              "Skill": "crafting",
+              "Below": 15
+            },
+            {
+              "Item": "thread",
+              "Qty": 20,
+              "Skill": "crafting",
+              "Below": 15
+            },
+            {
+              "Item": "feather",
+              "Qty": 30,
+              "Skill": "fletching",
+              "Below": 10
+            }
+          ]
+        }
+      ],
+      "Description": "A small fern-floored wood of young trees."
+    },
+    {
+      "Id": "dawnmere_quarry",
+      "Name": "Pebble Quarry",
+      "Kind": "Mine",
+      "Region": "dawnmere",
+      "X": 24,
+      "Z": -222,
+      "Radius": 10,
+      "Ground": "rock",
+      "Links": [
+        "dawnmere_landing",
+        "dawnmere_yard"
+      ],
+      "Nodes": [
+        {
+          "Node": "copper_rock",
+          "Count": 3
+        },
+        {
+          "Node": "tin_rock",
+          "Count": 3
+        },
+        {
+          "Node": "essence_rock",
+          "Count": 2
+        }
+      ],
+      "Monsters": [],
+      "Stations": [],
+      "Npcs": [
+        {
+          "Id": "tutor_brom",
+          "Name": "Brom",
+          "Role": "Mining & Runebinding tutor",
+          "Greeting": "Copper and tin make bronze. The pale rock is rune essence: bind it at an altar on the mainland.",
+          "Supplies": [
+            {
+              "Item": "bronze_pickaxe",
+              "Qty": 1,
+              "Skill": "mining",
+              "Below": 15
+            },
+            {
+              "Item": "rune_essence",
+              "Qty": 20,
+              "Skill": "runebinding",
+              "Below": 10
+            }
+          ]
+        }
+      ],
+      "Description": "A shallow quarry of copper, tin and pale essence."
+    },
+    {
+      "Id": "dawnmere_shore",
+      "Name": "Shell Beach",
+      "Kind": "Fishing",
+      "Region": "dawnmere",
+      "X": -50,
+      "Z": -290,
+      "Radius": 12,
+      "Ground": "sand",
+      "Links": [
+        "dawnmere_landing",
+        "dawnmere_grove",
+        "dawnmere_yard"
+      ],
+      "Nodes": [
+        {
+          "Node": "net_spot",
+          "Count": 3
+        }
+      ],
+      "Monsters": [],
+      "Stations": [],
+      "Npcs": [
+        {
+          "Id": "tutor_nessa",
+          "Name": "Nessa",
+          "Role": "Fishing & Cooking tutor",
+          "Greeting": "Net the shallows, then cook your catch on the range at the Landing. Don't walk away from the pan!",
+          "Supplies": [
+            {
+              "Item": "small_net",
+              "Qty": 1,
+              "Skill": "fishing",
+              "Below": 15
+            }
+          ]
+        }
+      ],
+      "Description": "A sheltered beach where silverfin school in the shallows."
+    },
+    {
+      "Id": "dawnmere_yard",
+      "Name": "Training Yard",
+      "Kind": "Hunting",
+      "Region": "dawnmere",
+      "X": 22,
+      "Z": -276,
+      "Radius": 12,
+      "Ground": "dirt",
+      "Links": [
+        "dawnmere_landing",
+        "dawnmere_quarry",
+        "dawnmere_shore"
+      ],
+      "Nodes": [
+        {
+          "Node": "bird_snare_spot",
+          "Count": 3
+        }
+      ],
+      "Monsters": [
+        {
+          "Monster": "chicken",
+          "Count": 3
+        },
+        {
+          "Monster": "sand_crab",
+          "Count": 5
+        }
+      ],
+      "Stations": [],
+      "Npcs": [
+        {
+          "Id": "tutor_hale",
+          "Name": "Sergeant Hale",
+          "Role": "Combat tutor",
+          "Greeting": "Keep your guard up and eat before you're desperate. The crabs bite harder than they look.",
+          "Supplies": [
+            {
+              "Item": "bronze_sword",
+              "Qty": 1,
+              "Skill": "attack",
+              "Below": 15
+            },
+            {
+              "Item": "bronze_shield",
+              "Qty": 1,
+              "Skill": "defense",
+              "Below": 15
+            },
+            {
+              "Item": "bronze_helm",
+              "Qty": 1,
+              "Skill": "defense",
+              "Below": 10
+            }
+          ]
+        },
+        {
+          "Id": "tutor_fenn",
+          "Name": "Fenn",
+          "Role": "Ranged & Hunter tutor",
+          "Greeting": "Equip the bow and the arrows. For Hunter, set a snare where the birds land.",
+          "Supplies": [
+            {
+              "Item": "training_bow",
+              "Qty": 1,
+              "Skill": "ranged",
+              "Below": 15
+            },
+            {
+              "Item": "bronze_arrows",
+              "Qty": 150,
+              "Skill": "ranged",
+              "Below": 15
+            },
+            {
+              "Item": "snare",
+              "Qty": 1,
+              "Skill": "hunter",
+              "Below": 15
+            }
+          ]
+        },
+        {
+          "Id": "tutor_quill",
+          "Name": "Magister Quill",
+          "Role": "Magic tutor",
+          "Greeting": "Air and mind runes are all a beginner needs. Pick a spell, then attack.",
+          "Supplies": [
+            {
+              "Item": "air_rune",
+              "Qty": 100,
+              "Skill": "magic",
+              "Below": 15
+            },
+            {
+              "Item": "mind_rune",
+              "Qty": 50,
+              "Skill": "magic",
+              "Below": 15
+            },
+            {
+              "Item": "staff",
+              "Qty": 1,
+              "Skill": "magic",
+              "Below": 10
+            }
+          ]
+        }
+      ],
+      "Description": "A fenced yard of sand crabs and chickens, with practice targets."
+    },
+    {
+      "Id": "dawnmere_jetty",
+      "Name": "Dawnmere Jetty",
+      "Kind": "Landmark",
+      "Region": "dawnmere",
+      "X": -8,
+      "Z": -198,
+      "Radius": 8,
+      "Ground": "sand",
+      "Links": [
+        "dawnmere_landing",
+        "saltmarsh_coast"
+      ],
+      "Nodes": [],
+      "Monsters": [],
+      "Stations": [],
+      "Npcs": [
+        {
+          "Id": "ferryman_odo",
+          "Name": "Ferryman Odo",
+          "Role": "Ferryman",
+          "Greeting": "Mainland's that way. Saltmarsh Coast, a short hop south of Brackenford. Free passage, both ways."
+        }
+      ],
+      "Ferry": "saltmarsh_coast",
+      "Description": "The island's jetty. A ferry crosses to Saltmarsh Coast on the mainland."
+    }
+  ],
+  "Monsters": [
+    {
+      "Id": "sand_crab",
+      "Name": "Sand crab",
+      "Hitpoints": 6,
+      "Attack": 2,
+      "Strength": 2,
+      "Defense": 3,
+      "MaxHit": 1,
+      "AttackSpeed": 4,
+      "DefMelee": 0,
+      "DefRanged": 0,
+      "DefMagic": 0,
+      "RespawnTicks": 30,
+      "Color": "#d98a5a",
+      "Model": "quadruped",
+      "Scale": 0.5,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 10,
+          "Min": 1,
+          "Max": 5
+        },
+        {
+          "Item": "raw_silverfin",
+          "Weight": 3
+        },
+        {
+          "Item": "copper_ore",
+          "Weight": 2
+        }
+      ],
+      "NothingWeight": 12
+    }
+  ],
+  "Quests": [
+    {
+      "Id": "first_steps",
+      "Name": "First Steps",
+      "Difficulty": "Novice",
+      "StartNpc": "guide_rowan",
+      "StartLocation": "dawnmere_landing",
+      "Summary": "Guide Rowan will show you how life works on Dawnmere before you take the ferry to the mainland.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "guide_rowan",
+          "Journal": "Speak to Guide Rowan at Dawnmere Landing.",
+          "Dialogue": [
+            "Guide Rowan: Welcome! Everyone starts somewhere, and here's where you start.",
+            "Guide Rowan: Visit each tutor; they'll give you the tools for their craft. Then show me you can feed and look after yourself."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "tutor_willa",
+          "Item": "logs",
+          "Qty": 3,
+          "Journal": "Chop 3 logs in Fernlight Grove and show them to Willa.",
+          "Dialogue": [
+            "Willa: Clean cuts. Light a few of those with your tinderbox some time."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "tutor_nessa",
+          "Item": "raw_silverfin",
+          "Qty": 2,
+          "Journal": "Net 2 raw silverfin at Shell Beach for Nessa.",
+          "Dialogue": [
+            "Nessa: Lovely. Cook the next ones on the range at the Landing."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "tutor_ingrid",
+          "Item": "bronze_bar",
+          "Qty": 1,
+          "Journal": "Mine copper and tin at Pebble Quarry, smelt a bronze bar at the furnace and give it to Ingrid.",
+          "Dialogue": [
+            "Ingrid: Your first bar! Hammer it into a dagger at the anvil when you've the knack."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "sand_crab",
+          "Qty": 3,
+          "Journal": "Defeat 3 sand crabs in the Training Yard."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "ferryman_odo",
+          "Journal": "Tell Ferryman Odo at Dawnmere Jetty you're ready for the mainland.",
+          "Dialogue": [
+            "Ferryman Odo: Ready, are we? Brackenford's a short walk north of where I'll drop you.",
+            "Ferryman Odo: Use the ferry whenever you want to come back. The tutors will always top you up while you're new."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 200,
+        "Xp": [
+          {
+            "Skill": "woodcutting",
+            "Amount": 150
+          },
+          {
+            "Skill": "fishing",
+            "Amount": 150
+          },
+          {
+            "Skill": "smithing",
+            "Amount": 150
+          },
+          {
+            "Skill": "attack",
+            "Amount": 150
+          }
+        ],
+        "Items": [
+          {
+            "Item": "bread",
+            "Qty": 5
+          },
+          {
+            "Item": "bronze_arrows",
+            "Qty": 50
+          }
+        ]
+      }
+    }
+  ]
+}

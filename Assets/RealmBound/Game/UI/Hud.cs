@@ -66,7 +66,7 @@ namespace RealmBound.Game.UI
                     Sfx.Play("levelup");
                     break;
                 case SimEventType.QuestCompleted:
-                    Banner($"Quest complete: {Db.Quests[e.Quest].Name}", UiKit.Green);
+                    Banner($"{(Db.Quests[e.Quest].Repeatable ? "Contract" : "Quest")} complete: {Db.Quests[e.Quest].Name}", UiKit.Green);
                     Sfx.Play("quest");
                     break;
                 case SimEventType.RareDrop:
@@ -407,31 +407,85 @@ namespace RealmBound.Game.UI
         }
 
         // ---- quests ----
+        // Grouped by region (tap a heading to fold it) so the list stays usable with hundreds of quests;
+        // repeatable contracts sit in their own section with their cooldowns.
+        static readonly HashSet<string> _foldedRegions = new HashSet<string>();
+        static bool _hideFinishedQuests;
+        static readonly string[] RegionOrder = { "dawnmere", "thornvale", "westmarch", "highcrown", "northreach", "emberreach" };
+        static readonly string[] DifficultyOrder = { "Novice", "Intermediate", "Experienced", "Master", "Grandmaster" };
+        public static string RegionName(string r) => string.IsNullOrEmpty(r) ? "Elsewhere" : r == "dawnmere" ? "Dawnmere Isle" : char.ToUpper(r[0]) + r.Substring(1);
+        static int Rank(string[] order, string v) { int i = System.Array.IndexOf(order, v); return i < 0 ? 99 : i; }
+
         void QuestsTab()
         {
             var list = UiKit.ScrollList(_sideBody, out _);
             list.parent.GetComponent<RectTransform>().Fill();
-            UiKit.Label(list, $"Quest points: {_sim.Quests.QuestPoints(H)} / {Db.QuestList.Count}", 15, UiKit.Gold).Size(24);
-            foreach (var q in Db.QuestList)
+            UiKit.Label(list, $"Quest points: {_sim.Quests.QuestPoints(H)} / {_sim.Quests.TotalQuestPoints}", 15, UiKit.Gold).Size(24);
+            var hide = UiKit.Button(list, _hideFinishedQuests ? "Show finished quests" : "Hide finished quests", () => { _hideFinishedQuests = !_hideFinishedQuests; RefreshSide(true); }, new Color(0.18f, 0.16f, 0.12f, 0.9f), 13);
+            hide.Size(26);
+            foreach (var region in Db.QuestList.Where(q => !q.Repeatable).GroupBy(q => q.Region).OrderBy(g => Rank(RegionOrder, g.Key)).ThenBy(g => g.Key))
+            {
+                string key = region.Key ?? "";
+                bool folded = _foldedRegions.Contains(key);
+                int done = region.Count(q => H.QuestDone(q.Id)), going = region.Count(q => _sim.Quests.Status(H, q.Id) == QuestStatus.InProgress);
+                var head = UiKit.Button(list, $"{(folded ? "+" : "-")}  {RegionName(key)}   {done}/{region.Count()}{(going > 0 ? $"  <color=#ffe060>({going} under way)</color>" : "")}",
+                    () => { if (!_foldedRegions.Remove(key)) _foldedRegions.Add(key); RefreshSide(true); }, new Color(0.22f, 0.18f, 0.1f, 0.95f), 15);
+                head.GetComponentInChildren<Text>().alignment = TextAnchor.MiddleLeft; head.GetComponentInChildren<Text>().color = UiKit.Gold;
+                head.Size(28);
+                if (folded) continue;
+                foreach (var q in region.OrderBy(q => Rank(DifficultyOrder, q.Difficulty)).ThenBy(q => q.Series ?? q.Name).ThenBy(q => q.SeriesPart).ThenBy(q => q.Name))
+                {
+                    var st = _sim.Quests.Status(H, q.Id);
+                    if (_hideFinishedQuests && st == QuestStatus.Completed) continue;
+                    QuestRow(list, q, st, null);
+                }
+            }
+            var contracts = Db.QuestList.Where(q => q.Repeatable).ToList();
+            if (contracts.Count == 0) return;
+            UiKit.Label(list, "Contracts (repeatable)", 15, UiKit.Gold).Size(24);
+            foreach (var q in contracts.OrderBy(q => Rank(RegionOrder, q.Region)).ThenBy(q => q.RequiredCombat))
             {
                 var st = _sim.Quests.Status(H, q.Id);
-                var col = st == QuestStatus.Completed ? UiKit.Green : st == QuestStatus.InProgress ? new Color(1f, 0.9f, 0.3f) : UiKit.Red;
-                var b = UiKit.Button(list, q.Name, () => ShowJournal(q), new Color(0.13f, 0.11f, 0.09f, 0.9f), 15);
-                b.GetComponentInChildren<Text>().color = col; b.GetComponentInChildren<Text>().alignment = TextAnchor.MiddleLeft;
-                b.Size(30);
+                string note = st == QuestStatus.Completed ? $"back in {Simulation.Duration(_sim.Quests.CooldownLeft(H, q.Id))}" : st == QuestStatus.InProgress ? "under way" : "on offer";
+                QuestRow(list, q, st, note);
             }
+        }
+
+        void QuestRow(Transform list, QuestDef q, QuestStatus st, string note)
+        {
+            bool ready = st != QuestStatus.NotStarted || _sim.Quests.MeetsRequirements(H, q, out _);
+            var col = st == QuestStatus.Completed ? UiKit.Green : st == QuestStatus.InProgress ? new Color(1f, 0.9f, 0.3f) : ready ? new Color(0.95f, 0.95f, 0.95f) : UiKit.Red;
+            var b = UiKit.Button(list, "   " + q.Name + (note != null ? $"  <size=12><color=#bbbbbb>{note}</color></size>" : ""), () => ShowJournal(q), new Color(0.13f, 0.11f, 0.09f, 0.9f), 15);
+            b.GetComponentInChildren<Text>().color = col; b.GetComponentInChildren<Text>().alignment = TextAnchor.MiddleLeft;
+            b.Size(30);
+        }
+
+        string RewardText(QuestDef q)
+        {
+            var parts = q.Reward.Xp.Select(x => $"{x.Amount:N0} {Db.Skills[x.Skill].Name} xp").ToList();
+            parts.AddRange(q.Reward.Items.Select(i => (i.Qty > 1 ? $"{i.Qty}x " : "") + Db.ItemName(i.Item)));
+            if (q.Reward.Coins > 0) parts.Add($"{q.Reward.Coins:N0} coins");
+            if (!q.Repeatable) parts.Add("1 quest point");
+            return string.Join(", ", parts);
         }
 
         void ShowJournal(QuestDef q)
         {
             var st = _sim.Quests.Status(H, q.Id);
-            string text = $"<b>{q.Name}</b> ({q.Difficulty})\n{q.Summary}\n\n";
+            string text = $"<b>{q.Name}</b> ({q.Difficulty}{(q.Repeatable ? ", contract" : "")})\n<color=#bbbbbb>{RegionName(q.Region)}{(string.IsNullOrEmpty(q.Series) ? "" : $" · {q.Series}, part {q.SeriesPart}")}</color>\n{q.Summary}\n\n";
+            if (q.Repeatable)
+            {
+                int times = _sim.Quests.TimesDone(H, q.Id);
+                if (times > 0) text += $"<color=#bbbbbb>Done {times} time{(times == 1 ? "" : "s")}.</color>\n";
+                if (st == QuestStatus.Completed) text += $"<color=#bbbbbb>Offered again in {Simulation.Duration(_sim.Quests.CooldownLeft(H, q.Id))}.</color>\n";
+            }
             if (st == QuestStatus.NotStarted)
             {
                 text += $"Start by speaking to {(Db.Npcs.TryGetValue(q.StartNpc, out var n) ? n.Name : "someone")} at {Db.LocName(q.StartLocation)}.\n";
                 foreach (var r in q.Requirements) text += $"\n{(H.Skills.Level(r.Skill) >= r.Level ? "<color=#60d060>" : "<color=#d06050>")}Requires {r.Level} {Db.Skills[r.Skill].Name}</color>";
                 foreach (var rq in q.RequiredQuests) text += $"\n{(H.QuestDone(rq) ? "<color=#60d060>" : "<color=#d06050>")}Requires {Db.Quests[rq].Name}</color>";
                 if (q.RequiredCombat > 0) text += $"\n{(H.CombatLevel >= q.RequiredCombat ? "<color=#60d060>" : "<color=#d06050>")}Requires combat level {q.RequiredCombat}</color>";
+                text += $"\n\nRewards: {RewardText(q)}";
             }
             else
             {
@@ -439,9 +493,15 @@ namespace RealmBound.Game.UI
                 for (int i = 0; i < q.Steps.Count; i++)
                 {
                     if (i < p.Step || p.Completed) text += $"<color=#7a7a7a>{q.Steps[i].Journal}</color>\n";
-                    else if (i == p.Step) { text += $"<color=#ffe060>{q.Steps[i].Journal}</color>\n"; break; }
+                    else if (i == p.Step)
+                    {
+                        var cur = q.Steps[i];
+                        string count = cur.Kind == QuestStepKind.Kill && cur.Qty > 1 ? (string.IsNullOrEmpty(cur.Item) ? $" ({p.Count}/{cur.Qty})" : $" ({System.Math.Min(H.Inv.Count(cur.Item), cur.Qty)}/{cur.Qty})")
+                                     : cur.Kind == QuestStepKind.Deliver && cur.Qty > 1 ? $" ({System.Math.Min(H.Inv.Count(cur.Item), cur.Qty)}/{cur.Qty} carried)" : "";
+                        text += $"<color=#ffe060>{cur.Journal}{count}</color>\n"; break;
+                    }
                 }
-                if (p.Completed) text += "\n<color=#60d060>QUEST COMPLETE!</color>\nRewards: " + string.Join(", ", q.Reward.Xp.Select(x => $"{x.Amount} {Db.Skills[x.Skill].Name} xp")) + (q.Reward.Coins > 0 ? $", {q.Reward.Coins} coins" : "");
+                if (p.Completed) text += $"\n<color=#60d060>{(q.Repeatable ? "CONTRACT COMPLETE!" : "QUEST COMPLETE!")}</color>\nRewards: {RewardText(q)}";
             }
             ShowMessageWindow(q.Name, text);
         }

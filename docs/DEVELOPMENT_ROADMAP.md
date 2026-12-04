@@ -26,7 +26,7 @@ _Last updated: 2026-11-30 (0.1.1)._
 | Melee, Ranged, Magic combat | Functional (ranged/magic adoption by AI is low — see KNOWN_ISSUES) |
 | 8 monsters, loot tables, rare drops | Functional |
 | Equipment progression (bronze → iron → steel → verdite) | Functional |
-| 8 quests | Functional; human path covered by a test |
+| 29 quests + 6 repeatable contracts, grouped by region and storyline | Functional; every quest is finished by a seasoned AI in a test and in `HeadlessSim --quests` |
 | 50–100+ AI adventurers covering activities | Tested (100–500 headless) |
 | Basic world chat | Functional |
 
@@ -37,10 +37,10 @@ Hierarchical goals, dynamic planning, personalities, knowledge, schedules, login
 Tradehall with escrow/matching/tax/history, merchants, sinks, price floor via general store, wealth rankings — **Functional**, balance **in progress** (see KNOWN_ISSUES).
 
 ## Phase 5 — skills and item uses (started early, 0.2.0)
-21 skills, prayer book, potions and interlocking production chains — **Functional + tested** (28 EditMode tests; 7-day 500-adventurer run). A second region, the Emberreach, adds level 60–99 content for every skill, two metal tiers, a quest-locked dungeon and the first boss. 0.4.0 completed the 30-skill roster (Slaying, Construction, Summoning, Divination, Invention, Archaeology, Necromancy, Delving, Sailing). Since then they have proper versions: player houses with furniture perks, familiars and thralls that fight, generated Delving dungeons with bosses, and steerable Sailing — **Functional + tested**. Still planned: more regions.
+21 skills, prayer book, potions and interlocking production chains — **Functional + tested** (28 EditMode tests; 7-day 500-adventurer run). A second region, the Emberreach, adds level 60–99 content for every skill, two metal tiers, a quest-locked dungeon and the first boss. 0.4.0 completed the 30-skill roster (Slaying, Construction, Summoning, Divination, Invention, Archaeology, Necromancy, Delving, Sailing). Since then they have proper versions: player houses with furniture perks, familiars and thralls that fight, generated Delving dungeons with bosses, and steerable Sailing — **Functional + tested**. The 0.6 map adds a tutorial isle (Dawnmere) with free-supply tutors, the Westmarch (Millbrook, Goldfurrow Farmstead, Gullhaven, Blackfen and the walled city of Highcrown with its thieves' guild) and the Northreach (the Azure Spire wizards' tower, Silverpine Wood, Hammerdeep and the goblin town of Gnarlwick), with roads, bridges and a ferry; 1,000 AI adventurers by default — **Functional + tested**. Still planned: more regions (east and far north).
 
 ## Phases 5–10
-All **Planned**: more regions, clans, parties, raids, PvP/wilderness, minigames, pets, collection-log UI, achievement diaries, specialised world types, large-scale optimisation, art/animation polish, Windows installer, APK packaging.
+All **Planned**: more regions beyond the 0.6 map, clans, parties, raids, PvP/wilderness, minigames, pets, collection-log UI, achievement diaries, specialised world types, large-scale optimisation, art/animation polish, Windows installer, APK packaging.
 
 ## Next recommended steps
 1. Measure frame rate, memory and heat on the phone per performance profile; play-test touch controls by hand.

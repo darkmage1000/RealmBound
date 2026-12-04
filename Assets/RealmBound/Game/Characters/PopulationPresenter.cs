@@ -62,6 +62,12 @@ namespace RealmBound.Game.Characters
         }
 
         public AdventurerView ViewOf(int id) => _views.TryGetValue(id, out var v) ? v : null;
+        public IEnumerable<MonsterView> MonstersNear(Vector3 p, float r)
+        {
+            foreach (var mv in _monsters.Values)
+                if (mv != null && (mv.transform.position - p).sqrMagnitude < r * r) yield return mv;
+        }
+
         public MonsterView MonsterAt(string loc, string mon, int idx) => _monsters.TryGetValue(Simulation.MonsterKey(1, loc, mon, idx), out var v) ? v : null;
 
         void Update()
@@ -359,6 +365,7 @@ namespace RealmBound.Game.Characters
     {
         Simulation _sim; WorldLayout _L; PopulationPresenter _P;
         int _world; string _loc; MonsterDef _def; int _idx;
+        public MonsterDef Def => _def;
         MonoBehaviour _rig; Vector3 _home, _wander; float _nextWander;
         NavMeshAgent _walker;
         float _meleeReach, _nextPath;

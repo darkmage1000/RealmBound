@@ -2599,7 +2599,9 @@
           }
         ],
         "Coins": 5000
-      }
+      },
+      "Series": "The Burning East",
+      "SeriesPart": 1
     }
   ]
 }

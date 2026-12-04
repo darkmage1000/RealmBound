@@ -234,12 +234,12 @@ namespace RealmBound.Tests
             h.Inv.Add(db, "bronze_arrows", 4);
             Assert.IsTrue(sim.Player.Equip("bronze_arrows"));
             Assert.IsTrue(sim.Player.StartFight("haverley_fields", "cow", 0));
-            sim.AdvanceTicks(1);
-            Assert.That(h.Gear.AmmoQty, Is.InRange(3, 4), "one arrow fired (and maybe picked back up)");
+            for (int t = 0; t < 10 && h.Gear.AmmoQty == 4; t++) sim.AdvanceTicks(1);   // the first shot (no quiver, so it isn't recovered)
+            Assert.AreEqual(3, h.Gear.AmmoQty, "one arrow fired");
             sim.Player.SelectMeleeTraining(SkillIds.Defense);
             sim.AdvanceTicks(5);
             Assert.IsFalse(sim.Player.Busy);
-            Assert.AreEqual(3, h.Gear.AmmoQty);
+            Assert.AreEqual(3, h.Gear.AmmoQty, "no more arrows fired once the fight stops");
             sim.Player.SelectCombatStyle(CombatStyle.None);
             Assert.AreEqual(CombatStyle.Ranged, GameRules.StyleOf(db, h));
         }

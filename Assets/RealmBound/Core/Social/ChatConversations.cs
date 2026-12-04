@@ -117,7 +117,7 @@ namespace RealmBound.Core.Social
             {
                 case AmbitionKind.MasterSkill: return $"one day I'll have 99 {Skill(a.Ambition.Skill)}. currently {a.Skills.Level(a.Ambition.Skill)}";
                 case AmbitionKind.Wealth: return $"{a.Coins:N0} coins and counting";
-                case AmbitionKind.AllQuests: return $"{a.Quests.Values.Count(q => q.Completed)}/{Db.QuestList.Count} quests done";
+                case AmbitionKind.AllQuests: return $"{_s.Quests.QuestPoints(a)}/{_s.Quests.TotalQuestPoints} quests done";
                 case AmbitionKind.Explorer: return $"I've been to {a.KnownLocations.Count} of {Db.LocationList.Count} places so far";
                 case AmbitionKind.Casual: return "just here to relax tbh";
                 case AmbitionKind.Rival: return _s.ById.TryGetValue(a.Ambition.RivalId, out var r) ? $"{r.Name} won't stay ahead of me forever" : null;

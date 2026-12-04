@@ -29,7 +29,18 @@ namespace RealmBound.Game.Characters
             if (m.Id == "skeleton") { skin = MeshKit.Hex("#e8e2d0"); shirt = MeshKit.Hex("#d8d2c0"); pants = MeshKit.Hex("#c8c2b0"); }
             if (m.Id == "goblin") { shirt = MeshKit.Hex("#5a4a2a"); pants = MeshKit.Hex("#4a3a22"); }
             if (m.Id == "deepdelver") { shirt = MeshKit.Hex("#2a3a40"); pants = MeshKit.Hex("#20282c"); }
+            bool wizard = m.Model == "wizard";   // a robed spellcaster: a person in the monster's colours, with a pointed hat and a staff
+            bool outlaw = m.Model == "outlaw";   // a person in the monster's colours, armed for how it fights
+            if (wizard || outlaw) { skin = Palette.Skin[(m.Id.Length + m.Name.Length) % 4]; shirt = col; pants = col * 0.6f; look.HairStyle = 1 + m.Id.Length % 5; look.HairColor = m.Id.Length % 6; }
+            if (outlaw && m.Scale >= 1.15f) look.BodyType = 2;
             var rig = CharacterRig.Build(parent, look, m.Name, skin, shirt, pants, m.Scale);
+            if (wizard) { rig.SetHelm("wizardhat", col * 0.85f); rig.SetWeapon("staff", MeshKit.Hex(m.Hitpoints >= 60 ? "#ff7043" : m.Hitpoints >= 30 ? "#b080ff" : "#9ad0ff")); }
+            if (outlaw)
+            {
+                if (m.AttackStyle == CombatStyle.Ranged) rig.SetWeapon("bow", MeshKit.Hex("#6b4a2f"));
+                else rig.SetWeapon(m.Hitpoints >= 65 ? "battleaxe" : m.Hitpoints >= 30 ? "sword" : "dagger", MeshKit.Hex(m.Hitpoints >= 60 ? "#3fa37a" : "#8a8d91"));
+                if (m.Scale >= 1.1f) rig.SetHelm("helm", MeshKit.Hex(m.Hitpoints >= 60 ? "#5a7a6a" : "#8a8d91")); else rig.SetHelm("cowl", col * 0.7f);
+            }
             switch (m.Id)
             {
                 case "goblin": rig.SetWeapon("dagger", MeshKit.Hex("#8a6a3a")); break;

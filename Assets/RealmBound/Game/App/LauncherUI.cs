@@ -26,7 +26,7 @@ namespace RealmBound.Game.App
         // character creation state
         Appearance _look = new Appearance { BodyType = 0, SkinTone = 1, HairStyle = 1, HairColor = 2, ShirtColor = 1, PantsColor = 0 };
         string _newName = ""; bool _ironman;
-        int _pop = Application.isMobilePlatform ? 300 : 500; float _history = Application.isMobilePlatform ? 3 : 7;
+        int _pop = Application.isMobilePlatform ? 600 : 1000; float _history = Application.isMobilePlatform ? 3 : 7;
         CharacterRig _preview; Camera _previewCam; RenderTexture _previewRt;
         string _status = "";
 
@@ -278,7 +278,7 @@ namespace RealmBound.Game.App
             UiKit.Label(list, $"A realm is a complete living world: its AI adventurers, economy, history and your character. History is simulated with the same rules as live play, so veterans earn their levels. Larger populations and longer histories take longer to create.", 14, UiKit.Dim).Size(44);
             var nameIn = UiKit.Input(list, "Realm name", null, 16); nameIn.text = "Thornvale"; nameIn.Size(36);
             var row = UiKit.Row(list, 34);
-            foreach (var p in new[] { 100, 300, 500, 1000, 2000 }) { int pp = p; UiKit.Button(row.transform, $"{p} adventurers", () => { _pop = pp; Rebuild(); }, _pop == p ? UiKit.PlayCol : (Color?)null, 13); }
+            foreach (var p in new[] { 300, 600, 1000, 1500, 2000 }) { int pp = p; UiKit.Button(row.transform, $"{p} adventurers", () => { _pop = pp; Rebuild(); }, _pop == p ? UiKit.PlayCol : (Color?)null, 13); }
             var row2 = UiKit.Row(list, 34);
             foreach (var d in new[] { 0f, 1f, 3f, 7f, 14f, 30f }) { float dd = d; UiKit.Button(row2.transform, d == 0 ? "No history" : $"{d} days of history", () => { _history = dd; Rebuild(); }, Math.Abs(_history - d) < 0.01f ? UiKit.PlayCol : (Color?)null, 13); }
             UiKit.Button(list, $"Create realm ({_pop} adventurers, {_history} days of history)", () => { App.CreateRealm(string.IsNullOrWhiteSpace(nameIn.text) ? "Thornvale" : nameIn.text, _pop, _history, DateTime.UtcNow.Ticks & 0x7fffffff); _tab = "play"; Rebuild(); }, UiKit.PlayCol, 17).Size(44);

@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using RealmBound.Core.Content;
 using RealmBound.Core.Diagnostics;
+using RealmBound.Core.Model;
 using RealmBound.Core.Persistence;
 using RealmBound.Core.Sim;
 
@@ -34,6 +35,7 @@ namespace RealmBound.Headless
             if (db.Warnings.Count > 0 && args.Contains("--strict")) return 2;
             { int di = Array.IndexOf(args, "--pacing-detail"); if (di >= 0 && di + 2 < args.Length) { Console.WriteLine(RealmBound.Core.Diagnostics.XpPacing.Detail(db, args[di + 1], int.Parse(args[di + 2]))); return 0; } }
             if (args.Contains("--pacing")) { Console.WriteLine(RealmBound.Core.Diagnostics.XpPacing.Report(db)); return 0; }
+            if (args.Contains("--quests")) return QuestCheck(db, ArgS(args, "--quest", null), (int)seed, Arg(args, "--runs", 1));
 
             if (args.Contains("--help-answers"))
             {
@@ -195,6 +197,57 @@ namespace RealmBound.Headless
                 dir = Path.GetDirectoryName(dir.TrimEnd(Path.DirectorySeparatorChar));
             }
             return Path.Combine("..", "..", "Assets", "RealmBound", "Resources", "Content");
+        }
+
+        // Hands every quest (or one, with --quest id) to a seasoned AI (level 60 everywhere, 50k coins) and reports
+        // whether it finishes within three game days using the normal rules, how long it took and where it got stuck.
+        static int QuestCheck(ContentDb db, string only, int seed, int runs)
+        {
+            int failed = 0;
+            foreach (var q in db.QuestList.Where(x => only == null || x.Id == only))
+                for (int r = 0; r < runs; r++)
+                {
+                    var sw = Stopwatch.StartNew();
+                    var sim = WorldFactory.Create(db, seed + r, 40, 0);
+                    var a = sim.State.Adventurers.First(x => !x.IsHuman);
+                    int lvl = SeasonedLevel(db, q.Id, 0);
+                    foreach (var s in db.Skills.Keys) if (a.Skills.Level(s) < lvl) a.Skills.AddXp(s, XpTable.XpForLevel(lvl) - a.Skills.GetXp(s));
+                    a.Hitpoints = a.MaxHp; a.Bank.Add(db, "coins", 50000); a.Bank.Add(db, "cooked_lobster", 150);   // a seasoned adventurer keeps food in the bank
+                    a.Online = true; a.World = 1;
+                    var g = new Goal { Kind = GoalKind.CompleteQuest, Quest = q.Id };
+                    a.Goals.Add(g); a.Current = g; a.Action = new ActionState { Kind = ActionKind.None };
+                    sim.Schedule(a, sim.Tick + 1);
+                    long start = sim.Tick;
+                    bool Done() => sim.Quests.Status(a, q.Id) == QuestStatus.Completed;
+                    for (int t = 0; t < 3 * Simulation.TicksPerDay && !Done(); t++)
+                    {
+                        if (a.Current != g && !Done()) { if (!a.Goals.Contains(g)) a.Goals.Add(g); a.Current = g; }
+                        a.SessionEndTick = sim.Tick + Simulation.TicksPerDay;
+                        sim.StepTick();
+                    }
+                    bool ok = Done();
+                    if (!ok) failed++;
+                    int step = a.Quests.TryGetValue(q.Id, out var p) ? p.Step : -1;
+                    Console.WriteLine($"{(ok ? "ok  " : "FAIL")} {q.Id,-26} {Simulation.Duration(sim.Tick - start),-12} kills {a.KillCounts.Values.Sum(),5}  ({sw.ElapsedMilliseconds} ms){(ok ? "" : $"  stuck at step {step}: {(step >= 0 && step < q.Steps.Count ? q.Steps[step].Journal : "")}")}");
+                    if (!ok)
+                    {
+                        foreach (var e in a.History.Skip(Math.Max(0, a.History.Count - 6))) Console.WriteLine("       history: " + e.Text);
+                        foreach (var e in a.Failures.Skip(Math.Max(0, a.Failures.Count - 6))) Console.WriteLine("       failure: " + e.Text);
+                        foreach (var e in a.Decisions.Skip(Math.Max(0, a.Decisions.Count - 8))) Console.WriteLine("       log: " + e.Text);
+                        Console.WriteLine("       plan: " + a.PlanText);
+                        Console.WriteLine($"       deaths {a.Deaths}, level {lvl} | doing: {a.Action?.Kind} {a.Action?.Target} at {a.Location} | kills: {string.Join(", ", a.KillCounts.Select(k => k.Key + " " + k.Value))} | pack {a.Inv.Slots.Count}: {string.Join(", ", a.Inv.Slots.Take(14).Select(x => x.Id + "x" + x.Qty))}");
+                    }
+                }
+            Console.WriteLine(failed == 0 ? "All quests finished." : $"{failed} run(s) unfinished.");
+            return failed == 0 ? 0 : 3;
+        }
+
+        static int SeasonedLevel(ContentDb db, string quest, int depth)
+        {
+            var q = db.Quests[quest];
+            int lvl = Math.Max(60, q.RequiredCombat + 25);
+            if (depth < 10) foreach (var rq in q.RequiredQuests) lvl = Math.Max(lvl, SeasonedLevel(db, rq, depth + 1));
+            return Math.Min(99, lvl);
         }
 
         static T Arg<T>(string[] a, string name, T def)

@@ -13,7 +13,7 @@ namespace RealmBound.Game.Player
             var sources = new List<NavMeshBuildSource>();
             // walkable ground mesh without underwater triangles
             var verts = new List<Vector3>(); var tris = new List<int>();
-            const float step = 2f;
+            const float step = 3f;
             var b = L.Bounds;
             int nx = Mathf.CeilToInt(b.width / step), nz = Mathf.CeilToInt(b.height / step);
             var idx = new int[nx + 1, nz + 1];
@@ -34,6 +34,13 @@ namespace RealmBound.Game.Player
             var mesh = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
             mesh.SetVertices(verts); mesh.SetTriangles(tris, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
             sources.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Mesh, sourceObject = mesh, transform = Matrix4x4.identity, area = 0 });
+            // bridge decks are walkable ground over the water
+            foreach (var br in L.Bridges)
+            {
+                var along = br.B - br.A;
+                sources.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Box, transform = Matrix4x4.TRS((br.A + br.B) * 0.5f - Vector3.up * 0.1f, Quaternion.LookRotation(along), Vector3.one),
+                                                     size = new Vector3(br.Width - 0.6f, 0.2f, along.magnitude + 1f), area = 0 });
+            }
 
             foreach (var col in worldRoot.GetComponentsInChildren<Collider>())
             {

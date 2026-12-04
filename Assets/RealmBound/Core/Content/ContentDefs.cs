@@ -145,6 +145,8 @@ namespace RealmBound.Core.Content
         public string Model = "humanoid";
         public float Scale = 1f;
         public string Slayer;                 // future slayer category
+        public bool Hostile;                  // attacks adventurers nearby whose combat level is under twice its own
+        public string PeaceItem;              // ...unless they are wearing this (a disguise)
         public string Dungeon;                // lives only on the floors of this Delving dungeon (node id), nowhere in the open world
     }
 
@@ -176,7 +178,16 @@ namespace RealmBound.Core.Content
 
     public class NodePlacement { public string Node; public int Count = 1; }
     public class MonsterPlacement { public string Monster; public int Count = 1; }
-    public class NpcDef { public string Id; public string Name; public string Role = ""; public string Greeting = ""; }
+    public class NpcDef
+    {
+        public string Id; public string Name; public string Role = ""; public string Greeting = "";
+        /// <summary>Tutors: free starter supplies, topped up to Qty while the adventurer's level in Skill is below Below.</summary>
+        public List<NpcSupply> Supplies = new List<NpcSupply>();
+        /// <summary>How the NPC is drawn: null for a person, "goblin" for a goblin.</summary>
+        public string Look;
+    }
+
+    public class NpcSupply { public string Item; public int Qty = 1; public string Skill; public int Below = 15; }
 
     public class LocationDef
     {
@@ -195,6 +206,10 @@ namespace RealmBound.Core.Content
         public bool Exchange;
         public bool Social;
         public bool Spawn;
+        public bool HumanSpawn;               // new human characters start here (the tutorial island); AI start at Spawn
+        public string Town;                   // part of this town (buildings face its plaza); the plaza itself names its own id
+        public bool City;                     // a walled city plaza
+        public string Ferry;                  // a ferry here sails to this location (free, both ways)
         public List<NpcDef> Npcs = new List<NpcDef>();
         public string RequiresQuest;
         public int DangerLevel;
@@ -226,6 +241,8 @@ namespace RealmBound.Core.Content
         public string Item;
         public int Qty = 1;
         public float DropChance = 1f;         // for Kill steps that drop a quest item
+        public string Wear;                   // Talk/Visit steps: must be wearing this item
+        public List<ItemQty> Gives = new List<ItemQty>();   // handed over when the step is done
         public string Journal = "";
         public List<string> Dialogue = new List<string>();
     }
@@ -253,6 +270,14 @@ namespace RealmBound.Core.Content
         public List<QuestStep> Steps = new List<QuestStep>();
         public QuestReward Reward = new QuestReward();
         public List<string> CompletionDialogue = new List<string>();
+        /// <summary>Region the quest belongs to (journal grouping). Empty = the start location's region.</summary>
+        public string Region;
+        /// <summary>Storyline this quest is part of, and its place in it (1, 2, 3...). Purely for the journal.</summary>
+        public string Series;
+        public int SeriesPart;
+        /// <summary>A contract that can be taken again once the cooldown has passed. Gives no quest point.</summary>
+        public bool Repeatable;
+        public int CooldownHours = 24;
     }
 
     public class WorldDef

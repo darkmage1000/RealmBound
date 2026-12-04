@@ -57,7 +57,9 @@ namespace RealmBound.Game.UI
         public void OpenBank()
         {
             RectTransform grid = null; Text info = null;
-            OpenWindow("Bank of Brackenford", new Vector2(640, 520), body =>
+            string title = H.Location != null && Db.Locations.TryGetValue(H.Location, out var here) && (here.Bank || here.Exchange)
+                ? (here.Name.Contains("Bank") ? here.Name : "Bank · " + here.Name) : "Bank";   // shared vault, named for where you stand
+            OpenWindow(title, new Vector2(640, 520), body =>
             {
                 _bankOpen = true;
                 info = UiKit.Label(body, "", 14, UiKit.Dim); info.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -24), Vector2.zero);
@@ -151,6 +153,20 @@ namespace RealmBound.Game.UI
                 var opts = UiKit.Rect("opts", body).Anchor(Vector2.zero, new Vector2(1, 0.4f));
                 var vl = opts.gameObject.AddComponent<VerticalLayoutGroup>(); vl.spacing = 4; vl.childControlHeight = false; vl.childForceExpandHeight = false; vl.childControlWidth = true;
                 string lines = $"<color=#ffd060>{npc.Name}</color> <color=#{UiKit.Hex(UiKit.Dim)}>({npc.Role})</color>\n\n{npc.Greeting}";
+                // tutors hand out free starter supplies
+                if (npc.Supplies.Count > 0)
+                {
+                    var sb = UiKit.Button(opts, "Ask for starter supplies", () =>
+                    {
+                        bool ok = _sim.Player.TakeSupplies(npcId);
+                        if (ok) Sfx.Play("coins", 0.5f);
+                        text.text = $"<color=#ffd060>{npc.Name}</color>\n\n{(ok ? "<color=#60d060>" : "<color=#d0a060>")}{_sim.Player.Message}</color>";
+                    }, new Color(0.14f, 0.2f, 0.12f), 15);
+                    sb.GetComponentInChildren<Text>().alignment = TextAnchor.MiddleLeft;
+                    sb.GetComponent<RectTransform>().sizeDelta = new Vector2(0, 34);
+                    var skills = npc.Supplies.Where(x => x.Skill != null).Select(x => Db.Skills[x.Skill].Name).Distinct().ToList();
+                    lines += $"\n\n<color=#{UiKit.Hex(UiKit.Dim)}>Free starter kit while your {string.Join(" or ", skills)} level is low.</color>";
+                }
                 // quests this npc is involved in
                 foreach (var q in Db.QuestList)
                 {
@@ -158,9 +174,14 @@ namespace RealmBound.Game.UI
                     var step = _sim.Quests.CurrentStep(H, q.Id);
                     bool starts = q.StartNpc == npcId && status == QuestStatus.NotStarted;
                     bool stepHere = step != null && step.Npc == npcId;
+                    if (!starts && !stepHere && q.Repeatable && q.StartNpc == npcId && status == QuestStatus.Completed)
+                    {
+                        lines += $"\n\n<color=#{UiKit.Hex(UiKit.Dim)}>{q.Name}: no new contract for {Simulation.Duration(_sim.Quests.CooldownLeft(H, q.Id))}.</color>";
+                        continue;
+                    }
                     if (!starts && !stepHere) continue;
                     var qq = q;
-                    var b = UiKit.Button(opts, starts ? $"Ask about: {q.Name}" : $"{q.Name}: {step.Journal}", () =>
+                    var b = UiKit.Button(opts, starts ? $"{(q.Repeatable ? "Contract" : "Ask about")}: {q.Name}" : $"{q.Name}: {step.Journal}", () =>
                     {
                         if (starts)
                         {
@@ -292,7 +313,7 @@ namespace RealmBound.Game.UI
                 var rel = a.Rel(H.Id);
                 string text = $"<b><color=#ffd060>{a.Name}</color></b>   Combat {a.CombatLevel} · Total level {a.Skills.Total(Db.Skills.Keys)}{(a.Ironman ? " · <color=#bbbbbb>Ironman</color>" : "")}\n{online}\n" +
                               (a.Online ? $"Doing: {DescribeAct(a)}\n" : "") +
-                              $"Quests: {a.Quests.Values.Count(q => q.Completed)}/{Db.QuestList.Count}   Kills: {a.KillCounts.Values.Sum():N0}   Deaths: {a.Deaths}\n" +
+                              $"Quests: {_sim.Quests.QuestPoints(a)}/{_sim.Quests.TotalQuestPoints}   Kills: {a.KillCounts.Values.Sum():N0}   Deaths: {a.Deaths}\n" +
                               $"Relationship with you: {(rel.Friend ? "friend" : rel.Affinity > 0.2f ? "friendly" : rel.Affinity < -0.2f ? "dislikes you" : "stranger")}\n\n<b>Skills</b>\n" +
                               string.Join("   ", Db.SkillList.Select(s => $"{s.Name} {a.Skills.Level(s.Id)}")) +
                               "\n\n<b>Equipment</b>\n" + (a.Gear.Worn.Count > 0 ? string.Join(", ", a.Gear.Worn.Values.Select(Db.ItemName)) : "nothing") +
@@ -332,20 +353,40 @@ namespace RealmBound.Game.UI
 
         public void OpenMap()
         {
-            OpenWindow("Map of Thornvale", new Vector2(1040, 720), body =>
+            OpenWindow("Map of the Realm", new Vector2(1100, 880), body =>
             {
                 var area = UiKit.Panel(body, "map", MeshKit.Hex("#2a4a6a"), false).rectTransform; area.Fill();
                 var L = GameApp.I.Layout;
                 var b = L.Bounds;
-                int W = 480, HH = Mathf.RoundToInt(W * b.height / b.width);
+                int W = 640, HH = Mathf.RoundToInt(W * b.height / b.width);
                 var tex = new Texture2D(W, HH, TextureFormat.RGBA32, false);
                 for (int y = 0; y < HH; y++)
                     for (int x = 0; x < W; x++)
                     {
                         float wx = b.xMin + x * b.width / W, wz = b.yMin + y * b.height / HH;
                         float h = L.Sample(wx, wz);
-                        Color c = h < 0 ? Color.Lerp(MeshKit.Hex("#5a9ac0"), MeshKit.Hex("#2a5a8a"), Mathf.Clamp01(-h / 3)) : h < 0.9f ? MeshKit.Hex("#d8c890") : Color.Lerp(MeshKit.Hex("#6fa64a"), MeshKit.Hex("#8c8478"), Mathf.Clamp01((h - 6) / 12));
+                        Color c = h < 0 ? Color.Lerp(MeshKit.Hex("#5a9ac0"), MeshKit.Hex("#2a5a8a"), Mathf.Clamp01(-h / 3)) : h < 0.9f ? MeshKit.Hex("#d8c890") : Color.Lerp(MeshKit.Hex("#6fa64a"), MeshKit.Hex("#8c8478"), Mathf.Clamp01((h - 11) / 16));
                         tex.SetPixel(x, y, c);
+                    }
+                // roads (bridges included) and the dashed ferry crossings
+                void Stamp(Vector2 q, Color col, int r)
+                {
+                    int px = Mathf.RoundToInt((q.x - b.xMin) * W / b.width), py = Mathf.RoundToInt((q.y - b.yMin) * HH / b.height);
+                    for (int dx = 0; dx < r; dx++) for (int dy = 0; dy < r; dy++)
+                        if (px + dx >= 0 && py + dy >= 0 && px + dx < W && py + dy < HH) tex.SetPixel(px + dx, py + dy, col);
+                }
+                var roadCol = MeshKit.Hex("#b89a62");
+                foreach (var (ra, rb) in L.Roads)
+                {
+                    int n = Mathf.CeilToInt(Vector2.Distance(ra, rb) / 1.2f);
+                    for (int i = 0; i <= n; i++) Stamp(RealmBound.Game.World.WorldLayout.RoadPoint(ra, rb, i / (float)n), roadCol, 2);
+                }
+                foreach (var l in Db.LocationList)
+                    if (l.Ferry != null && string.CompareOrdinal(l.Id, l.Ferry) < 0 && Db.Locations.TryGetValue(l.Ferry, out var fo))
+                    {
+                        Vector2 fa = new Vector2(l.X, l.Z), fb = new Vector2(fo.X, fo.Z);
+                        int n = Mathf.CeilToInt(Vector2.Distance(fa, fb) / 1.2f);
+                        for (int i = 0; i <= n; i++) if (i / 4 % 2 == 0) Stamp(Vector2.Lerp(fa, fb, i / (float)n), Color.white, 2);
                     }
                 tex.Apply();
                 var img = UiKit.Rect("img", area).Anchor(Vector2.zero, Vector2.one, new Vector2(4, 48), new Vector2(-4, -4)).gameObject.AddComponent<RawImage>(); img.texture = tex;
@@ -368,8 +409,8 @@ namespace RealmBound.Game.UI
                     var loc = l;
                     var p = ToMap(new Vector3(l.X, 0, l.Z));
                     bool known = H.KnownLocations.Contains(l.Id);
-                    bool town = new Vector2(l.X, l.Z).magnitude < 40;
-                    float size = town ? 24 : 30;
+                    bool town = l.Town != null;
+                    float size = town ? 18 : 24;
                     if (l.DangerLevel > H.CombatLevel)
                     {
                         var warn = UiKit.Panel(icons, "danger", UiKit.Red, false); warn.sprite = UiKit.Circle; warn.raycastTarget = false;
@@ -381,7 +422,7 @@ namespace RealmBound.Game.UI
                     var hv = icon.gameObject.AddComponent<UiHover>();
                     hv.Tip = () => MapIcons.Describe(Db, loc, H, H.KnownLocations.Contains(loc.Id));
                     hv.OnLeft = () => MapTravel(new Vector3(loc.X, 0, loc.Z), loc);
-                    if (town && l.Id != "brackenford_square") continue;
+                    if (town && l.Town != l.Id) continue;
                     var t = UiKit.Label(labels, known ? l.Name : "???", 13, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
                     t.raycastTarget = false;
                     t.rectTransform.anchorMin = t.rectTransform.anchorMax = p; t.rectTransform.sizeDelta = new Vector2(180, 20); t.rectTransform.anchoredPosition = new Vector2(0, -size / 2 - 9);

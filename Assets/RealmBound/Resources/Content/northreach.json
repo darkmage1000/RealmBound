@@ -1,0 +1,1452 @@
+{
+  "Items": [
+    {
+      "Id": "wizard_skirt",
+      "Name": "Wizard skirt",
+      "Value": 25,
+      "Category": "armour",
+      "Examine": "Long blue robes for the legs. Drafty on the Spire's stairs.",
+      "Slot": "Legs",
+      "MagicBonus": 2,
+      "DefMagic": 2,
+      "Color": "#3949ab",
+      "Model": "legs"
+    },
+    {
+      "Id": "wizard_boots",
+      "Name": "Wizard boots",
+      "Value": 20,
+      "Category": "armour",
+      "Examine": "Soft blue boots, good for creeping up spiral stairs.",
+      "Slot": "Feet",
+      "MagicBonus": 1,
+      "DefMagic": 1,
+      "Color": "#3949ab",
+      "Model": "boots"
+    },
+    {
+      "Id": "umbral_sigil",
+      "Name": "Umbral sigil",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "A rogue apprentice's badge, cold to the touch.",
+      "QuestItem": true,
+      "Tradeable": false,
+      "Color": "#3a2a5a",
+      "Model": "coins"
+    },
+    {
+      "Id": "spire_focus",
+      "Name": "Spire focus",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "The crystal heart of the Azure Spire's wards, stolen by Magister Vael.",
+      "QuestItem": true,
+      "Tradeable": false,
+      "Color": "#9ad0ff",
+      "Model": "fragment"
+    },
+    {
+      "Id": "spire_mantle",
+      "Name": "Spire mantle",
+      "Value": 900,
+      "Category": "armour",
+      "Examine": "The azure mantle of a friend of the Spire. Archmage Ilvara gave it to you herself.",
+      "Slot": "Cape",
+      "MagicBonus": 5,
+      "DefMagic": 4,
+      "DefMelee": 1,
+      "Color": "#3a7ad0",
+      "Model": "cape",
+      "Tradeable": false,
+      "EquipReqs": [
+        {
+          "Skill": "magic",
+          "Level": 20
+        }
+      ]
+    },
+    {
+      "Id": "goblin_rag",
+      "Name": "Goblin rag",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "It smells exactly like a goblin.",
+      "QuestItem": true,
+      "Tradeable": false,
+      "Color": "#6a7a40",
+      "Model": "hide"
+    },
+    {
+      "Id": "goblin_guise",
+      "Name": "Goblin guise",
+      "Value": 0,
+      "Category": "cosmetic",
+      "Examine": "A witch's glamour in the shape of a goblin mask. Wear it and goblins take you for one of their own.",
+      "Tradeable": false,
+      "Slot": "Head",
+      "Color": "#5a7a30",
+      "Model": "goblin"
+    },
+    {
+      "Id": "krugg_war_plans",
+      "Name": "Krugg's war plans",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "A crude map of Millbrook with a lot of arrows on it.",
+      "QuestItem": true,
+      "Tradeable": false,
+      "Color": "#c8b890",
+      "Model": "hide"
+    },
+    {
+      "Id": "familiar_bell",
+      "Name": "Familiar's bell",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "A tiny silver bell from an owl familiar's collar.",
+      "QuestItem": true,
+      "Tradeable": false,
+      "Color": "#d8e0f0",
+      "Model": "coins"
+    },
+    {
+      "Id": "krugg_jawplate",
+      "Name": "Krugg's jawplate",
+      "Value": 4500,
+      "Category": "armour",
+      "Examine": "The warboss's iron jaw-guard. Fearsome, and surprisingly comfortable.",
+      "Slot": "Head",
+      "Color": "#5a5a50",
+      "Model": "helm",
+      "DefMelee": 16,
+      "DefRanged": 14,
+      "DefMagic": 2,
+      "StrengthBonus": 3,
+      "EquipReqs": [
+        {
+          "Skill": "defense",
+          "Level": 35
+        }
+      ]
+    }
+  ],
+  "Monsters": [
+    {
+      "Id": "rogue_apprentice",
+      "Name": "Rogue apprentice",
+      "Hitpoints": 16,
+      "Attack": 8,
+      "Strength": 8,
+      "Defense": 8,
+      "MaxHit": 3,
+      "AttackSpeed": 4,
+      "DefMelee": 2,
+      "DefRanged": 2,
+      "DefMagic": 8,
+      "RespawnTicks": 30,
+      "Color": "#3949ab",
+      "Model": "wizard",
+      "Scale": 0.95,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "air_rune",
+          "Weight": 8,
+          "Min": 6,
+          "Max": 18
+        },
+        {
+          "Item": "mind_rune",
+          "Weight": 7,
+          "Min": 5,
+          "Max": 15
+        },
+        {
+          "Item": "water_rune",
+          "Weight": 4,
+          "Min": 4,
+          "Max": 10
+        },
+        {
+          "Item": "earth_rune",
+          "Weight": 4,
+          "Min": 4,
+          "Max": 10
+        },
+        {
+          "Item": "fire_rune",
+          "Weight": 3,
+          "Min": 3,
+          "Max": 8
+        },
+        {
+          "Item": "coins",
+          "Weight": 6,
+          "Min": 5,
+          "Max": 25
+        },
+        {
+          "Item": "staff",
+          "Weight": 3
+        },
+        {
+          "Item": "wizard_hat",
+          "Weight": 3
+        },
+        {
+          "Item": "wizard_robe",
+          "Weight": 2
+        },
+        {
+          "Item": "wizard_skirt",
+          "Weight": 2
+        },
+        {
+          "Item": "wizard_boots",
+          "Weight": 2
+        }
+      ],
+      "NothingWeight": 10,
+      "AttackStyle": "Magic",
+      "Magic": 18
+    },
+    {
+      "Id": "umbral_magus",
+      "Name": "Umbral magus",
+      "Hitpoints": 40,
+      "Attack": 22,
+      "Strength": 22,
+      "Defense": 24,
+      "MaxHit": 6,
+      "AttackSpeed": 4,
+      "DefMelee": 14,
+      "DefRanged": 12,
+      "DefMagic": 20,
+      "RespawnTicks": 30,
+      "Color": "#4a2a6a",
+      "Model": "wizard",
+      "Scale": 1.0,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "chaos_rune",
+          "Weight": 6,
+          "Min": 2,
+          "Max": 8
+        },
+        {
+          "Item": "fire_rune",
+          "Weight": 6,
+          "Min": 8,
+          "Max": 20
+        },
+        {
+          "Item": "air_rune",
+          "Weight": 5,
+          "Min": 10,
+          "Max": 30
+        },
+        {
+          "Item": "mind_rune",
+          "Weight": 4,
+          "Min": 10,
+          "Max": 25
+        },
+        {
+          "Item": "coins",
+          "Weight": 8,
+          "Min": 20,
+          "Max": 80
+        },
+        {
+          "Item": "staff_of_air",
+          "Weight": 2
+        },
+        {
+          "Item": "staff_of_water",
+          "Weight": 1
+        },
+        {
+          "Item": "staff_of_earth",
+          "Weight": 1
+        },
+        {
+          "Item": "staff_of_fire",
+          "Weight": 2
+        },
+        {
+          "Item": "wizard_hat",
+          "Weight": 2
+        },
+        {
+          "Item": "wizard_robe",
+          "Weight": 2
+        },
+        {
+          "Item": "wizard_skirt",
+          "Weight": 2
+        },
+        {
+          "Item": "wizard_boots",
+          "Weight": 2
+        }
+      ],
+      "NothingWeight": 8,
+      "AttackStyle": "Magic",
+      "Magic": 42,
+      "Rare": [
+        {
+          "Item": "tome_of_winds"
+        }
+      ],
+      "RareChance": 40
+    },
+    {
+      "Id": "magister_vael",
+      "Name": "Magister Vael",
+      "Hitpoints": 85,
+      "Attack": 36,
+      "Strength": 36,
+      "Defense": 44,
+      "MaxHit": 8,
+      "AttackSpeed": 5,
+      "DefMelee": 30,
+      "DefRanged": 28,
+      "DefMagic": 40,
+      "RespawnTicks": 200,
+      "Color": "#2a1a4a",
+      "Model": "wizard",
+      "Scale": 1.15,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "chaos_rune",
+          "Weight": 6,
+          "Min": 5,
+          "Max": 15
+        },
+        {
+          "Item": "fire_rune",
+          "Weight": 4,
+          "Min": 20,
+          "Max": 50
+        },
+        {
+          "Item": "coins",
+          "Weight": 6,
+          "Min": 100,
+          "Max": 300
+        },
+        {
+          "Item": "staff_of_fire",
+          "Weight": 3
+        },
+        {
+          "Item": "silk_robe",
+          "Weight": 2
+        },
+        {
+          "Item": "sapphire",
+          "Weight": 2
+        }
+      ],
+      "NothingWeight": 4,
+      "AttackStyle": "Magic",
+      "Magic": 55,
+      "Rare": [
+        {
+          "Item": "fire_battlestaff"
+        }
+      ],
+      "RareChance": 30
+    },
+    {
+      "Id": "dire_boar",
+      "Name": "Dire boar",
+      "Hitpoints": 36,
+      "Attack": 26,
+      "Strength": 28,
+      "Defense": 22,
+      "MaxHit": 5,
+      "AttackSpeed": 4,
+      "DefMelee": 10,
+      "DefRanged": 6,
+      "DefMagic": 4,
+      "RespawnTicks": 30,
+      "Color": "#5a4030",
+      "Model": "quadruped",
+      "Scale": 1.0,
+      "Always": [
+        {
+          "Item": "bones"
+        },
+        {
+          "Item": "raw_beef"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 10,
+          "Min": 5,
+          "Max": 30
+        },
+        {
+          "Item": "boar_pouch",
+          "Weight": 1
+        },
+        {
+          "Item": "amber_charm",
+          "Weight": 5
+        }
+      ],
+      "NothingWeight": 14
+    },
+    {
+      "Id": "cave_spider",
+      "Name": "Cave spider",
+      "Hitpoints": 22,
+      "Attack": 18,
+      "Strength": 18,
+      "Defense": 14,
+      "MaxHit": 3,
+      "AttackSpeed": 4,
+      "DefMelee": 6,
+      "DefRanged": 6,
+      "DefMagic": 2,
+      "RespawnTicks": 30,
+      "Color": "#3a3030",
+      "Model": "quadruped",
+      "Scale": 0.6,
+      "Always": [],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 10,
+          "Min": 5,
+          "Max": 25
+        },
+        {
+          "Item": "iron_ore",
+          "Weight": 4
+        },
+        {
+          "Item": "coal",
+          "Weight": 4
+        },
+        {
+          "Item": "gold_ore",
+          "Weight": 2
+        },
+        {
+          "Item": "sapphire",
+          "Weight": 1
+        }
+      ],
+      "NothingWeight": 12
+    },
+    {
+      "Id": "crag_brute",
+      "Name": "Crag brute",
+      "Hitpoints": 60,
+      "Attack": 38,
+      "Strength": 42,
+      "Defense": 36,
+      "MaxHit": 6,
+      "AttackSpeed": 4,
+      "DefMelee": 18,
+      "DefRanged": 12,
+      "DefMagic": 6,
+      "RespawnTicks": 30,
+      "Color": "#7a7068",
+      "Model": "humanoid",
+      "Scale": 1.5,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 15,
+          "Min": 30,
+          "Max": 120
+        },
+        {
+          "Item": "gold_ore",
+          "Weight": 4,
+          "Min": 1,
+          "Max": 3
+        },
+        {
+          "Item": "emerald",
+          "Weight": 2
+        },
+        {
+          "Item": "ruby",
+          "Weight": 1
+        },
+        {
+          "Item": "ogre_tusk",
+          "Weight": 3
+        },
+        {
+          "Item": "steel_platelegs",
+          "Weight": 1
+        }
+      ],
+      "NothingWeight": 10
+    },
+    {
+      "Id": "goblin_warrior",
+      "Name": "Goblin warrior",
+      "Hitpoints": 20,
+      "Attack": 14,
+      "Strength": 14,
+      "Defense": 12,
+      "MaxHit": 3,
+      "AttackSpeed": 4,
+      "DefMelee": 6,
+      "DefRanged": 4,
+      "DefMagic": 2,
+      "RespawnTicks": 30,
+      "Color": "#5a7a30",
+      "Model": "humanoid",
+      "Scale": 0.85,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 20,
+          "Min": 5,
+          "Max": 40
+        },
+        {
+          "Item": "iron_dagger",
+          "Weight": 3
+        },
+        {
+          "Item": "goblin_charm",
+          "Weight": 4
+        },
+        {
+          "Item": "goblin_banner",
+          "Weight": 1
+        },
+        {
+          "Item": "bread",
+          "Weight": 3
+        },
+        {
+          "Item": "water_rune",
+          "Weight": 3,
+          "Min": 2,
+          "Max": 8
+        }
+      ],
+      "NothingWeight": 10,
+      "Hostile": true,
+      "PeaceItem": "goblin_guise"
+    },
+    {
+      "Id": "goblin_shaman",
+      "Name": "Goblin shaman",
+      "Hitpoints": 24,
+      "Attack": 10,
+      "Strength": 10,
+      "Defense": 14,
+      "MaxHit": 4,
+      "AttackSpeed": 4,
+      "DefMelee": 4,
+      "DefRanged": 4,
+      "DefMagic": 12,
+      "RespawnTicks": 30,
+      "Color": "#6a8a40",
+      "Model": "humanoid",
+      "Scale": 0.8,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 15,
+          "Min": 10,
+          "Max": 50
+        },
+        {
+          "Item": "air_rune",
+          "Weight": 6,
+          "Min": 5,
+          "Max": 20
+        },
+        {
+          "Item": "mind_rune",
+          "Weight": 5,
+          "Min": 5,
+          "Max": 15
+        },
+        {
+          "Item": "chaos_rune",
+          "Weight": 2,
+          "Min": 1,
+          "Max": 4
+        },
+        {
+          "Item": "eye_of_newt",
+          "Weight": 4
+        },
+        {
+          "Item": "goblin_charm",
+          "Weight": 4
+        }
+      ],
+      "NothingWeight": 8,
+      "AttackStyle": "Magic",
+      "Magic": 28,
+      "Hostile": true,
+      "PeaceItem": "goblin_guise"
+    },
+    {
+      "Id": "goblin_brute",
+      "Name": "Goblin brute",
+      "Hitpoints": 38,
+      "Attack": 24,
+      "Strength": 26,
+      "Defense": 22,
+      "MaxHit": 5,
+      "AttackSpeed": 4,
+      "DefMelee": 10,
+      "DefRanged": 8,
+      "DefMagic": 4,
+      "RespawnTicks": 30,
+      "Color": "#4a6a28",
+      "Model": "humanoid",
+      "Scale": 1.05,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 20,
+          "Min": 15,
+          "Max": 70
+        },
+        {
+          "Item": "iron_platelegs",
+          "Weight": 2
+        },
+        {
+          "Item": "steel_dagger",
+          "Weight": 2
+        },
+        {
+          "Item": "goblin_charm",
+          "Weight": 4
+        },
+        {
+          "Item": "cooked_beef",
+          "Weight": 3
+        }
+      ],
+      "NothingWeight": 10,
+      "Hostile": true,
+      "PeaceItem": "goblin_guise"
+    },
+    {
+      "Id": "warboss_krugg",
+      "Name": "Warboss Krugg",
+      "Hitpoints": 90,
+      "Attack": 40,
+      "Strength": 42,
+      "Defense": 38,
+      "MaxHit": 8,
+      "AttackSpeed": 5,
+      "DefMelee": 20,
+      "DefRanged": 16,
+      "DefMagic": 8,
+      "RespawnTicks": 200,
+      "Color": "#3e5a20",
+      "Model": "humanoid",
+      "Scale": 1.35,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 20,
+          "Min": 150,
+          "Max": 400
+        },
+        {
+          "Item": "steel_battleaxe",
+          "Weight": 3
+        },
+        {
+          "Item": "steel_platebody",
+          "Weight": 2
+        },
+        {
+          "Item": "ruby",
+          "Weight": 3
+        },
+        {
+          "Item": "goblin_banner",
+          "Weight": 4
+        }
+      ],
+      "NothingWeight": 4,
+      "Rare": [
+        {
+          "Item": "krugg_jawplate"
+        }
+      ],
+      "RareChance": 60,
+      "Hostile": true,
+      "PeaceItem": "goblin_guise"
+    }
+  ],
+  "Locations": [
+    {
+      "Id": "mirrowmere_shore",
+      "Name": "Mirrowmere Shore",
+      "Kind": "Fishing",
+      "Region": "northreach",
+      "X": -252,
+      "Z": 278,
+      "Radius": 14,
+      "Ground": "riverbank",
+      "Links": [
+        "crossroads_inn",
+        "highcrown_plaza",
+        "azure_spire",
+        "silverpine"
+      ],
+      "Nodes": [
+        {
+          "Node": "fly_spot",
+          "Count": 3
+        },
+        {
+          "Node": "net_spot",
+          "Count": 2
+        },
+        {
+          "Node": "willow_tree",
+          "Count": 3
+        }
+      ],
+      "Monsters": [],
+      "Stations": [],
+      "Npcs": [],
+      "Description": "The quiet southern shore of Lake Mirrowmere, looking out at the Azure Spire."
+    },
+    {
+      "Id": "azure_spire",
+      "Name": "The Azure Spire",
+      "Kind": "Landmark",
+      "Region": "northreach",
+      "X": -250,
+      "Z": 340,
+      "Radius": 11,
+      "Ground": "cobble",
+      "Links": [
+        "mirrowmere_shore"
+      ],
+      "Nodes": [
+        {
+          "Node": "essence_rock",
+          "Count": 3
+        }
+      ],
+      "Monsters": [
+        {
+          "Monster": "rogue_apprentice",
+          "Count": 4
+        },
+        {
+          "Monster": "umbral_magus",
+          "Count": 3
+        },
+        {
+          "Monster": "magister_vael",
+          "Count": 1
+        }
+      ],
+      "Stations": [
+        "air_altar",
+        "mind_altar",
+        "water_altar",
+        "earth_altar",
+        "fire_altar",
+        "waystone"
+      ],
+      "Npcs": [
+        {
+          "Id": "archmage_ilvara",
+          "Name": "Archmage Ilvara",
+          "Role": "Archmage of the Spire",
+          "Greeting": "Half my apprentices have followed Magister Vael into umbral magic. They won't harm the altars, but they will harm you."
+        },
+        {
+          "Id": "adept_corwin",
+          "Name": "Adept Corwin",
+          "Role": "Magic tutor",
+          "Greeting": "Runes for the young and the broke. Once you're past the basics, the shop's downstairs.",
+          "Supplies": [
+            {
+              "Item": "air_rune",
+              "Qty": 100,
+              "Skill": "magic",
+              "Below": 20
+            },
+            {
+              "Item": "mind_rune",
+              "Qty": 50,
+              "Skill": "magic",
+              "Below": 20
+            },
+            {
+              "Item": "water_rune",
+              "Qty": 50,
+              "Skill": "magic",
+              "Below": 20
+            },
+            {
+              "Item": "earth_rune",
+              "Qty": 50,
+              "Skill": "magic",
+              "Below": 20
+            }
+          ]
+        }
+      ],
+      "Shop": "spire_runes",
+      "Description": "The wizards' tower, alone on an islet in Lake Mirrowmere. Every elemental altar in the realm under one roof, and a split in the order: rogue apprentices and umbral magi roam the halls."
+    },
+    {
+      "Id": "silverpine",
+      "Name": "Silverpine Wood",
+      "Kind": "Forest",
+      "Region": "northreach",
+      "X": -120,
+      "Z": 292,
+      "Radius": 20,
+      "Ground": "forest",
+      "Links": [
+        "mirrowmere_shore",
+        "ambergrove",
+        "thornback_pass"
+      ],
+      "Nodes": [
+        {
+          "Node": "maple_tree",
+          "Count": 5
+        },
+        {
+          "Node": "willow_tree",
+          "Count": 2
+        },
+        {
+          "Node": "oak_tree",
+          "Count": 2
+        },
+        {
+          "Node": "fox_den",
+          "Count": 3
+        },
+        {
+          "Node": "glowing_wisp",
+          "Count": 2
+        }
+      ],
+      "Monsters": [
+        {
+          "Monster": "dire_boar",
+          "Count": 4
+        }
+      ],
+      "Stations": [],
+      "Npcs": [],
+      "DangerLevel": 30,
+      "Description": "Tall silver-barked pines and maples. Dire boars root in the undergrowth."
+    },
+    {
+      "Id": "thornback_pass",
+      "Name": "Thornback Pass",
+      "Kind": "Landmark",
+      "Region": "northreach",
+      "X": -10,
+      "Z": 320,
+      "Radius": 12,
+      "Ground": "rock",
+      "Links": [
+        "silverpine",
+        "stonebrook_camp",
+        "hammerdeep",
+        "gnarl_pass"
+      ],
+      "Nodes": [],
+      "Monsters": [],
+      "Stations": [
+        "waystone"
+      ],
+      "Npcs": [],
+      "Description": "The mountain crossroads between Thornwatch, Silverpine, Hammerdeep and the Gnarl Hills."
+    },
+    {
+      "Id": "hammerdeep",
+      "Name": "Hammerdeep",
+      "Kind": "Town",
+      "Region": "northreach",
+      "X": -30,
+      "Z": 445,
+      "Radius": 14,
+      "Ground": "rock",
+      "Links": [
+        "thornback_pass",
+        "hammerdeep_mine",
+        "crag_heights"
+      ],
+      "Nodes": [],
+      "Monsters": [],
+      "Stations": [
+        "furnace",
+        "anvil",
+        "range",
+        "waystone"
+      ],
+      "Npcs": [
+        {
+          "Id": "foreman_durga",
+          "Name": "Foreman Durga",
+          "Role": "Mine foreman",
+          "Greeting": "Gold, gems and verdite, if you've the arm for it. Spiders too, if you haven't the nerve."
+        }
+      ],
+      "Bank": true,
+      "Shop": "hammerdeep_supplies",
+      "Town": "hammerdeep",
+      "Description": "A mining town of stone halls high in the northern peaks."
+    },
+    {
+      "Id": "hammerdeep_mine",
+      "Name": "Hammerdeep Mine",
+      "Kind": "Mine",
+      "Region": "northreach",
+      "X": 45,
+      "Z": 470,
+      "Radius": 16,
+      "Ground": "cave",
+      "Links": [
+        "hammerdeep"
+      ],
+      "Nodes": [
+        {
+          "Node": "gold_rock",
+          "Count": 6
+        },
+        {
+          "Node": "gem_rock",
+          "Count": 3
+        },
+        {
+          "Node": "verdite_rock",
+          "Count": 2
+        },
+        {
+          "Node": "coal_rock",
+          "Count": 4
+        },
+        {
+          "Node": "iron_rock",
+          "Count": 2
+        }
+      ],
+      "Monsters": [
+        {
+          "Monster": "cave_spider",
+          "Count": 3
+        }
+      ],
+      "Stations": [],
+      "Npcs": [],
+      "DangerLevel": 22,
+      "Description": "Deep galleries of gold, gem and verdite seams."
+    },
+    {
+      "Id": "crag_heights",
+      "Name": "Crag Heights",
+      "Kind": "Hunting",
+      "Region": "northreach",
+      "X": -125,
+      "Z": 492,
+      "Radius": 16,
+      "Ground": "rock",
+      "Links": [
+        "hammerdeep"
+      ],
+      "Nodes": [
+        {
+          "Node": "cliff_course",
+          "Count": 1
+        }
+      ],
+      "Monsters": [
+        {
+          "Monster": "crag_brute",
+          "Count": 5
+        }
+      ],
+      "Stations": [],
+      "Npcs": [],
+      "DangerLevel": 45,
+      "Description": "Windy crags where hulking crag brutes throw boulders at passers-by."
+    },
+    {
+      "Id": "gnarl_pass",
+      "Name": "Gnarl Pass",
+      "Kind": "Hunting",
+      "Region": "gnarl",
+      "X": 95,
+      "Z": 278,
+      "Radius": 14,
+      "Ground": "dirt",
+      "Links": [
+        "thornback_pass",
+        "gloomhollow_mine",
+        "gnarlwick"
+      ],
+      "Nodes": [],
+      "Monsters": [
+        {
+          "Monster": "goblin_warrior",
+          "Count": 4
+        }
+      ],
+      "Stations": [],
+      "Npcs": [],
+      "DangerLevel": 18,
+      "Description": "The broken road into the Gnarl Hills. Goblin warriors watch it."
+    },
+    {
+      "Id": "gnarlwick",
+      "Name": "Gnarlwick",
+      "Kind": "Hunting",
+      "Region": "gnarl",
+      "X": 182,
+      "Z": 356,
+      "Radius": 24,
+      "Ground": "dirt",
+      "Links": [
+        "gnarl_pass"
+      ],
+      "Nodes": [],
+      "Monsters": [
+        {
+          "Monster": "goblin_warrior",
+          "Count": 5
+        },
+        {
+          "Monster": "goblin_shaman",
+          "Count": 3
+        },
+        {
+          "Monster": "goblin_brute",
+          "Count": 3
+        },
+        {
+          "Monster": "warboss_krugg",
+          "Count": 1
+        }
+      ],
+      "Stations": [],
+      "Npcs": [
+        {
+          "Id": "ratchet",
+          "Name": "Ratchet",
+          "Role": "Goblin tinker",
+          "Greeting": "Whatcha lookin' at? Buyin' or sellin'?",
+          "Look": "goblin"
+        }
+      ],
+      "DangerLevel": 30,
+      "Description": "The goblin town: a palisade of sharpened logs around huts, totems and a great bonfire. Goblins attack strangers on sight."
+    }
+  ],
+  "Shops": [
+    {
+      "Id": "spire_runes",
+      "Name": "The Spire's Undercroft",
+      "Location": "azure_spire",
+      "Keeper": "Pellam",
+      "SellMultiplier": 1.05,
+      "BuyMultiplier": 0.5,
+      "RestockTicks": 120,
+      "Stock": [
+        {
+          "Item": "air_rune",
+          "Qty": 3000
+        },
+        {
+          "Item": "mind_rune",
+          "Qty": 2000
+        },
+        {
+          "Item": "water_rune",
+          "Qty": 2000
+        },
+        {
+          "Item": "earth_rune",
+          "Qty": 2000
+        },
+        {
+          "Item": "fire_rune",
+          "Qty": 2000
+        },
+        {
+          "Item": "chaos_rune",
+          "Qty": 400
+        },
+        {
+          "Item": "rune_essence",
+          "Qty": 500
+        },
+        {
+          "Item": "staff",
+          "Qty": 3
+        },
+        {
+          "Item": "staff_of_air",
+          "Qty": 2
+        },
+        {
+          "Item": "staff_of_water",
+          "Qty": 2
+        },
+        {
+          "Item": "staff_of_earth",
+          "Qty": 2
+        },
+        {
+          "Item": "staff_of_fire",
+          "Qty": 2
+        },
+        {
+          "Item": "wizard_hat",
+          "Qty": 2
+        },
+        {
+          "Item": "wizard_robe",
+          "Qty": 2
+        }
+      ]
+    },
+    {
+      "Id": "hammerdeep_supplies",
+      "Name": "Hammerdeep Supplies",
+      "Location": "hammerdeep",
+      "Keeper": "Brokk",
+      "SellMultiplier": 1.15,
+      "BuyMultiplier": 0.45,
+      "RestockTicks": 200,
+      "Stock": [
+        {
+          "Item": "iron_pickaxe",
+          "Qty": 3
+        },
+        {
+          "Item": "steel_pickaxe",
+          "Qty": 3
+        },
+        {
+          "Item": "hammer",
+          "Qty": 4
+        },
+        {
+          "Item": "coal",
+          "Qty": 200
+        },
+        {
+          "Item": "cooked_trout",
+          "Qty": 30
+        },
+        {
+          "Item": "bread",
+          "Qty": 30
+        },
+        {
+          "Item": "tinderbox",
+          "Qty": 3
+        }
+      ]
+    }
+  ],
+  "Quests": [
+    {
+      "Id": "spire_divided",
+      "Name": "The Spire Divided",
+      "Difficulty": "Intermediate",
+      "StartNpc": "archmage_ilvara",
+      "StartLocation": "azure_spire",
+      "Summary": "Magister Vael has led half of the Azure Spire's apprentices into forbidden umbral magic and stolen the focus that keeps the tower's wards alive.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "archmage_ilvara",
+          "Journal": "Speak to Archmage Ilvara at the Azure Spire.",
+          "Dialogue": [
+            "Archmage Ilvara: Vael has taken the Spire focus. Without it the wards fail, and his rogues have the run of the halls.",
+            "Archmage Ilvara: Each of his rogues carries an umbral sigil. Bring me three and I can trace the focus."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "rogue_apprentice",
+          "Qty": 3,
+          "Journal": "Take 3 umbral sigils from the Spire's rogue apprentices.",
+          "Item": "umbral_sigil",
+          "DropChance": 0.5
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "archmage_ilvara",
+          "Item": "umbral_sigil",
+          "Qty": 3,
+          "Journal": "Bring the 3 umbral sigils to Archmage Ilvara.",
+          "Dialogue": [
+            "Archmage Ilvara: Cold as a grave... and they all point the same way. Vael has the focus on him."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "magister_vael",
+          "Qty": 1,
+          "Journal": "Defeat Magister Vael and take back the Spire focus.",
+          "Item": "spire_focus",
+          "DropChance": 1.0
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "archmage_ilvara",
+          "Item": "spire_focus",
+          "Qty": 1,
+          "Journal": "Return the Spire focus to Archmage Ilvara.",
+          "Dialogue": [
+            "Archmage Ilvara: The wards are singing again. Wear this mantle; every wizard in the realm will know you as a friend of the Spire."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 1000,
+        "Xp": [
+          {
+            "Skill": "magic",
+            "Amount": 5000
+          },
+          {
+            "Skill": "runebinding",
+            "Amount": 2000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "spire_mantle",
+            "Qty": 1
+          },
+          {
+            "Item": "chaos_rune",
+            "Qty": 50
+          }
+        ]
+      },
+      "Series": "The Umbral Schism",
+      "SeriesPart": 1,
+      "Requirements": [
+        {
+          "Skill": "magic",
+          "Level": 20
+        }
+      ],
+      "RequiredCombat": 20
+    },
+    {
+      "Id": "runaway_familiar",
+      "Name": "The Runaway Familiar",
+      "Difficulty": "Intermediate",
+      "StartNpc": "archmage_ilvara",
+      "StartLocation": "azure_spire",
+      "Summary": "Archmage Ilvara's owl familiar fled into Silverpine Wood, and the dire boars got there first.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "archmage_ilvara",
+          "Journal": "Speak to Archmage Ilvara at the Azure Spire.",
+          "Dialogue": [
+            "Archmage Ilvara: My owl, Pemberly, flew off over the lake toward Silverpine. Find her, please."
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "silverpine",
+          "Journal": "Search Silverpine Wood for the familiar.",
+          "Dialogue": [
+            "Feathers on the ground... and boar tracks all around them."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "dire_boar",
+          "Qty": 1,
+          "Journal": "Recover the familiar's bell from the dire boars.",
+          "Item": "familiar_bell",
+          "DropChance": 0.3
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "archmage_ilvara",
+          "Item": "familiar_bell",
+          "Qty": 1,
+          "Journal": "Bring the bell back to Archmage Ilvara.",
+          "Dialogue": [
+            "Archmage Ilvara: The bell! If I ring it from the tower she'll find her way home. Now help me rebind it."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "archmage_ilvara",
+          "Item": "air_rune",
+          "Qty": 40,
+          "Journal": "Give Ilvara 40 air runes to rebind the bell.",
+          "Dialogue": [
+            "Archmage Ilvara: There! Listen... wings. Thank you. Take this staff, you've earned it."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 600,
+        "Xp": [
+          {
+            "Skill": "magic",
+            "Amount": 3500
+          },
+          {
+            "Skill": "runebinding",
+            "Amount": 1500
+          }
+        ],
+        "Items": [
+          {
+            "Item": "staff_of_air",
+            "Qty": 1
+          },
+          {
+            "Item": "mind_rune",
+            "Qty": 100
+          }
+        ]
+      },
+      "Requirements": [
+        {
+          "Skill": "magic",
+          "Level": 15
+        }
+      ]
+    },
+    {
+      "Id": "deep_hammer",
+      "Name": "Deep Hammer",
+      "Difficulty": "Intermediate",
+      "StartNpc": "foreman_durga",
+      "StartLocation": "hammerdeep",
+      "Summary": "Cave spiders have overrun the lower galleries of Hammerdeep Mine and the forges are going cold.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "foreman_durga",
+          "Journal": "Speak to Foreman Durga in Hammerdeep.",
+          "Dialogue": [
+            "Foreman Durga: Spiders in the lower galleries. No miner goes down, no ore comes up. Clear them."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "cave_spider",
+          "Qty": 6,
+          "Journal": "Clear 6 cave spiders from Hammerdeep Mine."
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "foreman_durga",
+          "Item": "gold_ore",
+          "Qty": 5,
+          "Journal": "Bring Durga 5 gold ore from the reopened galleries.",
+          "Dialogue": [
+            "Foreman Durga: Gold again! Now we need tools to work the deep seams."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "foreman_durga",
+          "Item": "steel_bar",
+          "Qty": 5,
+          "Journal": "Bring Durga 5 steel bars for new picks.",
+          "Dialogue": [
+            "Foreman Durga: Hammerdeep's working again. The forges are yours whenever you need them."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 900,
+        "Xp": [
+          {
+            "Skill": "mining",
+            "Amount": 4500
+          },
+          {
+            "Skill": "smithing",
+            "Amount": 3000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "steel_pickaxe",
+            "Qty": 1
+          }
+        ]
+      },
+      "Requirements": [
+        {
+          "Skill": "mining",
+          "Level": 30
+        }
+      ]
+    }
+  ]
+}

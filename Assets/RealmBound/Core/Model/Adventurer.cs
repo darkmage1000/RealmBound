@@ -134,6 +134,7 @@ namespace RealmBound.Core.Model
         public int Count;
         public bool Completed;
         public long StartedTick, CompletedTick;
+        public int Times;      // completions (repeatable contracts can be done many times)
     }
 
     public class Relation
@@ -250,6 +251,7 @@ namespace RealmBound.Core.Model
 
         public float Knowledge;                 // 0 newcomer .. 1 veteran
         public HashSet<string> KnownLocations = new HashSet<string>();
+        public Dictionary<string, long> TutorTicks = new Dictionary<string, long>();   // last time each tutor handed out supplies
         public Dictionary<string, QuestProgress> Quests = new Dictionary<string, QuestProgress>();
 
         public Ambition Ambition = new Ambition();
@@ -308,6 +310,7 @@ namespace RealmBound.Core.Model
             return r;
         }
 
-        public bool QuestDone(string q) => Quests.TryGetValue(q, out var p) && p.Completed;
+        /// <summary>Finished at least once (a repeatable contract that is being done again still counts).</summary>
+        public bool QuestDone(string q) => Quests.TryGetValue(q, out var p) && (p.Completed || p.Times > 0);
     }
 }

@@ -28,6 +28,8 @@ namespace RealmBound.Game.Characters
         public float Scale = 1f;
         public float ActionRate = 1f;  // swings per second-ish
         Color _skin, _shirt, _pants;
+        GameObject _neck, _face, _nose, _fistL, _fistR, _earL, _earR;
+        bool _goblin;
         GameObject _weapon, _shield, _helm, _cape, _torsoGo, _thighL, _thighR, _shinL, _shinR, _upperL, _upperR, _lowerL, _lowerR, _hair;
         float _phase, _actT, _strike, _hurt, _deadT;
         float _stride = 1.25f;
@@ -63,10 +65,10 @@ namespace RealmBound.Game.Characters
             _torsoGo = MeshKit.Part("chest", Torso, MeshKit.Box(_shirt), new Vector3(0, 0.27f, 0), new Vector3(0.42f * wide, 0.5f, 0.24f));
             if (look.BodyType == 1) MeshKit.Part("bust", Torso, MeshKit.Ball(_shirt), new Vector3(0, 0.36f, 0.08f), new Vector3(0.34f, 0.16f, 0.14f));
             MeshKit.Part("belt", Torso, MeshKit.Box(MeshKit.Hex("#3a2a1a")), new Vector3(0, 0.03f, 0), new Vector3(0.43f * wide, 0.06f, 0.25f));
-            MeshKit.Part("neck", Torso, MeshKit.Tube(_skin), new Vector3(0, 0.56f, 0), new Vector3(0.1f, 0.08f, 0.1f));
+            _neck = MeshKit.Part("neck", Torso, MeshKit.Tube(_skin), new Vector3(0, 0.56f, 0), new Vector3(0.1f, 0.08f, 0.1f));
             Head = Joint("head", Torso, new Vector3(0, 0.6f, 0));
-            MeshKit.Part("face", Head, MeshKit.Ball(_skin), new Vector3(0, 0.14f, 0), new Vector3(0.25f, 0.28f, 0.25f));
-            MeshKit.Part("nose", Head, MeshKit.Box(_skin * 0.92f), new Vector3(0, 0.12f, 0.125f), new Vector3(0.04f, 0.06f, 0.05f));
+            _face = MeshKit.Part("face", Head, MeshKit.Ball(_skin), new Vector3(0, 0.14f, 0), new Vector3(0.25f, 0.28f, 0.25f));
+            _nose = MeshKit.Part("nose", Head, MeshKit.Box(_skin * 0.92f), new Vector3(0, 0.12f, 0.125f), new Vector3(0.04f, 0.06f, 0.05f));
             var eye = MeshKit.Box(MeshKit.Hex("#1a1a1a"));
             MeshKit.Part("eyeL", Head, eye, new Vector3(-0.055f, 0.17f, 0.115f), new Vector3(0.035f, 0.035f, 0.02f));
             MeshKit.Part("eyeR", Head, eye, new Vector3(0.055f, 0.17f, 0.115f), new Vector3(0.035f, 0.035f, 0.02f));
@@ -82,8 +84,8 @@ namespace RealmBound.Game.Characters
             _lowerR = MeshKit.Part("lowerR", ElbowR, MeshKit.Capsule(_skin), new Vector3(0, -0.13f, 0), new Vector3(0.095f, 0.15f, 0.095f));
             HandL = Joint("handL", ElbowL, new Vector3(0, -0.28f, 0));
             HandR = Joint("handR", ElbowR, new Vector3(0, -0.28f, 0));
-            MeshKit.Part("fistL", HandL, MeshKit.Ball(_skin), Vector3.zero, Vector3.one * 0.1f);
-            MeshKit.Part("fistR", HandR, MeshKit.Ball(_skin), Vector3.zero, Vector3.one * 0.1f);
+            _fistL = MeshKit.Part("fistL", HandL, MeshKit.Ball(_skin), Vector3.zero, Vector3.one * 0.1f);
+            _fistR = MeshKit.Part("fistR", HandR, MeshKit.Ball(_skin), Vector3.zero, Vector3.one * 0.1f);
 
             LegL = Joint("legL", Hips, new Vector3(-0.1f * wide, -0.06f, 0));
             LegR = Joint("legR", Hips, new Vector3(0.1f * wide, -0.06f, 0));
@@ -119,6 +121,7 @@ namespace RealmBound.Game.Characters
         {
             foreach (var g in new[] { _weapon, _shield, _helm, _cape }) if (g) Destroy(g);
             _weapon = _shield = _helm = _cape = null;
+            if (_hair) _hair.SetActive(!_goblin);
         }
 
         public void ApplyGear(ContentDb db, Equipment gear)
@@ -129,7 +132,9 @@ namespace RealmBound.Game.Characters
             var s = gear.Def(db, EquipSlot.Shield);
             if (s != null) SetShield(MeshKit.Hex(s.Color));
             var h = gear.Def(db, EquipSlot.Head);
-            if (h != null) SetHelm(h.Model, MeshKit.Hex(h.Color));
+            bool goblin = h != null && h.Model == "goblin";
+            SetGoblin(goblin, goblin ? MeshKit.Hex(h.Color) : _skin);
+            if (h != null && !goblin) SetHelm(h.Model, MeshKit.Hex(h.Color));
             var body = gear.Def(db, EquipSlot.Body);
             SetArmour(body != null ? MeshKit.Hex(body.Color) : _shirt, body != null && body.Model == "platebody");
             var legs = gear.Def(db, EquipSlot.Legs);
@@ -150,6 +155,31 @@ namespace RealmBound.Game.Characters
                 MeshKit.Part("pauldron", Torso, MeshKit.Ball(c * 1.1f), new Vector3(-0.27f, 0.48f, 0), new Vector3(0.2f, 0.14f, 0.22f));
                 MeshKit.Part("pauldron", Torso, MeshKit.Ball(c * 1.1f), new Vector3(0.27f, 0.48f, 0), new Vector3(0.2f, 0.14f, 0.22f));
             }
+        }
+
+        /// <summary>A goblin glamour: green skin, long pointed ears, no hair and a head shorter.</summary>
+        public void SetGoblin(bool on, Color c)
+        {
+            if (on == _goblin) return;
+            _goblin = on;
+            var skin = on ? c : _skin;
+            _neck.GetComponent<MeshFilter>().sharedMesh = MeshKit.Tube(skin);
+            _face.GetComponent<MeshFilter>().sharedMesh = MeshKit.Ball(skin);
+            _nose.GetComponent<MeshFilter>().sharedMesh = MeshKit.Box(skin * 0.92f);
+            _nose.transform.localScale = on ? new Vector3(0.06f, 0.08f, 0.11f) : new Vector3(0.04f, 0.06f, 0.05f);
+            _lowerL.GetComponent<MeshFilter>().sharedMesh = MeshKit.Capsule(skin);
+            _lowerR.GetComponent<MeshFilter>().sharedMesh = MeshKit.Capsule(skin);
+            _fistL.GetComponent<MeshFilter>().sharedMesh = MeshKit.Ball(skin);
+            _fistR.GetComponent<MeshFilter>().sharedMesh = MeshKit.Ball(skin);
+            if (_earL) Destroy(_earL); if (_earR) Destroy(_earR);
+            _earL = _earR = null;
+            if (on)
+            {
+                _earL = MeshKit.Part("earL", Head, MeshKit.Box(skin), new Vector3(-0.16f, 0.17f, -0.01f), new Vector3(0.16f, 0.05f, 0.05f), Quaternion.Euler(0, 15, -28));
+                _earR = MeshKit.Part("earR", Head, MeshKit.Box(skin), new Vector3(0.16f, 0.17f, -0.01f), new Vector3(0.16f, 0.05f, 0.05f), Quaternion.Euler(0, -15, 28));
+            }
+            if (_hair) _hair.SetActive(!on);
+            transform.localScale = Vector3.one * Scale * (on ? 0.8f : 1f);
         }
 
         public void SetLegs(Color c)
