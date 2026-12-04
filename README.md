@@ -1,9 +1,97 @@
 # RealmBound
 
-An original, offline, free-forever MMORPG for Windows and Android: a persistent realm full of autonomous AI adventurers who play by the same rules you do.
+**An original, offline, single-player MMORPG for Windows and Android.** You play in a persistent realm shared with hundreds of autonomous AI adventurers. They log in and out on their own schedules, train skills, quest, fight, trade on the Tradehall, make friends and rivals, and chat. They follow exactly the same rules you do: no AI can make up items, coins, XP, news or player counts.
 
-- Open in Unity 6000.0.62f1 and press Play in `Assets/Scenes/RealmBound.unity`.
-- In the launcher: **Realm & saves** to create a realm, then **Character**, then **Play**.
-- Press **C** or click **Combat** below your life points to choose a combat style, melee XP focus, or spell.
-- Controls: left-click/tap to walk or interact, right-click/long-press for options, WASD or the touch joystick to move, middle-drag/Q/E/two fingers to rotate, wheel/pinch to zoom, Enter to chat, I/G/K/J/F tabs, M map, F9 AI inspector, F10 population dashboard.
-- Docs: `docs/` (start with `DEVELOPMENT_ROADMAP.md` and `KNOWN_ISSUES.md`).
+![The Tradehall at Highcrown, busy with AI adventurers](docs/images/tradehall.jpg)
+
+| | |
+|---|---|
+| ![An AI adventurer](docs/images/adventurer.jpg) | ![A robed mage in Brackenford](docs/images/mage_npc.jpg) |
+| AI adventurers walk the same roads and use the same stations as you | Townsfolk dress for their trade |
+
+## What's in the game
+- **A living population.**
+  - 1,000 AI adventurers by default, each with a personality, goals, knowledge, schedules, friends and rivals.
+  - While you're online, extra AI drop into your world so it feels busy. You choose the crowd under **Settings › While you play**.
+  - An **inspector** (F9) shows why any AI is doing what it's doing, and a **population dashboard** (F10) shows the whole realm.
+- **30 skills.**
+  - Combat: Attack, Strength, Defence, Constitution, Ranged, Magic and Prayer.
+  - Gathering: Mining, Woodcutting, Fishing, Hunter, Farming, Divination and Archaeology.
+  - Making: Smithing, Cooking, Crafting, Fletching, Firemaking, Herbalism, Runebinding, Construction, Summoning and Invention.
+  - Others: Agility, Thieving, Slaying, Necromancy, Delving and Sailing.
+  - XP rates are tuned against RuneScape-like hours to level 99.
+- **A big hand-planned map.**
+  - **Dawnmere**, a tutorial isle with tutors.
+  - The market town of **Brackenford**.
+  - The **Westmarch**, including the walled city of **Highcrown**.
+  - The **Northreach**, with the three-floor **Azure Spire** wizards' tower and its quest-sealed boss.
+  - The high-level **Emberreach**.
+  - Roads, bridges, a ferry and enemy camps connect the regions.
+- **Quests and contracts.** 41 quests with storylines by region, plus repeatable contracts and smithing commissions.
+- **A real economy.**
+  - The Tradehall has escrow, order matching, tax and price history, and no price floor: supply and demand set prices.
+  - Everything is made from gathered materials, and gold leaves the economy through shops, fees and deaths.
+- **Things to own and explore.**
+  - Player houses with furniture perks.
+  - Familiars and thralls that fight beside you.
+  - Generated Delving dungeons with bosses.
+  - Steerable boats.
+  - Walk-in banks, forges, inns and shops.
+- **Content is data.** Items, monsters, locations, quests and recipes all live in JSON under `Assets/RealmBound/Resources/Content`. The AI can plan with anything added there automatically.
+
+Current content: 431 items, 452 recipes, 75 resource nodes, 48 monsters, 84 locations, 41 quests and 670 activities the AI can choose from.
+
+![Clearing a Delving dungeon](docs/images/delving.jpg)
+
+## Getting started
+1. Open the project in **Unity 6000.0.62f1** (URP).
+2. Open `Assets/Scenes/RealmBound.unity` and press **Play**. The game also boots itself in any scene.
+3. In the launcher, go to **Realm & saves** to create a realm, then **Character**, then **Play**.
+
+Builds target **Windows x64** and **Android** (IL2CPP ARM64, API 26+). Saves go to `%USERPROFILE%/AppData/LocalLow/RealmBound/RealmBound/Realms/*.rbworld`: versioned, checksummed, with 5 rotating backups.
+
+### Controls
+| Action | Desktop | Touch |
+|---|---|---|
+| Walk / interact | Left-click | Tap |
+| Options menu | Right-click | Long-press |
+| Move | WASD | Joystick |
+| Rotate camera | Middle-drag, Q/E | Two fingers |
+| Zoom | Mouse wheel | Pinch |
+| Combat style and spells | C, or click **Combat** under your life points | Tap **Combat** |
+| Chat | Enter | Chat box |
+| Pack, Gear, Skills, Quests, Friends | I, G, K, J, F | Tabs |
+| Map, AI inspector, population dashboard | M, F9, F10 | Buttons |
+
+## Project layout
+| Path | What it is |
+|---|---|
+| `Assets/RealmBound/Core` | The whole simulation in pure C# with no UnityEngine dependency. Every rule lives here, and the player and the AI use the same code paths. |
+| `Assets/RealmBound/Game` | The Unity client: procedural world, characters, UI and launcher. It changes game state only through `Simulation.Player`. |
+| `Assets/RealmBound/Resources/Content` | All game content as JSON (see `docs/CONTENT_PIPELINE.md`). |
+| `Assets/RealmBound/Tests/Editor` | NUnit EditMode tests (113, all passing). |
+| `Tools/HeadlessSim` | Runs the Core simulation without Unity, for fast multi-day checks. |
+| `docs/` | Design, architecture, roadmap, changelog and known issues. |
+
+### Headless simulation
+```
+cd Tools/HeadlessSim
+dotnet run -c Release -- --pop 1000 --days 14 --stuck --deaths
+```
+Useful flags:
+- `--pacing`: hours to level 50/70/99 per skill against the targets.
+- `--econ-days 7,30,90`: economy reports at each checkpoint.
+- `--prices id1,id2`: guide price, volume and waiting buyers for chosen items.
+- `--quests`: checks that a seasoned AI can finish every quest.
+
+## Status
+RealmBound is in active development and plays end to end on PC and Android. Not built yet:
+- parties, clans, raids, PvP and minigames;
+- a standalone launcher executable and an installer.
+
+Phone performance hasn't been measured yet. For the honest details, see:
+- [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md): what's done and what's next;
+- [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md): what's rough;
+- [docs/CHANGELOG.md](docs/CHANGELOG.md): what changed.
+
+RealmBound is original IP: its names, places, characters and art are all made for this project.
