@@ -53,7 +53,7 @@ namespace RealmBound.Core.Sim
                     if (result == StepResult.Failed) Fail(a, qmsg);
                     return 3;
                 case ActionKind.Pray:
-                    if (a.Location == null || !Db.Locations[a.Location].Stations.Contains("altar")) { result = StepResult.Failed; Fail(a, "no altar here"); return 1; }
+                    if (!GameRules.HasStation(Db, a, a.Location, "altar")) { result = StepResult.Failed; Fail(a, "no altar here"); return 1; }
                     GameRules.RechargePrayer(a);
                     result = StepResult.Completed; return 3;
                 case ActionKind.Equip:
@@ -62,6 +62,10 @@ namespace RealmBound.Core.Sim
                 case ActionKind.TakeTask:
                     result = TakeSlayingTask(a, out var smsg) ? StepResult.Completed : StepResult.Failed;
                     if (result == StepResult.Failed) Fail(a, smsg);
+                    return 3;
+                case ActionKind.BuyHouse:
+                    result = BuyHouse(a, out var hmsg) ? StepResult.Completed : StepResult.Failed;
+                    if (result == StepResult.Failed) Fail(a, hmsg);
                     return 3;
                 case ActionKind.Teleport:
                     result = Teleport(a, act.Target, out var tmsg) ? StepResult.Completed : StepResult.Failed;
@@ -96,7 +100,7 @@ namespace RealmBound.Core.Sim
                 var key = Simulation.NodeKey(a.World, act.Location, act.Target, act.NodeIndex);
                 if (_s.NodeUsers.TryGetValue(key, out var u) && u == a.Id) _s.NodeUsers.Remove(key);
             }
-            if (act.Kind == ActionKind.Fight && act.NodeIndex >= 0 && act.Location != null && _s.Db.Monsters.ContainsKey(act.Target ?? ""))
+            if (act.Kind == ActionKind.Fight && !Delving.IsDelve(act) && act.NodeIndex >= 0 && act.Location != null && _s.Db.Monsters.ContainsKey(act.Target ?? ""))
             {
                 var m = _s.Monster(a.World, act.Location, act.Target, act.NodeIndex);
                 if (m.EngagedBy == a.Id) m.EngagedBy = -1;
@@ -119,8 +123,8 @@ namespace RealmBound.Core.Sim
         public bool Teleport(Adventurer a, string to, out string msg)
         {
             msg = null;
-            if (!GameRules.HasWaystone(Db, a.Location)) { msg = "There's no waystone here."; return false; }
-            if (!GameRules.HasWaystone(Db, to) || to == a.Location) { msg = "That isn't a waystone you can reach."; return false; }
+            if (!GameRules.HasWaystone(Db, a, a.Location)) { msg = "There's no waystone here."; return false; }
+            if (!GameRules.HasWaystone(Db, a, to) || to == a.Location) { msg = "That isn't a waystone you can reach."; return false; }
             int fee = GameRules.WaystoneFee(Db, a.Location, to);
             if (!_s.PayCoins(a, fee, true)) { msg = $"The waystone keeper wants {fee:N0} coins."; return false; }
             _s.CoinsDestroyed(fee, "waystone fees");
@@ -284,7 +288,7 @@ namespace RealmBound.Core.Sim
             if (rc.Station != "none")
             {
                 var l = Db.Locations[a.Location ?? Db.SpawnLocation];
-                if (!l.Stations.Contains(rc.Station)) { why = $"You need to be at a {rc.Station}."; return false; }
+                if (!GameRules.HasStation(Db, a, l.Id, rc.Station)) { why = $"You need to be at a {rc.Station}."; return false; }
             }
             if (GameRules.MaxCraftable(a, rc, a.Inv) <= 0) { why = "You don't have the materials."; return false; }
             int outSlotsNeeded = rc.Outputs.Sum(o => Db.Item(o.Item).Stackable ? (a.Inv.Has(o.Item) ? 0 : 1) : o.Qty);
@@ -331,6 +335,14 @@ namespace RealmBound.Core.Sim
             foreach (var o in rc.Outputs) { a.Inv.Add(Db, o.Item, o.Qty); a.CollectionLog.Add(o.Item); }
             _s.State.EconomyToday.ItemsCrafted += rc.Outputs.Sum(o => o.Qty);
             _s.AddXp(a, rc.Skill, rc.Xp);
+            // furniture built in your own house stays there (later builds of the same piece just train)
+            if (GameRules.IsFurniture(rc) && a.House != null && a.Location == GameRules.HouseLocation && !a.House.Furniture.Contains(rc.Id))
+            {
+                a.House.Furniture.Add(rc.Id);
+                a.Milestone(_s.Tick, $"Built a {rc.Name.ToLower()} in their house");
+                _s.Publish(new SimEvent { Type = SimEventType.HouseBuilt, Actor = a.Id, Text = rc.Name, World = a.World, Location = a.Location });
+                if (a.IsHuman) LastMessage = $"You build a {rc.Name.ToLower()} in your house." + (rc.Furniture != "decor" ? " Your house now has " + GameRules.FurniturePerk(rc.Furniture) + "." : "");
+            }
             return true;
         }
 
@@ -348,33 +360,68 @@ namespace RealmBound.Core.Sim
             var act = a.Action;
             r = StepResult.Continue;
             if (a.Location != act.Location) { r = StepResult.Failed; Fail(a, "not at location"); return 1; }
+            // ---- inside a Delving dungeon: the monsters are this run's own, everything else is a normal fight ----
+            bool delve = Delving.IsDelve(act), fresh = false;
+            DelveRun run = a.Delve;
+            long walk = 0;
+            if (delve)
+            {
+                if (run == null && !a.IsHuman)
+                {
+                    run = Delving.Enter(_s, a, Db.Nodes[act.DelveNode], act.Location, out var why);
+                    if (run == null) { r = StepResult.Failed; Fail(a, why); return 1; }
+                    a.Log(_s.Tick, $"Entered the {Db.Nodes[act.DelveNode].Name} ({run.Rooms} rooms)");
+                }
+                if (run == null || run.Complete || run.Node != act.DelveNode) { r = run != null && run.Complete ? StepResult.Completed : StepResult.Failed; if (r == StepResult.Failed) Fail(a, "You're not in that dungeon."); return 1; }
+                if (act.NodeIndex < 0 || act.NodeIndex >= run.Foes.Count || run.Foes[act.NodeIndex].Dead)
+                {
+                    if (a.IsHuman && act.Done > 0) { r = StepResult.Completed; return 1; }
+                    int next = Delving.NextFoe(run);
+                    if (next < 0) { r = StepResult.Completed; return 1; }
+                    act.NodeIndex = next; act.Target = run.Foes[next].Monster; fresh = true;
+                    if (!a.IsHuman && _s.Tick < run.RoomStartTick) walk = run.RoomStartTick - _s.Tick;   // walking into the next room
+                }
+            }
             var md = Db.Monsters[act.Target];
             if (!GameRules.CombatReady(Db, a, out var style, out var spell, out var reason))
             {
                 r = act.Done > 0 ? StepResult.Completed : StepResult.Failed;
-                Fail(a, reason);
+                if (act.Done > 0) a.Log(_s.Tick, $"Stopped fighting {md.Name}s: {reason}");   // ran out of arrows/runes after some kills: a normal end
+                else Fail(a, reason);
                 return 1;
             }
 
-            if (act.NodeIndex < 0 || _s.Monster(a.World, act.Location, act.Target, act.NodeIndex).RespawnTick > _s.Tick)
+            if (delve ? fresh : act.NodeIndex < 0 || _s.Monster(a.World, act.Location, act.Target, act.NodeIndex).RespawnTick > _s.Tick)
             {
-                int idx = _s.FindMonster(a.World, act.Location, act.Target, a.Id);
-                if (idx < 0)
+                if (!delve)
                 {
-                    act.Fails++;
-                    if (!a.IsHuman && act.Fails > 8) { r = StepResult.Failed; Fail(a, "no free monsters"); return 1; }
-                    act.NodeIndex = -1;
-                    return 5;
+                    int idx = _s.FindMonster(a.World, act.Location, act.Target, a.Id);
+                    if (idx < 0)
+                    {
+                        act.Fails++;
+                        if (!a.IsHuman && act.Fails > 8) { r = StepResult.Failed; Fail(a, "no free monsters"); return 1; }
+                        act.NodeIndex = -1;
+                        return 5;
+                    }
+                    act.NodeIndex = idx;
+                    _s.Monster(a.World, act.Location, act.Target, idx).EngagedBy = a.Id;
                 }
-                act.NodeIndex = idx;
-                _s.Monster(a.World, act.Location, act.Target, idx).EngagedBy = a.Id;
-                act.NextAttackTick = _s.Tick + (fine ? 2 : 0);
+                act.NextAttackTick = _s.Tick + walk + (fine ? 2 : 0);
                 // experienced fighters drink a carried potion when a fight starts and no boost is active
                 if (!a.IsHuman && a.Boosts.Count == 0 && a.Knowledge > 0.25f)
                 {
                     var pot = a.Inv.Slots.Select(sl => Db.Item(sl.Id)).FirstOrDefault(d => GameRules.IsPotion(d) && d.BoostSkills.Contains(GameRules.OffenceSkill(a, style)) || GameRules.IsPotion(d) && style == CombatStyle.Melee && (d.BoostSkills.Contains(SkillIds.Strength) || d.BoostSkills.Contains(SkillIds.Defense)));
                     if (pot != null) GameRules.Drink(_s, a, pot.Id);
                 }
+                // and call out a familiar / thrall they carry when none is with them
+                if (!a.IsHuman)
+                    foreach (var sl in a.Inv.Slots.ToList())
+                    {
+                        var cd = Db.Item(sl.Id);
+                        if (!GameRules.IsCompanion(cd) || !GameRules.MeetsReqs(a, cd.EquipReqs)) continue;
+                        var cur = GameRules.IsThrall(cd) ? a.Thrall : a.Familiar;
+                        if (cur == null || !cur.Active(_s.Tick)) GameRules.Drink(_s, a, sl.Id);
+                    }
                 // the same prayers the player can use: pick offensive ones, and a ward or defence prayer if it hurts
                 if (!a.IsHuman && a.ActivePrayers.Count == 0 && a.Knowledge > 0.2f && a.PrayerPoints >= 1)
                 {
@@ -387,10 +434,10 @@ namespace RealmBound.Core.Sim
                     var tonic = a.Inv.Slots.Select(sl => Db.Item(sl.Id)).FirstOrDefault(d => d != null && d.RestorePrayerFlat > 0);
                     if (tonic != null) GameRules.Drink(_s, a, tonic.Id);
                 }
-                act.MonsterNextAttackTick = _s.Tick + (fine ? 3 : 1);
-                if (fine) return 2;
+                act.MonsterNextAttackTick = _s.Tick + walk + (fine ? 3 : 1);
+                if (fine) return 2 + walk;
             }
-            var mi = _s.Monster(a.World, act.Location, act.Target, act.NodeIndex);
+            var mi = delve ? run.Foes[act.NodeIndex].M : _s.Monster(a.World, act.Location, act.Target, act.NodeIndex);
             mi.EngagedBy = a.Id;
             int weaponSpeed = a.Gear.Def(Db, EquipSlot.Weapon)?.AttackSpeed ?? 4;
             if (style == CombatStyle.Magic) weaponSpeed = 5;
@@ -445,17 +492,19 @@ namespace RealmBound.Core.Sim
                     act.LastAttackTick = t;
                     if (dmg > 0) GiveCombatXp(a, style, dmg);
                     act.NextAttackTick = t + weaponSpeed;
-                    if (mi.Hp <= 0)
-                    {
-                        OnKill(a, md, mi);
-                        act.Done++;
-                        act.NodeIndex = -1;
-                        bool stop = (act.Count > 0 && act.Done >= act.Count) || (a.Inv.IsFull && !a.IsHuman) || a.IsHuman;
-                        if (!a.IsHuman && GameRules.FoodCount(Db, a.Inv) == 0 && a.Hitpoints < a.MaxHp * 0.5f) stop = true;
-                        if (stop) r = StepResult.Completed;
-                        return Math.Max(1, t - start + (fine ? 2 : 3));
-                    }
+                    if (mi.Hp <= 0) return Killed(a, md, mi, run, fine, t - start, out r);
                 }
+                // ---- familiar / thrall attacks ----
+                foreach (var c in GameRules.Companions(a, t))
+                {
+                    if (t < c.NextHit) continue;
+                    var cd = Db.Item(c.Item);
+                    int cdmg = Math.Min(GameRules.CompanionHit(_s, cd, md), mi.Hp);
+                    mi.Hp -= cdmg;
+                    c.LastHit = cdmg; c.LastHitTick = t;
+                    c.NextHit = t + Math.Max(1, cd.CompanionSpeed);
+                }
+                if (mi.Hp <= 0) return Killed(a, md, mi, run, fine, t - start, out r);
                 // ---- monster attacks ----
                 if (t >= act.MonsterNextAttackTick && (!fine || InAttackReach?.Invoke(a, md.AttackStyle) != false))
                 {
@@ -469,10 +518,50 @@ namespace RealmBound.Core.Sim
                     if (a.Hitpoints <= 0) { Die(a, md); r = StepResult.Failed; return 3; }
                 }
                 long next = Math.Min(act.NextAttackTick, act.MonsterNextAttackTick);
+                foreach (var c in GameRules.Companions(a, t)) next = Math.Min(next, Math.Max(t + 1, c.NextHit));
                 if (fine) return Math.Max(1, next - _s.Tick);
                 t = Math.Max(t + 1, next);
             }
             return Math.Max(1, t - start);
+        }
+
+        long Killed(Adventurer a, MonsterDef md, MonsterInstance mi, DelveRun run, bool fine, long spent, out StepResult r)
+        {
+            var act = a.Action;
+            r = StepResult.Continue;
+            OnKill(a, md, mi);
+            act.Done++;
+            act.NodeIndex = -1;
+            bool stop;
+            long extra = 0;
+            if (Delving.IsDelve(act) && run != null)
+            {
+                // a dungeon: loot that doesn't fit is left behind, the run goes on room by room until the boss falls
+                extra = Delving.OnFoeKilled(_s, a, run, out bool finished, out var dmsg);
+                if (dmsg != null) { if (a.IsHuman) LastMessage = dmsg; else if (finished) a.Log(_s.Tick, dmsg); }
+                stop = finished || a.IsHuman;
+                if (!a.IsHuman && !finished && GameRules.FoodCount(Db, a.Inv) == 0 && a.Hitpoints < a.MaxHp * 0.5f)
+                {
+                    // out of food: catch their breath before the next fight (life points come back a point a minute, anywhere).
+                    // The rest doesn't count toward the next room's Delving XP. Only a very long rest makes them give up.
+                    int want = (int)(a.MaxHp * 0.8f) - a.Hitpoints;
+                    long rest = (long)Math.Ceiling(want / Math.Max(0.1, GameRules.RegenMult(Db, a))) * Simulation.TicksPerMinute;
+                    if (rest <= 20 * Simulation.TicksPerMinute)
+                    {
+                        extra += rest;
+                        run.RoomStartTick += rest;
+                        a.Log(_s.Tick, $"Rested in the {Db.Nodes[run.Node].Name} ({rest / Simulation.TicksPerMinute} min) before pressing on");
+                    }
+                    else { stop = true; a.Log(_s.Tick, $"Left the {Db.Nodes[run.Node].Name} early: low on life points and out of food"); }
+                }
+            }
+            else
+            {
+                stop = (act.Count > 0 && act.Done >= act.Count) || (a.Inv.IsFull && !a.IsHuman) || a.IsHuman;
+                if (!a.IsHuman && GameRules.FoodCount(Db, a.Inv) == 0 && a.Hitpoints < a.MaxHp * 0.5f) stop = true;
+            }
+            if (stop) r = StepResult.Completed;
+            return Math.Max(1, spent + (fine ? 2 : 3) + extra);
         }
 
         void GiveCombatXp(Adventurer a, CombatStyle style, int dmg)
@@ -531,6 +620,7 @@ namespace RealmBound.Core.Sim
             _s.CoinsDestroyed(coinsLost, "lost on death");
             _s.State.EconomyToday.ItemsDestroyed += a.Inv.Slots.Where(s => s.Id != "coins").Sum(s => s.Qty);
             a.Inv.Slots.Clear();
+            a.Delve = null;   // dying in a dungeon ends the run (the Delving XP from cleared rooms is kept)
             a.Deaths++;
             a.Hitpoints = a.MaxHp;
             a.Location = Db.SpawnLocation;
@@ -542,7 +632,23 @@ namespace RealmBound.Core.Sim
         }
 
         // ---------------- banking ----------------
-        public bool AtBank(Adventurer a) => a.Location != null && (Db.Locations[a.Location].Bank || Db.Locations[a.Location].Exchange);
+        public bool AtBank(Adventurer a) => a.Location != null && (Db.Locations[a.Location].Bank || Db.Locations[a.Location].Exchange
+                                                                   || (a.Location == GameRules.HouseLocation && GameRules.HomeHas(Db, a, "bank")));
+
+        /// <summary>Buy a house deed at Hearthfield Lots: the coins leave the realm.</summary>
+        public bool BuyHouse(Adventurer a, out string msg)
+        {
+            msg = null;
+            if (a.House != null) { msg = "You already own a house."; return false; }
+            if (a.Location != GameRules.HouseLocation) { msg = "Deeds are sold at Hearthfield Lots."; return false; }
+            if (!_s.PayCoins(a, GameRules.HouseCost, true)) { msg = $"A deed costs {GameRules.HouseCost:N0} coins."; return false; }
+            _s.CoinsDestroyed(GameRules.HouseCost, "house deeds");
+            a.House = new HouseState { BoughtTick = _s.Tick };
+            a.Milestone(_s.Tick, "Bought a house at Hearthfield Lots");
+            _s.Publish(new SimEvent { Type = SimEventType.HouseBuilt, Actor = a.Id, Text = "deed", World = a.World, Location = a.Location });
+            msg = "You buy a deed. Build furniture here with Construction: it stays in your house.";
+            return true;
+        }
 
         StepResult DoBank(Adventurer a)
         {

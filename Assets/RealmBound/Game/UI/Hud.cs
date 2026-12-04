@@ -21,7 +21,8 @@ namespace RealmBound.Game.UI
         Adventurer H => _sim.Human;
         ContentDb Db => _sim.Db;
 
-        Text _status, _hover, _clock, _worldInfo; Image _hpFill; Text _hpText;
+        Text _status, _hover, _clock, _worldInfo, _actionLine; Image _hpFill; Text _hpText; GameObject _actionPanel;
+        Button _leaveBtn;   // "Leave dungeon" / "Dock" while delving or sailing
         RectTransform _side, _sideBody; string _tab = "inventory";
         RectTransform _ctx;
         Text _banner; float _bannerUntil;
@@ -87,6 +88,21 @@ namespace RealmBound.Game.UI
             combat.GetComponent<RectTransform>().Place(Vector2.zero, Vector2.up, new Vector2(0, -5), new Vector2(260, 36));
             _combatShortcut = combat.GetComponentInChildren<Text>();
             BuildPrayerShortcut(p);
+            _leaveBtn = UiKit.Button(_canvas, "Leave", () =>
+            {
+                if (H.Voyage != null) _sim.Player.Dock(); else _sim.Player.LeaveDelve();
+                Game(_sim.Player.Message);
+            }, new Color(0.18f, 0.3f, 0.42f), 18);
+            _leaveBtn.GetComponent<RectTransform>().Place(new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -52), new Vector2(200, 44));
+            _leaveBtn.gameObject.SetActive(false);
+            // what you're doing on a voyage or in a dungeon, under the Dock/Leave button (the status panel has no room for it)
+            var ap = UiKit.Panel(_canvas, "action line", new Color(0.08f, 0.07f, 0.06f, 0.78f), false);
+            ap.rectTransform.Place(new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -102), new Vector2(660, 46));
+            ap.raycastTarget = false;
+            _actionPanel = ap.gameObject;
+            _actionLine = UiKit.Label(ap.transform, "", 15, Color.white, TextAnchor.MiddleCenter); _actionLine.rectTransform.Fill(6);
+            _actionLine.raycastTarget = false;
+            _actionPanel.SetActive(false);
             _hover = UiKit.Label(_canvas, "", 18, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
             _hover.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(400, -12), new Vector2(700, 30));
         }
@@ -560,10 +576,17 @@ namespace RealmBound.Game.UI
                 _status.text = $"{H.Name}  <color=#7fd0ff>Combat {H.CombatLevel}</color>  <color=#{UiKit.Hex(UiKit.Dim)}>Total {H.Skills.Total(Db.Skills.Keys)}</color>";
                 UiKit.SetFill(_hpFill, H.Hitpoints / (float)Mathf.Max(1, H.MaxHp));
                 _hpText.text = $"Life points {H.Hitpoints} / {H.MaxHp}";
-                _worldInfo.text = $"World {H.World} — {_sim.OnlineCount(H.World)} online ({_sim.State.Adventurers.Count(a => a.Online)} across all worlds)\n{ActionLine()}";
+                bool away = H.Delve != null || H.Voyage != null;
+                if (_leaveBtn.gameObject.activeSelf != away) _leaveBtn.gameObject.SetActive(away);
+                if (away) _leaveBtn.SetLabel(H.Voyage != null ? "Dock" : H.Delve.Complete ? "Climb out" : "Leave dungeon");
+                _worldInfo.text = $"World {H.World} — {_sim.OnlineCount(H.World)} online ({_sim.State.Adventurers.Count(a => a.Online)} across all worlds)";
+                var line = ActionLine();
+                if (_actionPanel.activeSelf != !string.IsNullOrEmpty(line)) _actionPanel.SetActive(!string.IsNullOrEmpty(line));
+                _actionLine.text = line;
                 var t = _sim.Now;
                 _clock.text = $"{Db.LocName(H.Location)} · Realm day {_sim.Day + 1}, {((_sim.Tick % 6000) / 250):00}:{((_sim.Tick % 250) * 60 / 250):00} · {H.Coins:N0} coins"
-                              + (H.SlayTask != null && H.SlayLeft > 0 && Db.Monsters.TryGetValue(H.SlayTask, out var task) ? $" · Task: {H.SlayLeft} {task.Name}" : "");
+                              + (H.SlayTask != null && H.SlayLeft > 0 && Db.Monsters.TryGetValue(H.SlayTask, out var task) ? $" · Task: {H.SlayLeft} {task.Name}" : "")
+                              + string.Concat(GameRules.Companions(H, _sim.Tick).Select(c => $" · {Db.Item(c.Item).Companion} {Mathf.CeilToInt((c.Expires - _sim.Tick) / (float)Simulation.TicksPerMinute)}m"));
                 RefreshSide(false);
                 RefreshWindows();
                 XpDrops();
@@ -572,6 +595,15 @@ namespace RealmBound.Game.UI
 
         string ActionLine()
         {
+            if (H.Voyage != null) return RealmBound.Game.World.SailingView.I?.Status() ?? "";
+            if (H.Delve != null)
+            {
+                var run = H.Delve;
+                int left = run.Foes.Count(f => f.Room == run.Room && !f.Dead);
+                string where = run.Complete ? "floor cleared — take the portal" : run.Room == run.Rooms - 1 ? $"boss room, {left} left" : $"room {run.Room + 1}/{run.Rooms - 1}, {left} monster{(left == 1 ? "" : "s")} left";
+                var fight = H.Action.Kind == ActionKind.Fight ? $" · fighting {Db.Monsters[H.Action.Target].Name}" : "";
+                return $"<color=#c890ff>{Db.Nodes[run.Node].Name}: {where}{fight}</color>";
+            }
             var a = H.Action;
             switch (a.Kind)
             {

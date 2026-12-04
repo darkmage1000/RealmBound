@@ -64,7 +64,8 @@ namespace RealmBound.Game.Player
             var pos = focus - rot * Vector3.forward * _dist;
             if (Layout != null)
             {
-                float ground = Layout.Sample(pos.x, pos.z) + 0.8f;
+                bool outside = !Layout.Bounds.Contains(new Vector2(pos.x, pos.z));   // dungeons are built outside the overworld
+                float ground = (outside ? Target.position.y : Layout.Sample(pos.x, pos.z)) + 0.8f;
                 if (pos.y < ground) pos.y = ground;
             }
             transform.position = pos;

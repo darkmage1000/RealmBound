@@ -140,7 +140,10 @@ namespace RealmBound.Game.UI
             _qty = UiKit.Input(_ticket, "Quantity", null, 18);
             _price = UiKit.Input(_ticket, "Coins", null, 18);
             Band(_qty, 158, 38, 0, 0.5f);
-            Band(_price, 158, 38, 0.5f);
+            Band(_price, 158, 38, 0.5f, 0.76f);
+            // ±5% price buttons (at least one coin each press)
+            Band(UiKit.Button(_ticket, "-5%", () => { if (int.TryParse(_price.text, out int p) && p > 0) _price.text = Exchange.Nudge(p, -1).ToString(); }), 158, 38, 0.77f, 0.88f);
+            Band(UiKit.Button(_ticket, "+5%", () => { if (int.TryParse(_price.text, out int p) && p > 0) _price.text = Exchange.Nudge(p, 1).ToString(); }), 158, 38, 0.89f, 1f);
             _qty.contentType = _price.contentType = InputField.ContentType.IntegerNumber;
             _qty.onValueChanged.AddListener(s => DraftChanged());
             _price.onValueChanged.AddListener(s => DraftChanged());
@@ -310,6 +313,7 @@ namespace RealmBound.Game.UI
             string error = null;
             if (Player.Ironman) error = "Ironman characters cannot trade at the Tradehall.";
             else if (!validQty || !validPrice) error = "Enter a positive whole number for quantity and price.";
+            else if (gross > Exchange.MaxOfferTotal) error = $"An offer can't be worth more than {Exchange.MaxOfferTotal:N0} coins.";
             else if (_buy && gross > Player.Coins) error = "You need more coins for this offer.";
             else if (!_buy && qty > Owned(_item)) error = $"You have {Owned(_item):N0} available to sell.";
             else if (_sim.Exchange.OrdersOf(Player.Id).Count() >= Exchange.MaxOrdersPerAgent) error = "All offer slots are in use.";

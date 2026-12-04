@@ -12,5 +12,6 @@ An offline, single-player MMORPG in the classless, skill-based tradition: a pers
 ## Core loops
 - Gather → process → equip or sell → fight or quest → unlock → repeat.
 - The social loop: chat, help, trade, friends and rivals.
+- Side loops: generated Delving dungeons (rooms of monsters, a boss, a chest), steering your boat round Sailing buoy courses (tacking against a shifting wind, dodging rocks for a clean-lap bonus), building furniture in your own house, and fighting beside Summoning familiars and Necromancy thralls.
 
 See WORLD_DESIGN.md, AI_PLAYER_SYSTEM.md, ECONOMY_DESIGN.md and POPULATION_DIRECTOR.md, and the honest status in DEVELOPMENT_ROADMAP.md and KNOWN_ISSUES.md.

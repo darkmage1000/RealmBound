@@ -43,8 +43,10 @@ namespace RealmBound.Core.AI
                     return PlanTrain(a, low.Id, g, trace);
                 case GoalKind.CompleteQuest: return PlanQuest(a, g.Quest, trace, 0);
                 case GoalKind.EarnCoins: return PlanEarn(a, g, trace);
+                case GoalKind.BuyHouse: return PlanBuyHouse(a, trace);
                 case GoalKind.AcquireItem:
                     {
+                        if (g.Method == "buy") return BuyListed(a, g, trace);
                         var act = Obtain(a, g.Item, (int)g.Target, 0, trace, out bool imp);
                         return imp ? null : act;
                     }
@@ -138,6 +140,10 @@ namespace RealmBound.Core.AI
         ActionState PlanTrain(Adventurer a, string skill, Goal g, List<string> trace)
         {
             if (skill == GameRules.SlayingSkill) return PlanSlaying(a, trace);
+            // builders who can afford it buy a house first, so the furniture they build stays (and pays off)
+            if (skill == "construction" && a.House == null && a.Skills.Level(skill) >= 5 && a.Coins >= GameRules.HouseCost + 100 && Db.Locations.ContainsKey(GameRules.HouseLocation)
+                && Noise(a.Id, "house", 0) < 0.8f + a.P.Ambition * 0.6f)
+                return PlanBuyHouse(a, trace);
             ActivityDef method = null;
             if (g.Method != null && Db.ActivityById.TryGetValue(g.Method, out var m) && MethodStillValid(a, m, skill)) method = m;
             if (method == null)
@@ -269,7 +275,18 @@ namespace RealmBound.Core.AI
             ActionState r = null;
             switch (act.Kind)
             {
-                case ActivityKind.Gather: r = PlanGather(a, act.Target, act.Location, count, trace, out impossible); break;
+                case ActivityKind.Gather:
+                    if (Delving.IsDungeon(Db.Nodes[act.Target]))
+                    {
+                        if (WantsDungeon(a))
+                        {
+                            r = PlanDelve(a, Db.Nodes[act.Target], act.Location, act.Id, trace);
+                            if (Diagnostics.Prof.Enabled) Diagnostics.Prof.Tally(r == null ? "delving: laps (no dungeon plan: " + (trace.Count > 0 ? trace[trace.Count - 1] : "?") + ")" : "delving: dungeon " + r.Kind + (r.Kind == ActionKind.Exchange || r.Kind == ActionKind.Bank ? " (" + string.Join(" > ", trace.Skip(1)) + ")" : ""));
+                            if (r != null) break;
+                        }
+                        else if (Diagnostics.Prof.Enabled) Diagnostics.Prof.Tally("delving: laps (doesn't want dungeons)");
+                    }
+                    r = PlanGather(a, act.Target, act.Location, count, trace, out impossible); break;
                 case ActivityKind.Craft: r = PlanCraft(a, act.Target, count, trace, out impossible, 0); break;
                 case ActivityKind.Combat: r = PlanCombat(a, act.Target, act.Location, count, trace); impossible = r == null; break;
             }
@@ -312,7 +329,8 @@ namespace RealmBound.Core.AI
             return t;
         }
 
-        string NearestBank(Adventurer a) => Db.NearestOf(a.Location ?? Db.SpawnLocation, Db.BankLocations.Concat(Db.ExchangeLocation != null ? new[] { Db.ExchangeLocation } : new string[0]));
+        string NearestBank(Adventurer a) => Db.NearestOf(a.Location ?? Db.SpawnLocation, Db.BankLocations.Concat(Db.ExchangeLocation != null ? new[] { Db.ExchangeLocation } : new string[0])
+                                                          .Concat(GameRules.HomeHas(Db, a, "bank") ? new[] { GameRules.HouseLocation } : new string[0]));
 
         ActionState BankTrip(Adventurer a, string withdraw, IEnumerable<string> keep, string reason, List<string> trace)
         {
@@ -321,6 +339,19 @@ namespace RealmBound.Core.AI
             trace.Add("bank: " + reason);
             var go = GoTo(a, bank, "banking: " + reason);
             if (go != null) return go;
+            if (!string.IsNullOrEmpty(withdraw))
+            {
+                // a trip to fetch something keeps the supplies already packed: fetching one thing used to bank the runes
+                // (or potions), and the next trip for those banked the first thing again (thousands of wasted trips a day)
+                var k = new HashSet<string>(keep ?? new string[0]);
+                bool room = a.Inv.FreeSlots >= 6;
+                foreach (var t in a.Inv.Slots)
+                {
+                    var d = Db.Item(t.Id);
+                    if (d != null && (d.ToolType != null || d.Category == "rune" || d.Category == "ammo" || room && (d.Heal > 0 || GameRules.IsPotion(d)))) k.Add(t.Id);
+                }
+                keep = k;
+            }
             return new ActionState { Kind = ActionKind.Bank, Location = bank, Item = withdraw ?? "", Target = string.Join(";", keep ?? new string[0]), Reason = reason };
         }
 
@@ -362,7 +393,6 @@ namespace RealmBound.Core.AI
             if (a.Inv.Count(item) + a.Bank.Count(item) >= qty)
             {
                 var keep = new HashSet<string>(alsoKeep ?? new string[0]) { item };
-                foreach (var t in a.Inv.Slots) if (Db.Item(t.Id)?.ToolType != null) keep.Add(t.Id);
                 return BankTrip(a, $"{item}:{qty}", keep, "withdraw " + Db.ItemName(item), trace);
             }
             return Obtain(a, item, qty - a.Inv.Count(item) - a.Bank.Count(item), depth, trace, out impossible);
@@ -371,8 +401,24 @@ namespace RealmBound.Core.AI
         ActionState EnsureTool(Adventurer a, string toolType, List<string> trace, out bool impossible)
         {
             impossible = false;
-            if (string.IsNullOrEmpty(toolType) || GameRules.CarriedTool(Db, a, toolType) != null) return null;
-            var owned = GameRules.OwnedTool(Db, a, toolType);
+            if (string.IsNullOrEmpty(toolType)) return null;
+            // a better pickaxe/axe/rod for sale that we can use and comfortably afford: buy it, like any player who'd rather spend than grind slower
+            var have = GameRules.OwnedTool(Db, a, toolType);
+            if (have != null && !a.Ironman && a.Knowledge > 0.2f)
+            {
+                var better = Db.Items.Values.Where(d => d.ToolType == toolType && d.ToolTier > have.ToolTier && GameRules.MeetsReqs(a, d.EquipReqs))
+                    .Select(d => (d, price: Math.Min(_s.Shops.CheapestSelling(d.Id, out int sp) != null ? sp : int.MaxValue, _s.Exchange.BestAsk(d.Id)?.Price ?? int.MaxValue)))
+                    .Where(x => x.price < int.MaxValue && x.price <= a.Coins * (0.15f + 0.3f * a.P.Spending))
+                    .OrderByDescending(x => x.d.ToolTier).FirstOrDefault();
+                if (better.d != null)
+                {
+                    trace.Add($"buy a better tool: {better.d.Name}");
+                    var up = Obtain(a, better.d.Id, 1, 0, trace, out bool noUp);
+                    if (!noUp && up != null) return up;
+                }
+            }
+            if (GameRules.CarriedTool(Db, a, toolType) != null) return null;
+            var owned = have;
             if (owned != null) return EnsureCarried(a, owned.Id, 1, 1, trace, out impossible);
             // buy/craft the best tool we can use and afford
             var options = Db.Items.Values.Where(d => d.ToolType == toolType && (d.Category != "tool" || GameRules.MeetsReqs(a, d.EquipReqs)))
@@ -501,14 +547,43 @@ namespace RealmBound.Core.AI
             rc.Inputs.Any(i => a.Bank.Count(i.Item) < i.Qty) || a.Inv.FreeSlots == 0;
 
         // ===================== combat =====================
-        ActionState PlanCombat(Adventurer a, string monsterId, string loc, int count, List<string> trace)
+        /// <summary>
+        /// Most delvers with a bit of fight in them (about three in four) run the generated dungeons; the timid rest stick to
+        /// exploring the passages. Anyone who has cleared a floor is keener still. (Noise runs 0..1.6.)
+        /// </summary>
+        bool WantsDungeon(Adventurer a) => a.CombatLevel >= 3   // newcomers start around 3; the floor itself picks foes they can survive
+            && Noise(a.Id, "dungeon", 0) < 0.95f + Like(a, "combat") * 0.6f + a.P.RiskTolerance * 0.2f + (a.DelvesDone > 0 ? 0.3f : 0f);
+
+        /// <summary>Prepare like for any fight (food, supplies, prayer) against the floor's boss, then go down.</summary>
+        ActionState PlanDelve(Adventurer a, ResourceNodeDef n, string loc, string activityId, List<string> trace)
+        {
+            if (a.Skills.Level(n.Skill) < n.Level) return null;
+            var foes = Delving.Candidates(Db, a, n);
+            if (foes.Count == 0) return null;
+            trace.Add("delve the " + n.Name);
+            var prep = PlanCombat(a, foes[foes.Count - 1].Id, loc, 0, trace, lightFood: true);
+            // can't afford the supplies (selling things off to raise a few coins): explore the passages for now instead
+            if (prep != null && prep.Kind == ActionKind.Exchange && trace.Any(t => t.StartsWith("need ") && t.Contains(" coins for")))
+            {
+                trace.Add("can't afford dungeon supplies: exploring the passages instead");
+                return null;
+            }
+            // a fight somewhere else is a supply run (e.g. cows for beef to cook): do that first, it isn't the delve
+            if (prep == null || prep.Kind != ActionKind.Fight || prep.Location != loc || prep.Target != foes[foes.Count - 1].Id) return prep;
+            prep.DelveNode = n.Id; prep.NodeIndex = -1; prep.ActivityId = activityId;
+            prep.Reason = "delving into the " + n.Name.ToLower();
+            return prep;
+        }
+
+        ActionState PlanCombat(Adventurer a, string monsterId, string loc, int count, List<string> trace, bool lightFood = false)
         {
             var md = Db.Monsters[monsterId];
             // prayer users top up at the nearest altar before heading out
             if (a.Skills.Level("prayer") >= 10 && a.PrayerPoints < GameRules.MaxPrayer(a) * 0.3f && a.Knowledge > 0.3f
                 && Db.StationLocations.TryGetValue("altar", out var altars))
             {
-                var altar = Db.NearestOf(a.Location, altars.Where(x => GameRules.LocationAccessible(Db, a, x.Id)).Select(x => x.Id));
+                var altar = Db.NearestOf(a.Location, altars.Where(x => GameRules.LocationAccessible(Db, a, x.Id)).Select(x => x.Id)
+                                                           .Concat(GameRules.HomeHas(Db, a, "altar") ? new[] { GameRules.HouseLocation } : new string[0]));
                 if (altar != null)
                 {
                     trace.Add("recharge prayer at " + Db.LocName(altar));
@@ -600,6 +675,8 @@ namespace RealmBound.Core.AI
                     var r = EnsureCarried(a, w.Id, 1, 1, trace, out _);
                     if (r != null) return r;
                 }
+                // no melee weapon at all: fight with fists rather than holding an empty bow
+                if (a.Gear.Def(Db, EquipSlot.Weapon)?.WeaponStyle == CombatStyle.Ranged && a.Inv.FreeSlots > 0) GameRules.Unequip(_s, a, EquipSlot.Weapon);
             }
             // potions: veterans bring the ones they own, and well-off fighters buy some
             if (a.Knowledge > 0.25f && !a.Inv.Slots.Any(sl => GameRules.IsPotion(Db.Item(sl.Id))))
@@ -623,12 +700,35 @@ namespace RealmBound.Core.AI
                     }
                 }
             }
+            // familiars and thralls: summoners and necromancers bring the ones they made; well-off fighters buy one
+            if (!a.Inv.Slots.Any(sl => GameRules.IsCompanion(Db.Item(sl.Id))) && !GameRules.Companions(a, _s.Tick).Any())
+            {
+                var ownedC = a.Bank.Slots.Select(sl => Db.Item(sl.Id)).Where(d => GameRules.IsCompanion(d) && GameRules.MeetsReqs(a, d.EquipReqs))
+                    .OrderByDescending(d => d.CompanionMaxHit).FirstOrDefault();
+                if (ownedC != null)
+                {
+                    var w = EnsureCarried(a, ownedC.Id, Math.Min(2, a.Bank.Count(ownedC.Id)), 1, trace, out _);
+                    if (w != null) return w;
+                }
+                else if (a.Coins > 2000 && !a.Ironman && a.Knowledge > 0.3f && _s.Rng.Chance(0.2))
+                {
+                    var want = Db.Items.Values.Where(d => GameRules.IsCompanion(d) && GameRules.MeetsReqs(a, d.EquipReqs) && _s.Exchange.BestAsk(d.Id) != null
+                                                          && _s.Exchange.BestAsk(d.Id).Price * 2 < a.Coins / 10).OrderByDescending(d => d.CompanionMaxHit).FirstOrDefault();
+                    if (want != null)
+                    {
+                        trace.Add("get a " + want.Name);
+                        var buy = Obtain(a, want.Id, 2, 1, trace, out bool noC);
+                        if (!noC && buy != null) return buy;
+                    }
+                }
+            }
             // food
             GameRules.EstimateFight(Db, a, md, out float ttk, out float dmg);
             int foodWanted = 0;
             if (dmg > a.MaxHp * 0.08f) foodWanted = (int)Math.Ceiling(Math.Min(20, 4 + dmg * 6 / 8f) * (1.2f - a.P.RiskTolerance));
             if (a.Knowledge < 0.15f && Noise(a.Id, "forgetfood", 0) > 0.7f) foodWanted = 0; // beginners forget to bring food
             int haveFood = GameRules.FoodCount(Db, a.Inv);
+            if (lightFood && dmg * 2 < a.MaxHp * 0.6f) foodWanted = Math.Min(foodWanted, haveFood);   // an easy floor: go with what's in the pack
             if (foodWanted > 0 && haveFood < Math.Max(1, foodWanted / 3))
             {
                 string food = PickFood(a);
@@ -673,7 +773,7 @@ namespace RealmBound.Core.AI
             if (ammo == null) return null;
             if (a.Inv.Has(ammo.Id)) return new ActionState { Kind = ActionKind.Equip, Item = ammo.Id, Reason = "equip arrows" };
             // a quiver that catches arrows pays for itself quickly
-            if (GameRules.AmmoRecoverChance(Db, a) <= 0)
+            if (GameRules.AmmoRecoverChance(Db, a) <= GameRules.BaseArrowPickupPct / 100f)
             {
                 var quiver = Db.Items.Values.Where(d => d.AmmoRecoverPct > 0 && GameRules.CanEquip(Db, a, d)).OrderByDescending(d => d.AmmoRecoverPct).ToList();
                 var ownedQ = quiver.FirstOrDefault(d => a.Inv.Has(d.Id) || a.Bank.Count(d.Id) > 0);
@@ -724,7 +824,24 @@ namespace RealmBound.Core.AI
         }
 
         // ===================== obtaining items =====================
-        float CoinsPerTick(Adventurer a) => 0.15f + a.Skills.Total(Db.Skills.Keys) * 0.004f + a.CombatLevel * 0.01f;
+        /// <summary>
+        /// What an hour of this adventurer's time is worth in coins. Like real players, the better-off value their time more,
+        /// so they'd rather buy materials than go and gather every one themselves.
+        /// </summary>
+        float CoinsPerTick(Adventurer a) => 0.15f + a.Skills.Total(Db.Skills.Keys) * 0.004f + a.CombatLevel * 0.01f
+                                            + Math.Min(4f, (float)Math.Sqrt(Math.Max(0, a.Coins)) / 60f) * (0.5f + a.P.Efficiency);
+
+        /// <summary>
+        /// Stopping a skill session to gather or hunt its materials is a chore most players would pay to skip:
+        /// efficient and wealthy adventurers buy their supplies, the thrifty and the ones who enjoy that skill still gather.
+        /// </summary>
+        float DetourFactor(Adventurer a, int depth, string skill)
+        {
+            if (depth < 1) return 1f;
+            float f = 1.25f + 0.6f * a.P.Efficiency + 0.4f * a.P.Spending;
+            if (skill != null) f *= 1.15f - 0.6f * Like(a, skill);
+            return Math.Max(1f, f);
+        }
 
         /// <summary>
         /// Chooses the cheapest legitimate way to obtain an item: shop, Tradehall, gathering, crafting or looting.
@@ -758,7 +875,10 @@ namespace RealmBound.Core.AI
             if (!a.Ironman && Db.ExchangeLocation != null && a.KnownLocations.Contains(Db.ExchangeLocation) && d.Tradeable)
             {
                 int price = ExchangeBuyPrice(a, item, qty);
-                bool supply = _s.Exchange.AskQtyAtOrBelow(item, price) > 0 || _s.Exchange.Market(item).TotalVolume > 0;
+                // sellers listed right now make a bid quick; past trading only counts when no shop stocks it,
+                // otherwise a low bid just waits for hours while the general store has it ("Nobody sold Thread at 5")
+                int asks = _s.Exchange.AskQtyAtOrBelow(item, price);
+                bool supply = asks >= Math.Min(qty, 5) || (shop == null && _s.Exchange.Market(item).TotalVolume > 0);
                 if (price > 0) opts.Add(("exchange", null, (long)price * qty * thrift / cpt + Db.Distance(a.Location, Db.ExchangeLocation) / 3f + (supply ? 50 : 900)));
             }
             if (Db.NodesProducing.TryGetValue(item, out var nodes))
@@ -771,6 +891,7 @@ namespace RealmBound.Core.AI
                     float rate = GameRules.GatherChance(n, a.Skills.Level(n.Skill), tool?.ToolTier ?? 1) / n.AttemptTicks;
                     float cost = qty / Math.Max(0.001f, rate) * 1.2f + Db.Distance(a.Location, loc) / 3f + (tool == null && !string.IsNullOrEmpty(n.ToolType) ? 300 : 0);
                     cost *= 0.8f + 0.4f * (1 - Like(a, n.Skill));
+                    cost *= DetourFactor(a, depth, n.Skill);
                     opts.Add(("gather", n.Id + "@" + loc, cost));
                 }
             if (Db.RecipesProducing.TryGetValue(item, out var recipes))
@@ -780,7 +901,7 @@ namespace RealmBound.Core.AI
                     int perCraft = rc.Outputs.First(o => o.Item == item).Qty;
                     int crafts = (qty + perCraft - 1) / perCraft;
                     float inputs = rc.Inputs.Sum(i => (a.Inv.Count(i.Item) + a.Bank.Count(i.Item) >= i.Qty * crafts) ? 0 : _s.Exchange.Guide(i.Item) * i.Qty * crafts / cpt);
-                    opts.Add(("craft", rc.Id, crafts * rc.Ticks * 1.3f + inputs + rc.CoinCost * crafts / cpt));
+                    opts.Add(("craft", rc.Id, (crafts * rc.Ticks * 1.3f + inputs + rc.CoinCost * crafts / cpt) * DetourFactor(a, depth, rc.Skill)));
                 }
             if (Db.MonstersDropping.TryGetValue(item, out var mons))
                 foreach (var m in mons)
@@ -792,7 +913,7 @@ namespace RealmBound.Core.AI
                     if (dmg > a.MaxHp * 1.5f || ttk > 300) continue;
                     float p = DropRate(m, item);
                     if (p <= 0) continue;
-                    opts.Add(("loot", m.Id + "@" + loc, qty / p * (ttk + 10) + Db.Distance(a.Location, loc) / 3f));
+                    opts.Add(("loot", m.Id + "@" + loc, (qty / p * (ttk + 10) + Db.Distance(a.Location, loc) / 3f) * DetourFactor(a, depth, "combat")));
                 }
             if (opts.Count == 0) { impossible = true; trace.Add("can't obtain " + d.Name); return null; }
             long needCoins = 0;
@@ -868,6 +989,25 @@ namespace RealmBound.Core.AI
             return null;
         }
 
+        /// <summary>Buy goods that are already listed on the Tradehall, at the listed price, with our own coins.</summary>
+        ActionState BuyListed(Adventurer a, Goal g, List<string> trace)
+        {
+            int need = (int)g.Target - a.Inv.Count(g.Item) - a.Bank.Count(g.Item);
+            if (need <= 0 || a.Ironman || Db.ExchangeLocation == null) { g.Cycles++; return null; }
+            // pay what the listed sellers ask (walk the book far enough to cover the batch)
+            int price = 0; long acc = 0;
+            foreach (var o in _s.Exchange.OrdersFor(g.Item, false).Where(o => o.Owner != a.Id).OrderBy(o => o.Price)) { acc += o.Remaining; price = o.Price; if (acc >= need) break; }
+            if (price <= 0) { g.Cycles++; return null; }
+            int qty = (int)Math.Min(need, Math.Min(acc, (long)(a.Coins * 0.3) / Math.Max(1, price)));
+            if (qty <= 0 || _s.Exchange.BestAsk(g.Item) == null) { g.Cycles++; return null; }
+            var go = GoTo(a, Db.ExchangeLocation, "buying " + Db.ItemName(g.Item));
+            if (go != null) { trace.Add("go to Tradehall"); return go; }
+            trace.Add($"bid {qty}x {Db.ItemName(g.Item)} @ {price}");
+            g.Cycles++;
+            _s.Director.Market.NudgedBuysPlaced++;
+            return new ActionState { Kind = ActionKind.Exchange, Target = "buy", Item = g.Item, Count = qty, Price = price, Location = a.Location, Reason = trace[0], ActivityId = "trade@" + Db.ExchangeLocation };
+        }
+
         int ExchangeBuyPrice(Adventurer a, string item, int qty)
         {
             int guide = _s.Exchange.Guide(item);
@@ -895,6 +1035,22 @@ namespace RealmBound.Core.AI
         }
 
         // ===================== earning =====================
+        /// <summary>Raise the deed money (selling surplus first, then the best coins/hour work), fetch it from the bank, walk to the Lots and buy.</summary>
+        ActionState PlanBuyHouse(Adventurer a, List<string> trace)
+        {
+            if (a.House != null) return null;
+            trace.Add("buy a house deed");
+            if (a.Coins < GameRules.HouseCost)
+            {
+                trace.Add($"saving: {a.Coins:N0}/{GameRules.HouseCost:N0} coins");
+                return PlanEarn(a, new Goal { Kind = GoalKind.EarnCoins, Target = GameRules.HouseCost }, trace);
+            }
+            if (a.Inv.Count("coins") < GameRules.HouseCost) return BankTrip(a, $"coins:{GameRules.HouseCost}", null, "coins for a house deed", trace);
+            var go = GoTo(a, GameRules.HouseLocation, "buying a house");
+            if (go != null) return go;
+            return new ActionState { Kind = ActionKind.BuyHouse, Location = GameRules.HouseLocation, Reason = "buying a house deed" };
+        }
+
         ActionState PlanEarn(Adventurer a, Goal g, List<string> trace)
         {
             var sell = SellSurplus(a, trace, force: true);

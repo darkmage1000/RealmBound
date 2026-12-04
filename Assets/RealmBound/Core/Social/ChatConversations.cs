@@ -305,7 +305,7 @@ namespace RealmBound.Core.Social
             switch (act.Kind)
             {
                 case ActionKind.Gather: return $"{Db.Nodes[act.Target].Skill} {Db.Nodes[act.Target].Name.ToLower()}s at {Db.LocName(act.Location)}";
-                case ActionKind.Fight: return $"killing {Db.Monsters[act.Target].Name.ToLower()}s at {Db.LocName(act.Location)}";
+                case ActionKind.Fight: return Delving.IsDelve(act) ? $"delving in the {Db.Nodes[act.DelveNode].Name.ToLower()}" : $"killing {Db.Monsters[act.Target].Name.ToLower()}s at {Db.LocName(act.Location)}";
                 case ActionKind.Craft: return Db.Pretty(Db.Recipes[act.Target]).ToLower();
                 case ActionKind.Travel: return $"walking to {Db.LocName(act.Location)}";
                 case ActionKind.Bank: return "banking";

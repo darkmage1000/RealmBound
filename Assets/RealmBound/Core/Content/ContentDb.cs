@@ -153,7 +153,7 @@ namespace RealmBound.Core.Content
             p.Items.Add(new ItemDef
             {
                 Id = arrowId, Name = f.Name + " arrows", Category = "ammo", Stackable = true, Slot = EquipSlot.Ammo,
-                AmmoClass = "arrow", AmmoTier = f.AmmoTier, RangedStrength = 5 + 7 * pw, Value = Math.Max(1, f.ValueBase / 6) + 1,
+                AmmoClass = "arrow", AmmoTier = f.AmmoTier, RangedStrength = 5 + 7 * pw, Value = Math.Max(1, f.ValueBase / 10),
                 Color = f.Color, Model = "arrows",
                 EquipReqs = new List<Requirement> { new Requirement { Skill = "ranged", Level = f.EquipLevel } },
                 Examine = "Arrows with " + f.Name.ToLower() + " heads."
@@ -208,6 +208,7 @@ namespace RealmBound.Core.Content
                 foreach (var prod in n.Products) AddTo(NodesProducing, prod, n);
             foreach (var m in Monsters.Values)
             {
+                if (m.Dungeon != null) continue;   // dungeon-only monsters aren't a way to farm an item: they only appear on delves
                 foreach (var l in m.Always) AddTo(MonstersDropping, l.Item, m);
                 foreach (var l in m.Drops) AddTo(MonstersDropping, l.Item, m);
                 foreach (var l in m.Rare) AddTo(MonstersDropping, l.Item, m);
@@ -353,7 +354,10 @@ namespace RealmBound.Core.Content
             }
             foreach (var n in Nodes.Values) foreach (var p in n.Products) if (!Items.ContainsKey(p)) Warnings.Add($"Node {n.Id}: unknown product {p}");
             foreach (var m in Monsters.Values)
+            {
                 foreach (var l in m.Always.Concat(m.Drops).Concat(m.Rare)) if (!Items.ContainsKey(l.Item)) Warnings.Add($"Monster {m.Id}: unknown loot {l.Item}");
+                if (m.Dungeon != null && !Nodes.ContainsKey(m.Dungeon)) Warnings.Add($"Monster {m.Id}: unknown dungeon {m.Dungeon}");
+            }
             foreach (var s in Shops.Values) foreach (var st in s.Stock) if (!Items.ContainsKey(st.Item)) Warnings.Add($"Shop {s.Id}: unknown item {st.Item}");
             foreach (var q in QuestList)
                 foreach (var st in q.Steps)

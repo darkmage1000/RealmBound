@@ -39,6 +39,12 @@ namespace RealmBound.Core.Economy
             if (_byOwner.TryGetValue(o.Owner, out var l2)) l2.Remove(o);
         }
 
+        public const int MinPrice = 1;
+        public const long MaxOfferTotal = int.MaxValue;   // the biggest coin stack
+        /// <summary>Price buttons nudge by 5% (always at least 1 coin), clamped to the legal range.</summary>
+        public static int Nudge(int price, int dir) =>
+            (int)Math.Max(MinPrice, Math.Min(int.MaxValue, dir < 0 ? Math.Min(price - 1L, (long)Math.Round(price * 0.95)) : Math.Max(price + 1L, (long)Math.Round(price * 1.05))));
+
         public MarketItemState Market(string item)
         {
             if (!_s.State.Market.TryGetValue(item, out var m))
@@ -65,7 +71,10 @@ namespace RealmBound.Core.Economy
             if (d == null || !d.Tradeable || d.QuestItem || item == "coins") { msg = "That can't be traded on the Tradehall."; return null; }
             if (a.Ironman) { msg = "Ironmen stand alone: no Tradehall trading."; return null; }
             if (!AtExchange(a)) { msg = "You need to be at the Tradehall."; return null; }
-            if (qty <= 0 || price <= 0) { msg = "Invalid quantity or price."; return null; }
+            // Tradehall rules: any price from 1 coin up, no limits tied to an item's value, no forced or guide-locked prices;
+            // the only ceiling is the biggest pile of coins that can exist (an offer's total must fit in one coin stack)
+            if (qty <= 0 || price < MinPrice) { msg = "Invalid quantity or price."; return null; }
+            if ((long)qty * price > MaxOfferTotal) { msg = $"That offer is worth more than {MaxOfferTotal:N0} coins, the most one pile of coins can hold."; return null; }
             if (OrdersOf(a.Id).Count() >= MaxOrdersPerAgent)
             {
                 // AI players free up their stalest slot, like a real player would
@@ -130,7 +139,7 @@ namespace RealmBound.Core.Economy
             var m = Market(buy.Item);
             double alpha = Math.Min(0.5, 0.04 * Math.Sqrt(qty));
             m.Guide = m.Guide * (1 - alpha) + price * alpha;
-            m.VolumeToday += qty; m.ValueToday += gross; m.TotalVolume += qty;
+            m.VolumeToday += qty; m.ValueToday += gross; m.TotalVolume += qty; m.LastTradeTick = _s.Tick;
             m.LowToday = Math.Min(m.LowToday, price); m.HighToday = Math.Max(m.HighToday, price);
             _s.State.EconomyToday.ExchangeVolume += qty; _s.State.EconomyToday.ExchangeValue += gross;
             _s.State.RecentTrades.Add(new TradeRecord { Tick = _s.Tick, Item = buy.Item, Qty = qty, Price = price, Buyer = buyer.Id, Seller = seller.Id });

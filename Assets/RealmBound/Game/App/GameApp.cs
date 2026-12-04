@@ -223,6 +223,7 @@ namespace RealmBound.Game.App
             _worldRoot = new GameObject("World").transform;
             var builder = new WorldBuilder(Sim, Layout, _worldRoot);
             builder.Build();
+            RealmBound.Game.World.HearthfieldView.Create(Sim, Layout, _worldRoot);
             _nav = NavBaker.Bake(Layout, _worldRoot);
             // sun & sky
             var sunGo = new GameObject("Sun"); sunGo.transform.SetParent(_worldRoot);
@@ -244,6 +245,8 @@ namespace RealmBound.Game.App
             _presenter.Init(Sim, Layout, pgo.transform, builder.FarmGate);
             _presenter.SimTime = () => Sim.Tick + _accum / Simulation.TickSeconds;
             _hud.Init(Sim, hudGo.transform, _player);
+            RealmBound.Game.World.DungeonView.Create(Sim, Layout, _worldRoot, _player, _presenter);
+            RealmBound.Game.World.SailingView.Create(Sim, Layout, _worldRoot, _player, _hud);
             _hud.OnLogout = LeaveWorld;
             _hud.PerfInfo = PerfSummary;
             ApplyProfile();

@@ -71,6 +71,7 @@ namespace RealmBound.Core.AI
             }
             if (r == StepResult.Failed && act.Kind == ActionKind.Gather && act.Fails > 6) TryHop(a, "resource competition");
             if (act.Kind == ActionKind.Fight && a.ActivePrayers.Count > 0) { GameRules.DrainPrayer(_s.Db, a, _s.Tick); a.ActivePrayers.Clear(); }   // conserve points between fights
+            if (Delving.IsDelve(act)) a.Delve = null;   // a finished, abandoned or failed dungeon run: back up to the surface
             a.Action = new ActionState();
         }
 
@@ -89,7 +90,7 @@ namespace RealmBound.Core.AI
             {
                 case ActionKind.Gather: return Db.Nodes[act.Target].Skill;
                 case ActionKind.Craft: return Db.Recipes[act.Target].Skill;
-                case ActionKind.Fight: return "combat";
+                case ActionKind.Fight: return Delving.IsDelve(act) ? Delving.Skill : "combat";
                 case ActionKind.Socialize: return "social";
                 case ActionKind.Exchange: return act.Target == "merchant" ? "merchant" : null;
             }
@@ -243,7 +244,7 @@ namespace RealmBound.Core.AI
                 {
                     // loop guard: the same instantaneous action over and over means the plan isn't progressing
                     string sig = act.Kind + "|" + act.Target + "|" + act.Item + "|" + act.Location;
-                    bool instant = act.Kind == ActionKind.Bank || act.Kind == ActionKind.Equip || act.Kind == ActionKind.ShopBuy || act.Kind == ActionKind.ShopSell || act.Kind == ActionKind.QuestTalk;
+                    bool instant = act.Kind == ActionKind.Bank || act.Kind == ActionKind.BuyHouse || act.Kind == ActionKind.Equip || act.Kind == ActionKind.ShopBuy || act.Kind == ActionKind.ShopSell || act.Kind == ActionKind.QuestTalk;
                     if (instant && sig == a.LastActionSig) a.RepeatCount++; else a.RepeatCount = 0;
                     a.LastActionSig = sig;
                     if (a.RepeatCount >= 3)
@@ -308,7 +309,7 @@ namespace RealmBound.Core.AI
                 case GoalKind.CombatLevel: return a.CombatLevel >= g.Target;
                 case GoalKind.CompleteQuest: return a.QuestDone(g.Quest);
                 case GoalKind.EarnCoins: return a.Coins >= g.Target;
-                case GoalKind.AcquireItem: return a.Inv.Count(g.Item) + a.Bank.Count(g.Item) + (a.Gear.Worn.ContainsValue(g.Item) ? 1 : 0) >= g.Target;
+                case GoalKind.AcquireItem: return (g.Method == "buy" && g.Cycles > 0) || a.Inv.Count(g.Item) + a.Bank.Count(g.Item) + (a.Gear.Worn.ContainsValue(g.Item) ? 1 : 0) >= g.Target;
                 case GoalKind.KillMonster: return (a.KillCounts.TryGetValue(g.Monster, out var k) ? k : 0) >= g.Target;
                 case GoalKind.Explore: return a.KnownLocations.Contains(g.Item) && a.Location == g.Item;
                 case GoalKind.TotalLevel: return a.Skills.Total(Db.Skills.Keys) >= g.Target;
@@ -316,6 +317,7 @@ namespace RealmBound.Core.AI
                 case GoalKind.Merchanting: return g.Cycles >= g.Target;
                 case GoalKind.Socialize: return g.Cycles >= g.Target;
                 case GoalKind.Restock: return g.Cycles > 0;
+                case GoalKind.BuyHouse: return a.House != null;
             }
             return false;
         }
@@ -327,6 +329,7 @@ namespace RealmBound.Core.AI
                 case GoalKind.ReachLevel: return Db.Skills[g.Skill].Category == SkillCategory.Combat ? "combat" : g.Skill;
                 case GoalKind.CombatLevel: case GoalKind.KillMonster: return "combat";
                 case GoalKind.Merchanting: return "merchant";
+                case GoalKind.BuyHouse: return "construction";
                 case GoalKind.Socialize: return "social";
                 case GoalKind.CompleteQuest: return "quest";
             }
@@ -334,6 +337,10 @@ namespace RealmBound.Core.AI
         }
 
         float Like(Adventurer a, string key) => a.Likes.TryGetValue(key, out var v) ? v : 0.2f;
+
+        /// <summary>About half the population would like a house some day; builders and the ambitious most of all. (Noise runs 0..1.6.)</summary>
+        bool WantsHouse(Adventurer a) => Db.Locations.ContainsKey(GameRules.HouseLocation)
+            && Noise(a.Id, "house", 0) < 0.45f + Like(a, "construction") * 0.6f + a.P.Ambition * 0.3f;
         float Bored(Adventurer a, string key) => key != null && a.Boredom.TryGetValue(key, out var v) ? v : 0f;
 
         /// <summary>Generate candidate goals from ambition + needs, score them, pick one with personality-weighted randomness.</summary>
@@ -356,6 +363,16 @@ namespace RealmBound.Core.AI
             }
             AmbitionGoals(a, Add);
 
+            // ---- the market: goods other players are waiting to sell that we have a real use for (our own coins only) ----
+            foreach (var (item, use, want) in _s.Director.Market.OffersFor(a).OrderByDescending(o => o.score).Take(2))
+            {
+                int batch = _s.Director.Market.BatchFor(a, item);
+                if (batch <= 0) continue;
+                int owned = a.Inv.Count(item) + a.Bank.Count(item);
+                Add(new Goal { Kind = GoalKind.AcquireItem, Item = item, Target = owned + batch, Method = "buy" }, 0.9f + want * 1.6f,
+                    $"{Db.ItemName(item)} is going cheap on the Tradehall (for {use})");
+            }
+
             // ---- general wants every player has ----
             foreach (var sk in Db.SkillList)
             {
@@ -376,6 +393,18 @@ namespace RealmBound.Core.AI
                 float s = (ready ? 0.9f : 0.25f) + Like(a, "quest") * 1.4f + _s.Director.QuestNeed(q.Id) * 1.0f;
                 if (a.Quests.ContainsKey(q.Id)) s += 0.6f;  // already started: wants to finish
                 Add(new Goal { Kind = GoalKind.CompleteQuest, Quest = q.Id }, s, ready ? "quest available" : "working toward quest requirements");
+            }
+            // a place of their own: homebodies and builders save up for a deed (selling surplus is the usual way to raise it)
+            if (a.House == null && WantsHouse(a))
+            {
+                long worth = _s.News.NetWorth(a);
+                if (worth >= GameRules.HouseCost * 1.25)
+                {
+                    float afford = Math.Min(1f, a.Coins / (float)GameRules.HouseCost);
+                    // a big life goal: it competes with their ambition (~2.2+) rather than with idle whims
+                    Add(new Goal { Kind = GoalKind.BuyHouse }, 1.7f + Like(a, "construction") * 1.3f + (a.Skills.Level("construction") >= 5 ? 0.5f : 0f) + afford * 1.2f + a.P.Ambition * 0.4f,
+                        afford >= 1 ? "can afford a house deed" : "saving for a house");
+                }
             }
             if (FindUpgrade(a, out var upItem, out _) != null) Add(new Goal { Kind = GoalKind.UpgradeGear }, 0.9f + a.P.Spending * 0.8f + Like(a, "combat") * 0.5f, "can afford better gear: " + Db.ItemName(upItem));
             Add(new Goal { Kind = GoalKind.Socialize, Target = 1 + _s.Rng.Range(0, 2) }, 0.3f + a.P.Sociability * 1.3f + Like(a, "social") * 1.0f + _s.Director.SocialNeed(a) * 0.9f, "feels like chatting");
@@ -402,6 +431,7 @@ namespace RealmBound.Core.AI
             a.LastUtility.Clear();
             foreach (var c in cands.OrderByDescending(c => c.score).Take(10)) a.LastUtility[c.g.Describe(Db)] = (float)Math.Round(c.score, 2);
             a.Current = chosen.g;
+            if (chosen.g.Kind == GoalKind.AcquireItem && chosen.g.Method == "buy") _s.Director.Market.Nudged++;
             if (!a.Goals.Contains(chosen.g)) { a.Goals.Add(chosen.g); if (a.Goals.Count > 8) a.Goals.RemoveAt(0); }
             chosen.g.CreatedTick = chosen.g.CreatedTick == 0 ? _s.Tick : chosen.g.CreatedTick;
             chosen.g.Reason = chosen.why;

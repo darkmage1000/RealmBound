@@ -57,6 +57,36 @@ namespace RealmBound.Headless
             // create with no history, then run the requested days in report chunks
             var sim = WorldFactory.Create(db, seed, pop, 0);
             Console.WriteLine($"Created {pop} adventurers in {sw.ElapsedMilliseconds} ms");
+            if (args.Contains("--trace-delver"))
+            {
+                // follow AI delvers for a few hours: every change of action and every log line
+                sim.AdvanceTicks(Simulation.TicksPerDay);
+                var picks = sim.State.Adventurers.Where(x => !x.IsHuman && x.CombatLevel >= 8).Take(Arg(args, "--n", 3)).ToList();
+                foreach (var x in picks)
+                {
+                    var g = new RealmBound.Core.Model.Goal { Kind = RealmBound.Core.Model.GoalKind.ReachLevel, Skill = "delving", Target = x.Skills.Level("delving") + 15 };
+                    x.Goals.Add(g); x.Current = g; x.GoalStartedTick = sim.Tick;
+                    if (!x.Online) { x.Online = true; x.World = 1; }
+                    x.SessionEndTick = sim.Tick + Simulation.TicksPerDay;
+                    x.Action = new RealmBound.Core.Model.ActionState(); sim.Schedule(x, sim.Tick + 1);
+                    Console.WriteLine($"== {x.Name} cb {x.CombatLevel} delving {x.Skills.Level("delving")} coins {x.Coins} at {x.Location}");
+                }
+                var last = picks.ToDictionary(x => x.Id, x => "");
+                var hist = picks.ToDictionary(x => x.Id, x => x.History.Count);
+                for (long t = 0; t < 3 * Simulation.TicksPerHour; t++)
+                {
+                    sim.StepTick();
+                    foreach (var x in picks)
+                    {
+                        string s = $"{x.Action.Kind} {x.Action.Target} @{x.Action.Location} ({x.Action.Reason}) delve={(x.Delve != null ? $"room {x.Delve.Room}/{x.Delve.Rooms}" : "-")} goal={x.Current?.Describe(db)}";
+                        if (s != last[x.Id]) { Console.WriteLine($"[{t,5}] {x.Name}: {s}  hp {x.Hitpoints}/{x.MaxHp}"); last[x.Id] = s; }
+                        while (hist[x.Id] < x.History.Count) Console.WriteLine($"[{t,5}] {x.Name} LOG: {x.History[hist[x.Id]++].Text}");
+                        if (x.History.Count < hist[x.Id]) hist[x.Id] = x.History.Count;
+                    }
+                }
+                foreach (var x in picks) Console.WriteLine($"== {x.Name}: delving {x.Skills.Level("delving")}, floors {x.DelvesDone}; plan: {x.PlanText}");
+                return 0;
+            }
             long total = (long)(days * Simulation.TicksPerDay);
             long chunk = (long)(reportEvery * Simulation.TicksPerDay);
             for (long done = 0; done < total; done += chunk)
@@ -74,7 +104,54 @@ namespace RealmBound.Headless
             foreach (var a in sim.State.Adventurers.OrderBy(_ => rng.Next()).Take(inspect)) Console.WriteLine(WorldReport.Inspect(sim, a));
             if (args.Contains("--styles"))
                 foreach (var g in sim.State.Adventurers.GroupBy(x => x.PreferredStyle))
-                    Console.WriteLine($"style {g.Key}: {g.Count()} adventurers, avg Ranged {g.Average(x => x.Skills.Level("ranged")):0.0}, avg Magic {g.Average(x => x.Skills.Level("magic")):0.0}, avg combat {g.Average(x => x.CombatLevel):0.0}");
+                    Console.WriteLine($"style {g.Key}: {g.Count()} adventurers, avg Ranged {g.Average(x => x.Skills.Level("ranged")):0.0}, avg Magic {g.Average(x => x.Skills.Level("magic")):0.0}, avg combat {g.Average(x => x.CombatLevel):0.0}, "
+                        + $"combat xp share {g.Sum(x => x.Skills.Xp.Where(kv => sim.Db.Skills[kv.Key].Category == RealmBound.Core.Content.SkillCategory.Combat).Sum(kv => kv.Value)) * 100.0 / Math.Max(1, g.Sum(x => x.Skills.Xp.Values.Sum())):0}%");
+            {
+                var owners = sim.State.Adventurers.Where(x => x.House != null).ToList();
+                Console.WriteLine($"Houses: {owners.Count} owned; furniture: " + string.Join(", ", owners.SelectMany(x => x.House.Furniture).GroupBy(f => f).OrderByDescending(g => g.Count()).Select(g => $"{sim.Db.Recipes[g.Key].Name} {g.Count()}")));
+                if (args.Contains("--why"))
+                {
+                    // why AI do or don't buy houses / run dungeons (reads the brain's own private checks)
+                    var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+                    var wantsHouse = typeof(RealmBound.Core.AI.Brain).GetMethod("WantsHouse", bf);
+                    var wantsDungeon = typeof(RealmBound.Core.AI.Brain).GetMethod("WantsDungeon", bf);
+                    var ai = sim.State.Adventurers.Where(x => !x.IsHuman).ToList();
+                    var want = ai.Where(x => x.House == null && (bool)wantsHouse.Invoke(sim.Brain, new object[] { x })).ToList();
+                    Console.WriteLine($"  why houses: {want.Count} of {ai.Count} want one; worth >= 1,250: {want.Count(x => sim.News.NetWorth(x) >= 1250)}; coins >= 1,000: {want.Count(x => x.Coins >= 1000)}; " +
+                        $"BuyHouse goal now {ai.Count(x => x.Current?.Kind == RealmBound.Core.Model.GoalKind.BuyHouse)}, kept {ai.Count(x => x.Goals.Any(g => g.Kind == RealmBound.Core.Model.GoalKind.BuyHouse))}; median worth {ai.Select(x => sim.News.NetWorth(x)).OrderBy(x => x).ElementAt(ai.Count / 2):N0}");
+                    var dl = ai.Where(x => x.Skills.Level("delving") > 1).ToList();
+                    Console.WriteLine($"  why dungeons: {dl.Count} delvers; combat >= 5: {dl.Count(x => x.CombatLevel >= 5)}; want dungeons: {dl.Count(x => (bool)wantsDungeon.Invoke(sim.Brain, new object[] { x }))}; cleared one: {dl.Count(x => x.DelvesDone > 0)}; " +
+                        $"wanted but never cleared: {dl.Count(x => x.DelvesDone == 0 && (bool)wantsDungeon.Invoke(sim.Brain, new object[] { x }))}; died in one (recent log): {dl.Count(x => x.History.Any(h => h.Text.StartsWith("Entered the")) && x.History.Any(h => h.Text.StartsWith("Died to")))}; " +
+                        $"entered (recent log): {dl.Count(x => x.History.Any(h => h.Text.StartsWith("Entered the")))}; left early (recent log): {ai.Sum(x => x.History.Count(h => h.Text.StartsWith("Left the")))}; rested between rooms: {ai.Sum(x => x.History.Count(h => h.Text.StartsWith("Rested in the")))}");
+                    var planDelve = typeof(RealmBound.Core.AI.Brain).GetMethod("PlanDelve", bf);
+                    foreach (var x in dl.Where(x => x.DelvesDone == 0 && (bool)wantsDungeon.Invoke(sim.Brain, new object[] { x })).Take(6))
+                    {
+                        var node = sim.Db.Nodes.Values.Where(n => RealmBound.Core.Sim.Delving.IsDungeon(n) && n.Level <= x.Skills.Level("delving")).OrderByDescending(n => n.Level).FirstOrDefault();
+                        string verdict = "no dungeon for level";
+                        if (node != null)
+                        {
+                            var act = sim.Db.Activities.First(q => q.Target == node.Id);
+                            var trace = new System.Collections.Generic.List<string>();
+                            var res = (RealmBound.Core.Model.ActionState)planDelve.Invoke(sim.Brain, new object[] { x, node, act.Location, act.Id, trace });
+                            RealmBound.Core.Sim.Delving.CanEnter(sim.Db, x, node, out var why);
+                            verdict = $"{node.Name}: plan {(res == null ? "null" : res.Kind + (res.DelveNode != null ? " (delve)" : ""))} [{string.Join(" > ", trace)}] canEnter: {why ?? "yes"}; candidates {RealmBound.Core.Sim.Delving.Candidates(sim.Db, x, node).Count}";
+                        }
+                        Console.WriteLine($"    {x.Name} cb {x.CombatLevel} delving {x.Skills.Level("delving")} goal '{x.Current?.Describe(sim.Db)}' method {x.Current?.Method}: {verdict}");
+                    }
+                }
+                { const string dl = "delving"; var dv = sim.State.Adventurers.Where(x => x.DelvesDone > 0).ToList(); var lap = sim.State.Adventurers.Where(x => x.Skills.Level("delving") > 1).ToList();
+                  Console.WriteLine($"Dungeons: {dv.Sum(x => x.DelvesDone):N0} floors cleared by {dv.Count} delvers (of {lap.Count} with Delving > 1), {sim.State.Adventurers.Count(x => x.Delve != null)} inside now; avg Delving {(lap.Count > 0 ? lap.Average(x => x.Skills.Level(dl)) : 0):0.0}, top {(lap.Count > 0 ? lap.Max(x => x.Skills.Level(dl)) : 0)}"); }
+                foreach (var line in sim.Director.Market.Report()) Console.WriteLine(line);
+                Console.WriteLine("Companions active now: " + sim.State.Adventurers.Count(x => RealmBound.Core.Sim.GameRules.Companions(x, sim.Tick).Any()));
+            }
+            if (args.Contains("--styles"))
+            {
+                var archers = sim.State.Adventurers.Where(x => x.PreferredStyle == RealmBound.Core.Content.CombatStyle.Ranged || x.NaturalStyle == RealmBound.Core.Content.CombatStyle.Ranged).ToList();
+                Console.WriteLine($"archers (preferred or natural): {archers.Count}, now melee {archers.Count(x => x.PreferredStyle == RealmBound.Core.Content.CombatStyle.Melee)}, goals: "
+                    + string.Join(", ", archers.GroupBy(x => x.Current?.Kind.ToString() ?? "none").OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()}")));
+                Console.WriteLine("archer failures: " + string.Join(" | ", archers.SelectMany(x => x.Failures).GroupBy(f => System.Text.RegularExpressions.Regex.Replace(f.Text, @"\d+", "#"))
+                    .OrderByDescending(g => g.Count()).Take(8).Select(g => $"{g.Count()}× {g.Key}")));
+            }
             if (args.Contains("--styles"))
                 foreach (var x in sim.State.Adventurers.Where(x => x.PreferredStyle != RealmBound.Core.Content.CombatStyle.Melee && x.Current?.Kind == RealmBound.Core.Model.GoalKind.CombatLevel).Take(2))
                     Console.WriteLine(WorldReport.Inspect(sim, x));

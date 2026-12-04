@@ -88,8 +88,84 @@ namespace RealmBound.Core.Sim
             return true;
         }
 
+        /// <summary>Go down into a delve entrance's dungeon: a new floor of rooms is generated for you.</summary>
+        public bool EnterDelve(string loc, string node)
+        {
+            if (!Db.Nodes.TryGetValue(node ?? "", out var n) || !Delving.IsDungeon(n)) { Message = "That isn't a dungeon."; return false; }
+            if (H.Delve != null && !H.Delve.Complete) { Message = "You're already in a dungeon."; return false; }
+            if (H.Voyage != null) { Message = "Dock your boat first."; return false; }
+            if (Busy) Stop();
+            H.Location = loc;
+            H.Delve = null;
+            var run = Delving.Enter(_s, H, n, loc, out Message);
+            if (run == null) return false;
+            Message = $"You descend into the {n.Name.ToLower()}: {run.Rooms - 1} rooms and a boss. Clear each room to open the next door.";
+            return true;
+        }
+
+        /// <summary>Climb back out (finished or not). Delving XP from cleared rooms is kept.</summary>
+        public bool LeaveDelve()
+        {
+            if (H.Delve == null) return false;
+            if (Busy) Stop();
+            Message = H.Delve.Complete ? "You climb back up to the surface." : "You leave the dungeon before the boss. The rooms you cleared still count.";
+            H.Location = H.Delve.Location;
+            H.Delve = null;
+            return true;
+        }
+
+        /// <summary>Push off in your boat and sail a voyage's buoy course yourself.</summary>
+        public bool StartVoyage(string loc, string node)
+        {
+            if (!Db.Nodes.TryGetValue(node ?? "", out var n)) { Message = "You can't sail a course there."; return false; }
+            if (H.Delve != null) { Message = "Not from inside a dungeon."; return false; }
+            if (Busy) Stop();
+            H.Location = loc;
+            var v = Sailing.Start(_s, H, n, loc, out Message);
+            if (v == null) return false;
+            Message = $"You push off in your {GameRules.CarriedTool(Db, H, n.ToolType).Name.ToLower()}. Sail through the {v.Buoys} buoys in order.";
+            return true;
+        }
+
+        public bool PassBuoy(int index)
+        {
+            bool ok = Sailing.PassBuoy(_s, H, index, out _, out var msg);
+            if (msg != null) Message = msg;
+            return ok;
+        }
+
+        /// <summary>The boat ran onto a rock (the client detects the collision; the rules decide the damage).</summary>
+        public bool HitRock()
+        {
+            bool ok = Sailing.HitRock(_s, H, out _, out var msg);
+            if (msg != null) Message = msg;
+            return ok;
+        }
+
+        public bool Dock()
+        {
+            if (H.Voyage == null) return false;
+            var v = H.Voyage;
+            H.Location = v.Location;
+            H.Voyage = null;
+            Message = v.Laps > 0 ? $"You come ashore after {v.Laps} lap{(v.Laps == 1 ? "" : "s")} ({v.XpEarned:N0} Sailing XP)." : "You come ashore.";
+            return true;
+        }
+
         public bool StartFight(string loc, string monster, int idx)
         {
+            if (H.Delve != null && H.Delve.Location == loc && idx >= 0 && idx < H.Delve.Foes.Count && H.Delve.Foes[idx].Monster == monster)
+            {
+                var run = H.Delve;
+                var foe = run.Foes[idx];
+                if (foe.Dead) { Message = "It's already dead."; return false; }
+                if (foe.Room != run.Room) { Message = "Clear the room you're in first."; return false; }
+                if (!GameRules.CombatReady(Db, H, out _, out _, out Message)) return false;
+                H.Location = loc;
+                Begin(new ActionState { Kind = ActionKind.Fight, Location = loc, Target = monster, NodeIndex = idx, Count = 1, NextAttackTick = _s.Tick + 1, MonsterNextAttackTick = _s.Tick + 2,
+                                        ActivityId = $"gather:{run.Node}@{loc}", DelveNode = run.Node });
+                return true;
+            }
             H.Location = loc;
             var mi = _s.Monster(H.World, loc, monster, idx);
             if (mi.RespawnTick > _s.Tick) { Message = "It's already dead."; return false; }
@@ -135,6 +211,15 @@ namespace RealmBound.Core.Sim
         public bool Drink(string item)
         {
             var d = Db.Item(item);
+            if (GameRules.IsCompanion(d))
+            {
+                if (!H.Inv.Has(item)) return false;
+                if (!GameRules.MeetsReqs(H, d.EquipReqs)) { Message = $"You need {GameRules.CompanionSkill(d)} level {GameRules.CompanionSkillLevel(d)} to use that."; return false; }
+                GameRules.Drink(_s, H, item);
+                Message = GameRules.IsThrall(d) ? $"A {d.Companion} thrall rises to fight beside you for {d.CompanionMinutes} minutes."
+                                                : $"Your {d.Companion} familiar appears and will fight beside you for {d.CompanionMinutes} minutes.";
+                return true;
+            }
             if (!GameRules.Drink(_s, H, item)) { Message = "You can't drink that."; return false; }
             Message = $"You drink the {d.Name.ToLower()}: " + string.Join(", ", H.Boosts.Select(kv => $"{Db.Skills[kv.Key].Name} +{kv.Value}")) + $" for {d.BoostMinutes} minutes.";
             return true;
@@ -152,7 +237,7 @@ namespace RealmBound.Core.Sim
 
         public bool PrayAtAltar(string loc)
         {
-            if (loc == null || !Db.Locations[loc].Stations.Contains("altar")) { Message = "There's no altar here."; return false; }
+            if (!GameRules.HasStation(Db, H, loc, "altar")) { Message = "There's no altar here."; return false; }
             H.Location = loc;
             GameRules.RechargePrayer(H);
             Message = "You pray at the altar. Your prayer points are fully restored.";
@@ -191,6 +276,15 @@ namespace RealmBound.Core.Sim
         {
             H.Location = loc;
             bool ok = _s.Actions.TakeSlayingTask(H, out var m);
+            Message = m;
+            return ok;
+        }
+
+        /// <summary>Buy a deed at Hearthfield Lots (called by the client when the player is at the plots).</summary>
+        public bool BuyHouse()
+        {
+            H.Location = GameRules.HouseLocation;
+            bool ok = _s.Actions.BuyHouse(H, out var m);
             Message = m;
             return ok;
         }

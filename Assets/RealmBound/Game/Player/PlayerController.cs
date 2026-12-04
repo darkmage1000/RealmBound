@@ -31,6 +31,7 @@ namespace RealmBound.Game.Player
         string _gearSig; int _deaths; long _lastAttack, _lastMonsterAttack; int _lastDone;
         float _pressStart; Vector2 _pressPos; bool _pressing, _longFired;
         public Vector2 JoystickInput;
+        public NavMeshAgent Agent => _agent;
         public string HoverText = "";
         TextMesh _nameTag;
         Adventurer H => _sim.Human;
@@ -42,6 +43,7 @@ namespace RealmBound.Game.Player
             if (NavMesh.SamplePosition(spawn, out var hit, 10, NavMesh.AllAreas)) spawn = hit.position;
             transform.position = spawn;
             Rig = CharacterRig.Build(transform, H.Look, "rig");
+            CompanionView.Attach(sim, H, transform);
             _agent = gameObject.AddComponent<NavMeshAgent>();
             _agent.speed = 5.6f; _agent.acceleration = 40; _agent.angularSpeed = 900; _agent.radius = 0.35f; _agent.height = 1.8f; _agent.stoppingDistance = 0.1f;
             _agent.autoBraking = true;
@@ -64,9 +66,13 @@ namespace RealmBound.Game.Player
         {
             if (_sim == null || H == null) return;
             CameraRig.PointerOverUi = OverUi();
-            HandlePointer();
-            HandleKeys();
-            CheckArrival();
+            if (H.Voyage == null)   // while sailing, the boat takes the controls (SailingView)
+            {
+                HandlePointer();
+                HandleKeys();
+                CheckArrival();
+            }
+            else CancelPending();
             UpdateSimState();
             Animate();
             PlayerAnchor.Position = transform.position;
@@ -185,6 +191,10 @@ namespace RealmBound.Game.Player
                 case InteractKind.Node:
                     var nd = db.Nodes[it.Id];
                     string verb = ActivityAnim.Verb(nd);
+                    if (Delving.IsDungeon(nd))
+                        o.Add(($"Enter-dungeon <color=#ffd060>{nd.Name}</color>", () => GoAndDo(it, () => { if (_sim.Player.EnterDelve(it.Location, it.Id)) Sfx.Play("quest", 0.5f); _hud.Game(_sim.Player.Message); })));
+                    if (Sailing.IsVoyage(nd))
+                        o.Add(($"Sail <color=#ffd060>{nd.Name}</color>", () => GoAndDo(it, () => { if (_sim.Player.StartVoyage(it.Location, it.Id)) Sfx.Play("splash", 0.6f); _hud.Game(_sim.Player.Message); })));
                     o.Add(($"{verb} <color=#ffd060>{nd.Name}</color>", () => GoAndDo(it, () => { if (!_sim.Player.StartGather(it.Location, it.Id, it.Index)) _hud.Game(_sim.Player.Message); else _hud.Game(_sim.Player.Message); })));
                     o.Add(($"Examine <color=#ffd060>{nd.Name}</color>", () => _hud.Game($"{nd.Name}: {db.Skills[nd.Skill].Name} level {nd.Level}" + (nd.ToolType != null ? $", needs a {nd.ToolType}" : "") + (nd.Bait != null ? $" and {db.ItemName(nd.Bait).ToLower()}s" : "") + ".")));
                     break;
@@ -204,6 +214,14 @@ namespace RealmBound.Game.Player
                     break;
                 case InteractKind.Bank:
                     o.Add(("Bank <color=#ffff40>Bank booth</color>", () => GoAndDo(it, () => { H.Location = it.Location; _hud.OpenBank(); })));
+                    break;
+                case InteractKind.House:
+                    if (H.House == null)
+                        o.Add(($"Buy-deed <color=#ffd060>House</color> ({GameRules.HouseCost:N0} coins)", () => GoAndDo(it, () => { if (_sim.Player.BuyHouse()) Sfx.Play("quest", 0.7f); _hud.Game(_sim.Player.Message); })));
+                    o.Add(("View <color=#ffd060>Your house</color>", () => GoAndDo(it, () => _hud.OpenHouse())));
+                    break;
+                case InteractKind.Portal:
+                    o.Add(($"Climb-out <color=#60e0ff>{it.Label}</color>", () => GoAndDo(it, () => { _sim.Player.LeaveDelve(); _hud.Game(_sim.Player.Message); })));
                     break;
                 case InteractKind.Gate:
                     var gate = (FieldGate)it;
@@ -263,7 +281,8 @@ namespace RealmBound.Game.Player
             CancelPending(); _follow = -1;
             StopNonCombatAction();
             var layout = App.GameApp.I != null ? App.GameApp.I.Layout : null;
-            p.y = layout != null ? Mathf.Max(0f, layout.Sample(p.x, p.z)) : transform.position.y;   // map clicks arrive at y = 0
+            bool underground = DungeonView.I != null && DungeonView.I.Inside;
+            if (!underground) p.y = layout != null ? Mathf.Max(0f, layout.Sample(p.x, p.z)) : transform.position.y;   // map clicks arrive at y = 0
             if (NavMesh.SamplePosition(p, out var hit, searchRadius, NavMesh.AllAreas)) { _agent.SetDestination(hit.position); _hud.ClickMarker(hit.position, false); }
         }
 
@@ -347,7 +366,7 @@ namespace RealmBound.Game.Player
         // ---------------- simulation sync ----------------
         void UpdateSimState()
         {
-            if (H.Action.Kind == ActionKind.Fight)
+            if (H.Action.Kind == ActionKind.Fight && !Delving.IsDelve(H.Action))
             {
                 var area = _sim.Db.Locations[H.Action.Location];
                 // Small steps keep aggro. Leaving the hunting area releases the opponent.
@@ -355,8 +374,9 @@ namespace RealmBound.Game.Player
                 if (new Vector2(transform.position.x - area.X, transform.position.z - area.Z).sqrMagnitude > leash * leash)
                     _sim.Player.Stop();
             }
-            var loc = _L.NearestLocation(transform.position, 2.2f);
-            if (loc != null && !_sim.Player.Busy) H.Location = loc;
+            var loc = H.Delve != null || H.Voyage != null ? null : _L.NearestLocation(transform.position, 2.2f);   // underground / afloat: stay at the entrance
+            if (H.Delve != null || H.Voyage != null) { }
+            else if (loc != null && !_sim.Player.Busy) H.Location = loc;
             else if (loc == null && !_sim.Player.Busy)
             {
                 // in the wilds: the nearest place is where you "are" for knowledge and chat purposes
@@ -379,7 +399,7 @@ namespace RealmBound.Game.Player
         {
             var act = H.Action;
             var db = _sim.Db;
-            float speed = _agent.velocity.magnitude;
+            float speed = _agent.enabled ? _agent.velocity.magnitude : 0f;
             Rig.Speed = speed;
             _agent.speed = 5.6f * GameRules.AgilitySpeed(H);   // Agility: faster travel for everyone, same as the simulation
             RigAction ra = RigAction.Idle; string tool = null; Color tc = Color.gray;
@@ -404,7 +424,7 @@ namespace RealmBound.Game.Player
                     var style = GameRules.StyleOf(db, H);
                     ra = style == CombatStyle.Ranged ? RigAction.Ranged : style == CombatStyle.Magic ? RigAction.Cast : RigAction.Melee;
                     var pres = FindFirstObjectByType<PopulationPresenter>();
-                    var mv = pres != null ? pres.FindMonster(H.World, act.Location, act.Target, act.NodeIndex) : null;
+                    var mv = pres != null ? pres.FoeView(H) : null;
                     if (mv != null) { var d = mv.transform.position - transform.position; d.y = 0; if (d.sqrMagnitude > 0.01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(d), Time.deltaTime * 10); }
                     if (act.LastAttackTick != 0 && act.LastAttackTick != _lastAttack)
                     {

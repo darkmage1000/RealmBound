@@ -134,7 +134,7 @@ namespace RealmBound.Game.UI
 
         public void OpenExchange()
         {
-            OpenWindow("The Tradehall", new Vector2(1000, 660), body =>
+            OpenWindow("The Tradehall — one market shared by every world", new Vector2(1000, 660), body =>
             {
                 _tradehall = body.gameObject.AddComponent<TradehallWindow>();
                 _tradehall.Init(_sim, Game);
@@ -218,7 +218,7 @@ namespace RealmBound.Game.UI
         // ===================== waystones =====================
         public void OpenWaystones(string from)
         {
-            var stones = Db.LocationList.Where(l => l.Id != from && l.Stations.Contains(GameRules.Waystone)).OrderBy(l => Db.Distance(from, l.Id)).ToList();
+            var stones = Db.LocationList.Where(l => l.Id != from && GameRules.HasWaystone(Db, H, l.Id)).OrderBy(l => l.Id == GameRules.HouseLocation ? -1 : Db.Distance(from, l.Id)).ToList();
             OpenWindow("Waystone", new Vector2(560, 120 + stones.Count * 54), body =>
             {
                 var list = UiKit.ScrollList(body, out _);
@@ -233,19 +233,49 @@ namespace RealmBound.Game.UI
                     var icon = UiKit.Rect("i", row.transform).gameObject.AddComponent<Image>(); icon.sprite = MapIcons.Get(MapIcons.KindFor(Db, dest)); icon.preserveAspect = true; icon.Size(36, 36);
                     var lbl = UiKit.Label(row.transform, $"<b>{dest.Name}</b>\n<size=12><color=#{UiKit.Hex(UiKit.Dim)}>{Db.Distance(from, dest.Id):0} m away{(dest.DangerLevel > H.CombatLevel ? " · <color=#ff7060>dangerous</color>" : "")}</color></size>", 15);
                     lbl.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-                    UiKit.Button(row.transform, $"{fee:N0} coins", () =>
+                    UiKit.Button(row.transform, fee == 0 ? "Free" : $"{fee:N0} coins", () =>
                     {
                         if (_sim.Player.Teleport(dest.Id))
                         {
                             CloseAllWindows();
                             var L = GameApp.I.Layout;
-                            var stone = L.StationPos(dest.Id, GameRules.Waystone);
-                            var toCentre = L.Center(dest.Id) - stone; toCentre.y = 0;   // step off toward the open centre, never into a building
-                            _player.WarpTo(stone + (toCentre.sqrMagnitude > 0.01f ? toCentre.normalized * 2.2f : new Vector3(2.2f, 0, 0)));
+                            if (dest.Id == GameRules.HouseLocation && RealmBound.Game.World.HearthfieldView.I != null) _player.WarpTo(RealmBound.Game.World.HearthfieldView.I.PortalLanding);
+                            else
+                            {
+                                var stone = L.StationPos(dest.Id, GameRules.Waystone);
+                                var toCentre = L.Center(dest.Id) - stone; toCentre.y = 0;   // step off toward the open centre, never into a building
+                                _player.WarpTo(stone + (toCentre.sqrMagnitude > 0.01f ? toCentre.normalized * 2.2f : new Vector3(2.2f, 0, 0)));
+                            }
                             Sfx.Play("quest", 0.6f);
                         }
                         Game(_sim.Player.Message);
                     }, can ? UiKit.PlayCol : UiKit.ButtonCol, 14).Size(40, 120);
+                }
+            });
+        }
+
+        // ===================== your house (Construction) =====================
+        public void OpenHouse()
+        {
+            var furniture = Db.Recipes.Values.Where(GameRules.IsFurniture).OrderBy(r => r.Level).ToList();
+            OpenWindow("Your house", new Vector2(600, 560), body =>
+            {
+                var list = UiKit.ScrollList(body, out _);
+                ((RectTransform)list.parent).Fill();
+                if (H.House == null)
+                {
+                    UiKit.Label(list, $"You don't own a house yet. A deed at Hearthfield Lots costs {GameRules.HouseCost:N0} coins (the coins leave the realm). Furniture you then build at the build spot in your house stays there.", 15, UiKit.TextCol).Size(70);
+                    UiKit.Button(list, $"Buy a deed ({GameRules.HouseCost:N0} coins)", () => { if (_sim.Player.BuyHouse()) { Sfx.Play("quest", 0.7f); OpenHouse(); } Game(_sim.Player.Message); }, H.Coins >= GameRules.HouseCost ? UiKit.PlayCol : UiKit.ButtonCol, 16).Size(44);
+                }
+                else UiKit.Label(list, $"Built {H.House.Furniture.Count} of {furniture.Count} pieces. Use the build spot in your house (planks, nails and a hammer) — each piece stays once built, and rebuilding still trains Construction.", 14, UiKit.Dim).Size(48);
+                foreach (var r in furniture)
+                {
+                    bool built = H.House != null && H.House.Furniture.Contains(r.Id);
+                    bool can = H.Skills.Level(r.Skill) >= r.Level;
+                    var row = UiKit.Row(list, 46, 6);
+                    string perk = r.Furniture == "decor" ? "decoration" : GameRules.FurniturePerk(r.Furniture);
+                    var lbl = UiKit.Label(row.transform, $"{(built ? "<color=#70e070>Built</color> · " : "")}<b>{r.Name}</b>  <color=#{UiKit.Hex(can ? UiKit.Dim : UiKit.Red)}>Construction {r.Level}</color>\n<size=12><color=#{UiKit.Hex(UiKit.Dim)}>{perk} · {string.Join(", ", r.Inputs.Select(i => $"{i.Qty} {Db.ItemName(i.Item)}"))}</color></size>", 15);
+                    lbl.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
                 }
             });
         }

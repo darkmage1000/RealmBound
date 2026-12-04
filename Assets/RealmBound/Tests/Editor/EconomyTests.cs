@@ -1,6 +1,7 @@
 using System.Linq;
 using NUnit.Framework;
 using RealmBound.Core.Content;
+using RealmBound.Core.Economy;
 using RealmBound.Core.Model;
 using RealmBound.Core.Sim;
 using UnityEngine;
@@ -83,10 +84,50 @@ namespace RealmBound.Tests
         }
 
         [Test]
+        public void TradehallPricesAreFreeFromOneCoinToTheCoinStackLimit()
+        {
+            var (sim, h) = World();
+            h.Location = sim.Db.ExchangeLocation;
+            h.Inv.Slots.Clear();
+            h.Inv.Add(sim.Db, "iron_ore", 3);
+            int value = sim.Db.Item("iron_ore").Value;
+            // 1 coin is the floor, and nothing ties a price to the item's value in either direction
+            Assert.IsNotNull(sim.Exchange.Place(h, "iron_ore", false, 1, 1, out var m1), m1);
+            Assert.IsNotNull(sim.Exchange.Place(h, "iron_ore", false, 1, value * 1000, out var m2), m2);
+            Assert.IsNull(sim.Exchange.Place(h, "iron_ore", false, 1, 0, out _));
+            // the only ceiling: an offer's total must fit in one pile of coins
+            Assert.IsNull(sim.Exchange.Place(h, "iron_ore", false, 2, int.MaxValue, out var m3));
+            StringAssert.Contains("pile of coins", m3);
+            // ±5% buttons always move by at least one coin and never below 1
+            Assert.AreEqual(95, Exchange.Nudge(100, -1));
+            Assert.AreEqual(105, Exchange.Nudge(100, 1));
+            Assert.AreEqual(4, Exchange.Nudge(3, 1));
+            Assert.AreEqual(1, Exchange.Nudge(1, -1));
+            Assert.AreEqual(int.MaxValue, Exchange.Nudge(int.MaxValue, 1));
+        }
+
+        [Test]
+        public void TradehallIsOneMarketAcrossAllWorlds()
+        {
+            var (sim, h) = World();
+            h.World = 1;
+            h.Location = sim.Db.ExchangeLocation;
+            var seller = sim.State.Adventurers.First(x => !x.IsHuman && !x.Ironman);
+            seller.World = 2;
+            seller.Location = sim.Db.ExchangeLocation;
+            seller.Inv.Add(sim.Db, "iron_ore", 5);
+            Assert.IsNotNull(sim.Exchange.Place(seller, "iron_ore", false, 5, 7, out var m1), m1);
+            h.Inv.Add(sim.Db, "coins", 100);
+            var buy = sim.Exchange.Place(h, "iron_ore", true, 5, 7, out var m2);
+            Assert.IsNotNull(buy, m2);
+            Assert.AreEqual(5, buy.Filled, "a seller on world 2 fills a buyer on world 1");
+        }
+
+        [Test]
         public void QuiversRecoverArrowsAndDontStack()
         {
             var (sim, h) = World();
-            Assert.AreEqual(0f, GameRules.AmmoRecoverChance(sim.Db, h));
+            Assert.AreEqual(GameRules.BaseArrowPickupPct / 100f, GameRules.AmmoRecoverChance(sim.Db, h), 0.001f, "everyone picks some arrows back up");
             h.Skills.Xp["ranged"] = XpTable.XpForLevel(50);
             h.Inv.Add(sim.Db, "lynx_quiver", 1);
             Assert.IsTrue(GameRules.Equip(sim, h, "lynx_quiver"));
@@ -98,6 +139,7 @@ namespace RealmBound.Tests
             var (sim, h) = World();
             foreach (var s in new[] { "ranged", "constitution", "defense" }) h.Skills.Xp[s] = XpTable.XpForLevel(50);
             h.Hitpoints = h.MaxHp;
+            h.Inv.Remove("bronze_arrows", h.Inv.Count("bronze_arrows"));   // count only the 400 below, not the starter arrows
             foreach (var id in new[] { "maple_shortbow", "bronze_arrows" }) h.Inv.Add(sim.Db, id, id == "bronze_arrows" ? 400 : 1);
             GameRules.Equip(sim, h, "maple_shortbow"); GameRules.Equip(sim, h, "bronze_arrows");
             if (quiver) { h.Inv.Add(sim.Db, "lynx_quiver", 1); GameRules.Equip(sim, h, "lynx_quiver"); }
@@ -116,7 +158,7 @@ namespace RealmBound.Tests
         public void ALynxQuiverSavesMostArrows()
         {
             int without = ArrowsUsed(false), with = ArrowsUsed(true);
-            Assert.Greater(without, 40, "the archer actually fought");
+            Assert.Greater(without, 25, "the archer actually fought (30% of arrows are picked back up even without a quiver)");
             Assert.Less(with, without * 0.5f, $"used {with} arrows with the quiver vs {without} without");
         }
 
@@ -143,6 +185,8 @@ namespace RealmBound.Tests
         public void AiUsesWaystonesAndThievesGetFined()
         {
             var sim = WorldFactory.Create(Db(), 77, 300, 0);
+            // only adventurers with coins to spare pay for waystones; give this test world some so it doesn't hinge on a lucky economy
+            foreach (var x in sim.State.Adventurers) x.Bank.Add(sim.Db, "coins", 3000);
             sim.AdvanceTicks(Simulation.TicksPerDay * 3);
             var days = sim.State.EconomyHistory.Concat(new[] { sim.State.EconomyToday }).ToList();
             long Sink(string k) => days.Where(d => d.CoinSinks != null).Sum(d => d.CoinSinks.TryGetValue(k, out var v) ? v : 0);

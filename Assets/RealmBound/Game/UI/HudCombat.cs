@@ -138,7 +138,7 @@ namespace RealmBound.Game.UI
                     _combatHeading.text = "Ranged equipment";
                     var ammo = H.Gear.Def(Db, EquipSlot.Ammo);
                     int recover = Mathf.RoundToInt(GameRules.AmmoRecoverChance(Db, H) * 100);
-                    _rangedGear.text = $"Weapon   {weapon}\n\nAmmunition   {(ammo == null ? "None" : $"{ammo.Name} ×{H.Gear.AmmoQty:N0}")}" + (recover > 0 ? $"\n\nQuiver recovers {recover}% of arrows" : "");
+                    _rangedGear.text = $"Weapon   {weapon}\n\nAmmunition   {(ammo == null ? "None" : $"{ammo.Name} ×{H.Gear.AmmoQty:N0}")}" + (recover > GameRules.BaseArrowPickupPct ? $"\n\nQuiver recovers {recover}% of arrows" : $"\n\nYou pick up {recover}% of your arrows (a quiver catches more)");
                     break;
             }
             _combatSummary.text = $"Training {Db.Skills[focus].Name}" + (ready ? $"   ·   Max hit {GameRules.MaxHit(Db, H, style, spell)}" : "");

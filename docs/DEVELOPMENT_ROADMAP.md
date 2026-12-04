@@ -37,10 +37,10 @@ Hierarchical goals, dynamic planning, personalities, knowledge, schedules, login
 Tradehall with escrow/matching/tax/history, merchants, sinks, price floor via general store, wealth rankings — **Functional**, balance **in progress** (see KNOWN_ISSUES).
 
 ## Phase 5 — skills and item uses (started early, 0.2.0)
-21 skills, prayer book, potions and interlocking production chains — **Functional + tested** (28 EditMode tests; 7-day 500-adventurer run). A second region, the Emberreach, adds level 60–99 content for every skill, two metal tiers, a quest-locked dungeon and the first boss. Still planned: Slayer, Construction, Summoning, Archaeology, Sailing, and more regions.
+21 skills, prayer book, potions and interlocking production chains — **Functional + tested** (28 EditMode tests; 7-day 500-adventurer run). A second region, the Emberreach, adds level 60–99 content for every skill, two metal tiers, a quest-locked dungeon and the first boss. 0.4.0 completed the 30-skill roster (Slaying, Construction, Summoning, Divination, Invention, Archaeology, Necromancy, Delving, Sailing). Since then they have proper versions: player houses with furniture perks, familiars and thralls that fight, generated Delving dungeons with bosses, and steerable Sailing — **Functional + tested**. Still planned: more regions.
 
 ## Phases 5–10
-All **Planned**: more regions & skills (Prayer, Agility, Thieving, Farming, Hunting, Runecrafting, Construction, Summoning, Slayer, Archaeology, Sailing…), clans, parties, bosses, dungeons, raids, PvP/wilderness, housing, minigames, pets, collection-log UI, achievement diaries, specialised world types, large-scale optimisation, art/animation polish, Windows installer, APK packaging.
+All **Planned**: more regions, clans, parties, raids, PvP/wilderness, minigames, pets, collection-log UI, achievement diaries, specialised world types, large-scale optimisation, art/animation polish, Windows installer, APK packaging.
 
 ## Next recommended steps
 1. Measure frame rate, memory and heat on the phone per performance profile; play-test touch controls by hand.

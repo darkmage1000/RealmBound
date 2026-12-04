@@ -63,6 +63,8 @@ namespace RealmBound.Core.Content
         public int BoostFlat;                 // + levels
         public int BoostPercent;              // + percent of the base level
         public int BoostMinutes = 5;
+        public string Companion;              // spirit pouches / thrall scrolls: creature that fights beside you ("wolf", "skeleton"...)
+        public int CompanionMaxHit, CompanionSpeed = 4, CompanionAccuracy = 1, CompanionMinutes = 10;
         public int RestorePrayerFlat;         // prayer tonics
         public int RestorePrayerPercent;
         public string Color = "#a0a0a0";
@@ -98,6 +100,7 @@ namespace RealmBound.Core.Content
         public string Skill;
         public int Level = 1;
         public string Station = "none";       // furnace, anvil, range, tannery, none
+        public string Furniture;              // Construction: built at home it stays there; "decor" or the station it gives your house (range, altar, bank, waystone)
         public string Tool;                   // hammer, knife, needle
         public List<ItemQty> Inputs = new List<ItemQty>();
         public List<ItemQty> Outputs = new List<ItemQty>();
@@ -142,6 +145,7 @@ namespace RealmBound.Core.Content
         public string Model = "humanoid";
         public float Scale = 1f;
         public string Slayer;                 // future slayer category
+        public string Dungeon;                // lives only on the floors of this Delving dungeon (node id), nowhere in the open world
     }
 
     /// <summary>An activatable prayer. While active it drains prayer points every minute.</summary>

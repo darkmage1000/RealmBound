@@ -236,12 +236,18 @@
       "Category": "pouch",
       "Color": "#9a9a9a",
       "Model": "pot",
-      "BoostSkills": [
-        "strength"
+      "Companion": "wolf",
+      "CompanionMaxHit": 2,
+      "CompanionSpeed": 4,
+      "CompanionAccuracy": 16,
+      "CompanionMinutes": 15,
+      "EquipReqs": [
+        {
+          "Skill": "summoning",
+          "Level": 1
+        }
       ],
-      "BoostFlat": 2,
-      "BoostPercent": 6,
-      "BoostMinutes": 10
+      "Examine": "Summons a wolf familiar that fights beside you for 15 minutes (max hit 2)."
     },
     {
       "Id": "owl_pouch",
@@ -250,12 +256,18 @@
       "Category": "pouch",
       "Color": "#c8b080",
       "Model": "pot",
-      "BoostSkills": [
-        "magic"
+      "Companion": "owl",
+      "CompanionMaxHit": 3,
+      "CompanionSpeed": 5,
+      "CompanionAccuracy": 25,
+      "CompanionMinutes": 15,
+      "EquipReqs": [
+        {
+          "Skill": "summoning",
+          "Level": 10
+        }
       ],
-      "BoostFlat": 2,
-      "BoostPercent": 6,
-      "BoostMinutes": 10
+      "Examine": "Summons a owl familiar that fights beside you for 15 minutes (max hit 3)."
     },
     {
       "Id": "hawk_pouch",
@@ -264,12 +276,18 @@
       "Category": "pouch",
       "Color": "#a07040",
       "Model": "pot",
-      "BoostSkills": [
-        "ranged"
+      "Companion": "hawk",
+      "CompanionMaxHit": 4,
+      "CompanionSpeed": 4,
+      "CompanionAccuracy": 35,
+      "CompanionMinutes": 15,
+      "EquipReqs": [
+        {
+          "Skill": "summoning",
+          "Level": 20
+        }
       ],
-      "BoostFlat": 3,
-      "BoostPercent": 8,
-      "BoostMinutes": 10
+      "Examine": "Summons a hawk familiar that fights beside you for 15 minutes (max hit 4)."
     },
     {
       "Id": "boar_pouch",
@@ -278,12 +296,18 @@
       "Category": "pouch",
       "Color": "#7a5a40",
       "Model": "pot",
-      "BoostSkills": [
-        "defense"
+      "Companion": "boar",
+      "CompanionMaxHit": 6,
+      "CompanionSpeed": 4,
+      "CompanionAccuracy": 47,
+      "CompanionMinutes": 15,
+      "EquipReqs": [
+        {
+          "Skill": "summoning",
+          "Level": 32
+        }
       ],
-      "BoostFlat": 3,
-      "BoostPercent": 8,
-      "BoostMinutes": 10
+      "Examine": "Summons a boar familiar that fights beside you for 15 minutes (max hit 6)."
     },
     {
       "Id": "ogre_pouch",
@@ -292,12 +316,18 @@
       "Category": "pouch",
       "Color": "#556b2f",
       "Model": "pot",
-      "BoostSkills": [
-        "strength"
+      "Companion": "ogre",
+      "CompanionMaxHit": 8,
+      "CompanionSpeed": 5,
+      "CompanionAccuracy": 61,
+      "CompanionMinutes": 15,
+      "EquipReqs": [
+        {
+          "Skill": "summoning",
+          "Level": 46
+        }
       ],
-      "BoostFlat": 4,
-      "BoostPercent": 10,
-      "BoostMinutes": 10
+      "Examine": "Summons a ogre familiar that fights beside you for 15 minutes (max hit 8)."
     },
     {
       "Id": "lynx_pouch",
@@ -306,13 +336,18 @@
       "Category": "pouch",
       "Color": "#c8b8a0",
       "Model": "pot",
-      "BoostSkills": [
-        "ranged",
-        "attack"
+      "Companion": "lynx",
+      "CompanionMaxHit": 10,
+      "CompanionSpeed": 4,
+      "CompanionAccuracy": 75,
+      "CompanionMinutes": 15,
+      "EquipReqs": [
+        {
+          "Skill": "summoning",
+          "Level": 60
+        }
       ],
-      "BoostFlat": 4,
-      "BoostPercent": 10,
-      "BoostMinutes": 10
+      "Examine": "Summons a lynx familiar that fights beside you for 15 minutes (max hit 10)."
     },
     {
       "Id": "troll_pouch",
@@ -321,13 +356,18 @@
       "Category": "pouch",
       "Color": "#9ec8dc",
       "Model": "pot",
-      "BoostSkills": [
-        "defense",
-        "strength"
+      "Companion": "troll",
+      "CompanionMaxHit": 13,
+      "CompanionSpeed": 5,
+      "CompanionAccuracy": 87,
+      "CompanionMinutes": 15,
+      "EquipReqs": [
+        {
+          "Skill": "summoning",
+          "Level": 72
+        }
       ],
-      "BoostFlat": 5,
-      "BoostPercent": 12,
-      "BoostMinutes": 10
+      "Examine": "Summons a troll familiar that fights beside you for 15 minutes (max hit 13)."
     },
     {
       "Id": "wyrm_pouch",
@@ -336,14 +376,18 @@
       "Category": "pouch",
       "Color": "#b8401e",
       "Model": "pot",
-      "BoostSkills": [
-        "attack",
-        "strength",
-        "defense"
+      "Companion": "wyrm",
+      "CompanionMaxHit": 16,
+      "CompanionSpeed": 4,
+      "CompanionAccuracy": 101,
+      "CompanionMinutes": 15,
+      "EquipReqs": [
+        {
+          "Skill": "summoning",
+          "Level": 86
+        }
       ],
-      "BoostFlat": 6,
-      "BoostPercent": 14,
-      "BoostMinutes": 10
+      "Examine": "Summons a wyrm familiar that fights beside you for 15 minutes (max hit 16)."
     },
     {
       "Id": "pale_energy",
@@ -615,12 +659,18 @@
       "Category": "scroll",
       "Color": "#e0dccc",
       "Model": "banner",
-      "BoostSkills": [
-        "attack"
+      "Companion": "skeleton",
+      "CompanionMaxHit": 4,
+      "CompanionSpeed": 4,
+      "CompanionAccuracy": 25,
+      "CompanionMinutes": 10,
+      "EquipReqs": [
+        {
+          "Skill": "necromancy",
+          "Level": 10
+        }
       ],
-      "BoostFlat": 3,
-      "BoostPercent": 8,
-      "BoostMinutes": 10
+      "Examine": "Raises a skeleton thrall that fights beside you for 10 minutes (max hit 4)."
     },
     {
       "Id": "ghost_thrall_scroll",
@@ -629,13 +679,18 @@
       "Category": "scroll",
       "Color": "#90e0c0",
       "Model": "banner",
-      "BoostSkills": [
-        "strength",
-        "defense"
+      "Companion": "ghost",
+      "CompanionMaxHit": 9,
+      "CompanionSpeed": 4,
+      "CompanionAccuracy": 60,
+      "CompanionMinutes": 10,
+      "EquipReqs": [
+        {
+          "Skill": "necromancy",
+          "Level": 45
+        }
       ],
-      "BoostFlat": 4,
-      "BoostPercent": 10,
-      "BoostMinutes": 10
+      "Examine": "Raises a ghost thrall that fights beside you for 10 minutes (max hit 9)."
     },
     {
       "Id": "lich_thrall_scroll",
@@ -644,13 +699,18 @@
       "Category": "scroll",
       "Color": "#5a3a8a",
       "Model": "banner",
-      "BoostSkills": [
-        "magic",
-        "ranged"
+      "Companion": "lich",
+      "CompanionMaxHit": 15,
+      "CompanionSpeed": 5,
+      "CompanionAccuracy": 95,
+      "CompanionMinutes": 10,
+      "EquipReqs": [
+        {
+          "Skill": "necromancy",
+          "Level": 80
+        }
       ],
-      "BoostFlat": 5,
-      "BoostPercent": 14,
-      "BoostMinutes": 10
+      "Examine": "Raises a lich thrall that fights beside you for 10 minutes (max hit 15)."
     },
     {
       "Id": "gloom_lash",
@@ -1297,7 +1357,8 @@
         }
       ],
       "Xp": 30,
-      "Ticks": 4
+      "Ticks": 4,
+      "Furniture": "decor"
     },
     {
       "Id": "build_bookcase",
@@ -1317,7 +1378,8 @@
         }
       ],
       "Xp": 60,
-      "Ticks": 4
+      "Ticks": 4,
+      "Furniture": "decor"
     },
     {
       "Id": "build_oak_table",
@@ -1337,7 +1399,8 @@
         }
       ],
       "Xp": 130,
-      "Ticks": 4
+      "Ticks": 4,
+      "Furniture": "decor"
     },
     {
       "Id": "build_oak_staircase",
@@ -1357,7 +1420,8 @@
         }
       ],
       "Xp": 270,
-      "Ticks": 4
+      "Ticks": 4,
+      "Furniture": "decor"
     },
     {
       "Id": "build_maple_wardrobe",
@@ -1377,7 +1441,8 @@
         }
       ],
       "Xp": 300,
-      "Ticks": 4
+      "Ticks": 4,
+      "Furniture": "bank"
     },
     {
       "Id": "build_stone_fireplace",
@@ -1401,7 +1466,8 @@
         }
       ],
       "Xp": 420,
-      "Ticks": 4
+      "Ticks": 4,
+      "Furniture": "range"
     },
     {
       "Id": "build_elder_throne",
@@ -1425,7 +1491,8 @@
         }
       ],
       "Xp": 720,
-      "Ticks": 4
+      "Ticks": 4,
+      "Furniture": "decor"
     },
     {
       "Id": "build_gilded_altar",
@@ -1449,7 +1516,8 @@
         }
       ],
       "Xp": 1250,
-      "Ticks": 4
+      "Ticks": 4,
+      "Furniture": "altar"
     },
     {
       "Id": "build_star_portal",
@@ -1473,7 +1541,8 @@
         }
       ],
       "Xp": 1900,
-      "Ticks": 4
+      "Ticks": 4,
+      "Furniture": "waystone"
     },
     {
       "Id": "build_rowboat",
@@ -2996,6 +3065,39 @@
   ],
   "Monsters": [
     {
+      "Id": "barrow_rat",
+      "Name": "Barrow rat",
+      "Dungeon": "barrow_delve",
+      "Hitpoints": 9, "Attack": 6, "Strength": 6, "Defense": 4, "MaxHit": 1, "AttackSpeed": 3,
+      "DefMelee": 2, "DefRanged": 2, "DefMagic": 2, "Aggressive": true, "RespawnTicks": 25,
+      "Color": "#6d5f55", "Model": "quadruped", "Scale": 0.45,
+      "Always": [ { "Item": "bones" } ],
+      "Drops": [ { "Item": "coins", "Min": 1, "Max": 6, "Weight": 20 }, { "Item": "feather", "Min": 2, "Max": 5, "Weight": 6 }, { "Item": "copper_ore", "Weight": 4 } ],
+      "NothingWeight": 20
+    },
+    {
+      "Id": "crypt_ghoul",
+      "Name": "Crypt ghoul",
+      "Dungeon": "barrow_delve",
+      "Hitpoints": 15, "Attack": 10, "Strength": 10, "Defense": 8, "MaxHit": 2, "AttackSpeed": 4,
+      "DefMelee": 5, "DefRanged": 4, "DefMagic": 3, "Aggressive": true, "RespawnTicks": 25,
+      "Color": "#7d8b6a", "Model": "humanoid", "Scale": 0.9,
+      "Always": [ { "Item": "bones" } ],
+      "Drops": [ { "Item": "coins", "Min": 4, "Max": 14, "Weight": 22 }, { "Item": "air_rune", "Min": 3, "Max": 8, "Weight": 6 }, { "Item": "mind_rune", "Min": 2, "Max": 6, "Weight": 6 }, { "Item": "bread", "Weight": 4 } ],
+      "NothingWeight": 16
+    },
+    {
+      "Id": "barrow_wight",
+      "Name": "Barrow wight",
+      "Dungeon": "barrow_delve",
+      "Hitpoints": 22, "Attack": 14, "Strength": 13, "Defense": 12, "MaxHit": 3, "AttackSpeed": 4,
+      "DefMelee": 8, "DefRanged": 6, "DefMagic": 2, "Aggressive": true, "RespawnTicks": 30,
+      "Color": "#9fb3c8", "Model": "humanoid", "Scale": 1.15,
+      "Always": [ { "Item": "bones" } ],
+      "Drops": [ { "Item": "coins", "Min": 10, "Max": 30, "Weight": 24 }, { "Item": "water_rune", "Min": 3, "Max": 8, "Weight": 6 }, { "Item": "mind_rune", "Min": 4, "Max": 10, "Weight": 6 }, { "Item": "iron_dagger", "Weight": 3 } ],
+      "NothingWeight": 12
+    },
+    {
       "Id": "gloomwing",
       "Name": "Gloomwing",
       "Hitpoints": 52,
@@ -3131,7 +3233,8 @@
       "Ground": "dirt",
       "Links": [
         "brackenford_square",
-        "chapel_of_dawn"
+        "chapel_of_dawn",
+        "hearthfield"
       ],
       "Description": "Sawmill, build site and an inventor's workbench. Bring logs, nails and patience.",
       "Stations": [
@@ -3184,6 +3287,20 @@
         "museum_display"
       ],
       "Shop": "museum_shop"
+    },
+    {
+      "Id": "hearthfield",
+      "Name": "Hearthfield Lots",
+      "Kind": "Station",
+      "X": -40,
+      "Z": -60,
+      "Radius": 13,
+      "Ground": "grass",
+      "Links": [
+        "builders_yard"
+      ],
+      "Description": "House plots for sale. Buy a deed for 1,000 coins, then build furniture in your own house with Construction: a fireplace to cook on, a wardrobe to store things, an altar and a portal home.",
+      "Stations": []
     }
   ],
   "Shops": [

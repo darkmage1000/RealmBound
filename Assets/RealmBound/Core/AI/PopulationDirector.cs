@@ -34,9 +34,13 @@ namespace RealmBound.Core.AI
         readonly Dictionary<string, int> _perWorld = new Dictionary<string, int>();
         long _lastEligibility = -1;
 
+        /// <summary>Economic participation: watches the Tradehall and nudges adventurers with a real use for unsold goods.</summary>
+        public readonly MarketWatch Market;
+
         public PopulationDirector(Simulation s)
         {
             _s = s;
+            Market = new MarketWatch(s);
             foreach (var a in s.Db.Activities) Coverage[a.Id] = new ActivityCoverage { Activity = a };
         }
 
@@ -75,7 +79,7 @@ namespace RealmBound.Core.AI
             }
             // eligibility (every ~30 min, sampled for large populations)
             int stride = Math.Max(1, _s.State.Adventurers.Count / 400);
-            if (eligibility) _lastEligibility = _s.Tick;
+            if (eligibility) { _lastEligibility = _s.Tick; Market.Refresh(); }
             for (int i = 0; eligibility && i < _s.State.Adventurers.Count; i += stride)
             {
                 var a = _s.State.Adventurers[i];

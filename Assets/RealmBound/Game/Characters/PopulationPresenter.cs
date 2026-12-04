@@ -49,8 +49,7 @@ namespace RealmBound.Game.Characters
 
         bool InAttackReach(Adventurer a, CombatStyle style)
         {
-            var act = a.Action;
-            var monster = FindMonster(a.World, act.Location, act.Target, act.NodeIndex);
+            var monster = FoeView(a);
             var fighter = Fighter(a);
             if (!monster || !fighter) return !a.IsHuman;
             return monster.InReach(fighter.position, style);
@@ -80,7 +79,7 @@ namespace RealmBound.Game.Characters
             var want = new List<(Adventurer a, float d)>();
             foreach (var a in _sim.State.Adventurers)
             {
-                if (a.IsHuman || !a.Online || a.World != world) continue;
+                if (a.IsHuman || !a.Online || a.World != world || a.Delve != null) continue;   // delvers are underground
                 var pos = EstimatePos(a);
                 float d = (pos - p).sqrMagnitude;
                 if (d < Radius * Radius) want.Add((a, d));
@@ -123,6 +122,14 @@ namespace RealmBound.Game.Characters
         }
 
         public MonsterView FindMonster(int world, string loc, string mon, int idx) => _monsters.TryGetValue(Simulation.MonsterKey(world, loc, mon, idx), out var v) ? v : null;
+
+        /// <summary>The monster this adventurer is fighting (a dungeon monster when the player is delving).</summary>
+        public MonsterView FoeView(Adventurer a)
+        {
+            var act = a.Action;
+            if (Delving.IsDelve(act)) return a.IsHuman && World.DungeonView.I != null ? World.DungeonView.I.Foe(act.NodeIndex) : null;
+            return FindMonster(a.World, act.Location, act.Target, act.NodeIndex);
+        }
 
         public float Now => SimTime != null ? SimTime() : _sim.Tick;
 
@@ -175,9 +182,11 @@ namespace RealmBound.Game.Characters
         Interactable _it;
         NavMeshAgent _fieldWalker;
         float _nextPath;
+        CompanionView _companions;
 
         public void Bind(Simulation sim, WorldLayout layout, Adventurer a, PopulationPresenter p)
         {
+            if (_companions == null) _companions = CompanionView.Attach(sim, a, transform); else _companions.Rebind(a);
             _sim = sim; _L = layout; A = a; _P = p;
             gameObject.SetActive(true);
             name = a.Name;
@@ -355,12 +364,25 @@ namespace RealmBound.Game.Characters
         float _meleeReach, _nextPath;
         bool _wasDead;
         long _lastAttack; Transform _hpBar, _hpFill; float _hpShowUntil;
+        bool _delve;                       // one of the player's dungeon monsters (index into their DelveRun)
 
         public void Bind(Simulation sim, WorldLayout layout, int world, string loc, MonsterDef def, int idx, PopulationPresenter p)
         {
             _sim = sim; _L = layout; _world = world; _loc = loc; _def = def; _idx = idx; _P = p;
+            Setup(_L.MonsterHome(loc, def.Id, idx), false);
+        }
+
+        public void BindDelve(Simulation sim, WorldLayout layout, PopulationPresenter p, string loc, MonsterDef def, int foe, Vector3 pos, bool boss)
+        {
+            _sim = sim; _L = layout; _world = sim.Human.World; _loc = loc; _def = def; _idx = foe; _P = p; _delve = true;
+            Setup(pos, boss);
+        }
+
+        void Setup(Vector3 home, bool boss)
+        {
+            var def = _def;
             name = def.Name;
-            _home = _L.MonsterHome(loc, def.Id, idx);
+            _home = home;
             bool onMesh = NavMesh.SamplePosition(_home, out var spawn, 6f, NavMesh.AllAreas);
             if (onMesh) _home = spawn.position;
             transform.position = _home; _wander = _home;
@@ -371,11 +393,12 @@ namespace RealmBound.Game.Characters
                 _walker.updateRotation = false;
             }
             _rig = CreatureRig.BuildMonster(transform, def);
+            if (boss) foreach (Transform t in transform) t.localScale *= 1.35f;
             var cc = gameObject.AddComponent<CapsuleCollider>(); cc.center = new Vector3(0, 0.9f * def.Scale, 0); cc.height = 1.8f * def.Scale; cc.radius = 0.5f * def.Scale;
             var it = gameObject.AddComponent<Interactable>();
-            it.Kind = InteractKind.Monster; it.Location = loc; it.Id = def.Id; it.Index = idx; it.Reach = 1.6f + def.Scale * 0.5f;
+            it.Kind = InteractKind.Monster; it.Location = _loc; it.Id = def.Id; it.Index = _idx; it.Reach = (1.6f + def.Scale * 0.5f) * (boss ? 1.3f : 1f);
             _meleeReach = it.Reach + 0.4f;
-            it.Label = $"{def.Name} (level {ContentDb.CombatLevelOf(def)})";
+            it.Label = $"{(boss ? "Boss: " : "")}{def.Name} (level {ContentDb.CombatLevelOf(def)})";
             var bar = new GameObject("hp"); bar.transform.SetParent(transform, false); bar.transform.localPosition = new Vector3(0, 2.2f * def.Scale + 0.3f, 0);
             bar.AddComponent<World.Billboard>();
             _hpBar = MeshKit.Part("bg", bar.transform, MeshKit.Box(new Color(0.7f, 0.1f, 0.1f)), Vector3.zero, new Vector3(0.9f, 0.1f, 0.02f)).transform;
@@ -414,10 +437,23 @@ namespace RealmBound.Game.Characters
         void Update()
         {
             if (_sim == null) return;
-            var mi = _sim.Monster(_world, _loc, _def.Id, _idx);
-            bool dead = mi.RespawnTick > _sim.Tick;
+            MonsterInstance mi; bool dead; int maxHp = _def.Hitpoints;
             Adventurer attacker = null;
-            if (mi.EngagedBy >= 0 && _sim.ById.TryGetValue(mi.EngagedBy, out var at) && at.Online && at.World == _world && at.Action.Kind == ActionKind.Fight && at.Action.NodeIndex == _idx && at.Action.Target == _def.Id && at.Action.Location == _loc)
+            if (_delve)
+            {
+                var run = _sim.Human?.Delve;
+                if (run == null || _idx >= run.Foes.Count) return;
+                var f = run.Foes[_idx];
+                mi = f.M; dead = f.Dead; maxHp = f.MaxHp;
+                var ha = _sim.Human.Action;
+                if (ha.Kind == ActionKind.Fight && Delving.IsDelve(ha) && ha.NodeIndex == _idx) attacker = _sim.Human;
+            }
+            else
+            {
+                mi = _sim.Monster(_world, _loc, _def.Id, _idx);
+                dead = mi.RespawnTick > _sim.Tick;
+            }
+            if (!_delve && mi.EngagedBy >= 0 && _sim.ById.TryGetValue(mi.EngagedBy, out var at) && at.Online && at.World == _world && at.Action.Kind == ActionKind.Fight && at.Action.NodeIndex == _idx && at.Action.Target == _def.Id && at.Action.Location == _loc)
                 attacker = at;
             var human = _rig as CharacterRig; var creature = _rig as CreatureRig;
             if (human) { human.Action = dead ? RigAction.Dead : attacker != null ? RigAction.Melee : RigAction.Idle; }
@@ -427,7 +463,7 @@ namespace RealmBound.Game.Characters
                 if (!_wasDead) Stand();
                 _wasDead = true;
                 _hpBar.parent.gameObject.SetActive(false);
-                if (_sim.Tick - (mi.RespawnTick - _def.RespawnTicks) > 4) { foreach (Transform t in transform) if (t.name != "hp") t.gameObject.SetActive(false); }
+                if (_delve || _sim.Tick - (mi.RespawnTick - _def.RespawnTicks) > 4) { foreach (Transform t in transform) if (t.name != "hp") t.gameObject.SetActive(false); }
                 return;
             }
             if (_wasDead)
@@ -460,8 +496,8 @@ namespace RealmBound.Game.Characters
                 {
                     _nextWander = Time.time + Random.Range(3f, 8f);
                     var r = Random.insideUnitCircle * 3f;
-                    _wander = _L.Ground(_home.x + r.x, _home.z + r.y);
-                    if (_P.FarmGate != null && _P.FarmGate.Location == _loc)
+                    _wander = _delve ? _home + new Vector3(r.x, 0, r.y) : _L.Ground(_home.x + r.x, _home.z + r.y);
+                    if (!_delve && _P.FarmGate != null && _P.FarmGate.Location == _loc)
                     {
                         var paddock = _P.FarmGate.Field;
                         paddock.Expand(-1.5f);
@@ -479,7 +515,7 @@ namespace RealmBound.Game.Characters
             _hpBar.parent.gameObject.SetActive(show);
             if (show)
             {
-                float f = Mathf.Clamp01(mi.Hp / (float)_def.Hitpoints);
+                float f = Mathf.Clamp01(mi.Hp / (float)maxHp);
                 _hpFill.localScale = new Vector3(0.9f * f, 0.1f, 0.02f);
                 _hpFill.localPosition = new Vector3(-0.45f * (1 - f), 0, -0.012f);
             }

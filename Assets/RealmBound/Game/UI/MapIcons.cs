@@ -65,7 +65,7 @@ namespace RealmBound.Game.UI
             if (l.Kind == LocationKind.Town) return "town";
             if (l.Stations.Any(s => s.EndsWith("_altar")) && l.Nodes.All(n => n.Node == "essence_rock")) return "rune";
             // stations that define a place
-            if (l.Stations.Contains("sawmill") || l.Stations.Contains("build_site")) return "construction";
+            if (l.Stations.Contains("sawmill") || l.Stations.Contains("build_site") || l.Id == RealmBound.Core.Sim.GameRules.HouseLocation) return "construction";
             if (l.Stations.Contains("restoration_bench") || l.Stations.Contains("museum_display")) return "archaeology";
             if (l.Stations.Contains("obelisk") && l.Kind == LocationKind.Landmark) return "summoning";
             // a place is known for its main activity; side activities (digs, wisps, routes, voyages) only count when there is nothing else

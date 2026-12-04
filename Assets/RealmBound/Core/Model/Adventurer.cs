@@ -48,7 +48,7 @@ namespace RealmBound.Core.Model
         public int LengthMinutes = 90;
     }
 
-    public enum ActionKind { None, Idle, Travel, Gather, Craft, Fight, Bank, ShopBuy, ShopSell, Exchange, QuestTalk, Socialize, Equip, Pray, Teleport, TakeTask }
+    public enum ActionKind { None, Idle, Travel, Gather, Craft, Fight, Bank, ShopBuy, ShopSell, Exchange, QuestTalk, Socialize, Equip, Pray, Teleport, TakeTask, BuyHouse }
 
     /// <summary>Serializable action state. Execution lives in Sim.ActionRunner so saves never contain code.</summary>
     public class ActionState
@@ -70,12 +70,13 @@ namespace RealmBound.Core.Model
         public long NextAttackTick, MonsterNextAttackTick;
         [NonSerialized] public long LastAttackTick, LastMonsterAttackTick;
         public bool HumanDriven;
+        public string DelveNode;          // fighting inside this delve entrance's dungeon (Delving)
     }
 
     public enum GoalKind
     {
         ReachLevel, AcquireItem, CompleteQuest, EarnCoins, CombatLevel, UpgradeGear, Merchanting, Socialize,
-        Explore, KillMonster, TotalLevel, CollectItems, Restock
+        Explore, KillMonster, TotalLevel, CollectItems, Restock, BuyHouse
     }
 
     public class Goal
@@ -101,6 +102,7 @@ namespace RealmBound.Core.Model
                 case GoalKind.AcquireItem: return $"Obtain {Target}x {db.ItemName(Item)}";
                 case GoalKind.CompleteQuest: return $"Complete {db.Quests[Quest].Name}";
                 case GoalKind.EarnCoins: return $"Save {Target:N0} coins";
+                case GoalKind.BuyHouse: return "Buy a house at Hearthfield Lots";
                 case GoalKind.CombatLevel: return $"Reach combat level {Target}";
                 case GoalKind.UpgradeGear: return "Upgrade equipment";
                 case GoalKind.Merchanting: return "Flip items at the Tradehall";
@@ -144,6 +146,56 @@ namespace RealmBound.Core.Model
         public string LastShared = "";
     }
 
+    /// <summary>A player-owned house: each piece of furniture is a Construction recipe built there once.</summary>
+    public class HouseState
+    {
+        public List<string> Furniture = new List<string>();
+        public long BoughtTick;
+    }
+
+    /// <summary>
+    /// A generated dungeon floor (Delving). Rooms of real monsters picked for the adventurer's strength, a boss at the end.
+    /// Fights inside use the normal combat rules; only the monsters are private to this run.
+    /// </summary>
+    public class DelveRun
+    {
+        public string Node, Location;             // the delve entrance (resource node) and where it is
+        public int Seed, Rooms, Room;             // Room = the first room not yet cleared
+        public List<DelveFoe> Foes = new List<DelveFoe>();
+        public long StartTick, RoomStartTick;
+        public bool Complete;
+        public double XpEarned;
+        public int Kills;
+    }
+
+    /// <summary>A steered Sailing voyage: pass the buoys in order; each lap pays Sailing XP at the lap course's rate.</summary>
+    public class VoyageRun
+    {
+        public string Node, Location;
+        public int Seed, Buoys, Next, Laps;
+        public long StartTick, LapStartTick, LastBuoyTick, LastHitTick;
+        public double XpEarned;
+        public int Hits, LapHits, CleanLaps;   // rocks struck (whole voyage / this lap), laps sailed without touching one
+    }
+
+    public class DelveFoe
+    {
+        public string Monster;
+        public int Room, MaxHp;
+        public bool Boss;
+        public MonsterInstance M = new MonsterInstance();
+        public bool Dead => M.Hp <= 0;
+    }
+
+    /// <summary>A summoned familiar or bound thrall: attacks whatever you fight until it fades.</summary>
+    public class CompanionState
+    {
+        public string Item;               // the pouch/scroll it came from (stats live on the ItemDef)
+        public long Expires, NextHit, LastHitTick;
+        public int LastHit;
+        public bool Active(long tick) => Item != null && tick < Expires;
+    }
+
     public class LogEntry
     {
         public long Tick;
@@ -174,7 +226,7 @@ namespace RealmBound.Core.Model
         public Equipment Gear = new Equipment();
         public CombatStyle PreferredStyle = CombatStyle.Melee;
         public string SlayTask;               // Slaying: monster to hunt
-        public int SlayLeft, SlayTasksDone;
+        public int SlayLeft, SlayTasksDone, DelvesDone;
         public CombatStyle NaturalStyle = CombatStyle.None;   // an archer or mage who fell back to melee for lack of supplies; they try again later
         public CombatStyle? SelectedStyle;  // human override; existing characters follow their weapon until they choose
         public string TrainingFocus = SkillIds.Attack;  // which melee skill combat xp goes into
@@ -186,6 +238,10 @@ namespace RealmBound.Core.Model
         public long OnlineSinceTick, SessionEndTick, LastLogoutTick;
         public long NextWakeTick;
         public long LastRegenTick;
+        public CompanionState Familiar, Thrall;
+        public HouseState House;                  // Construction: a deed at Hearthfield Lots and the furniture built in it
+        public DelveRun Delve;                    // Delving: inside a generated dungeon (null when not)
+        public VoyageRun Voyage;                  // Sailing: steering a boat round a buoy course (the player; AI sail abstract laps)
         public Dictionary<string, int> Boosts = new Dictionary<string, int>();   // potion boosts (+levels)
         public long BoostUntilTick;
         public float PrayerPoints = 1;                 // max = Prayer level; recharged at altars or with tonics

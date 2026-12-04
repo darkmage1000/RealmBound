@@ -53,6 +53,7 @@ namespace RealmBound.Core.Model
     public class MarketItemState
     {
         public double Guide;           // exponential moving average of trades
+        public long LastTradeTick = -1;
         public long VolumeToday;
         public long ValueToday;
         public int LowToday = int.MaxValue, HighToday;

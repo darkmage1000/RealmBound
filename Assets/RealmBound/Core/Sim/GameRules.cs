@@ -181,7 +181,9 @@ namespace RealmBound.Core.Sim
                 else if (spell == null || spell.Level > a.Skills.Level(SkillIds.Magic) || !HasRunesFor(db, a, spell, 1))
                 {
                     spell = BestSpell(db, a, true);
-                    if (spell == null) reason = "You don't have the runes to cast a spell.";
+                    // out of runes: an AI adventurer bashes with the staff (or fists) instead of standing there
+                    if (spell == null && !a.IsHuman) style = CombatStyle.Melee;
+                    else if (spell == null) reason = "You don't have the runes to cast a spell.";
                 }
             }
             return reason == null;
@@ -265,13 +267,62 @@ namespace RealmBound.Core.Sim
         /// <summary>Agility: +0.4% travel speed per level (about +39% at 99).</summary>
         public static float AgilitySpeed(Adventurer a) => 1f + (a.Skills.Level("agility") - 1) * 0.004f;
 
-        public static bool IsPotion(ItemDef d) => d != null && (d.BoostSkills.Count > 0 || d.RestorePrayerFlat > 0 || d.RestorePrayerPercent > 0);
+        public static bool IsPotion(ItemDef d) => d != null && (d.BoostSkills.Count > 0 || d.RestorePrayerFlat > 0 || d.RestorePrayerPercent > 0 || IsCompanion(d));
+
+        // ---------------- familiars & thralls ----------------
+        public static bool IsCompanion(ItemDef d) => d != null && d.CompanionMaxHit > 0;
+        /// <summary>Spirit pouches summon a Summoning familiar; thrall scrolls raise a Necromancy thrall. One of each at a time.</summary>
+        public static bool IsThrall(ItemDef d) => d != null && d.Category == "scroll";
+        public static int CompanionSkillLevel(ItemDef d) => d?.EquipReqs.FirstOrDefault()?.Level ?? 1;
+        public static string CompanionSkill(ItemDef d) => IsThrall(d) ? "necromancy" : "summoning";
+
+        public static bool Summon(Simulation s, Adventurer a, ItemDef d, out string why)
+        {
+            why = null;
+            if (!MeetsReqs(a, d.EquipReqs)) { why = $"You need {CompanionSkill(d)} level {CompanionSkillLevel(d)} to use that."; return false; }
+            var c = new CompanionState { Item = d.Id, Expires = s.Tick + d.CompanionMinutes * Simulation.TicksPerMinute, NextHit = s.Tick + 2 };
+            if (IsThrall(d)) a.Thrall = c; else a.Familiar = c;
+            return true;
+        }
+
+        public static IEnumerable<CompanionState> Companions(Adventurer a, long tick)
+        {
+            if (a.Familiar != null && a.Familiar.Active(tick)) yield return a.Familiar;
+            if (a.Thrall != null && a.Thrall.Active(tick)) yield return a.Thrall;
+        }
+
+        /// <summary>One companion swing at a monster: same hit formula as everyone else, with the pouch's own accuracy and max hit.</summary>
+        public static int CompanionHit(Simulation s, ItemDef d, MonsterDef md)
+        {
+            var style = d.Companion == "lich" || d.Companion == "owl" ? CombatStyle.Magic : d.Companion == "hawk" ? CombatStyle.Ranged : CombatStyle.Melee;
+            float ph = HitChance((d.CompanionAccuracy + 9) * 64, MonsterDefenseRoll(md, style));
+            return s.Rng.Chance(ph) ? s.Rng.Range(0, d.CompanionMaxHit + 1) : 0;
+        }
+
+        /// <summary>Average damage per tick a companion adds (AI planning only).</summary>
+        public static float CompanionDps(ContentDb db, Adventurer a, MonsterDef md, long tick)
+        {
+            float dps = 0;
+            foreach (var c in Companions(a, tick))
+            {
+                var d = db.Item(c.Item);
+                dps += HitChance((d.CompanionAccuracy + 9) * 64, MonsterDefenseRoll(md, CombatStyle.Melee)) * d.CompanionMaxHit / 2f / Math.Max(1, d.CompanionSpeed);
+            }
+            return dps;
+        }
 
         /// <summary>Drinks a potion: raises the listed levels until it wears off. Re-drinking refreshes, never stacks.</summary>
         public static bool Drink(Simulation s, Adventurer a, string item)
         {
             var d = s.Db.Item(item);
             if (!IsPotion(d) || !a.Inv.Has(item)) return false;
+            if (IsCompanion(d))
+            {
+                if (!Summon(s, a, d, out _)) return false;
+                a.Inv.Remove(item, 1);
+                s.State.EconomyToday.ItemsConsumed++;
+                return true;
+            }
             a.Inv.Remove(item, 1);
             s.State.EconomyToday.ItemsConsumed++;
             if (d.RestorePrayerFlat > 0 || d.RestorePrayerPercent > 0)
@@ -387,18 +438,36 @@ namespace RealmBound.Core.Sim
         // ---------------- waystones & fines (coin sinks) ----------------
         public const string Waystone = "waystone";
         public static bool HasWaystone(ContentDb db, string loc) => loc != null && db.Locations.TryGetValue(loc, out var l) && l.Stations.Contains(Waystone);
+        /// <summary>Waystones plus the owner's own house portal.</summary>
+        public static bool HasWaystone(ContentDb db, Adventurer a, string loc) => HasWaystone(db, loc) || (loc == HouseLocation && HomeHas(db, a, Waystone));
+
+        // ---------------- player houses (Construction) ----------------
+        public const string HouseLocation = "hearthfield";
+        public const int HouseCost = 1000;
+        /// <summary>Stations an owner's house provides: a build spot always, plus whatever the furniture built there gives.</summary>
+        public static bool HomeHas(ContentDb db, Adventurer a, string station) =>
+            a.House != null && (station == "build_site" || a.House.Furniture.Any(f => db.Recipes.TryGetValue(f, out var r) && r.Furniture == station));
+        /// <summary>Is this station usable by this adventurer here (shared stations, or their own house)?</summary>
+        public static bool HasStation(ContentDb db, Adventurer a, string loc, string station) =>
+            loc != null && ((db.Locations.TryGetValue(loc, out var l) && l.Stations.Contains(station)) || (loc == HouseLocation && HomeHas(db, a, station)));
+        public static bool IsFurniture(RecipeDef r) => !string.IsNullOrEmpty(r?.Furniture);
+        public static string FurniturePerk(string f) => f == "bank" ? "a storage wardrobe (bank)" : f == "range" ? "a fireplace to cook on" : f == "waystone" ? "a portal (free teleports home)"
+                                                     : f == "altar" ? "an altar (pray and offer bones at home)" : "decoration";
 
         /// <summary>Coins the waystone keeper charges to send you from one stone to another: a base fee plus distance.</summary>
-        public static int WaystoneFee(ContentDb db, string from, string to) => 25 + (int)Math.Round(db.Distance(from, to) * 0.6f);
+        public static int WaystoneFee(ContentDb db, string from, string to) => from == HouseLocation || to == HouseLocation ? 0 : 25 + (int)Math.Round(db.Distance(from, to) * 0.6f);
 
         /// <summary>A thief caught in the act pays a fine (up to what they carry).</summary>
         public static int PickpocketFine(ResourceNodeDef n) => 3 + n.Level / 3;
         public const float CaughtChance = 0.12f;
 
         /// <summary>Chance (0..1) that a fired arrow is recovered: the best quiver worn counts (they don't stack).</summary>
+        /// <summary>Share of arrows anyone picks back up after a fight; quivers catch more.</summary>
+        public const int BaseArrowPickupPct = 30;
+
         public static float AmmoRecoverChance(ContentDb db, Adventurer a)
         {
-            int best = 0;
+            int best = BaseArrowPickupPct;
             foreach (var kv in a.Gear.Worn) { var d = db.Item(kv.Value); if (d != null && d.AmmoRecoverPct > best) best = d.AmmoRecoverPct; }
             return Math.Min(90, best) / 100f;
         }
@@ -465,8 +534,14 @@ namespace RealmBound.Core.Sim
         public static string StationLocationFor(ContentDb db, Adventurer a, RecipeDef r, string from)
         {
             if (r.Station == "none") return null;
-            if (!db.StationLocations.TryGetValue(r.Station, out var locs)) return null;
-            return db.NearestOf(from ?? db.SpawnLocation, locs.Where(l => LocationAccessible(db, a, l.Id)).Select(l => l.Id));
+            var ids = db.StationLocations.TryGetValue(r.Station, out var locs) ? locs.Where(l => LocationAccessible(db, a, l.Id)).Select(l => l.Id).ToList() : new List<string>();
+            // owners build furniture at home (that's where it stays) and use what their house provides
+            if (HomeHas(db, a, r.Station) && db.Locations.ContainsKey(HouseLocation))
+            {
+                if (IsFurniture(r) || ids.Count == 0) return HouseLocation;
+                ids.Add(HouseLocation);
+            }
+            return ids.Count == 0 ? null : db.NearestOf(from ?? db.SpawnLocation, ids);
         }
     }
 }

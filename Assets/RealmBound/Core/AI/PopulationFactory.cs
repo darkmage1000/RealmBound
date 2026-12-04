@@ -166,13 +166,17 @@ namespace RealmBound.Core.AI
             return "";
         }
 
+        public const int StarterArrows = 40;
+
         /// <summary>Identical starting kit for every new adventurer, human or AI.</summary>
         public static void StarterKit(Simulation s, Adventurer a)
         {
             a.Skills.Xp[SkillIds.Constitution] = XpTable.XpForLevel(10);
             a.Hitpoints = 10;
-            foreach (var id in new[] { "bronze_pickaxe", "bronze_axe", "small_net", "bronze_dagger" })
+            foreach (var id in new[] { "bronze_pickaxe", "bronze_axe", "small_net", "bronze_dagger", "training_bow" })
                 if (s.Db.Items.ContainsKey(id)) a.Inv.Add(s.Db, id, 1);
+            // like the dagger for melee and cheap runes for magic: a newcomer can start shooting without saving up for a bow
+            if (s.Db.Items.ContainsKey("bronze_arrows")) a.Inv.Add(s.Db, "bronze_arrows", StarterArrows);
             if (s.Db.Items.ContainsKey("bread")) a.Inv.Add(s.Db, "bread", 2);
             a.Inv.Add(s.Db, "coins", GameRules.StartingCoins);
             s.CoinsCreated(GameRules.StartingCoins, "starting coins");
