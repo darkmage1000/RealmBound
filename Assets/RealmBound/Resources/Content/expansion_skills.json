@@ -173,7 +173,7 @@
   ],
 
   "Locations": [
-    { "Id": "chapel_of_dawn", "Name": "Chapel of Dawn", "Kind": "Station", "X": 2, "Z": -30, "Radius": 6, "Stations": ["altar", "waystone"], "Ground": "cobble", "Links": ["brackenford_square"],
+    { "Id": "chapel_of_dawn", "Name": "Chapel of Dawn", "Kind": "Station", "X": 2, "Z": -30, "Radius": 6, "Stations": ["altar", "waystone", "ossuary_well", "funeral_pyre"], "Ground": "cobble", "Links": ["brackenford_square"],
       "Npcs": [ { "Id": "brother_odric", "Name": "Brother Odric", "Role": "Chaplain", "Greeting": "Bring the bones of the fallen here and the altar will bless your offering." } ],
       "Description": "Offering bones at the altar gives three times the Prayer experience of burying them." },
     { "Id": "greenhollow", "Name": "Greenhollow Allotments", "Kind": "Station", "X": 78, "Z": -84, "Radius": 16, "Stations": ["mill"], "Shop": "seed_shop", "Ground": "dirt", "Links": ["haverley_fields", "foxglove_heath"],
@@ -185,7 +185,7 @@
       "Description": "Open heath full of birds, rabbits and the odd fox.",
       "Npcs": [{ "Id": "gamekeeper_tobin", "Name": "Gamekeeper Tobin", "Role": "Gamekeeper", "Greeting": "Birds, rabbits, foxes, and lately poachers. Their camp is east of here, past the gorse." }] },
     { "Id": "whispering_stones", "Name": "Whispering Stones", "Kind": "Landmark", "X": -100, "Z": 16, "Radius": 14, "Stations": ["air_altar", "mind_altar", "ritual_circle"], "Ground": "rock", "Links": ["whisperwood", "willowbend"],
-      "Nodes": [ { "Node": "stones_dig", "Count": 3 }, { "Node": "essence_rock", "Count": 6 } ],
+      "Nodes": [ { "Node": "stones_dig", "Count": 3 }, { "Node": "essence_rock", "Count": 6 }, { "Node": "quartz_rock", "Count": 2 } ],
       "Description": "A stone circle where runestone can be cut and bound into air and mind runes." },
     { "Id": "ridgeway", "Name": "Ridgeway Course", "Kind": "Landmark", "X": -28, "Z": 96, "Radius": 14, "Ground": "rock", "Links": ["whisperwood", "mossback_ridge"],
       "Nodes": [ { "Node": "village_course", "Count": 3 }, { "Node": "ridge_course", "Count": 3 } ],

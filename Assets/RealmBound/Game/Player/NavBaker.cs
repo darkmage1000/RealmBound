@@ -45,12 +45,18 @@ namespace RealmBound.Game.Player
             foreach (var col in worldRoot.GetComponentsInChildren<Collider>())
             {
                 var it = col.GetComponent<Interactable>();
-                if (it != null && (it.Kind == InteractKind.Ground || it.Kind == InteractKind.Monster || it.Kind == InteractKind.Adventurer || it.Kind == InteractKind.Gate)) continue;
+                if (it != null && (it.Kind == InteractKind.Ground || it.Kind == InteractKind.Monster || it.Kind == InteractKind.Adventurer || it.Kind == InteractKind.Gate || it.Kind == InteractKind.Door)) continue;
                 var bnd = col.bounds;
                 if (bnd.size.y < 0.3f) continue;
                 Vector3 size = bnd.size; Matrix4x4 m = Matrix4x4.TRS(bnd.center, Quaternion.identity, Vector3.one);
                 if (col is BoxCollider bc) { m = Matrix4x4.TRS(col.transform.TransformPoint(bc.center), col.transform.rotation, Vector3.one); size = Vector3.Scale(bc.size, col.transform.lossyScale); }
                 sources.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.ModifierBox, transform = m, size = size + new Vector3(0.2f, 2f, 0.2f), area = 1 });
+            }
+            // the walk-in Azure Spire: its floors and ramps are walkable, the corners outside its octagon are not
+            if (L.Tower != null)
+            {
+                foreach (var w in L.Tower.Walkable) sources.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Box, transform = Matrix4x4.TRS(w.Center, w.Rot, Vector3.one), size = w.Size, area = 0 });
+                foreach (var w in L.Tower.Blocked) sources.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.ModifierBox, transform = Matrix4x4.TRS(w.Center, w.Rot, Vector3.one), size = w.Size, area = 1 });
             }
             var settings = NavMesh.GetSettingsByID(0);
             settings.agentRadius = 0.35f; settings.agentHeight = 1.8f; settings.agentClimb = 0.7f; settings.agentSlope = 42f;

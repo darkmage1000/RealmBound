@@ -40,16 +40,27 @@ namespace RealmBound.Core.Economy
                 ex.Place(a, st.Id, false, st.Qty, price, out _);
             }
 
-            // 3) snap up underpriced asks
+            // 2b) someone bidding well over the going rate for something we hold: sell it to them
+            foreach (var bid in s.State.Orders.Where(o => o.Buy && o.Owner != a.Id && o.Remaining > 0).ToList())
+            {
+                if (bid.Remaining <= 0 || bid.Price < ex.Guide(bid.Item) * sellAbove * 1.1f) continue;
+                int have = a.Inv.Count(bid.Item) + a.Bank.Count(bid.Item);
+                if (have <= 0 || keep.Contains(bid.Item)) continue;
+                int qty = Math.Min(have, bid.Remaining);
+                if (ex.Place(a, bid.Item, false, qty, bid.Price, out _) != null)
+                    a.Log(s.Tick, $"Sold {qty}x {s.Db.ItemName(bid.Item)} into an eager bid at {bid.Price} (guide {ex.Guide(bid.Item)})");
+            }
+
+            // 3) snap up underpriced asks (careless and desperate sellers are a merchant's living)
             var items = s.State.Orders.Where(o => !o.Buy && o.Owner != a.Id && o.Remaining > 0).Select(o => o.Item).Distinct().ToList();
             s.Rng.Shuffle(items);
-            foreach (var item in items.Take(12))
+            foreach (var item in items.Take(30))
             {
                 if (ex.OrdersOf(a.Id).Count() >= Exchange.MaxOrdersPerAgent || capital <= 0) break;
                 var ask = ex.BestAsk(item);
                 if (ask == null) continue;
                 int guide = ex.Guide(item);
-                if (ex.Market(item).TotalVolume < 10) continue;          // don't speculate on illiquid goods
+                if (ex.Market(item).TotalVolume < 10 && ask.Price > guide * 0.6f) continue;   // illiquid goods only at a steal
                 if (ask.Price > guide * buyBelow) continue;
                 int qty = (int)Math.Min(ask.Remaining, capital / Math.Max(1, ask.Price));
                 if (qty <= 0) continue;

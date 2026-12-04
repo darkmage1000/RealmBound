@@ -56,6 +56,7 @@ namespace RealmBound.Game.UI
         }
 
         // ---------------- which icon a location gets ----------------
+        static bool IsRuneAltar(string s) => s.EndsWith("_altar") && s != "gilded_altar" && s != "forsaken_altar";
         public static string KindFor(ContentDb db, LocationDef l)
         {
             if (l.Bank) return "bank";
@@ -63,7 +64,7 @@ namespace RealmBound.Game.UI
             if (l.Kind == LocationKind.Dungeon) return "dungeon";
             if (l.Kind == LocationKind.Shop) return "shop";
             if (l.Kind == LocationKind.Town) return "town";
-            if (l.Stations.Any(s => s.EndsWith("_altar")) && l.Nodes.All(n => n.Node == "essence_rock")) return "rune";
+            if (l.Stations.Any(IsRuneAltar) && l.Nodes.All(n => n.Node == "essence_rock")) return "rune";
             // stations that define a place
             if (l.Stations.Contains("sawmill") || l.Stations.Contains("build_site") || l.Id == RealmBound.Core.Sim.GameRules.HouseLocation) return "construction";
             if (l.Stations.Contains("restoration_bench") || l.Stations.Contains("museum_display")) return "archaeology";
@@ -94,11 +95,12 @@ namespace RealmBound.Game.UI
                 }
             }
             if (l.Monsters.Count > 0) return "combat";
-            if (l.Stations.Contains("altar")) return "altar";
-            if (l.Stations.Contains("anvil") || l.Stations.Contains("furnace")) return "anvil";
+            if (l.Stations.Contains("altar") || l.Stations.Contains("gilded_altar") || l.Stations.Contains("forsaken_altar")
+                || l.Stations.Contains("ossuary_well") || l.Stations.Contains("funeral_pyre")) return "altar";
+            if (l.Stations.Contains("anvil") || l.Stations.Contains("furnace") || l.Stations.Contains("bloomery") || l.Stations.Contains("cenotaph")) return "anvil";
             if (l.Stations.Contains("range")) return "range";
             if (l.Stations.Contains("tannery") || l.Stations.Contains("spinning_wheel")) return "craft";
-            if (l.Stations.Any(s => s.EndsWith("_altar"))) return "rune";
+            if (l.Stations.Any(IsRuneAltar)) return "rune";
             if (l.Stations.Contains("mill")) return "farming";
             if (l.Stations.Contains("workbench")) return "invention";
             if (l.Stations.Contains("ritual_circle")) return "necromancy";

@@ -9,7 +9,7 @@ namespace RealmBound.Game.World
     /// Deterministic placement of everything the simulation talks about: the same node index or monster index
     /// always maps to the same spot, so AI adventurers materialise exactly where their abstract action says.
     /// </summary>
-    public class WorldLayout
+    public partial class WorldLayout
     {
         public readonly ContentDb Db;
         public const float WaterLevel = 0f;
@@ -51,6 +51,7 @@ namespace RealmBound.Game.World
             {
                 if (l.Town == l.Id) Plazas.Add(l);
                 if (l.Town != null) _townSize[l.Town] = (_townSize.TryGetValue(l.Town, out var n) ? n : 0) + 1;
+                if (IsUpperFloor(l)) continue;   // tower floors stand on their landmark's ground
                 float reach = l.Radius * 2.2f + 8f;
                 for (int bx = Mathf.FloorToInt((l.X - reach) / Bucket); bx <= Mathf.FloorToInt((l.X + reach) / Bucket); bx++)
                     for (int bz = Mathf.FloorToInt((l.Z - reach) / Bucket); bz <= Mathf.FloorToInt((l.Z + reach) / Bucket); bz++)
@@ -63,6 +64,7 @@ namespace RealmBound.Game.World
             BuildGrid();
             BuildRoads();
             foreach (var l in db.LocationList) Place(l);
+            PlanTower();
         }
 
         static readonly List<LocationDef> NoLocs = new List<LocationDef>();
@@ -103,6 +105,7 @@ namespace RealmBound.Game.World
                 {
                     if (string.CompareOrdinal(l.Id, t) >= 0 || !Db.Locations.TryGetValue(t, out var o)) continue;
                     if (l.Ferry == o.Id || o.Ferry == l.Id) continue;   // crossed by ferry, not on foot
+                    if (IsUpperFloor(l) || IsUpperFloor(o)) continue;     // up the stairs, not along a road
                     var a = new Vector2(l.X, l.Z); var b = new Vector2(o.X, o.Z);
                     Roads.Add((a, b));
                     // walk the road and bridge every stretch of water it crosses
@@ -169,6 +172,8 @@ namespace RealmBound.Game.World
 
         public Vector3 Center(string loc)
         {
+            var tc = TowerCenter(loc);
+            if (tc.HasValue) return tc.Value;
             var l = Db.Locations[loc];
             return Ground(l.X, l.Z);
         }
@@ -350,10 +355,13 @@ namespace RealmBound.Game.World
             if (building)
             {
                 float yaw = Mathf.Atan2(facing.x, facing.z) * Mathf.Rad2Deg;
-                var size = l.Kind == LocationKind.Exchange ? new Vector2(14, 10) : l.Kind == LocationKind.Bank ? new Vector2(11, 8)
+                var ik = InteriorKindOf(l, Db);
+                var size = ik.HasValue ? InteriorSize(ik.Value, l)
+                         : l.Kind == LocationKind.Exchange ? new Vector2(14, 10) : l.Kind == LocationKind.Bank ? new Vector2(11, 8)
                          : l.Id == "highcrown_cathedral" ? new Vector2(12, 14) : l.Kind == LocationKind.Social ? new Vector2(10, 8) : new Vector2(8, 7);
                 var bp = c - facing * (4.5f + size.y / 2);
                 Buildings[l.Id] = (Ground(bp.x, bp.z), yaw, size);
+                if (ik.HasValue) PlanInterior(l, ik.Value, Ground(bp.x, bp.z), yaw, size);
             }
         }
 
@@ -373,17 +381,23 @@ namespace RealmBound.Game.World
             dir = Quaternion.Euler(0, (salt % 7 - 3) * 25f, 0) * dir.normalized;
             var p = target + dir * dist;
             if (Height(p.x, p.z) < 0.1f) { p = target + dir * (dist + 3.5f); }
+            if (Tower != null && Tower.InFootprint(p, 0.5f)) return new Vector3(p.x, StandHeight(p, target.y), p.z);
             return Ground(p.x, p.z);
         }
 
         /// <summary>Stable idle spot inside a location for a given adventurer.</summary>
         public Vector3 IdleSpot(string loc, int adventurerId)
         {
+            var indoor = IndoorIdle(loc, adventurerId);
+            if (indoor.HasValue) return indoor.Value;
             var l = Db.Locations[loc];
             var r = new System.Random(adventurerId * 7919 + loc.GetHashCode());
+            int floor = TowerFloorOf(loc);
+            if (floor >= 1 || floor == 0 && r.NextDouble() < 0.35) return Tower.SpotOn(floor, r);   // some browse the altar hall
             float a = (float)r.NextDouble() * Mathf.PI * 2, d = (float)(0.3 + r.NextDouble() * 0.7) * l.Radius * 0.8f;
             var p = new Vector3(l.X + Mathf.Cos(a) * d, 0, l.Z + Mathf.Sin(a) * d);
             if (Height(p.x, p.z) < 0.2f) p = new Vector3(l.X, 0, l.Z);
+            if (floor == 0 && Tower.InFootprint(p, 1f)) return Tower.SpotOn(0, r);
             return Ground(p.x, p.z);
         }
 
@@ -412,9 +426,11 @@ namespace RealmBound.Game.World
 
         public string NearestLocation(Vector3 p, float slack = 1.6f)
         {
+            if (Tower != null && Tower.InFootprint(p, 0.3f)) return Tower.FloorLocs[Tower.FloorAt(p)];
             string best = null; float bd = float.MaxValue;
             foreach (var l in Db.LocationList)
             {
+                if (IsUpperFloor(l)) continue;
                 float d = Vector2.Distance(new Vector2(p.x, p.z), new Vector2(l.X, l.Z));
                 if (d < l.Radius * slack + 4 && d < bd) { bd = d; best = l.Id; }
             }

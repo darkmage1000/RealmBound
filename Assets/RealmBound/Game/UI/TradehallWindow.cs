@@ -28,14 +28,15 @@ namespace RealmBound.Game.UI
         Simulation _sim;
         Action<string> _gameMessage;
         Adventurer Player => _sim.Human;
-        bool _buy;
-        string _item, _receipt, _orderSignature;
+        bool _buy, _tradesView;
+        string _item, _receipt, _orderSignature, _catalogOrder, _tradesSignature;
         readonly List<ItemRow> _rows = new List<ItemRow>();
-        Button _buyTab, _sellTab, _submit, _max, _best;
+        Button _buyTab, _sellTab, _tradesTab, _submit, _max, _best;
         InputField _search, _qty, _price;
         Text _balance, _listTitle, _listColumn, _emptyList, _name, _owned, _ask, _bid;
         Text _priceLabel, _total, _status, _ordersHeading, _historyInfo;
-        RectTransform _ticket, _orders, _history;
+        RectTransform _ticket, _orders, _history, _offer, _tradesPanel, _tradeList;
+        Text _tradesSummary;
         ScrollRect _listScroll;
         Image _icon;
         RawImage _chart;
@@ -55,17 +56,20 @@ namespace RealmBound.Game.UI
             _gameMessage = gameMessage;
             _buyTab = UiKit.Button(transform, "Buy", () => SwitchTab(true), null, 19);
             _sellTab = UiKit.Button(transform, "Sell", () => SwitchTab(false), null, 19);
-            Band(_buyTab, 4, 42, 0, 0.18f);
-            Band(_sellTab, 4, 42, 0.18f, 0.36f);
+            _tradesTab = UiKit.Button(transform, "Latest trades", () => ShowTrades(!_tradesView), null, 17);
+            Band(_buyTab, 4, 42, 0, 0.14f);
+            Band(_sellTab, 4, 42, 0.14f, 0.28f);
+            Band(_tradesTab, 4, 42, 0.28f, 0.5f);
             _balance = UiKit.Label(transform, "", 18, UiKit.Gold, TextAnchor.MiddleRight, FontStyle.Bold);
-            Band(_balance, 4, 42, 0.4f);
+            Band(_balance, 4, 42, 0.52f);
 
             var left = UiKit.Panel(transform, "catalog", RowColor, false).rectTransform;
             left.Anchor(Vector2.zero, new Vector2(0.36f, 1), new Vector2(4, 4), new Vector2(-4, -58));
             BuildCatalog(UiKit.Rect("inset", left).Fill(8));
-            var right = UiKit.Rect("offer", transform).Anchor(new Vector2(0.37f, 0), Vector2.one,
+            var right = _offer = UiKit.Rect("offer", transform).Anchor(new Vector2(0.37f, 0), Vector2.one,
                 new Vector2(4, 4), new Vector2(-4, -58));
             BuildTicket(right);
+            BuildTrades();
             _ordersHeading = UiKit.Label(right, "", 17, UiKit.Gold, TextAnchor.MiddleLeft, FontStyle.Bold);
             Band(_ordersHeading, 330, 28);
             _orders = UiKit.ScrollList(right, out _);
@@ -94,7 +98,7 @@ namespace RealmBound.Game.UI
                 .OrderByDescending(d => listed.Contains(d.Id)).ThenBy(d => d.Name);
             foreach (var item in goods)
             {
-                var button = UiKit.Button(list, item.Name, () => { SelectItem(item.Id); Refresh(); }, RowColor, 16);
+                var button = UiKit.Button(list, item.Name, () => { _tradesView = false; SelectItem(item.Id); Refresh(); }, RowColor, 16);
                 button.Size(38);
                 button.GetComponent<Outline>().enabled = false;
                 var label = button.GetComponentInChildren<Text>();
@@ -166,6 +170,57 @@ namespace RealmBound.Game.UI
             Band(_status, 290, 38);
         }
 
+        // Everyone's latest Tradehall trades, newest first: who bought what from whom, and at what price.
+        void BuildTrades()
+        {
+            _tradesPanel = UiKit.Rect("latest trades", transform).Anchor(new Vector2(0.37f, 0), Vector2.one,
+                new Vector2(4, 4), new Vector2(-4, -58));
+            Band(UiKit.Label(_tradesPanel, "Latest trades", 20, UiKit.Gold, TextAnchor.MiddleLeft, FontStyle.Bold), 0, 30);
+            _tradesSummary = UiKit.Label(_tradesPanel, "", 14, UiKit.Dim);
+            Band(_tradesSummary, 30, 40);
+            _tradeList = UiKit.ScrollList(_tradesPanel, out _);
+            ((RectTransform)_tradeList.parent).Anchor(Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -74));
+            _tradesPanel.gameObject.SetActive(false);
+        }
+
+        void ShowTrades(bool on)
+        {
+            _tradesView = on;
+            Refresh();
+        }
+
+        void RefreshTrades()
+        {
+            var trades = _sim.State.RecentTrades;
+            var last = trades.LastOrDefault();
+            string signature = $"{trades.Count}:{last?.Tick}:{_sim.Tick / 600}";
+            if (_tradesSignature == signature) return;
+            _tradesSignature = signature;
+            var today = _sim.State.EconomyToday;
+            int buyers = _sim.State.Orders.Count(o => o.Buy && o.Remaining > 0), sellers = _sim.State.Orders.Count(o => !o.Buy && o.Remaining > 0);
+            _tradesSummary.text = $"Today: {today.ExchangeVolume:N0} items traded for {Coins(today.ExchangeValue)}\nOpen offers: {sellers:N0} to sell · {buyers:N0} to buy";
+            UiKit.Clear(_tradeList);
+            if (trades.Count == 0) UiKit.Label(_tradeList, "No trades yet.", 15, UiKit.Dim).Size(34);
+            for (int i = trades.Count - 1; i >= 0 && i >= trades.Count - 60; i--)
+            {
+                var t = trades[i];
+                string buyer = _sim.ById.TryGetValue(t.Buyer, out var b) ? b.Name : "?";
+                string seller = _sim.ById.TryGetValue(t.Seller, out var se) ? se.Name : "?";
+                var row = UiKit.Row(_tradeList, 40, 6);
+                var text = UiKit.Label(row.transform, $"{t.Qty:N0} × {_sim.Db.ItemName(t.Item)} at {Coins(t.Price)} each\n{buyer} bought from {seller}", 14);
+                text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                var when = UiKit.Label(row.transform, Ago(_sim.Tick - t.Tick), 13, UiKit.Dim, TextAnchor.MiddleRight);
+                when.Size(36, 70);
+                if (t.Buyer == Player.Id || t.Seller == Player.Id) text.color = UiKit.Gold;
+            }
+        }
+
+        static string Ago(long ticks)
+        {
+            long minutes = ticks / (Simulation.TicksPerHour / 60);
+            return minutes < 1 ? "just now" : minutes < 60 ? $"{minutes}m ago" : minutes < 60 * 48 ? $"{minutes / 60}h ago" : $"{minutes / 1440}d ago";
+        }
+
         Text QuoteBox(string title, float left, float right)
         {
             var box = UiKit.Panel(_ticket, title, RowColor, false);
@@ -210,15 +265,16 @@ namespace RealmBound.Game.UI
             _submit.SetLabel(buy ? "Place buy offer" : "Place sell offer");
             _max.SetLabel(buy ? "Max" : "All");
             _best.SetLabel(buy ? "Seller price" : "Buyer price");
-            _priceLabel.text = buy ? "Max price per item" : "Min price per item";
+            _priceLabel.text = "Your price per item";
             _listTitle.text = buy ? "Market catalog" : "Your pack & bank";
-            _listColumn.text = buy ? "Guide price" : "Owned";
+            _listColumn.text = buy ? "Cheapest" : "Owned";
             foreach (var row in _rows) row.Displayed = -1;
         }
 
         void SwitchTab(bool buy)
         {
             if (_buy == buy) return;
+            _tradesView = false;
             SetMode(buy);
             var first = FilterList();
             SelectItem(_item != null && (buy || Owned(_item) > 0) ? _item : first);
@@ -245,14 +301,26 @@ namespace RealmBound.Game.UI
         {
             string first = null;
             string q = _search.text.Trim();
-            foreach (var row in _rows)
+            var cheapest = new Dictionary<string, int>();
+            if (_buy)
+                foreach (var o in _sim.State.Orders)
+                    if (!o.Buy && o.Remaining > 0 && o.Owner != Player.Id && (!cheapest.TryGetValue(o.Item, out int c) || o.Price < c)) cheapest[o.Item] = o.Price;
+            // goods on sale first, so the catalog opens on what you can buy right now
+            string order = _buy ? string.Join(",", cheapest.Keys.OrderBy(k => k)) : "";
+            if (order != _catalogOrder)
             {
-                long value = _buy ? _sim.Exchange.Guide(row.Item.Id) : Owned(row.Item.Id);
+                _catalogOrder = order;
+                int index = 1;
+                foreach (var row in _rows.OrderByDescending(r => _buy && cheapest.ContainsKey(r.Item.Id)).ThenBy(r => r.Item.Name)) row.Button.transform.SetSiblingIndex(index++);
+            }
+            foreach (var row in _rows.OrderBy(r => r.Button.transform.GetSiblingIndex()))
+            {
+                long value = _buy ? (cheapest.TryGetValue(row.Item.Id, out int c) ? c : 0) : Owned(row.Item.Id);
                 bool show = (_buy || value > 0) && row.Item.Name.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0;
                 if (row.Button.gameObject.activeSelf != show) row.Button.gameObject.SetActive(show);
                 if (!show) continue;
                 first ??= row.Item.Id;
-                if (value != row.Displayed) { row.Count.text = UiKit.Coins(value); row.Displayed = value; }
+                if (value != row.Displayed) { row.Count.text = value > 0 ? UiKit.Coins(value) : "—"; row.Displayed = value; }
             }
             _emptyList.gameObject.SetActive(first == null);
             if (first == null) _emptyList.text = q.Length > 0 ? "No matching items." : "No tradeable items in your pack or bank.";
@@ -288,7 +356,14 @@ namespace RealmBound.Game.UI
             var space = ((RectTransform)window.parent).rect.size;
             window.localScale = Vector3.one * Mathf.Min(1, (space.x - 12) / window.rect.width, (space.y - 12) / window.rect.height);
             _balance.text = $"{Coins(Player.Coins)} available";
+            _offer.gameObject.SetActive(!_tradesView);
+            _tradesPanel.gameObject.SetActive(_tradesView);
+            if (_tradesView && !_buy) SetMode(true);
+            _tradesTab.image.color = _tradesView ? SelectedColor : RowColor;
+            _buyTab.image.color = _buy && !_tradesView ? UiKit.PlayCol : RowColor;
             FilterList();
+            if (_tradesView) { RefreshTrades(); return; }
+            _tradesSignature = null;
             RefreshTicket();
             RefreshOrders();
         }

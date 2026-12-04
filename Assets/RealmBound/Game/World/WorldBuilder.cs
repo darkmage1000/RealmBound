@@ -155,6 +155,13 @@ namespace RealmBound.Game.World
             {
                 var l = _db.Locations[kv.Key];
                 var (pos, yaw, size) = kv.Value;
+                if (_L.Interiors.TryGetValue(kv.Key, out var interior))
+                {
+                    BuildInterior(interior, l, g);
+                    Label(l.Name, pos + Vector3.up * (l.Kind == LocationKind.Exchange ? 8.5f : 7.5f), 0.9f, g);
+                    MapMarkers.Add((pos, l.Name, l.Kind == LocationKind.Bank ? MeshKit.Hex("#f2d04a") : l.Kind == LocationKind.Exchange ? MeshKit.Hex("#4ad0f2") : MeshKit.Hex("#e8e0c8")));
+                    continue;
+                }
                 var bb = new MeshBuilder();
                 int seed = kv.Key.GetHashCode();
                 switch (l.Kind)
@@ -209,7 +216,7 @@ namespace RealmBound.Game.World
         // ===================== per-location dressing =====================
         void BuildLocation(LocationDef l)
         {
-            bool member = _L.Buildings.ContainsKey(l.Id);   // a building in another town: labelled with its building
+            bool member = _L.Buildings.ContainsKey(l.Id) || !string.IsNullOrEmpty(l.Inside);   // a building in another town (or a tower floor): labelled with its building
             var g = Group(l.Name);
             var c = _L.Center(l.Id);
             var mb = new MeshBuilder();
@@ -532,13 +539,22 @@ namespace RealmBound.Game.World
                     case "museum_display": Props.MuseumDisplay(mb); break;
                     case "obelisk": Props.Obelisk(mb); break;
                     case "ritual_circle": Props.RitualCircle(mb); break;
+                    case "gilded_altar": Props.GildedAltar(mb); break;
+                    case "forsaken_altar": Props.ForsakenAltar(mb); break;
+                    case "bloomery": Props.Bloomery(mb); break;
+                    case "cenotaph": Props.Cenotaph(mb); break;
+                    case "ossuary_well": Props.OssuaryWell(mb); break;
+                    case "funeral_pyre": Props.FuneralPyre(mb); break;
+                    default: Props.Workbench(mb, MeshKit.Hex("#8a6a48")); break;   // never invisible: unknown stations get a bench
                 }
                 var c = _L.Center(loc);
-                var dir = c - pos; dir.y = 0;
+                var dir = _L.StationFacing(loc, station) ?? (c - pos); dir.y = 0;
                 var go = MeshKit.Spawn(station, mb.Build(station), g, pos);
-                go.transform.rotation = dir.sqrMagnitude > 0.01f ? Quaternion.LookRotation(dir) : Quaternion.identity;
+                // task boards show their notices on their -z side
+                go.transform.rotation = dir.sqrMagnitude > 0.01f ? Quaternion.LookRotation(station == GameRules.TaskBoard && _L.StationFacing(loc, station).HasValue ? -dir : dir) : Quaternion.identity;
                 var it = go.AddComponent<Interactable>();
                 it.Kind = InteractKind.Station; it.Location = loc; it.Id = station; it.Label = Characters.ActivityAnim.Pretty(station); it.Reach = 2.4f;
+                if (_L.StationFacing(loc, station).HasValue) MarkIndoor(it, pos, dir);
                 var bc = go.AddComponent<BoxCollider>(); bc.center = new Vector3(0, 0.8f, 0); bc.size = new Vector3(2f, 1.6f, 1.8f);
                 if (station == "obelisk" || station == "ritual_circle")
                 {
@@ -550,7 +566,7 @@ namespace RealmBound.Game.World
                     var wl = new GameObject("waystone glow"); wl.transform.SetParent(go.transform, false); wl.transform.localPosition = new Vector3(0, 2.6f, 0);
                     var wli = wl.AddComponent<Light>(); wli.type = LightType.Point; wli.color = MeshKit.Hex("#60e0ff"); wli.range = 7; wli.intensity = 1.3f; wli.shadows = LightShadows.None;
                 }
-                if (station == "furnace" || station == "range")
+                if (station == "furnace" || station == "range" || station == "bloomery")
                 {
                     var lgo = new GameObject("glow"); lgo.transform.SetParent(go.transform, false); lgo.transform.localPosition = new Vector3(0, 1, 1.2f);
                     var li = lgo.AddComponent<Light>(); li.type = LightType.Point; li.color = MeshKit.Hex("#ff8a30"); li.range = 5; li.intensity = 1.2f; li.shadows = LightShadows.None;
@@ -558,7 +574,7 @@ namespace RealmBound.Game.World
                 }
             }
             // bank booths and Tradehall counters
-            foreach (var l in _db.LocationList.Where(x => x.Bank || x.Exchange))
+            foreach (var l in _db.LocationList.Where(x => (x.Bank || x.Exchange) && !_L.Interiors.ContainsKey(x.Id)))
             {
                 var c = _L.Center(l.Id);
                 var toSq = (Vector3.zero - c); toSq.y = 0; var facing = toSq.sqrMagnitude < 1 ? Vector3.back : toSq.normalized;
@@ -581,6 +597,7 @@ namespace RealmBound.Game.World
                     var look = new RealmBound.Core.Model.Appearance { BodyType = npc.Id.Length % 3, SkinTone = npc.Id.Length % 6, HairStyle = npc.Name.Length % 7, HairColor = npc.Role.Length % 9, ShirtColor = npc.Id.GetHashCode() & 7, PantsColor = 3 };
                     var rig = CharacterRig.Build(g, look, null);
                     if (npc.Look == "goblin") rig.SetGoblin(true, MeshKit.Hex("#5a7a30"));
+                    else rig.DressFor(npc.Role + " " + npc.Name, npc.Id.GetHashCode());
                     rig.transform.position = p;
                     var c = _L.Center(l.Id); var d = c - p; d.y = 0;
                     rig.transform.rotation = d.sqrMagnitude > 0.1f ? Quaternion.LookRotation(d) : Quaternion.identity;
@@ -589,12 +606,14 @@ namespace RealmBound.Game.World
                     var it = rig.gameObject.AddComponent<Interactable>();
                     it.Kind = InteractKind.Npc; it.Location = l.Id; it.Id = npc.Id; it.Label = npc.Name; it.Reach = 2.4f;
                     var cc = rig.gameObject.AddComponent<CapsuleCollider>(); cc.center = new Vector3(0, 1f, 0); cc.height = 2f; cc.radius = 0.45f;
+                    if (_L.Interiors.ContainsKey(l.Id)) MarkIndoor(it, p, rig.transform.forward);
                     var tag = Label(npc.Name, p + Vector3.up * 2.4f, 0.55f, rig.transform, new Color(1f, 1f, 0.4f));
                     if (_db.QuestList.Any(q => q.StartNpc == npc.Id || q.Steps.Any(st => st.Npc == npc.Id))) QuestMarker.Attach(rig.transform, npc.Id, p + Vector3.up * 2.4f);
                 }
             // shops without a named npc get a keeper anyway (interact = trade)
             foreach (var shop in _db.Shops.Values)
             {
+                if (_L.Interiors.ContainsKey(shop.Location)) continue;
                 var l = _db.Locations[shop.Location];
                 var c = _L.Center(l.Id);
                 var toSq = (Vector3.zero - c); toSq.y = 0; var facing = toSq.sqrMagnitude < 1 ? Vector3.back : toSq.normalized;

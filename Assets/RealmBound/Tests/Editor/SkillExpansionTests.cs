@@ -25,9 +25,9 @@ namespace RealmBound.Tests
         public void EveryItemHasAUse()
         {
             var db = Db();
-            // an item is "used" if a recipe consumes it, a node needs it as bait or tool, it's equipment, food, a potion, a quest delivery, ammo or a rune
+            // an item is "used" if a recipe consumes it, a node needs it as bait or tool, it's equipment, food, a potion, a quest delivery, ammo, a rune or an auto-burying satchel
             var unused = db.Items.Values.Where(d =>
-                !db.RecipesUsing.ContainsKey(d.Id) && d.Slot == EquipSlot.None && d.Heal == 0 && !GameRules.IsPotion(d) && d.ToolType == null
+                !db.RecipesUsing.ContainsKey(d.Id) && d.AutoBuryPct == 0 && d.Slot == EquipSlot.None && d.Heal == 0 && !GameRules.IsPotion(d) && d.ToolType == null
                 && !db.Nodes.Values.Any(n => n.Bait == d.Id) && !db.QuestList.Any(q => q.Steps.Any(s => s.Item == d.Id))
                 && !db.SpellList.Any(s => s.Runes.Any(r => r.Item == d.Id)) && d.Id != "coins" && d.Id != "burnt_food" && d.Category != "ammo")
                 .Select(d => d.Id).ToList();

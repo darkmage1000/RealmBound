@@ -129,6 +129,27 @@
           "Level": 35
         }
       ]
+    },
+    {
+      "Id": "eidolon_staff",
+      "Name": "Eidolon staff",
+      "Value": 7500,
+      "Category": "weapon",
+      "Slot": "Weapon",
+      "WeaponStyle": "Magic",
+      "MagicBonus": 21,
+      "AttackBonus": 8,
+      "StrengthBonus": 6,
+      "AttackSpeed": 5,
+      "Color": "#5a2a9a",
+      "Model": "staff",
+      "EquipReqs": [
+        {
+          "Skill": "magic",
+          "Level": 55
+        }
+      ],
+      "Examine": "Cold to the touch. Something in the Sealed Sanctum held it for a long time."
     }
   ],
   "Monsters": [
@@ -431,7 +452,14 @@
       "Color": "#3a3030",
       "Model": "quadruped",
       "Scale": 0.6,
-      "Always": [],
+      "Always": [
+        {
+          "Item": "bat_bones",
+          "Min": 1,
+          "Max": 1,
+          "Weight": 1
+        }
+      ],
       "Drops": [
         {
           "Item": "coins",
@@ -476,7 +504,7 @@
       "Scale": 1.5,
       "Always": [
         {
-          "Item": "big_bones"
+          "Item": "ogre_bones"
         }
       ],
       "Drops": [
@@ -506,6 +534,12 @@
         },
         {
           "Item": "steel_platelegs",
+          "Weight": 1
+        },
+        {
+          "Item": "long_bone",
+          "Min": 1,
+          "Max": 1,
           "Weight": 1
         }
       ],
@@ -645,7 +679,7 @@
       "Scale": 1.05,
       "Always": [
         {
-          "Item": "big_bones"
+          "Item": "ogre_bones"
         }
       ],
       "Drops": [
@@ -730,6 +764,73 @@
       "RareChance": 60,
       "Hostile": true,
       "PeaceItem": "goblin_guise"
+    },
+    {
+      "Id": "umbral_eidolon",
+      "Name": "The Umbral Eidolon",
+      "Hitpoints": 240,
+      "Attack": 62,
+      "Strength": 60,
+      "Defense": 64,
+      "MaxHit": 15,
+      "AttackSpeed": 5,
+      "DefMelee": 52,
+      "DefRanged": 56,
+      "DefMagic": 44,
+      "RespawnTicks": 500,
+      "Color": "#1a0e2e",
+      "Model": "wizard",
+      "Scale": 1.7,
+      "Always": [
+        {
+          "Item": "ancient_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "void_rune",
+          "Weight": 6,
+          "Min": 10,
+          "Max": 30
+        },
+        {
+          "Item": "chaos_rune",
+          "Weight": 6,
+          "Min": 20,
+          "Max": 60
+        },
+        {
+          "Item": "coins",
+          "Weight": 8,
+          "Min": 500,
+          "Max": 1500
+        },
+        {
+          "Item": "storm_rune",
+          "Weight": 4,
+          "Min": 10,
+          "Max": 25
+        },
+        {
+          "Item": "elder_staff",
+          "Weight": 1
+        },
+        {
+          "Item": "sapphire",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 3
+        }
+      ],
+      "NothingWeight": 2,
+      "AttackStyle": "Magic",
+      "Magic": 78,
+      "Rare": [
+        {
+          "Item": "eidolon_staff"
+        }
+      ],
+      "RareChance": 25
     }
   ],
   "Locations": [
@@ -777,7 +878,8 @@
       "Radius": 11,
       "Ground": "cobble",
       "Links": [
-        "mirrowmere_shore"
+        "mirrowmere_shore",
+        "spire_halls"
       ],
       "Nodes": [
         {
@@ -789,14 +891,6 @@
         {
           "Monster": "rogue_apprentice",
           "Count": 4
-        },
-        {
-          "Monster": "umbral_magus",
-          "Count": 3
-        },
-        {
-          "Monster": "magister_vael",
-          "Count": 1
         }
       ],
       "Stations": [
@@ -848,7 +942,59 @@
         }
       ],
       "Shop": "spire_runes",
-      "Description": "The wizards' tower, alone on an islet in Lake Mirrowmere. Every elemental altar in the realm under one roof, and a split in the order: rogue apprentices and umbral magi roam the halls."
+      "Description": "The wizards' tower, alone on an islet in Lake Mirrowmere. Every elemental altar in the realm stands in its ground-floor hall; rogue apprentices haunt the islet, and the upper floors belong to Magister Vael's umbral magi."
+    },
+    {
+      "Id": "spire_halls",
+      "Name": "The Spire Halls",
+      "Kind": "Landmark",
+      "Region": "northreach",
+      "X": -250,
+      "Z": 348,
+      "Radius": 5,
+      "Ground": "cobble",
+      "Inside": "azure_spire",
+      "Floor": 1,
+      "Links": [
+        "azure_spire",
+        "spire_sanctum"
+      ],
+      "Monsters": [
+        {
+          "Monster": "umbral_magus",
+          "Count": 3
+        },
+        {
+          "Monster": "magister_vael",
+          "Count": 1
+        }
+      ],
+      "DangerLevel": 30,
+      "Description": "The Azure Spire's second floor: a library turned war-room, where Magister Vael and his umbral magi plot over stolen tomes."
+    },
+    {
+      "Id": "spire_sanctum",
+      "Name": "The Sealed Sanctum",
+      "Kind": "Landmark",
+      "Region": "northreach",
+      "X": -250,
+      "Z": 348,
+      "Radius": 5,
+      "Ground": "cobble",
+      "Inside": "azure_spire",
+      "Floor": 2,
+      "Links": [
+        "spire_halls"
+      ],
+      "RequiresQuest": "spire_divided",
+      "Monsters": [
+        {
+          "Monster": "umbral_eidolon",
+          "Count": 1
+        }
+      ],
+      "DangerLevel": 70,
+      "Description": "The top of the Azure Spire. Archmage Ilvara keeps its ward-door sealed: whatever Vael called up through the umbral rift is still in there."
     },
     {
       "Id": "silverpine",
@@ -940,7 +1086,9 @@
         "furnace",
         "anvil",
         "range",
-        "waystone"
+        "waystone",
+        "bloomery",
+        "cenotaph"
       ],
       "Npcs": [
         {
@@ -987,6 +1135,14 @@
         {
           "Node": "iron_rock",
           "Count": 2
+        },
+        {
+          "Node": "limestone_rock",
+          "Count": 3
+        },
+        {
+          "Node": "quartz_rock",
+          "Count": 3
         }
       ],
       "Monsters": [
@@ -1259,7 +1415,8 @@
           "Qty": 1,
           "Journal": "Return the Spire focus to Archmage Ilvara.",
           "Dialogue": [
-            "Archmage Ilvara: The wards are singing again. Wear this mantle; every wizard in the realm will know you as a friend of the Spire."
+            "Archmage Ilvara: The wards are singing again. Wear this mantle; every wizard in the realm will know you as a friend of the Spire.",
+            "Archmage Ilvara: And I've lifted the seal on the sanctum door at the top of the Spire. What Vael called up is still in there. Go carefully."
           ]
         }
       ],

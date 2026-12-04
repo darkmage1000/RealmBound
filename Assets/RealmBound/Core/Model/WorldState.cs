@@ -113,6 +113,8 @@ namespace RealmBound.Core.Model
         public int MaxCatchUpHours = 72;
         public int DecisionIntervalTicks = 100;  // how often a busy agent reconsiders (min)
         public int DirectorIntervalTicks = 50;
+        /// <summary>While the human plays, offline adventurers drop in until about this many are online in the human's world (0 = schedules only).</summary>
+        public int PrimeTimeCrowd = 100;
     }
 
     /// <summary>Everything that persists. One file = one complete living world, portable between PC and Android.</summary>

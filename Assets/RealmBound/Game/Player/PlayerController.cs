@@ -71,6 +71,7 @@ namespace RealmBound.Game.Player
                 HandlePointer();
                 HandleKeys();
                 CheckArrival();
+                GuardSanctum();
             }
             else CancelPending();
             UpdateSimState();
@@ -166,12 +167,12 @@ namespace RealmBound.Game.Player
             point = default;
             var ray = _cam.ScreenPointToRay(screen);
             int n = Physics.RaycastNonAlloc(ray, _hits, 400f);
-            Interactable best = null; float bd = float.MaxValue; Vector3 groundPt = default; bool ground = false;
+            Interactable best = null; float bd = float.MaxValue, gd = float.MaxValue; Vector3 groundPt = default; bool ground = false;
             for (int i = 0; i < n; i++)
             {
                 var it = _hits[i].collider.GetComponentInParent<Interactable>();
                 if (it == null) continue;
-                if (it.Kind == InteractKind.Ground) { if (_hits[i].distance < bd || !ground) { groundPt = _hits[i].point; ground = true; } continue; }
+                if (it.Kind == InteractKind.Ground) { if (_hits[i].distance < gd) { gd = _hits[i].distance; groundPt = _hits[i].point; ground = true; } continue; }
                 if (it.Kind == InteractKind.Adventurer && it.AdventurerId == H.Id) continue;
                 if (_hits[i].distance < bd) { bd = _hits[i].distance; best = it; point = _hits[i].point; }
             }
@@ -259,6 +260,17 @@ namespace RealmBound.Game.Player
                 case InteractKind.Portal:
                     o.Add(($"Climb-out <color=#60e0ff>{it.Label}</color>", () => GoAndDo(it, () => { _sim.Player.LeaveDelve(); _hud.Game(_sim.Player.Message); })));
                     break;
+                case InteractKind.Door:
+                    var sd = (SanctumDoor)it;
+                    o.Add(("Open <color=#c0a0ff>Sanctum door</color>", () => GoAndDo(sd, () =>
+                    {
+                        if (sd.HumanMayEnter) _hud.Game("The ward-sigil fades as you touch it, and the door swings open.");
+                        else _hud.Game(SealedText);
+                    })));
+                    o.Add(("Examine <color=#c0a0ff>Sanctum door</color>", () => _hud.Game(sd.HumanMayEnter
+                        ? "The way up to the Sealed Sanctum. Ilvara has lifted the ward; something waits at the top."
+                        : "A ward-sigil glows on the door. Whatever is up there, Archmage Ilvara wants it kept there.")));
+                    break;
                 case InteractKind.Gate:
                     var gate = (FieldGate)it;
                     bool open = !gate.IsOpen;
@@ -280,8 +292,19 @@ namespace RealmBound.Game.Player
                         break;
                     }
                     if (it.Id == GameRules.Waystone) { o.Add(("Teleport-via <color=#60e0ff>Waystone</color>", () => GoAndDo(it, () => { H.Location = it.Location; _hud.OpenWaystones(it.Location); }))); break; }
-                    if (it.Id == "altar") o.Add(("Pray-at <color=#ffd060>Altar</color>", () => GoAndDo(it, () => { _sim.Player.PrayAtAltar(it.Location); _hud.Game(_sim.Player.Message); Sfx.Play("quest", 0.5f); })));
-                    o.Add(($"{(it.Id == "altar" ? "Offer bones at" : "Use")} <color=#ffd060>{it.Label}</color>", () => GoAndDo(it, () => { H.Location = it.Location; _hud.OpenCraft(it.Id, it.Location, null); })));
+                    if (it.Id == "altar" || it.Id == "gilded_altar") o.Add(($"Pray-at <color=#ffd060>{it.Label}</color>", () => GoAndDo(it, () => { _sim.Player.PrayAtAltar(it.Location); _hud.Game(_sim.Player.Message); Sfx.Play("quest", 0.5f); })));
+                    string stVerb = it.Id switch
+                    {
+                        "altar" or "gilded_altar" or "forsaken_altar" => "Offer bones at",
+                        "ossuary_well" => "Pour bonemeal into",
+                        "cenotaph" => "Lay armour to rest at",
+                        "funeral_pyre" => "Burn on",
+                        "bloomery" => "Smelt in",
+                        _ => "Use",
+                    };
+                    o.Add(($"{stVerb} <color=#ffd060>{it.Label}</color>", () => GoAndDo(it, () => { H.Location = it.Location; _hud.OpenCraft(it.Id, it.Location, null); })));
+                    // a gilded altar is an altar too: urns, shards and hallowed offerings are made on the plain altar list
+                    if (it.Id == "gilded_altar") o.Add(("Use <color=#ffd060>Altar</color> (urns, shards, hallowed offerings)", () => GoAndDo(it, () => { H.Location = it.Location; _hud.OpenCraft("altar", it.Location, null); })));
                     break;
                 case InteractKind.Adventurer:
                     if (_sim.ById.TryGetValue(it.AdventurerId, out var a))
@@ -319,8 +342,32 @@ namespace RealmBound.Game.Player
             StopNonCombatAction();
             var layout = App.GameApp.I != null ? App.GameApp.I.Layout : null;
             bool underground = DungeonView.I != null && DungeonView.I.Inside;
-            if (!underground) p.y = layout != null ? Mathf.Max(0f, layout.Sample(p.x, p.z)) : transform.position.y;   // map clicks arrive at y = 0
+            bool upTower = layout?.Tower != null && layout.Tower.InFootprint(p, 0.5f) && p.y > layout.Sample(p.x, p.z) + 0.6f;   // a click on one of the Spire's floors
+            if (!underground && !upTower) p.y = layout != null ? Mathf.Max(0f, layout.Sample(p.x, p.z)) : transform.position.y;   // map clicks arrive at y = 0
+            if (upTower && SanctumSealed(p)) { _hud.Game(SealedText); return; }
             if (NavMesh.SamplePosition(p, out var hit, searchRadius, NavMesh.AllAreas)) { _agent.SetDestination(hit.position); _hud.ClickMarker(hit.position, false); _walkGoal = hit.position; }
+        }
+
+        // ---------------- the Azure Spire's sealed sanctum ----------------
+        float _sealMsgAt;
+        string SealedText
+        {
+            get
+            {
+                var l = _sim.Db.Locations[_L.Tower.FloorLocs[2]];
+                return $"The sanctum door is sealed by Archmage Ilvara's wards. You'll need to finish {_sim.Db.Quests[l.RequiresQuest].Name} first.";
+            }
+        }
+
+        bool SanctumSealed(Vector3 p) => _L?.Tower != null && _L.Tower.InSanctum(p) && !GameRules.LocationAccessible(_sim.Db, H, _L.Tower.FloorLocs[2]);
+
+        /// <summary>The ward-door holds: without the quest you're turned back at the top of the stairs.</summary>
+        void GuardSanctum()
+        {
+            if (!SanctumSealed(transform.position)) return;
+            CancelPending(); _agent.ResetPath();
+            _agent.Warp(_L.Tower.BelowDoor);
+            if (Time.time > _sealMsgAt) { _sealMsgAt = Time.time + 3f; _hud.Game(SealedText); }
         }
 
         // ---------------- field gates ----------------
@@ -435,10 +482,12 @@ namespace RealmBound.Game.Player
             if (_pending.Kind != InteractKind.Gate && ThroughGate(target)) { _approachTarget = null; return; }
             var d = target - transform.position; d.y = 0;
             bool attacking = _pending.Kind == InteractKind.Monster;
+            // indoors: you have to be in the same room (no banking through the wall)
+            bool sameRoom = _pending.Interior == null || (_L.Interiors.TryGetValue(_pending.Interior, out var room) && room.Contains(transform.position, 0.1f));
             bool close = attacking ? _pending.GetComponent<MonsterView>().InReach(transform.position, GameRules.StyleOf(_sim.Db, H))
-                : d.magnitude <= _pending.Reach + 0.4f;
+                : d.magnitude <= _pending.Reach + 0.4f && sameRoom;
             bool stuck = _approachTarget.HasValue && !attacking && !_agent.pathPending && _agent.remainingDistance < 0.2f && d.magnitude <= _pending.Reach + 2.5f;
-            if (close || stuck)
+            if (close || stuck && sameRoom)
             {
                 _agent.ResetPath();
                 if (d.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(d);
@@ -450,8 +499,8 @@ namespace RealmBound.Game.Player
             {
                 _approachTarget = target;
                 // Aim for walkable ground near the target and stop as soon as it is within reach.
-                var approach = target - d.normalized * Mathf.Max(0.8f, _pending.Reach - 0.5f);
-                if (NavMesh.SamplePosition(approach, out var hit, _pending.Reach + 3f, NavMesh.AllAreas) && _agent.SetDestination(hit.position)) return;
+                var approach = _pending.ApproachPoint ?? target - d.normalized * Mathf.Max(0.8f, _pending.Reach - 0.5f);
+                if (NavMesh.SamplePosition(approach, out var hit, _pending.ApproachPoint.HasValue ? 1.2f : _pending.Reach + 3f, NavMesh.AllAreas) && _agent.SetDestination(hit.position)) return;
                 _agent.ResetPath();
             }
             else if (_agent.pathPending || (_agent.hasPath && _agent.remainingDistance > _agent.stoppingDistance + 0.05f)) return;

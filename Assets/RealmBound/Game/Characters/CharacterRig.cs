@@ -28,7 +28,7 @@ namespace RealmBound.Game.Characters
         public float Scale = 1f;
         public float ActionRate = 1f;  // swings per second-ish
         Color _skin, _shirt, _pants;
-        GameObject _neck, _face, _nose, _fistL, _fistR, _earL, _earR;
+        GameObject _neck, _face, _nose, _fistL, _fistR, _earL, _earR, _goblinNose;
         bool _goblin;
         GameObject _weapon, _shield, _helm, _cape, _torsoGo, _thighL, _thighR, _shinL, _shinR, _upperL, _upperR, _lowerL, _lowerR, _hair;
         float _phase, _actT, _strike, _hurt, _deadT;
@@ -56,64 +56,256 @@ namespace RealmBound.Game.Characters
             var t = new GameObject(n).transform; t.SetParent(parent, false); t.localPosition = pos; return t;
         }
 
+        // ---------------- part meshes (built once per colour and cached) ----------------
+        /// <summary>Chest: a tapered eight-sided trunk, broad at the shoulders, with a rounded top and a collar.</summary>
+        static Mesh TorsoMesh(Color c, Color collar, bool plate) => MeshKit.Cached($"torso{c}{collar}{plate}", () =>
+        {
+            var b = new MeshBuilder();
+            b.M = Matrix4x4.Scale(new Vector3(1f, 1f, 0.62f));
+            b.Cylinder(new Vector3(0, 0, 0), 0.175f, 0.235f, 0.44f, 8, c, false);
+            b.Sphere(new Vector3(0, 0.44f, 0), new Vector3(0.235f, 0.09f, 0.235f), 4, 8, c);
+            if (plate)
+            {
+                b.Cylinder(new Vector3(0, 0.12f, 0.02f), 0.19f, 0.245f, 0.3f, 8, c * 1.12f, false);   // breastplate
+                b.Box(new Vector3(0, 0.27f, 0.245f), new Vector3(0.03f, 0.26f, 0.03f), c * 0.75f);        // keel
+            }
+            b.M = Matrix4x4.identity;
+            b.Cylinder(new Vector3(0, 0.47f, 0), 0.085f, 0.075f, 0.05f, 10, collar);                       // collar
+            return b.Build("torso");
+        });
+
+        /// <summary>The tunic's hem over the hips, flaring a little (longer as a robe).</summary>
+        static Mesh HemMesh(Color c, float length) => MeshKit.Cached($"hem{c}{length}", () =>
+        {
+            var b = new MeshBuilder();
+            b.M = Matrix4x4.Scale(new Vector3(1f, 1f, 0.7f));
+            b.Cylinder(new Vector3(0, -length, 0), 0.215f + length * 0.25f, 0.18f, length, 10, c, true, c * 0.85f);
+            return b.Build("hem");
+        });
+
+        static Mesh BeltMesh(Color leather, Color buckle) => MeshKit.Cached($"belt{leather}{buckle}", () =>
+        {
+            var b = new MeshBuilder();
+            b.M = Matrix4x4.Scale(new Vector3(1f, 1f, 0.66f));
+            b.Cylinder(new Vector3(0, -0.03f, 0), 0.185f, 0.185f, 0.065f, 10, leather);
+            b.M = Matrix4x4.identity;
+            b.Box(new Vector3(0, 0.003f, 0.122f), new Vector3(0.07f, 0.06f, 0.02f), buckle);
+            b.Box(new Vector3(0, 0.003f, 0.131f), new Vector3(0.035f, 0.03f, 0.01f), leather);
+            return b.Build("belt");
+        });
+
+        /// <summary>A head with a jaw, ears, nose and brow ridge. Eyes, brows and mouth are separate so they can be tinted.</summary>
+        static Mesh HeadMesh(Color skin) => MeshKit.Cached($"head{skin}", () =>
+        {
+            var b = new MeshBuilder();
+            b.Sphere(new Vector3(0, 0.16f, -0.005f), new Vector3(0.132f, 0.145f, 0.14f), 7, 12, skin);
+            b.Sphere(new Vector3(0, 0.075f, 0.03f), new Vector3(0.105f, 0.075f, 0.1f), 5, 10, skin);     // jaw and chin
+            b.Sphere(new Vector3(0, 0.205f, 0.1f), new Vector3(0.1f, 0.035f, 0.04f), 4, 8, skin * 0.97f); // brow ridge
+            foreach (var x in new[] { -0.132f, 0.132f }) b.Sphere(new Vector3(x, 0.15f, -0.005f), new Vector3(0.025f, 0.045f, 0.035f), 4, 6, skin * 0.95f);   // ears
+            b.M = Matrix4x4.TRS(new Vector3(0, 0.135f, 0.138f), Quaternion.Euler(-12, 0, 0), Vector3.one);
+            b.Box(new Vector3(0, 0, 0), new Vector3(0.04f, 0.065f, 0.04f), skin * 0.93f);                 // nose
+            b.M = Matrix4x4.identity;
+            return b.Build("head");
+        });
+
+        static Mesh FaceMesh(Color brows) => MeshKit.Cached($"face{brows}", () =>
+        {
+            var b = new MeshBuilder();
+            var white = MeshKit.Hex("#f4f0e8"); var iris = MeshKit.Hex("#2a2420");
+            foreach (var x in new[] { -0.05f, 0.05f })
+            {
+                b.Box(new Vector3(x, 0.168f, 0.124f), new Vector3(0.042f, 0.026f, 0.012f), white);
+                b.Box(new Vector3(x, 0.167f, 0.131f), new Vector3(0.018f, 0.022f, 0.006f), iris);
+                b.M = Matrix4x4.TRS(new Vector3(x, 0.2f, 0.128f), Quaternion.Euler(0, 0, x < 0 ? -6 : 6), Vector3.one);
+                b.Box(Vector3.zero, new Vector3(0.05f, 0.014f, 0.014f), brows);
+                b.M = Matrix4x4.identity;
+            }
+            b.Box(new Vector3(0, 0.083f, 0.125f), new Vector3(0.05f, 0.01f, 0.01f), MeshKit.Hex("#8a4a3a"));   // mouth
+            return b.Build("face");
+        });
+
+        /// <summary>A mitten hand with a thumb, for gripping tools.</summary>
+        static Mesh HandMesh(Color skin) => MeshKit.Cached($"hand{skin}", () =>
+        {
+            var b = new MeshBuilder();
+            b.Sphere(new Vector3(0, -0.01f, 0), new Vector3(0.05f, 0.065f, 0.045f), 4, 8, skin);
+            b.M = Matrix4x4.TRS(new Vector3(0, 0.01f, 0.04f), Quaternion.Euler(-30, 0, 0), Vector3.one);
+            b.Box(Vector3.zero, new Vector3(0.028f, 0.05f, 0.028f), skin * 0.96f);
+            b.M = Matrix4x4.identity;
+            return b.Build("hand");
+        });
+
+        static Mesh SleeveMesh(Color c) => MeshKit.Cached($"sleeve{c}", () =>
+        {
+            var b = new MeshBuilder();
+            b.Sphere(new Vector3(0, 0.005f, 0), new Vector3(0.068f, 0.068f, 0.068f), 4, 8, c);              // shoulder ball
+            b.Cylinder(new Vector3(0, -0.27f, 0), 0.058f, 0.066f, 0.27f, 8, c, false);
+            b.Cylinder(new Vector3(0, -0.29f, 0), 0.064f, 0.064f, 0.04f, 8, c * 0.82f);                       // cuff
+            return b.Build("sleeve");
+        });
+
+        static Mesh ForearmMesh(Color skin) => MeshKit.Cached($"forearm{skin}", () =>
+        {
+            var b = new MeshBuilder();
+            b.Sphere(Vector3.zero, Vector3.one * 0.052f, 4, 8, skin);
+            b.Cylinder(new Vector3(0, -0.25f, 0), 0.04f, 0.052f, 0.25f, 8, skin, false);
+            return b.Build("forearm");
+        });
+
+        static Mesh ThighMesh(Color c) => MeshKit.Cached($"thigh{c}", () =>
+        {
+            var b = new MeshBuilder();
+            b.Sphere(Vector3.zero, Vector3.one * 0.098f, 4, 8, c);
+            b.Cylinder(new Vector3(0, -0.42f, 0), 0.074f, 0.098f, 0.42f, 8, c, false);
+            return b.Build("thigh");
+        });
+
+        static Mesh ShinMesh(Color c) => MeshKit.Cached($"shin{c}", () =>
+        {
+            var b = new MeshBuilder();
+            b.Sphere(Vector3.zero, Vector3.one * 0.076f, 4, 8, c);
+            b.Cylinder(new Vector3(0, -0.3f, 0), 0.06f, 0.076f, 0.3f, 8, c, false);
+            return b.Build("shin");
+        });
+
+        /// <summary>Boot: a shaft with a turned-down cuff, the foot and a rounded toe.</summary>
+        static Mesh BootMesh(Color leather) => MeshKit.Cached($"boot{leather}", () =>
+        {
+            var b = new MeshBuilder();
+            b.Cylinder(new Vector3(0, -0.44f, 0), 0.07f, 0.066f, 0.16f, 8, leather);
+            b.Cylinder(new Vector3(0, -0.29f, 0), 0.079f, 0.081f, 0.045f, 8, leather * 1.25f);
+            b.Box(new Vector3(0, -0.435f, 0.04f), new Vector3(0.12f, 0.07f, 0.2f), leather);
+            b.Sphere(new Vector3(0, -0.435f, 0.14f), new Vector3(0.062f, 0.04f, 0.06f), 4, 8, leather);
+            b.Box(new Vector3(0, -0.47f, 0.045f), new Vector3(0.125f, 0.02f, 0.27f), leather * 0.6f);         // sole
+            return b.Build("boot");
+        });
+
+        static Mesh ApronMesh(Color c) => MeshKit.Cached($"apron{c}", () =>
+        {
+            var b = new MeshBuilder();
+            b.Box(new Vector3(0, 0.12f, 0.155f), new Vector3(0.28f, 0.34f, 0.015f), c);
+            b.Box(new Vector3(0, -0.2f, 0.18f), new Vector3(0.32f, 0.36f, 0.015f), c);
+            b.Box(new Vector3(0, 0.33f, 0.14f), new Vector3(0.3f, 0.02f, 0.01f), c * 0.7f);
+            return b.Build("apron");
+        });
+
+        // ---------------- construction ----------------
         void Assemble(Appearance look)
         {
             float wide = look.BodyType == 2 ? 1.18f : look.BodyType == 1 ? 0.9f : 1f;
+            _wide = wide; _fem = look.BodyType == 1;
+            _hairCol = Palette.Hair[Mathf.Abs(look.HairColor) % Palette.Hair.Length];
+            var collar = _shirt * 0.8f;
             Hips = Joint("hips", transform, new Vector3(0, 0.95f, 0));
-            MeshKit.Part("pelvis", Hips, MeshKit.Box(_pants), new Vector3(0, -0.02f, 0), new Vector3(0.36f * wide, 0.18f, 0.22f));
+            MeshKit.Part("pelvis", Hips, MeshKit.Ball(_pants), new Vector3(0, -0.02f, 0), new Vector3(0.34f * wide, 0.2f, 0.22f));
             Torso = Joint("torso", Hips, new Vector3(0, 0.08f, 0));
-            _torsoGo = MeshKit.Part("chest", Torso, MeshKit.Box(_shirt), new Vector3(0, 0.27f, 0), new Vector3(0.42f * wide, 0.5f, 0.24f));
-            if (look.BodyType == 1) MeshKit.Part("bust", Torso, MeshKit.Ball(_shirt), new Vector3(0, 0.36f, 0.08f), new Vector3(0.34f, 0.16f, 0.14f));
-            MeshKit.Part("belt", Torso, MeshKit.Box(MeshKit.Hex("#3a2a1a")), new Vector3(0, 0.03f, 0), new Vector3(0.43f * wide, 0.06f, 0.25f));
-            _neck = MeshKit.Part("neck", Torso, MeshKit.Tube(_skin), new Vector3(0, 0.56f, 0), new Vector3(0.1f, 0.08f, 0.1f));
-            Head = Joint("head", Torso, new Vector3(0, 0.6f, 0));
-            _face = MeshKit.Part("face", Head, MeshKit.Ball(_skin), new Vector3(0, 0.14f, 0), new Vector3(0.25f, 0.28f, 0.25f));
-            _nose = MeshKit.Part("nose", Head, MeshKit.Box(_skin * 0.92f), new Vector3(0, 0.12f, 0.125f), new Vector3(0.04f, 0.06f, 0.05f));
-            var eye = MeshKit.Box(MeshKit.Hex("#1a1a1a"));
-            MeshKit.Part("eyeL", Head, eye, new Vector3(-0.055f, 0.17f, 0.115f), new Vector3(0.035f, 0.035f, 0.02f));
-            MeshKit.Part("eyeR", Head, eye, new Vector3(0.055f, 0.17f, 0.115f), new Vector3(0.035f, 0.035f, 0.02f));
+            _torsoGo = MeshKit.Part("chest", Torso, TorsoMesh(_shirt, collar, false), new Vector3(0, 0.03f, 0), new Vector3(wide * (_fem ? 0.94f : 1.04f), 1f, wide));
+            if (_fem) _bust = MeshKit.Part("bust", Torso, MeshKit.Ball(_shirt), new Vector3(0, 0.34f, 0.075f), new Vector3(0.3f, 0.13f, 0.12f));
+            _hem = MeshKit.Part("hem", Torso, HemMesh(_shirt * 0.92f, _fem ? 0.2f : 0.14f), new Vector3(0, 0.03f, 0), new Vector3(wide, 1f, wide));
+            MeshKit.Part("belt", Torso, BeltMesh(MeshKit.Hex("#3a2a1a"), MeshKit.Hex("#d9b44a")), new Vector3(0, 0.03f, 0), new Vector3(wide * 1.02f, 1f, wide * 1.02f));
+            _neck = MeshKit.Part("neck", Torso, MeshKit.Tube(_skin), new Vector3(0, 0.55f, 0), new Vector3(0.1f, 0.09f, 0.1f));
+            Head = Joint("head", Torso, new Vector3(0, 0.58f, 0));
+            Head.localScale = Vector3.one * 1.08f;   // a touch of the chunky, readable-at-a-distance style
+            _face = MeshKit.Part("face", Head, HeadMesh(_skin), Vector3.zero, Vector3.one);
+            _nose = MeshKit.Part("features", Head, FaceMesh(_hairCol * 0.85f), Vector3.zero, Vector3.one);
             BuildHair(look);
 
-            ShoulderL = Joint("shoulderL", Torso, new Vector3(-0.26f * wide, 0.47f, 0));
-            ShoulderR = Joint("shoulderR", Torso, new Vector3(0.26f * wide, 0.47f, 0));
-            _upperL = MeshKit.Part("upperL", ShoulderL, MeshKit.Capsule(_shirt), new Vector3(0, -0.14f, 0), new Vector3(0.11f, 0.17f, 0.11f));
-            _upperR = MeshKit.Part("upperR", ShoulderR, MeshKit.Capsule(_shirt), new Vector3(0, -0.14f, 0), new Vector3(0.11f, 0.17f, 0.11f));
+            ShoulderL = Joint("shoulderL", Torso, new Vector3(-0.25f * wide, 0.45f, 0));
+            ShoulderR = Joint("shoulderR", Torso, new Vector3(0.25f * wide, 0.45f, 0));
+            _upperL = MeshKit.Part("upperL", ShoulderL, SleeveMesh(_shirt), Vector3.zero, Vector3.one);
+            _upperR = MeshKit.Part("upperR", ShoulderR, SleeveMesh(_shirt), Vector3.zero, Vector3.one);
             ElbowL = Joint("elbowL", ShoulderL, new Vector3(0, -0.29f, 0));
             ElbowR = Joint("elbowR", ShoulderR, new Vector3(0, -0.29f, 0));
-            _lowerL = MeshKit.Part("lowerL", ElbowL, MeshKit.Capsule(_skin), new Vector3(0, -0.13f, 0), new Vector3(0.095f, 0.15f, 0.095f));
-            _lowerR = MeshKit.Part("lowerR", ElbowR, MeshKit.Capsule(_skin), new Vector3(0, -0.13f, 0), new Vector3(0.095f, 0.15f, 0.095f));
+            _lowerL = MeshKit.Part("lowerL", ElbowL, ForearmMesh(_skin), Vector3.zero, Vector3.one);
+            _lowerR = MeshKit.Part("lowerR", ElbowR, ForearmMesh(_skin), Vector3.zero, Vector3.one);
             HandL = Joint("handL", ElbowL, new Vector3(0, -0.28f, 0));
             HandR = Joint("handR", ElbowR, new Vector3(0, -0.28f, 0));
-            _fistL = MeshKit.Part("fistL", HandL, MeshKit.Ball(_skin), Vector3.zero, Vector3.one * 0.1f);
-            _fistR = MeshKit.Part("fistR", HandR, MeshKit.Ball(_skin), Vector3.zero, Vector3.one * 0.1f);
+            _fistL = MeshKit.Part("fistL", HandL, HandMesh(_skin), Vector3.zero, new Vector3(-1, 1, 1));
+            _fistR = MeshKit.Part("fistR", HandR, HandMesh(_skin), Vector3.zero, Vector3.one);
 
-            LegL = Joint("legL", Hips, new Vector3(-0.1f * wide, -0.06f, 0));
-            LegR = Joint("legR", Hips, new Vector3(0.1f * wide, -0.06f, 0));
-            _thighL = MeshKit.Part("thighL", LegL, MeshKit.Capsule(_pants), new Vector3(0, -0.21f, 0), new Vector3(0.15f, 0.25f, 0.15f));
-            _thighR = MeshKit.Part("thighR", LegR, MeshKit.Capsule(_pants), new Vector3(0, -0.21f, 0), new Vector3(0.15f, 0.25f, 0.15f));
+            LegL = Joint("legL", Hips, new Vector3(-0.095f * wide, -0.06f, 0));
+            LegR = Joint("legR", Hips, new Vector3(0.095f * wide, -0.06f, 0));
+            _thighL = MeshKit.Part("thighL", LegL, ThighMesh(_pants), Vector3.zero, new Vector3(wide, 1, wide));
+            _thighR = MeshKit.Part("thighR", LegR, ThighMesh(_pants), Vector3.zero, new Vector3(wide, 1, wide));
             KneeL = Joint("kneeL", LegL, new Vector3(0, -0.43f, 0));
             KneeR = Joint("kneeR", LegR, new Vector3(0, -0.43f, 0));
-            _shinL = MeshKit.Part("shinL", KneeL, MeshKit.Capsule(_pants * 0.9f), new Vector3(0, -0.2f, 0), new Vector3(0.12f, 0.24f, 0.12f));
-            _shinR = MeshKit.Part("shinR", KneeR, MeshKit.Capsule(_pants * 0.9f), new Vector3(0, -0.2f, 0), new Vector3(0.12f, 0.24f, 0.12f));
-            var boot = MeshKit.Box(MeshKit.Hex("#3a2818"));
-            MeshKit.Part("footL", KneeL, boot, new Vector3(0, -0.44f, 0.05f), new Vector3(0.13f, 0.08f, 0.26f));
-            MeshKit.Part("footR", KneeR, boot, new Vector3(0, -0.44f, 0.05f), new Vector3(0.13f, 0.08f, 0.26f));
+            _shinL = MeshKit.Part("shinL", KneeL, ShinMesh(_pants * 0.92f), Vector3.zero, Vector3.one);
+            _shinR = MeshKit.Part("shinR", KneeR, ShinMesh(_pants * 0.92f), Vector3.zero, Vector3.one);
+            var boot = BootMesh(MeshKit.Hex("#4a3220"));
+            MeshKit.Part("footL", KneeL, boot, Vector3.zero, Vector3.one);
+            MeshKit.Part("footR", KneeR, boot, Vector3.zero, Vector3.one);
         }
+
+        float _wide = 1f; bool _fem; Color _hairCol; GameObject _hem, _robe, _apron, _bust;
 
         void BuildHair(Appearance look)
         {
-            var hc = Palette.Hair[Mathf.Abs(look.HairColor) % Palette.Hair.Length];
+            var hc = _hairCol;
             var m = MeshKit.Ball(hc);
+            var root = new GameObject("hair").transform; root.SetParent(Head, false);
+            _hair = root.gameObject;
+            void P(string n, Mesh mesh, Vector3 at, Vector3 size, Quaternion? r = null) => MeshKit.Part(n, root, mesh, at, size, r);
             switch (Mathf.Abs(look.HairStyle) % 7)
             {
-                case 0: break; // bald
-                case 1: _hair = MeshKit.Part("hair", Head, m, new Vector3(0, 0.22f, -0.01f), new Vector3(0.27f, 0.17f, 0.27f)); break;
-                case 2: _hair = MeshKit.Part("hair", Head, m, new Vector3(0, 0.2f, -0.03f), new Vector3(0.28f, 0.22f, 0.29f)); MeshKit.Part("tail", Head, MeshKit.Capsule(hc), new Vector3(0, 0.08f, -0.16f), new Vector3(0.08f, 0.16f, 0.08f)); break;
-                case 3: _hair = MeshKit.Part("hair", Head, m, new Vector3(0, 0.17f, -0.03f), new Vector3(0.29f, 0.3f, 0.29f)); MeshKit.Part("long", Head, MeshKit.Box(hc), new Vector3(0, 0.0f, -0.1f), new Vector3(0.27f, 0.3f, 0.08f)); break;
-                case 4: _hair = MeshKit.Part("hair", Head, MeshKit.Box(hc), new Vector3(0, 0.28f, 0), new Vector3(0.24f, 0.1f, 0.26f)); break; // flat top
-                case 5: _hair = MeshKit.Part("hair", Head, m, new Vector3(0, 0.22f, -0.01f), new Vector3(0.27f, 0.17f, 0.27f)); MeshKit.Part("beard", Head, MeshKit.Box(hc), new Vector3(0, 0.02f, 0.09f), new Vector3(0.2f, 0.14f, 0.1f)); break;
-                default: _hair = MeshKit.Part("hair", Head, m, new Vector3(0, 0.25f, 0), new Vector3(0.22f, 0.14f, 0.24f)); MeshKit.Part("mohawk", Head, MeshKit.Box(hc), new Vector3(0, 0.33f, -0.02f), new Vector3(0.05f, 0.12f, 0.26f)); break;
+                case 0: break;   // bald (a fringe of stubble at the back)
+                case 1:          // short, with a side-swept fringe
+                    P("cap", m, new Vector3(0, 0.215f, -0.02f), new Vector3(0.285f, 0.2f, 0.29f));
+                    P("fringe", m, new Vector3(0.03f, 0.245f, 0.095f), new Vector3(0.22f, 0.07f, 0.1f), Quaternion.Euler(0, 0, -10)); break;
+                case 2:          // tied back in a tail
+                    P("cap", m, new Vector3(0, 0.21f, -0.025f), new Vector3(0.29f, 0.23f, 0.3f));
+                    P("tie", MeshKit.Ball(hc * 0.7f), new Vector3(0, 0.17f, -0.155f), new Vector3(0.06f, 0.06f, 0.05f));
+                    P("tail", MeshKit.Capsule(hc), new Vector3(0, 0.07f, -0.17f), new Vector3(0.075f, 0.2f, 0.075f), Quaternion.Euler(-12, 0, 0)); break;
+                case 3:          // long, past the shoulders
+                    P("cap", m, new Vector3(0, 0.2f, -0.025f), new Vector3(0.3f, 0.27f, 0.3f));
+                    P("back", MeshKit.Capsule(hc), new Vector3(0, 0.02f, -0.1f), new Vector3(0.26f, 0.3f, 0.1f));
+                    P("lockL", MeshKit.Capsule(hc), new Vector3(-0.125f, 0.07f, 0.02f), new Vector3(0.06f, 0.17f, 0.07f));
+                    P("lockR", MeshKit.Capsule(hc), new Vector3(0.125f, 0.07f, 0.02f), new Vector3(0.06f, 0.17f, 0.07f));
+                    P("fringe", m, new Vector3(0, 0.25f, 0.09f), new Vector3(0.24f, 0.07f, 0.09f)); break;
+                case 4:          // cropped flat top
+                    P("top", MeshKit.Box(hc), new Vector3(0, 0.275f, -0.01f), new Vector3(0.24f, 0.08f, 0.26f));
+                    P("sides", m, new Vector3(0, 0.2f, -0.025f), new Vector3(0.28f, 0.16f, 0.28f)); break;
+                case 5:          // short hair and a full beard with a moustache
+                    P("cap", m, new Vector3(0, 0.215f, -0.02f), new Vector3(0.28f, 0.19f, 0.285f));
+                    P("beard", m, new Vector3(0, 0.06f, 0.06f), new Vector3(0.22f, 0.16f, 0.15f));
+                    P("tache", MeshKit.Box(hc), new Vector3(0, 0.1f, 0.125f), new Vector3(0.09f, 0.022f, 0.02f)); break;
+                default:         // shaved sides and a crest
+                    P("sides", m, new Vector3(0, 0.215f, -0.01f), new Vector3(0.27f, 0.16f, 0.28f));
+                    P("crest", MeshKit.Box(hc), new Vector3(0, 0.31f, -0.02f), new Vector3(0.055f, 0.1f, 0.27f)); break;
             }
+        }
+
+        /// <summary>A long robe over the legs (mages, priests): the tunic hem grows down to the ankles.</summary>
+        public void SetRobe(Color c)
+        {
+            if (_robe) Destroy(_robe);
+            _robe = MeshKit.Part("robe", Torso, HemMesh(c, 0.88f), new Vector3(0, 0.03f, 0), new Vector3(_wide * 1.05f, 1f, _wide * 1.05f));
+            if (_hem) _hem.SetActive(false);
+            SetArmour(c, false);
+        }
+
+        /// <summary>Dress a named townsperson for their trade: robes for mages and priests, aprons for smiths and cooks, plate for guards.</summary>
+        public void DressFor(string role, int seed)
+        {
+            string r = (role ?? "").ToLowerInvariant();
+            bool Has(params string[] w) { foreach (var x in w) if (r.Contains(x)) return true; return false; }
+            if (Has("archmage", "mage", "wizard", "magister", "sorcer", "arcan", "rune"))
+            {
+                var robe = MeshKit.Hex(new[] { "#3a4a9a", "#5a3a8a", "#2a5a7a", "#7a2a4a" }[Mathf.Abs(seed) % 4]);
+                SetRobe(robe); SetHelm("wizardhat", robe * 0.85f); SetWeapon("staff", MeshKit.Hex("#9ad0ff"));
+            }
+            else if (Has("priest", "monk", "cleric", "druid", "abbot", "acolyte", "shaman")) SetRobe(MeshKit.Hex(Has("druid", "shaman") ? "#4a6a3a" : "#d8d0b8"));
+            else if (Has("smith", "forge", "armour", "armor", "miner", "tanner")) SetApron(MeshKit.Hex("#5a3a22"));
+            else if (Has("cook", "chef", "baker", "brew", "inn", "barkeep", "tavern", "fishmonger", "butcher")) SetApron(MeshKit.Hex("#e8e0d0"));
+            else if (Has("guard", "captain", "knight", "warden", "soldier", "sergeant", "commander", "quartermaster"))
+            { SetArmour(MeshKit.Hex("#8a8d91"), true); SetLegs(MeshKit.Hex("#6a6d71")); if (!_weapon) SetWeapon("sword", MeshKit.Hex("#c9d1d8")); }
+            else if (Has("merchant", "trader", "shop", "keeper", "clerk", "banker", "teller")) SetCape(MeshKit.Hex("#6a2a2a"));
+        }
+
+        /// <summary>A work apron (smiths, cooks, shopkeepers).</summary>
+        public void SetApron(Color c)
+        {
+            if (_apron) Destroy(_apron);
+            _apron = MeshKit.Part("apron", Torso, ApronMesh(c), Vector3.zero, new Vector3(_wide, 1, 1));
         }
 
         // ---------------- equipment visuals ----------------
@@ -145,15 +337,19 @@ namespace RealmBound.Game.Characters
 
         public void SetArmour(Color c, bool plate)
         {
-            var mf = _torsoGo.GetComponent<MeshFilter>();
-            mf.sharedMesh = MeshKit.Box(c);
-            _upperL.GetComponent<MeshFilter>().sharedMesh = MeshKit.Capsule(c);
-            _upperR.GetComponent<MeshFilter>().sharedMesh = MeshKit.Capsule(c);
+            _torsoGo.GetComponent<MeshFilter>().sharedMesh = TorsoMesh(c, plate ? c * 0.7f : c * 0.8f, plate);
+            _upperL.GetComponent<MeshFilter>().sharedMesh = SleeveMesh(c);
+            _upperR.GetComponent<MeshFilter>().sharedMesh = SleeveMesh(c);
+            if (_bust) _bust.GetComponent<MeshFilter>().sharedMesh = MeshKit.Ball(plate ? c * 1.12f : c);
+            if (_hem) _hem.GetComponent<MeshFilter>().sharedMesh = HemMesh(c * (plate ? 0.8f : 0.92f), _fem ? 0.2f : 0.14f);
             foreach (Transform t in Torso) if (t.name == "pauldron") Destroy(t.gameObject);
             if (plate)
             {
-                MeshKit.Part("pauldron", Torso, MeshKit.Ball(c * 1.1f), new Vector3(-0.27f, 0.48f, 0), new Vector3(0.2f, 0.14f, 0.22f));
-                MeshKit.Part("pauldron", Torso, MeshKit.Ball(c * 1.1f), new Vector3(0.27f, 0.48f, 0), new Vector3(0.2f, 0.14f, 0.22f));
+                foreach (var x in new[] { -0.26f, 0.26f })
+                {
+                    MeshKit.Part("pauldron", Torso, MeshKit.Ball(c * 1.1f), new Vector3(x * _wide, 0.47f, 0), new Vector3(0.21f, 0.15f, 0.23f));
+                    MeshKit.Part("pauldron", Torso, MeshKit.Ball(c * 0.85f), new Vector3(x * _wide * 1.05f, 0.43f, 0), new Vector3(0.19f, 0.06f, 0.21f));
+                }
             }
         }
 
@@ -164,13 +360,14 @@ namespace RealmBound.Game.Characters
             _goblin = on;
             var skin = on ? c : _skin;
             _neck.GetComponent<MeshFilter>().sharedMesh = MeshKit.Tube(skin);
-            _face.GetComponent<MeshFilter>().sharedMesh = MeshKit.Ball(skin);
-            _nose.GetComponent<MeshFilter>().sharedMesh = MeshKit.Box(skin * 0.92f);
-            _nose.transform.localScale = on ? new Vector3(0.06f, 0.08f, 0.11f) : new Vector3(0.04f, 0.06f, 0.05f);
-            _lowerL.GetComponent<MeshFilter>().sharedMesh = MeshKit.Capsule(skin);
-            _lowerR.GetComponent<MeshFilter>().sharedMesh = MeshKit.Capsule(skin);
-            _fistL.GetComponent<MeshFilter>().sharedMesh = MeshKit.Ball(skin);
-            _fistR.GetComponent<MeshFilter>().sharedMesh = MeshKit.Ball(skin);
+            _face.GetComponent<MeshFilter>().sharedMesh = HeadMesh(skin);
+            _nose.GetComponent<MeshFilter>().sharedMesh = FaceMesh(on ? skin * 0.6f : _hairCol * 0.85f);
+            if (_goblinNose) Destroy(_goblinNose);
+            if (on) _goblinNose = MeshKit.Part("goblin nose", Head, MeshKit.Box(skin * 0.9f), new Vector3(0, 0.13f, 0.16f), new Vector3(0.06f, 0.08f, 0.11f), Quaternion.Euler(-15, 0, 0));
+            _lowerL.GetComponent<MeshFilter>().sharedMesh = ForearmMesh(skin);
+            _lowerR.GetComponent<MeshFilter>().sharedMesh = ForearmMesh(skin);
+            _fistL.GetComponent<MeshFilter>().sharedMesh = HandMesh(skin);
+            _fistR.GetComponent<MeshFilter>().sharedMesh = HandMesh(skin);
             if (_earL) Destroy(_earL); if (_earR) Destroy(_earR);
             _earL = _earR = null;
             if (on)
@@ -184,10 +381,10 @@ namespace RealmBound.Game.Characters
 
         public void SetLegs(Color c)
         {
-            _thighL.GetComponent<MeshFilter>().sharedMesh = MeshKit.Capsule(c);
-            _thighR.GetComponent<MeshFilter>().sharedMesh = MeshKit.Capsule(c);
-            _shinL.GetComponent<MeshFilter>().sharedMesh = MeshKit.Capsule(c * 0.92f);
-            _shinR.GetComponent<MeshFilter>().sharedMesh = MeshKit.Capsule(c * 0.92f);
+            _thighL.GetComponent<MeshFilter>().sharedMesh = ThighMesh(c);
+            _thighR.GetComponent<MeshFilter>().sharedMesh = ThighMesh(c);
+            _shinL.GetComponent<MeshFilter>().sharedMesh = ShinMesh(c * 0.92f);
+            _shinR.GetComponent<MeshFilter>().sharedMesh = ShinMesh(c * 0.92f);
         }
 
         public void SetHelm(string model, Color c)
@@ -218,7 +415,7 @@ namespace RealmBound.Game.Characters
         public void SetCape(Color c)
         {
             if (_cape) Destroy(_cape);
-            _cape = MeshKit.Part("cape", Torso, MeshKit.Box(c), new Vector3(0, 0.12f, -0.14f), new Vector3(0.44f, 0.78f, 0.03f), Quaternion.Euler(8, 0, 0));
+            _cape = MeshKit.Part("cape", Torso, MeshKit.Box(c), new Vector3(0, 0.12f, -0.168f), new Vector3(0.44f * _wide, 0.8f, 0.03f), Quaternion.Euler(8, 0, 0));
         }
 
         public void SetWeapon(string model, Color c)

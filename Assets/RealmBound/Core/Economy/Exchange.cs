@@ -39,6 +39,11 @@ namespace RealmBound.Core.Economy
             if (_byOwner.TryGetValue(o.Owner, out var l2)) l2.Remove(o);
         }
 
+        /// <summary>Diagnostics (not saved): trades by where they settled against the guide price, weighted by quantity.</summary>
+        public long TradedUnder, TradedNear, TradedOver;
+        public double PriceVsGuide, PriceVsGuideQty;
+        public long ListedCareless, ListedUrgent, ListedHurried, ListedPatient, ListedAlone, UnderFromBids, UnderFromAsks;
+
         public const int MinPrice = 1;
         public const long MaxOfferTotal = int.MaxValue;   // the biggest coin stack
         /// <summary>Price buttons nudge by 5% (always at least 1 coin), clamped to the legal range.</summary>
@@ -53,6 +58,15 @@ namespace RealmBound.Core.Economy
         }
 
         public int Guide(string item) => Math.Max(1, (int)Math.Round(Market(item).Guide));
+
+        /// <summary>Units traded today plus on the last trading day, if that was yesterday: how much a bid could expect to fill soon.</summary>
+        public long RecentVolume(string item)
+        {
+            var m = Market(item);
+            int yesterday = _s.Day - 1;   // the day just closed is filed under Day - 1
+            var last = m.History.Count > 0 ? m.History[m.History.Count - 1] : null;
+            return m.VolumeToday + (last != null && last.Day >= yesterday ? last.Volume : 0);
+        }
 
         public IEnumerable<MarketOrder> OrdersFor(string item, bool buy) => (_byItem.TryGetValue(item, out var l) ? l : Empty).Where(o => o.Buy == buy && o.Remaining > 0);
         public MarketOrder BestAsk(string item) => OrdersFor(item, false).OrderBy(o => o.Price).ThenBy(o => o.Tick).FirstOrDefault();
@@ -138,11 +152,18 @@ namespace RealmBound.Core.Economy
             _s.ReceiveCoins(seller, gross - tax, true);
             _s.CoinsDestroyed(tax, "Tradehall tax");
             var m = Market(buy.Item);
-            double alpha = Math.Min(0.5, 0.04 * Math.Sqrt(qty));
-            m.Guide = m.Guide * (1 - alpha) + price * alpha;
+            double ratio = price / Math.Max(1.0, m.Guide);
+            PriceVsGuide += ratio * qty; PriceVsGuideQty += qty;
+            if (ratio < 0.95) { if (buy.Tick <= sell.Tick && buy.Id < sell.Id) UnderFromBids += qty; else UnderFromAsks += qty; }
+            if (ratio < 0.95) TradedUnder += qty; else if (ratio <= 1.05) TradedNear += qty; else TradedOver += qty;
+            // the guide follows trades, weighted by size, but no single trade drags it far
+            double alpha = Math.Min(0.15, 0.015 * Math.Sqrt(qty));
+            double seen = Math.Max(m.Guide * 0.75, Math.Min(m.Guide * 1.33, price));   // one odd trade (a steal, a fat-fingered bid) only nudges it
+            m.Guide = m.Guide * (1 - alpha) + seen * alpha;
             m.VolumeToday += qty; m.ValueToday += gross; m.TotalVolume += qty; m.LastTradeTick = _s.Tick;
             m.LowToday = Math.Min(m.LowToday, price); m.HighToday = Math.Max(m.HighToday, price);
             _s.State.EconomyToday.ExchangeVolume += qty; _s.State.EconomyToday.ExchangeValue += gross;
+            _s.Ledger.Filled(_s.Tick - buy.Tick, _s.Tick - sell.Tick, qty); _s.Ledger.Spent(buyer, gross);
             _s.State.RecentTrades.Add(new TradeRecord { Tick = _s.Tick, Item = buy.Item, Qty = qty, Price = price, Buyer = buyer.Id, Seller = seller.Id });
             if (_s.State.RecentTrades.Count > 600) _s.State.RecentTrades.RemoveRange(0, 100);
             _s.Publish(new SimEvent { Type = SimEventType.TradeCompleted, Actor = buyer.Id, Other = seller.Id, Item = buy.Item, Qty = qty, Value = price, World = buyer.World });
@@ -188,6 +209,74 @@ namespace RealmBound.Core.Economy
         }
 
         // ---------------- AI exchange behaviour ----------------
+        /// <summary>
+        /// What an AI seller asks, read from the book as it stands. There is no floor: supply sets the price, and how far a
+        /// seller bends to it depends on who they are. The only seller names a price above the guide. Most sellers can wait
+        /// and ask a bit over the going rate; impatient sellers undercut the cheapest rival down to the going rate; anyone who
+        /// needs coins right now (<paramref name="urgent"/>) goes under it and takes a lower bid. Careless sellers who don't
+        /// know the market sometimes list far too cheap; merchants live off that.
+        /// </summary>
+        public int AiAskPrice(Adventurer a, string item, bool urgent = false)
+        {
+            int guide = Guide(item);
+            // a careless seller who doesn't check the market: dumps it well under what it's worth
+            if (_s.Rng.Chance((1 - a.Knowledge) * (1 - a.P.Patience) * 0.08f))
+            { ListedCareless++; return Math.Max(MinPrice, (int)Math.Round(guide * _s.Rng.Range(0.3f, 0.75f))); }
+            float hurry = Math.Min(1f, (1 - a.P.Patience) + (urgent ? 0.45f : 0f));    // 0 = can wait, 1 = wants it gone now
+            float jitter = _s.Rng.Range(-0.03f, 0.03f);
+            // alone on the market: name your price
+            int price = (int)Math.Round(guide * (1.08f + 0.25f * (1 - hurry) + 0.1f * a.Knowledge + jitter));
+            int low = int.MaxValue, sellers = 0; long listed = 0;
+            var seen = new HashSet<int>();
+            foreach (var o in OrdersFor(item, false))
+            {
+                if (o.Owner == a.Id) continue;
+                low = Math.Min(low, o.Price); listed += o.Remaining;
+                if (seen.Add(o.Owner)) sellers++;
+            }
+            if (sellers == 0) ListedAlone++;
+            else if (urgent) ListedUrgent++; else if (hurry < 0.6f) ListedPatient++; else ListedHurried++;
+            if (sellers > 0)
+            {
+                var m = Market(item);
+                long daily = Math.Max(m.VolumeToday, m.History.Count > 0 ? m.History[m.History.Count - 1].Volume : 0);
+                float glut = listed / (float)Math.Max(10, daily);
+                int market = Math.Max(MinPrice, (int)Math.Round(guide * (1 + jitter)));
+                // most sellers can wait: they ask a bit over the going rate (just under a dearer rival) and let cheaper stock sell first
+                if (hurry < 0.6f) price = Math.Min(price, Math.Max((int)Math.Round(guide * (1.02f + 0.12f * (1 - hurry) + jitter)), low - 1));
+                else
+                {
+                    // in a hurry: undercut the cheapest rival (whole coins: a cut under half a coin just matches it).
+                    // A seller in a hurry still sells at the going rate rather than under it; only one who needs the
+                    // coins right now goes under it (to about 90–98%, the less patient the lower). Steals far under the
+                    // going rate come only from careless sellers, above.
+                    float crowd = 1f + Math.Min(1f, (float)Math.Log(1 + sellers, 2) * 0.2f) + Math.Min(1f, glut * 0.15f);
+                    float cut = (0.01f + 0.08f * (hurry - 0.5f)) * crowd;               // a 1–9% undercut
+                    int under = (int)Math.Round(low * (1 - cut));
+                    int least = urgent ? (int)Math.Round(market * (0.9f + 0.08f * a.P.Patience)) : market;
+                    price = Math.Min(price, Math.Max(under, least));
+                }
+            }
+            var bid = OrdersFor(item, true).Where(o => o.Owner != a.Id).OrderByDescending(o => o.Price).FirstOrDefault();
+            // a buyer close enough to the asking price gets the goods now (sellers in a hurry take a worse bid)
+            if (bid != null && bid.Price >= price * (urgent ? 0.8f : 0.98f - 0.15f * Math.Max(0f, hurry - 0.4f))) price = bid.Price;
+            return Math.Max(MinPrice, price);
+        }
+
+        /// <summary>Sellers in a hurry whose listing a rival now undercuts, after a few hours: pull it and relist at today's price.</summary>
+        void Reprice(Adventurer a)
+        {
+            if (a.IsHuman || a.P.Patience >= 0.5f) return;
+            foreach (var o in OrdersOf(a.Id).Where(o => !o.Buy && _s.Tick - o.Tick > Simulation.TicksPerHour * 4).ToList())
+            {
+                var rival = OrdersFor(o.Item, false).Where(x => x.Owner != a.Id).Select(x => x.Price).DefaultIfEmpty(int.MaxValue).Min();
+                if (rival >= o.Price) continue;
+                int qty = o.Remaining;
+                Cancel(o);
+                Place(a, o.Item, false, qty, AiAskPrice(a, o.Item), out _);
+            }
+        }
+
         public long StepAgent(Adventurer a, out StepResult r)
         {
             var act = a.Action;
@@ -206,8 +295,12 @@ namespace RealmBound.Core.Economy
                     if (pair.Length == 0) continue;
                     var p = pair.Split(':');
                     int qty = int.Parse(p[1]), price = int.Parse(p[2]);
+                    // one listing per item: fold an older listing of the same goods into the new one at the new price
+                    foreach (var old in OrdersOf(a.Id).Where(o => !o.Buy && o.Item == p[0]).ToList()) { qty += old.Remaining; Cancel(old); }
                     Place(a, p[0], false, qty, price, out _);
                 }
+                Reprice(a);
+                _s.Director?.Market.ShopAround(a);
                 r = StepResult.Completed;
                 return 20;
             }
@@ -219,6 +312,8 @@ namespace RealmBound.Core.Economy
                 var o = Place(a, act.Item, true, act.Count, act.Price, out var msg);
                 if (o == null) { r = StepResult.Failed; a.Fail(_s.Tick, "buy " + act.Item + ": " + msg); return 1; }
                 act.NodeIndex = o.Id;
+                Reprice(a);
+                _s.Director?.Market.ShopAround(a);
                 if (o.Remaining <= 0) { r = StepResult.Completed; return 5; }
                 return 40;
             }

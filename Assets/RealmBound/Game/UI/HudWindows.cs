@@ -209,7 +209,7 @@ namespace RealmBound.Game.UI
         public void OpenCraft(string station, string loc, string usingItem)
         {
             var recipes = _sim.Player.RecipesAt(station, usingItem);
-            string title = station != null ? char.ToUpper(station[0]) + station.Substring(1) : $"Use {Db.ItemName(usingItem)}";
+            string title = station != null ? Characters.ActivityAnim.Pretty(station) : $"Use {Db.ItemName(usingItem)}";
             OpenWindow(title, new Vector2(600, 520), body =>
             {
                 var list = UiKit.ScrollList(body, out _);

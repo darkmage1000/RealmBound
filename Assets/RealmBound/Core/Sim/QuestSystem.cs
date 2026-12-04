@@ -122,7 +122,7 @@ namespace RealmBound.Core.Sim
                         return false;
                     }
                     a.Inv.Remove(st.Item, st.Qty);
-                    _s.State.EconomyToday.ItemsConsumed += st.Qty;
+                    _s.State.EconomyToday.ItemsConsumed += st.Qty; _s.Ledger.Used(st.Item, st.Qty);
                     Advance(a, def); return true;
                 case QuestStepKind.Kill:
                     msg = st.Journal; return false;

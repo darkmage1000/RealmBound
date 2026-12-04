@@ -165,7 +165,7 @@
       "Scale": 0.6,
       "Always": [
         {
-          "Item": "bones"
+          "Item": "wolf_bones"
         }
       ],
       "Drops": [
@@ -446,6 +446,12 @@
         },
         {
           "Item": "gold_bar",
+          "Weight": 2
+        },
+        {
+          "Item": "long_bone",
+          "Min": 1,
+          "Max": 1,
           "Weight": 2
         }
       ],
@@ -737,6 +743,12 @@
           "Weight": 3,
           "Min": 1,
           "Max": 3
+        },
+        {
+          "Item": "curved_bone",
+          "Min": 1,
+          "Max": 1,
+          "Weight": 2
         }
       ],
       "NothingWeight": 4,

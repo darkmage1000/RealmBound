@@ -84,7 +84,7 @@ namespace RealmBound.Core.Economy
                 int price = SellPrice(shop, item);
                 if (!a.Inv.CanAdd(_s.Db, item, 1)) { msg = "Your inventory is full."; break; }
                 if (!_s.PayCoins(a, price, false)) { msg = "You don't have enough coins."; break; }
-                _s.CoinsDestroyed(price, "NPC shop purchases");
+                _s.CoinsDestroyed(price, "NPC shop purchases"); _s.Ledger.Spent(a, price);
                 _s.State.ShopStock[shopId][item]--;
                 a.Inv.Add(_s.Db, item, 1);
                 bought++;
@@ -113,7 +113,7 @@ namespace RealmBound.Core.Economy
                 day.ShopSales[item] = (day.ShopSales.TryGetValue(item, out var sv) ? sv : 0) + payment;
                 sold += count;
             }
-            if (sold > 0) _s.Publish(new SimEvent { Type = SimEventType.SoldToShop, Actor = a.Id, Item = item, Qty = sold, World = a.World });
+            if (sold > 0) { _s.Ledger.ToShop(item, sold); _s.Publish(new SimEvent { Type = SimEventType.SoldToShop, Actor = a.Id, Item = item, Qty = sold, World = a.World }); }
             return sold;
         }
 

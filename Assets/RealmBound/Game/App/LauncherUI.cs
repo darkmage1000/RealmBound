@@ -352,6 +352,14 @@ namespace RealmBound.Game.App
                 var r3 = UiKit.Row(list, 36);
                 foreach (var sp in new[] { 0.25f, 0.5f, 1f }) { float ss = sp; UiKit.Button(r3.transform, $"Offline speed x{sp}", () => { s.OfflineSpeed = ss; Rebuild(); }, Math.Abs(s.OfflineSpeed - sp) < 0.01f ? UiKit.PlayCol : (Color?)null, 13); }
                 UiKit.Label(list, "<color=#a09080>Your own character never trains or spends money while you're away.</color>", 14).Size(26);
+                UiKit.Label(list, "<b>While you play</b>", 18, UiKit.Gold).Size(28);
+                var r7 = UiKit.Row(list, 36);
+                foreach (var (crowd, label) in new[] { (0, "Own schedules only"), (60, "Lively"), (100, "Busy"), (150, "Packed") })
+                {
+                    int cr = crowd;
+                    UiKit.Button(r7.transform, crowd <= 0 ? label : $"{label} (~{crowd} in your world)", () => { s.PrimeTimeCrowd = cr; Rebuild(); }, s.PrimeTimeCrowd == cr ? UiKit.PlayCol : (Color?)null, 13);
+                }
+                UiKit.Label(list, "<color=#a09080>Your play time is the realm's prime time: adventurers with time to spare log in to your world for extra sessions while you're on. They're the realm's real adventurers playing by the normal rules. More people online costs a little more CPU.</color>", 14).Size(44);
             }
             UiKit.Label(list, "<b>Audio</b>", 18, UiKit.Gold).Size(28);
             var r4 = UiKit.Row(list, 36);

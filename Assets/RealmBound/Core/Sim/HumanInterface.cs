@@ -166,6 +166,8 @@ namespace RealmBound.Core.Sim
                                         ActivityId = $"gather:{run.Node}@{loc}", DelveNode = run.Node });
                 return true;
             }
+            if (Db.Locations.ContainsKey(loc) && !GameRules.LocationAccessible(Db, H, loc))
+            { Message = $"You can't get in there yet: finish {Db.Quests[Db.Locations[loc].RequiresQuest].Name} first."; return false; }
             H.Location = loc;
             var mi = _s.Monster(H.World, loc, monster, idx);
             if (mi.RespawnTick > _s.Tick) { Message = "It's already dead."; return false; }
@@ -201,7 +203,7 @@ namespace RealmBound.Core.Sim
             if (d == null || d.Heal <= 0 || !H.Inv.Has(item)) return false;
             if (H.Hitpoints >= H.MaxHp) { Message = "You're already at full health."; }
             H.Inv.Remove(item, 1);
-            _s.State.EconomyToday.ItemsConsumed++;
+            _s.State.EconomyToday.ItemsConsumed++; _s.Ledger.Used(item, 1);
             H.Hitpoints = System.Math.Min(H.MaxHp, H.Hitpoints + d.Heal);
             if (H.Action.Kind == ActionKind.Fight) H.Action.NextAttackTick = System.Math.Max(H.Action.NextAttackTick, _s.Tick + 2);
             Message = $"You eat the {d.Name.ToLower()}. It heals some health.";

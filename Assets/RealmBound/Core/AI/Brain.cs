@@ -150,18 +150,52 @@ namespace RealmBound.Core.AI
             return _s.Tick + Simulation.TicksPerDay;
         }
 
-        public void Login(Adventurer a)
+        /// <summary>
+        /// Your play time is the realm's prime time: while the human is online, adventurers who are offline (and not on a
+        /// break) drop in to the human's world for an extra session until about <see cref="SimSettings.PrimeTimeCrowd"/>
+        /// are playing there. They are the realm's own adventurers, logging in and playing by the same rules: nothing is
+        /// faked. A few arrive each minute, so the crowd builds up rather than appearing at once.
+        /// </summary>
+        public void PrimeTime()
+        {
+            var h = _s.Human;
+            int crowd = _s.State.Settings.PrimeTimeCrowd;
+            if (h == null || !h.Online || crowd <= 0) return;
+            var all = _s.State.Adventurers;
+            int here = 0;
+            foreach (var x in all) if (!x.IsHuman && x.Online && x.World == h.World) here++;
+            int want = crowd - here;
+            if (want <= 0) return;
+            int n = Math.Min(want, Math.Max(2, crowd / 10));
+            for (int tries = 0; tries < n * 8 && n > 0; tries++)
+            {
+                var a = all[_s.Rng.Range(0, all.Count)];
+                if (a.IsHuman || a.Online || _s.Tick < a.BreakUntilTick) continue;
+                if (a.LastLogoutTick > 0 && _s.Tick - a.LastLogoutTick < Simulation.TicksPerHour) continue;   // just logged off
+                if (a.Ironman != h.Ironman && Db.Worlds.Any(w => w.Type == "Ironman")) continue;
+                // longer for those who play long sessions anyway
+                float len = a.Schedule.Count > 0 ? (float)a.Schedule.Average(s => s.LengthMinutes) : 90f;
+                long end = _s.Tick + (long)(len * (0.5f + 0.6f * (float)_s.Rng.NextDouble())) * Simulation.TicksPerMinute;
+                Login(a, end, joinWorld: h.World);
+                _s.Schedule(a, _s.Tick + _s.Rng.Range(1, 60));
+                n--;
+            }
+        }
+
+        public void Login(Adventurer a, long sessionEnd = 0, int joinWorld = 0)
         {
             a.Online = true;
             a.OnlineSinceTick = _s.Tick;
             SessionWindow(a, _s.Tick, out _, out long end);
+            if (sessionEnd > end) end = sessionEnd;
             a.SessionEndTick = end > _s.Tick ? end : _s.Tick + Simulation.TicksPerHour;
-            a.World = ChooseWorld(a);
+            bool dropIn = joinWorld > 0;
+            a.World = dropIn ? joinWorld : ChooseWorld(a);
             a.LastWorld = a.World;
             if (a.Location == null) a.Location = Db.SpawnLocation;
             a.Hitpoints = Math.Max(a.Hitpoints, a.MaxHp);
             bool returning = a.LastLogoutTick > 0 && _s.Tick - a.LastLogoutTick > Simulation.TicksPerDay * 4;
-            a.Log(_s.Tick, $"Logged in to World {a.World}" + (returning ? " after a long break" : ""));
+            a.Log(_s.Tick, $"Logged in to World {a.World}" + (returning ? " after a long break" : dropIn ? " for a quick session" : ""));
             _s.Publish(new SimEvent { Type = SimEventType.LoggedIn, Actor = a.Id, World = a.World, Location = a.Location, Value = returning ? 1 : 0 });
         }
 
@@ -196,6 +230,9 @@ namespace RealmBound.Core.AI
                 int pop = _s.OnlineCount(wd.Id);
                 score *= wd.Type == "Quiet" ? (1.2f - a.P.Sociability) : (0.7f + a.P.Sociability * 0.6f);
                 score /= 1f + pop / 150f;
+                // the human's world is where the action is: most newcomers join it (busy-world crowding still applies)
+                var h = _s.Human;
+                if (h != null && h.Online && h.World == wd.Id && wd.Type != "Ironman" && !a.Ironman) score *= 2f + 2f * a.P.Sociability;
                 w.Add(score);
             }
             return worlds[_s.Rng.WeightedIndex(w)].Id;
@@ -393,7 +430,9 @@ namespace RealmBound.Core.AI
                 bool ready = _s.Quests.MeetsRequirements(a, q, out _);
                 if (q.Repeatable && !ready) continue;   // contracts are taken when you can do them, never trained for
                 float s = (ready ? 0.9f : 0.25f) + Like(a, "quest") * 1.4f + _s.Director.QuestNeed(q.Id) * 1.0f;
-                if (q.Repeatable) s = 0.55f + Like(a, "combat") * 0.9f + Like(a, "quest") * 0.5f;   // a paid outing for fighters
+                // a paid outing for fighters; commissions (a skill requirement, things to deliver) appeal to those who like that craft
+                var craft = q.Requirements.FirstOrDefault(r => Db.Skills.TryGetValue(r.Skill, out var sd) && sd.Category != SkillCategory.Combat)?.Skill;
+                if (q.Repeatable) s = 0.55f + Like(a, craft ?? "combat") * 0.9f + Like(a, "quest") * 0.5f;
                 if (qs == QuestStatus.InProgress) s += 0.6f;  // already started: wants to finish
                 Add(new Goal { Kind = GoalKind.CompleteQuest, Quest = q.Id }, s, ready ? "quest available" : "working toward quest requirements");
             }

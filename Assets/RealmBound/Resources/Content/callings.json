@@ -1517,7 +1517,7 @@
       ],
       "Xp": 1250,
       "Ticks": 4,
-      "Furniture": "altar"
+      "Furniture": "gilded_altar"
     },
     {
       "Id": "build_star_portal",
@@ -1563,6 +1563,10 @@
         {
           "Item": "silk",
           "Qty": 1
+        },
+        {
+          "Item": "bronze_rivets",
+          "Qty": 12
         }
       ],
       "Outputs": [
@@ -1593,6 +1597,10 @@
         {
           "Item": "silk",
           "Qty": 4
+        },
+        {
+          "Item": "iron_chain",
+          "Qty": 2
         }
       ],
       "Outputs": [
@@ -1627,6 +1635,10 @@
         {
           "Item": "emberite_bar",
           "Qty": 2
+        },
+        {
+          "Item": "steel_chain",
+          "Qty": 4
         }
       ],
       "Outputs": [
@@ -1654,7 +1666,7 @@
           "Qty": 7
         },
         {
-          "Item": "bones",
+          "Item": "wolf_bones",
           "Qty": 1
         }
       ],
@@ -3068,33 +3080,141 @@
       "Id": "barrow_rat",
       "Name": "Barrow rat",
       "Dungeon": "barrow_delve",
-      "Hitpoints": 9, "Attack": 6, "Strength": 6, "Defense": 4, "MaxHit": 1, "AttackSpeed": 3,
-      "DefMelee": 2, "DefRanged": 2, "DefMagic": 2, "Aggressive": true, "RespawnTicks": 25,
-      "Color": "#6d5f55", "Model": "quadruped", "Scale": 0.45,
-      "Always": [ { "Item": "bones" } ],
-      "Drops": [ { "Item": "coins", "Min": 1, "Max": 6, "Weight": 20 }, { "Item": "feather", "Min": 2, "Max": 5, "Weight": 6 }, { "Item": "copper_ore", "Weight": 4 } ],
+      "Hitpoints": 9,
+      "Attack": 6,
+      "Strength": 6,
+      "Defense": 4,
+      "MaxHit": 1,
+      "AttackSpeed": 3,
+      "DefMelee": 2,
+      "DefRanged": 2,
+      "DefMagic": 2,
+      "Aggressive": true,
+      "RespawnTicks": 25,
+      "Color": "#6d5f55",
+      "Model": "quadruped",
+      "Scale": 0.45,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Min": 1,
+          "Max": 6,
+          "Weight": 20
+        },
+        {
+          "Item": "feather",
+          "Min": 2,
+          "Max": 5,
+          "Weight": 6
+        },
+        {
+          "Item": "copper_ore",
+          "Weight": 4
+        }
+      ],
       "NothingWeight": 20
     },
     {
       "Id": "crypt_ghoul",
       "Name": "Crypt ghoul",
       "Dungeon": "barrow_delve",
-      "Hitpoints": 15, "Attack": 10, "Strength": 10, "Defense": 8, "MaxHit": 2, "AttackSpeed": 4,
-      "DefMelee": 5, "DefRanged": 4, "DefMagic": 3, "Aggressive": true, "RespawnTicks": 25,
-      "Color": "#7d8b6a", "Model": "humanoid", "Scale": 0.9,
-      "Always": [ { "Item": "bones" } ],
-      "Drops": [ { "Item": "coins", "Min": 4, "Max": 14, "Weight": 22 }, { "Item": "air_rune", "Min": 3, "Max": 8, "Weight": 6 }, { "Item": "mind_rune", "Min": 2, "Max": 6, "Weight": 6 }, { "Item": "bread", "Weight": 4 } ],
+      "Hitpoints": 15,
+      "Attack": 10,
+      "Strength": 10,
+      "Defense": 8,
+      "MaxHit": 2,
+      "AttackSpeed": 4,
+      "DefMelee": 5,
+      "DefRanged": 4,
+      "DefMagic": 3,
+      "Aggressive": true,
+      "RespawnTicks": 25,
+      "Color": "#7d8b6a",
+      "Model": "humanoid",
+      "Scale": 0.9,
+      "Always": [
+        {
+          "Item": "barrow_remains"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Min": 4,
+          "Max": 14,
+          "Weight": 22
+        },
+        {
+          "Item": "air_rune",
+          "Min": 3,
+          "Max": 8,
+          "Weight": 6
+        },
+        {
+          "Item": "mind_rune",
+          "Min": 2,
+          "Max": 6,
+          "Weight": 6
+        },
+        {
+          "Item": "bread",
+          "Weight": 4
+        }
+      ],
       "NothingWeight": 16
     },
     {
       "Id": "barrow_wight",
       "Name": "Barrow wight",
       "Dungeon": "barrow_delve",
-      "Hitpoints": 22, "Attack": 14, "Strength": 13, "Defense": 12, "MaxHit": 3, "AttackSpeed": 4,
-      "DefMelee": 8, "DefRanged": 6, "DefMagic": 2, "Aggressive": true, "RespawnTicks": 30,
-      "Color": "#9fb3c8", "Model": "humanoid", "Scale": 1.15,
-      "Always": [ { "Item": "bones" } ],
-      "Drops": [ { "Item": "coins", "Min": 10, "Max": 30, "Weight": 24 }, { "Item": "water_rune", "Min": 3, "Max": 8, "Weight": 6 }, { "Item": "mind_rune", "Min": 4, "Max": 10, "Weight": 6 }, { "Item": "iron_dagger", "Weight": 3 } ],
+      "Hitpoints": 22,
+      "Attack": 14,
+      "Strength": 13,
+      "Defense": 12,
+      "MaxHit": 3,
+      "AttackSpeed": 4,
+      "DefMelee": 8,
+      "DefRanged": 6,
+      "DefMagic": 2,
+      "Aggressive": true,
+      "RespawnTicks": 30,
+      "Color": "#9fb3c8",
+      "Model": "humanoid",
+      "Scale": 1.15,
+      "Always": [
+        {
+          "Item": "barrow_remains"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Min": 10,
+          "Max": 30,
+          "Weight": 24
+        },
+        {
+          "Item": "water_rune",
+          "Min": 3,
+          "Max": 8,
+          "Weight": 6
+        },
+        {
+          "Item": "mind_rune",
+          "Min": 4,
+          "Max": 10,
+          "Weight": 6
+        },
+        {
+          "Item": "iron_dagger",
+          "Weight": 3
+        }
+      ],
       "NothingWeight": 12
     },
     {
@@ -3117,7 +3237,7 @@
       "Scale": 1.1,
       "Always": [
         {
-          "Item": "bones"
+          "Item": "bat_bones"
         }
       ],
       "Drops": [

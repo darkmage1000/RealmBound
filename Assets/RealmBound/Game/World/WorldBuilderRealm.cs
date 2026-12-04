@@ -99,7 +99,7 @@ namespace RealmBound.Game.World
                 var p = new Vector3(pz.X + Mathf.Cos(a) * rr, 0, pz.Z + Mathf.Sin(a) * rr);
                 float w = 6 + (float)rnd.NextDouble() * 3, d = 5 + (float)rnd.NextDouble() * 2;
                 if (RoadDist(p.x, p.z) < 6.5f || _L.IsWater(p.x, p.z) || _L.Sample(p.x, p.z) < 0.6f || NearAnyLocation(p, 6f) || _L.OnBridge(p.x, p.z, out _)) continue;
-                if (_houses.Any(h => (h - p).sqrMagnitude < 100f)) continue;
+                if (_houses.Any(h => (h - p).sqrMagnitude < 100f) || NearTownBuilding(p, Mathf.Sqrt(w * w + d * d) / 2 + 1.2f)) continue;
                 var hb = new MeshBuilder();
                 Props.House(hb, w, d, pz.City && rnd.NextDouble() < 0.4 ? 4.4f : 3f, walls[rnd.Next(walls.Length)], roofs[rnd.Next(roofs.Length)], i + 300, pz.Region != "northreach");
                 var pos = _L.Ground(p.x, p.z);
@@ -113,6 +113,17 @@ namespace RealmBound.Game.World
         }
 
         readonly List<Vector3> _houses = new List<Vector3>();
+
+        /// <summary>Would a house here overlap a bank, shop, hall or inn (some are walk-in rooms now, and bigger)?</summary>
+        bool NearTownBuilding(Vector3 p, float pad)
+        {
+            foreach (var b in _L.Buildings.Values)
+            {
+                var q = Quaternion.Inverse(Quaternion.Euler(0, b.Item2, 0)) * (p - b.Item1);
+                if (Mathf.Abs(q.x) < b.Item3.x / 2 + pad && Mathf.Abs(q.z) < b.Item3.y / 2 + pad) return true;
+            }
+            return false;
+        }
 
         bool NearStation(Vector3 p) => _L.Stations().Any(s => (s.pos - p).sqrMagnitude < 9f);
 
@@ -336,6 +347,7 @@ namespace RealmBound.Game.World
                 // ---- the Northreach ----
                 case "azure_spire":
                 {
+                    if (_L.Tower != null && _L.Tower.Loc == l.Id) { BuildSpireTower(g); break; }
                     var face = (Vector3.zero - c); face.y = 0; face.Normalize();
                     var tp = _L.Ground(c.x - face.x * 8.5f, c.z - face.z * 8.5f);
                     At(tp, Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg); RealmProps.WizardTower(mb);

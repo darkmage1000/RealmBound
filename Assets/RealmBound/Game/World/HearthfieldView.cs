@@ -133,7 +133,12 @@ namespace RealmBound.Game.World
                     case "build_maple_wardrobe": Furnish(id, new Vector3(-3.2f, 0.2f, -1.6f), Wardrobe, InteractKind.Bank, null, "Wardrobe (your storage)", 90); break;
                     case "build_stone_fireplace": Furnish(id, new Vector3(0f, 0.2f, -2.8f), Fireplace, InteractKind.Station, "range", "Fireplace", 0, true); break;
                     case "build_elder_throne": Furnish(id, new Vector3(-1.6f, 0.2f, -2.4f), Throne, InteractKind.Ground, null, rc.Name); break;
-                    case "build_gilded_altar": Furnish(id, new Vector3(1.8f, 0.2f, -2.5f), m => Props.Altar(m, Props.Gold), InteractKind.Station, "altar", "Gilded altar"); break;
+                    case "build_gilded_altar": Furnish(id, new Vector3(1.8f, 0.2f, -2.5f), Props.GildedAltar, InteractKind.Station, "gilded_altar", "Gilded altar"); break;
+                    case "build_limestone_altar": Furnish(id, new Vector3(2.9f, 0.2f, 1.4f), m => Props.Altar(m, MeshKit.Hex("#fff0b0")), InteractKind.Station, "altar", "Limestone altar", -90); break;
+                    case "build_brick_hearth": Furnish(id, new Vector3(-2.9f, 0.2f, -2.8f), BrickHearth, InteractKind.Ground, null, rc.Name, 0, true); break;
+                    case "build_long_bone_trophy": Furnish(id, new Vector3(-3.4f, 1.6f, -0.2f), LongBoneTrophy, InteractKind.Ground, null, rc.Name, 90); break;
+                    case "build_curved_bone_arch": Furnish(id, new Vector3(0f, 0.2f, 2.9f), CurvedBoneArch, InteractKind.Ground, null, rc.Name); break;
+                    case "build_grave_iron_coffer": Furnish(id, new Vector3(1.4f, 0.2f, 2.4f), Coffer, InteractKind.Ground, null, rc.Name); break;
                     case "build_star_portal": Furnish(id, new Vector3(-2.4f, 0.2f, 2.4f), Portal, InteractKind.Station, GameRules.Waystone, "House portal", 0, false, true); break;
                 }
             }
@@ -191,6 +196,36 @@ namespace RealmBound.Game.World
             b.Box(new Vector3(0, 1.0f, 0), new Vector3(1.2f, 2.0f, 0.6f), Maple);
             b.Box(new Vector3(0, 1.0f, 0.31f), new Vector3(0.03f, 1.8f, 0.02f), Props.DarkBark);
             b.Box(new Vector3(-0.1f, 1.0f, 0.33f), new Vector3(0.05f, 0.12f, 0.05f), Props.Gold); b.Box(new Vector3(0.1f, 1.0f, 0.33f), new Vector3(0.05f, 0.12f, 0.05f), Props.Gold);
+        }
+        static void BrickHearth(MeshBuilder b)
+        {
+            var brick = MeshKit.Hex("#a0503a");
+            b.Box(new Vector3(0, 0.5f, 0), new Vector3(1.2f, 1.0f, 0.6f), brick);
+            b.Box(new Vector3(0, 0.35f, 0.15f), new Vector3(0.6f, 0.45f, 0.35f), MeshKit.Hex("#2a1a10"));
+            b.Box(new Vector3(0, 0.2f, 0.25f), new Vector3(0.4f, 0.12f, 0.2f), MeshKit.Hex("#ff7a20"));
+            b.Box(new Vector3(0, 1.05f, 0), new Vector3(1.3f, 0.1f, 0.7f), MeshKit.Hex("#7a3a2a"));
+        }
+        static void LongBoneTrophy(MeshBuilder b)
+        {
+            b.Box(new Vector3(0, 0, -0.05f), new Vector3(1.0f, 0.5f, 0.08f), Oak);
+            b.Box(new Vector3(0, 0, 0.06f), new Vector3(0.95f, 0.09f, 0.09f), MeshKit.Hex("#f0e8d0"));
+            foreach (var x in new[] { -0.5f, 0.5f }) b.Sphere(new Vector3(x, 0, 0.06f), Vector3.one * 0.09f, 3, 6, MeshKit.Hex("#e8e0c8"));
+        }
+        static void CurvedBoneArch(MeshBuilder b)
+        {
+            var bone = MeshKit.Hex("#f0e8d0");
+            for (int i = 0; i <= 8; i++)
+            {
+                float a = Mathf.PI * i / 8f;
+                b.Box(new Vector3(Mathf.Cos(a) * 1.1f, 0.1f + Mathf.Sin(a) * 2.0f, 0), new Vector3(0.22f, 0.32f, 0.22f), bone);
+            }
+            foreach (var x in new[] { -1.1f, 1.1f }) b.Box(new Vector3(x, 0.15f, 0), new Vector3(0.5f, 0.3f, 0.5f), Props.Stone);
+        }
+        static void Coffer(MeshBuilder b)
+        {
+            b.Box(new Vector3(0, 0.3f, 0), new Vector3(0.9f, 0.6f, 0.55f), Oak);
+            b.Box(new Vector3(0, 0.62f, 0), new Vector3(0.95f, 0.08f, 0.6f), MeshKit.Hex("#4a5058"));
+            foreach (var x in new[] { -0.35f, 0.35f }) b.Box(new Vector3(x, 0.3f, 0), new Vector3(0.07f, 0.62f, 0.6f), MeshKit.Hex("#4a5058"));
         }
         static void Fireplace(MeshBuilder b)
         {

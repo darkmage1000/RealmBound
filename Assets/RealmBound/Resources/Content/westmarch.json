@@ -657,7 +657,9 @@
           "Count": 5
         }
       ],
-      "Stations": [],
+      "Stations": [
+        "forsaken_altar"
+      ],
       "Npcs": [],
       "DangerLevel": 40,
       "Description": "A reeking swamp. Bog lurkers rise from the pools at anyone who wanders in."
@@ -817,7 +819,9 @@
       "Monsters": [],
       "Stations": [
         "furnace",
-        "anvil"
+        "anvil",
+        "bloomery",
+        "cenotaph"
       ],
       "Npcs": [],
       "Town": "highcrown_plaza"
@@ -862,7 +866,8 @@
       "Monsters": [],
       "Stations": [
         "altar",
-        "waystone"
+        "waystone",
+        "gilded_altar"
       ],
       "Npcs": [],
       "Town": "highcrown_plaza"

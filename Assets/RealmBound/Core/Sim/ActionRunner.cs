@@ -319,14 +319,14 @@ namespace RealmBound.Core.Sim
 
             int pi = GameRules.ProductIndexFor(n, lvl, _s.Rng);
             string prod = n.Products.Count > 0 ? n.Products[pi] : null;   // agility laps award xp only
-            if (!string.IsNullOrEmpty(n.Bait)) { a.Inv.Remove(n.Bait, 1); _s.State.EconomyToday.ItemsConsumed++; }
+            if (!string.IsNullOrEmpty(n.Bait)) { a.Inv.Remove(n.Bait, 1); _s.State.EconomyToday.ItemsConsumed++; _s.Ledger.Used(n.Bait, 1); }
             if (prod != null)
             {
                 int qty = pi < n.ProductQty.Count ? Math.Max(1, n.ProductQty[pi]) : 1;
                 if (prod == "coins") qty = _s.Rng.Range(Math.Max(1, qty / 2), qty + 1);
                 int got = a.Inv.Add(Db, prod, qty);
                 if (prod == "coins") { _s.CoinsCreated(got, "pickpocketing"); a.CoinsEarned += got; }   // pickpocketing brings new coins into the realm
-                else { a.CollectionLog.Add(prod); _s.State.EconomyToday.ItemsGathered += got; }
+                else { a.CollectionLog.Add(prod); _s.State.EconomyToday.ItemsGathered += got; _s.Ledger.Made(prod, got); }
             }
             _s.AddXp(a, n.Skill, GameRules.ProductXp(n, pi));
             act.Done++;
@@ -388,7 +388,8 @@ namespace RealmBound.Core.Sim
         {
             foreach (var i in rc.Inputs) a.Inv.Remove(i.Item, i.Qty);
             _s.State.EconomyToday.ItemsConsumed += rc.Inputs.Sum(i => i.Qty);
-            if (rc.CoinCost > 0) { a.Inv.Remove("coins", rc.CoinCost); _s.CoinsDestroyed(rc.CoinCost, "crafting fees"); a.CoinsSpent += rc.CoinCost; }
+            foreach (var i in rc.Inputs) _s.Ledger.Used(i.Item, i.Qty);
+            if (rc.CoinCost > 0) { a.Inv.Remove("coins", rc.CoinCost); _s.CoinsDestroyed(rc.CoinCost, "crafting fees"); a.CoinsSpent += rc.CoinCost; _s.Ledger.Spent(a, rc.CoinCost); }
             float fail = GameRules.CraftFailChance(rc, a.Skills.Level(rc.Skill));
             if (_s.Rng.Chance(fail))
             {
@@ -396,7 +397,7 @@ namespace RealmBound.Core.Sim
                 _s.State.EconomyToday.ItemsDestroyed++;
                 return false;
             }
-            foreach (var o in rc.Outputs) { a.Inv.Add(Db, o.Item, o.Qty); a.CollectionLog.Add(o.Item); }
+            foreach (var o in rc.Outputs) { a.Inv.Add(Db, o.Item, o.Qty); a.CollectionLog.Add(o.Item); _s.Ledger.Made(o.Item, o.Qty); }
             _s.State.EconomyToday.ItemsCrafted += rc.Outputs.Sum(o => o.Qty);
             _s.AddXp(a, rc.Skill, rc.Xp);
             // furniture built in your own house stays there (later builds of the same piece just train)
@@ -518,7 +519,7 @@ namespace RealmBound.Core.Sim
                     if (food != null)
                     {
                         a.Inv.Remove(food, 1);
-                        _s.State.EconomyToday.ItemsConsumed++;
+                        _s.State.EconomyToday.ItemsConsumed++; _s.Ledger.Used(food, 1);
                         a.Hitpoints = Math.Min(a.MaxHp, a.Hitpoints + Db.Item(food).Heal);
                         act.NextAttackTick = Math.Max(act.NextAttackTick, t + 2);
                     }
@@ -538,6 +539,7 @@ namespace RealmBound.Core.Sim
                         if (!GameRules.CanUseRanged(Db, a)) { r = StepResult.Completed; return Math.Max(1, t - start + 1); }
                         if (!_s.Rng.Chance(GameRules.AmmoRecoverChance(Db, a)))   // a quiver may catch the arrow
                         {
+                            if (a.Gear.Worn.TryGetValue(EquipSlot.Ammo, out var ammoId)) _s.Ledger.Used(ammoId, 1);
                             a.Gear.AmmoQty--; _s.State.EconomyToday.ItemsConsumed++;
                             if (a.Gear.AmmoQty <= 0) a.Gear.Worn.Remove(EquipSlot.Ammo);
                         }
@@ -546,6 +548,7 @@ namespace RealmBound.Core.Sim
                     {
                         if (!GameRules.HasRunesFor(Db, a, spell, 1)) { r = StepResult.Completed; return Math.Max(1, t - start + 1); }
                         GameRules.ConsumeRunes(Db, a, spell); _s.State.EconomyToday.ItemsConsumed += spell.Runes.Count;
+                        foreach (var rq in spell.Runes) _s.Ledger.Used(rq.Item, rq.Qty);
                         _s.AddXp(a, SkillIds.Magic, spell.Xp);
                     }
                     float ph = GameRules.HitChance(GameRules.AttackRoll(Db, a, style), GameRules.MonsterDefenseRoll(md, style));
@@ -661,10 +664,11 @@ namespace RealmBound.Core.Sim
             OnSlayingKill(a, md);
             foreach (var d in drops)
             {
+                if (d.Item != "coins" && AutoBury(a, d.Item, d.Qty)) continue;   // a bone satchel grinds bones as they drop
                 int got = a.Inv.Add(Db, d.Item, d.Qty);   // loot that doesn't fit stays on the ground and is lost
                 if (got <= 0) continue;
                 if (d.Item == "coins") { _s.CoinsCreated(got, "monster drops"); a.CoinsEarned += got; }
-                else { a.CollectionLog.Add(d.Item); _s.State.EconomyToday.ItemsGathered += got; }
+                else { a.CollectionLog.Add(d.Item); _s.State.EconomyToday.ItemsGathered += got; _s.Ledger.Made(d.Item, got); }
             }
             _s.Publish(new SimEvent { Type = SimEventType.MonsterKilled, Actor = a.Id, Monster = md.Id, Location = a.Action.Location, World = a.World, Value = a.KillCounts[md.Id] });
             if (rare)
@@ -673,6 +677,26 @@ namespace RealmBound.Core.Sim
                 a.Milestone(_s.Tick, $"Rare drop: {Db.ItemName(item)} from {md.Name} (kc {a.KillCounts[md.Id]})");
                 _s.Publish(new SimEvent { Type = SimEventType.RareDrop, Actor = a.Id, Monster = md.Id, Item = item, World = a.World, Location = a.Location, Value = a.KillCounts[md.Id] });
             }
+        }
+
+        /// <summary>
+        /// Carrying a bone satchel (an item with AutoBuryPct) whose requirements you meet: bones that drop are ground up
+        /// on the spot for that share of the Prayer XP burying them would give. Nothing is fabricated; the bones are used up.
+        /// </summary>
+        public bool AutoBury(Adventurer a, string item, int qty)
+        {
+            if (qty <= 0 || !Db.Recipes.TryGetValue("bury_" + item, out var bury) || bury.Skill != "prayer") return false;
+            ItemDef satchel = null;
+            foreach (var s in a.Inv.Slots)
+            {
+                var d = Db.Item(s.Id);
+                if (d != null && d.AutoBuryPct > 0 && d.EquipReqs.All(q => a.Skills.Level(q.Skill) >= q.Level) && (satchel == null || d.AutoBuryPct > satchel.AutoBuryPct)) satchel = d;
+            }
+            if (satchel == null) return false;
+            _s.AddXp(a, "prayer", bury.Xp * qty * satchel.AutoBuryPct / 100.0);
+            _s.State.EconomyToday.ItemsGathered += qty; _s.State.EconomyToday.ItemsConsumed += qty;
+            _s.Ledger.Made(item, qty); _s.Ledger.Used(item, qty);
+            return true;
         }
 
         void Die(Adventurer a, MonsterDef md)

@@ -148,7 +148,7 @@ namespace RealmBound.Core.Content
             Tool("axe", "axe", "axe", "woodcutting", 2, "axe");
 
             var headId = f.Metal + "_arrowheads";
-            p.Items.Add(new ItemDef { Id = headId, Name = f.Name + " arrowheads", Category = "ammo", Stackable = true, Value = Math.Max(1, f.ValueBase / 8), Color = f.Color, Model = "arrowheads", Examine = "Needs shafts and feathers." });
+            p.Items.Add(new ItemDef { Id = headId, Name = f.Name + " arrowheads", Category = "ammo", Stackable = true, Value = Math.Max(1, f.ValueBase / 8), Color = f.Color, Model = "arrowheads", Examine = "Fit to headless arrows to make arrows." });
             AddSmith(headId, f, 1, 5, 15, p);
             var arrowId = f.Metal + "_arrows";
             p.Items.Add(new ItemDef
@@ -162,9 +162,92 @@ namespace RealmBound.Core.Content
             p.Recipes.Add(new RecipeDef
             {
                 Id = "fletch_" + arrowId, Name = f.Name + " arrows", Skill = "fletching", Level = Math.Max(1, f.SmithLevel - 1 + (f.Power - 1) * 0),
-                Station = "none", Inputs = new List<ItemQty> { new ItemQty("arrow_shaft", 15), new ItemQty("feather", 15), new ItemQty(headId, 15) },
+                // headless arrows (shafts + feathers, workshop.json) take the heads
+                Station = "none", Inputs = new List<ItemQty> { new ItemQty("headless_arrow", 15), new ItemQty(headId, 15) },
                 Outputs = new List<ItemQty> { new ItemQty(arrowId, 15) }, Xp = 20 + 25 * pw, Ticks = 3
             });
+            ExpandMetalUses(f, p);
+        }
+
+        /// <summary>
+        /// Everything else a metal tier is good for (ore_and_bone expansion): reinforced armour, remembrance armour laid to rest
+        /// at a cenotaph for Smithing XP, throwing knives, armour spikes, and taking the reinforced pieces apart for Invention.
+        /// </summary>
+        static void ExpandMetalUses(ItemFamily f, ContentPack p)
+        {
+            int pw = f.Power, barXp = 12 + 13 * pw;
+            string rivets = pw <= 1 ? "bronze_rivets" : "iron_rivets";
+            string parts = pw <= 2 ? "simple_parts" : "sturdy_parts";
+            // reinforced armour: the plain piece, more bars and rivets; a quarter better and a little higher to wear
+            void Reinforce(string key, string name, EquipSlot slot, int def, int bars, int lvlOff, string model)
+            {
+                string baseId = f.Metal + "_" + key, id = "reinforced_" + baseId;
+                int d = (int)Math.Round(def * 1.25);
+                p.Items.Add(new ItemDef
+                {
+                    Id = id, Name = "Reinforced " + f.Name.ToLower() + " " + name, Category = "armour", Slot = slot,
+                    DefMelee = d, DefRanged = d, DefMagic = -Math.Max(1, def / 6),
+                    Value = f.ValueBase * (bars + 2 + bars / 2) + 20, Color = f.Color, Model = model,
+                    EquipReqs = new List<Requirement> { new Requirement { Skill = "defense", Level = Math.Min(99, f.EquipLevel + 5) } },
+                    Examine = "Riveted " + f.Name.ToLower() + " " + name + ", reinforced with extra plates."
+                });
+                int extra = Math.Max(1, bars / 2 + 1), riv = 2 + bars;
+                p.Recipes.Add(new RecipeDef
+                {
+                    Id = "smith_" + id, Name = id, Skill = "smithing", Level = Math.Min(99, f.SmithLevel + lvlOff + 6), Station = "anvil", Tool = "hammer",
+                    Inputs = new List<ItemQty> { new ItemQty(baseId, 1), new ItemQty(f.Bar, extra), new ItemQty(rivets, riv) },
+                    Outputs = new List<ItemQty> { new ItemQty(id, 1) }, Xp = extra * barXp + riv * 2, Ticks = 4
+                });
+                p.Recipes.Add(new RecipeDef
+                {
+                    Id = "disassemble_" + id, Name = id, Skill = "invention", Level = Math.Max(1, f.SmithLevel), Station = "workbench",
+                    Inputs = new List<ItemQty> { new ItemQty(id, 1) },
+                    Outputs = new List<ItemQty> { new ItemQty(parts, Math.Max(2, (bars + extra) * (pw <= 2 ? 2 : 1))) },
+                    Xp = 20 + 4 * (bars + extra) + 8 * pw, Ticks = 2
+                });
+            }
+            Reinforce("helm", "helm", EquipSlot.Head, 3 + 3 * pw, 1, 3, "helm");
+            Reinforce("shield", "shield", EquipSlot.Shield, 6 + 5 * pw, 3, 8, "shield");
+            Reinforce("platelegs", "platelegs", EquipSlot.Legs, 8 + 7 * pw, 3, 12, "platelegs");
+            Reinforce("platebody", "platebody", EquipSlot.Body, 12 + 12 * pw, 5, 18, "platebody");
+
+            // remembrance armour: forged only to be laid to rest at a smiths' cenotaph. Roughly 1.8x the Smithing XP per bar,
+            // and the bars are gone for good. Can't be traded: smiths buy the bars, not the armour.
+            string rem = f.Metal + "_remembrance_plate";
+            p.Items.Add(new ItemDef { Id = rem, Name = f.Name + " remembrance plate", Category = "relic", Tradeable = false, Value = f.ValueBase * 6, Color = f.Color, Model = "platebody",
+                Examine = "Ceremonial plate, forged to be laid to rest at a smiths' cenotaph." });
+            p.Recipes.Add(new RecipeDef
+            {
+                Id = "smith_" + rem, Name = rem, Skill = "smithing", Level = Math.Min(99, f.SmithLevel + 20), Station = "anvil", Tool = "hammer",
+                Inputs = new List<ItemQty> { new ItemQty(f.Bar, 6) }, Outputs = new List<ItemQty> { new ItemQty(rem, 1) }, Xp = 6 * barXp, Ticks = 6
+            });
+            p.Recipes.Add(new RecipeDef
+            {
+                Id = "inter_" + rem, Name = "Lay " + f.Name.ToLower() + " plate to rest", Skill = "smithing", Level = Math.Min(99, f.SmithLevel + 20), Station = "cenotaph",
+                Inputs = new List<ItemQty> { new ItemQty(rem, 1) }, Xp = (int)(6 * barXp * 0.8), Ticks = 5
+            });
+
+            // throwing knives: thrown from a throwing harness (ranged weapon, ore_and_bone pack)
+            string knives = f.Metal + "_throwing_knife";
+            p.Items.Add(new ItemDef
+            {
+                Id = knives, Name = f.Name + " throwing knife", Category = "ammo", Stackable = true, Slot = EquipSlot.Ammo,
+                AmmoClass = "knife", AmmoTier = f.AmmoTier, RangedStrength = 4 + 6 * pw, Value = Math.Max(1, f.ValueBase / 6), Color = f.Color, Model = "dagger",
+                EquipReqs = new List<Requirement> { new Requirement { Skill = "ranged", Level = f.EquipLevel } },
+                Examine = "Balanced for throwing from a harness."
+            });
+            AddSmith(knives, f, 1, 2, 8, p);
+
+            // armour spikes: fitted before a fight, they make armour bite (a short Defence boost)
+            string spikes = f.Metal + "_armour_spikes";
+            p.Items.Add(new ItemDef
+            {
+                Id = spikes, Name = f.Name + " armour spikes", Category = "spikes", Stackable = true, Value = Math.Max(2, f.ValueBase / 3), Color = f.Color, Model = "arrowheads",
+                BoostSkills = new List<string> { "defense" }, BoostFlat = 1 + pw, BoostMinutes = 10,
+                EquipReqs = new List<Requirement> { new Requirement { Skill = "defense", Level = f.EquipLevel } },
+                Examine = "Fit to your armour before a fight: +" + (1 + pw) + " Defence for 10 minutes."
+            });
+            AddSmith(spikes, f, 1, 4, 4, p);
         }
 
         static void AddSmith(string itemId, ItemFamily f, int bars, int lvlOff, int outQty, ContentPack p)

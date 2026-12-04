@@ -8,8 +8,9 @@ Master brief: the "MASTER PROJECT DIRECTIVE" (living offline MMORPG). Honest sta
 - `Assets/RealmBound/Game` — Unity client (procedural world, characters, UI, launcher). Changes state only via `Simulation.Player` (HumanInterface).
 - `Assets/RealmBound/Resources/Content/*.json` — all game content (data-driven; see docs/CONTENT_PIPELINE.md).
 - `Assets/RealmBound/Tests/Editor` — NUnit EditMode tests (keep green).
-- `Tools/HeadlessSim` — `dotnet run -c Release -- --pop 500 --days 14 --prof --stuck` for accelerated validation.
+- `Tools/HeadlessSim` — `dotnet run -c Release -- --pop 500 --days 14 --prof --stuck` for accelerated validation (`--deaths` lists deaths by monster; `--prices id1,id2` shows guide, volume, listed/wanted and the biggest waiting buyers).
   `--pacing` prints hours to 50/70/99 per skill vs RuneScape-like targets; tune `XpRates` in `core.json` with it whenever training content changes.
+  `--econ-days 7,30,90` prints an economy report at each checkpoint (ore/bar/bone/equipment made vs used up, Tradehall orders and waits, watched prices, AI spending by goal, price index, realm XP by skill); compare against a build without the change to judge it.
 - Scene: `Assets/Scenes/RealmBound.unity` (GameApp also self-boots in any scene).
 
 ## Rules of the road

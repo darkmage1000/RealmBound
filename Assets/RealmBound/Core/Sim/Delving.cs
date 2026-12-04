@@ -142,7 +142,7 @@ namespace RealmBound.Core.Sim
                 got = a.Inv.Add(s.Db, ChestItem, bones);
                 if (got < bones) { a.Bank.Add(s.Db, ChestItem, bones - got); banked = true; got = bones; }   // a full pack: the chest's contents are sent to the bank
             }
-            if (got > 0) { a.CollectionLog.Add(ChestItem); s.State.EconomyToday.ItemsGathered += got; }
+            if (got > 0) { a.CollectionLog.Add(ChestItem); s.State.EconomyToday.ItemsGathered += got; s.Ledger.Made(ChestItem, got); }
             a.DelvesDone++;
             if (a.DelvesDone == 1 || a.DelvesDone % 25 == 0) a.Milestone(s.Tick, $"Cleared {(a.DelvesDone == 1 ? "their first dungeon floor" : a.DelvesDone + " dungeon floors")} ({n.Name})");
             s.Publish(new SimEvent { Type = SimEventType.DungeonCleared, Actor = a.Id, Location = run.Location, Item = n.Id, Value = (long)run.XpEarned, World = a.World });

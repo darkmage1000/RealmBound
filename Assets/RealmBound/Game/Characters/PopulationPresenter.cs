@@ -190,6 +190,11 @@ namespace RealmBound.Game.Characters
         float _nextPath;
         CompanionView _companions;
 
+        /// <summary>Adventurers on screen right now (doors check who's walking through).</summary>
+        public static readonly HashSet<AdventurerView> Active = new HashSet<AdventurerView>();
+        void OnDisable() => Active.Remove(this);
+        void OnEnable() => Active.Add(this);
+
         public void Bind(Simulation sim, WorldLayout layout, Adventurer a, PopulationPresenter p)
         {
             if (_companions == null) _companions = CompanionView.Attach(sim, a, transform); else _companions.Rebind(a);
@@ -234,15 +239,18 @@ namespace RealmBound.Game.Characters
             float maxSpeed = A.Action.Kind == ActionKind.Travel ? 7.5f : 3f;
             Vector3 next;
             float moveSpeed = maxSpeed * (dist > 3 ? 1.6f : 1f);
-            if (_P.FarmGate != null && _P.FarmGate.CrossesFence(pos, target))
-                next = WalkByFence(pos, target, moveSpeed);
+            bool byNav = _P.FarmGate != null && _P.FarmGate.CrossesFence(pos, target) || dist <= 30f && _L.CrossesWalls(pos, target);
+            if (byNav)
+                next = WalkByFence(pos, target, moveSpeed);   // fences, building walls and tower ramps: walk by the navmesh (gates, doors, stairs)
             else
             {
                 if (_fieldWalker != null && _fieldWalker.enabled) _fieldWalker.enabled = false;
                 next = dist > 30f ? target : Vector3.MoveTowards(pos, target, moveSpeed * Time.deltaTime);
+                next.y = _L.StandHeight(next, dist > 30f ? target.y : pos.y);
             }
-            next.y = _L.Sample(next.x, next.z);
             if (next.y < -0.3f) next.y = -0.3f;
+            bool hide = TowerZone.Hides(next);   // up the tower, above the floor you're on
+            if (_rig.gameObject.activeSelf == hide) { _rig.gameObject.SetActive(!hide); _name.gameObject.SetActive(!hide); _bubble.gameObject.SetActive(!hide); }
             var delta = next - pos; delta.y = 0;
             float speed = delta.magnitude / Mathf.Max(0.0001f, Time.deltaTime);
             _vel = Vector3.Lerp(_vel, delta / Mathf.Max(0.0001f, Time.deltaTime), 0.2f);
@@ -285,8 +293,8 @@ namespace RealmBound.Game.Characters
             {
                 _nextPath = Time.time + 0.35f;
                 var gate = _P.FarmGate;
-                bool inside = gate.Field.Contains(pos);
-                if (!gate.IsOpen && inside != gate.Field.Contains(target))
+                bool inside = gate != null && gate.Field.Contains(pos);
+                if (gate != null && !gate.IsOpen && inside != gate.Field.Contains(target))
                 {
                     var waitingSpot = gate.Entrance + (inside ? Vector3.right : Vector3.left) * 1.8f;
                     if ((pos - waitingSpot).sqrMagnitude > 1.3f || !gate.SetOpen(true, pos)) target = waitingSpot;
@@ -479,7 +487,8 @@ namespace RealmBound.Game.Characters
                 _wasDead = false;
                 _nextWander = 0;
             }
-            foreach (Transform t in transform) if (t.name != "hp") t.gameObject.SetActive(true);
+            bool hidden = TowerZone.Hides(transform.position);
+            foreach (Transform t in transform) if (t.name != "hp" && t.gameObject.activeSelf == hidden) t.gameObject.SetActive(!hidden);
             var fighter = attacker == null ? null : _P.Fighter(attacker);
             if (fighter)
             {
@@ -503,7 +512,8 @@ namespace RealmBound.Game.Characters
                 {
                     _nextWander = Time.time + Random.Range(3f, 8f);
                     var r = Random.insideUnitCircle * 3f;
-                    _wander = _delve ? _home + new Vector3(r.x, 0, r.y) : _L.Ground(_home.x + r.x, _home.z + r.y);
+                    bool raised = _home.y > _L.Sample(_home.x, _home.z) + 1f;   // a tower floor
+                    _wander = _delve || raised ? _home + new Vector3(r.x, 0, r.y) : _L.Ground(_home.x + r.x, _home.z + r.y);
                     if (!_delve && _P.FarmGate != null && _P.FarmGate.Location == _loc)
                     {
                         var paddock = _P.FarmGate.Field;

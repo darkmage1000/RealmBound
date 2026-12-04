@@ -56,6 +56,7 @@ namespace RealmBound.Core.Content
         public int AmmoTier;                  // arrows: tier; bows: max tier they can fire
         public string ProvidesRune;           // elemental staffs: infinite supply of this rune
         public int AmmoRecoverPct;            // quivers: chance (%) that a fired arrow is caught and kept
+        public int AutoBuryPct;               // bone satchels: carried, they grind bones as they drop for this share of the burying XP (EquipReqs apply)
         public string ToolType;               // pickaxe, axe, net, flyrod, pot, harpoon, hammer, knife, needle
         public int ToolTier;
         public int Heal;                      // food
@@ -212,6 +213,9 @@ namespace RealmBound.Core.Content
         public string Ferry;                  // a ferry here sails to this location (free, both ways)
         public List<NpcDef> Npcs = new List<NpcDef>();
         public string RequiresQuest;
+        /// <summary>An upper floor of this landmark's building (the client stacks it there); Floor counts from 0 at the ground.</summary>
+        public string Inside;
+        public int Floor;
         public int DangerLevel;
         public string Description = "";
         public string Ground = "grass";

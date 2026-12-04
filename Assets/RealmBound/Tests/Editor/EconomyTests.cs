@@ -106,6 +106,118 @@ namespace RealmBound.Tests
             Assert.AreEqual(int.MaxValue, Exchange.Nudge(int.MaxValue, 1));
         }
 
+        static Adventurer Trader(Simulation sim, int i, float patience, float knowledge)
+        {
+            var a = sim.State.Adventurers.Where(x => !x.IsHuman && !x.Ironman).ElementAt(i);
+            a.P.Patience = patience; a.Knowledge = knowledge;
+            a.Location = sim.Db.ExchangeLocation;
+            return a;
+        }
+
+        [Test]
+        public void SupplyAndPatienceSetTheAskingPrice()
+        {
+            var sim = WorldFactory.Create(Db(), 43, 20, 0);
+            const string ore = "iron_ore";
+            int guide = sim.Exchange.Guide(ore);
+            var hasty = Trader(sim, 0, 0.2f, 1f);      // knows the market (no careless slips) but won't wait
+            var patient = Trader(sim, 1, 0.9f, 1f);
+            Assert.Greater(sim.Exchange.AiAskPrice(hasty, ore), guide, "the only seller names a price above the going rate");
+
+            // ten rivals ask a fifth over the going rate: a seller in a hurry undercuts them, but not below the going rate
+            int dear = guide * 6 / 5;
+            for (int i = 2; i < 12; i++)
+            {
+                var r = Trader(sim, i, 0.5f, 0.5f);
+                r.Bank.Add(sim.Db, ore, 60);
+                Assert.IsNotNull(sim.Exchange.Place(r, ore, false, 50, dear, out var m), m);
+            }
+            int hastyAsk = sim.Exchange.AiAskPrice(hasty, ore);
+            Assert.Less(hastyAsk, dear, "a crowded market gets undercut");
+            Assert.GreaterOrEqual(hastyAsk, (int)(guide * 0.96f), "an impatient seller still sells at about the going rate");
+            Assert.Greater(sim.Exchange.AiAskPrice(patient, ore), guide, "most sellers ask a bit over the going rate");
+
+            // some rivals dump far below the going rate (no price floor stops them)
+            int dump = guide / 3;
+            for (int i = 2; i < 5; i++) Assert.IsNotNull(sim.Exchange.Place(sim.State.Adventurers.Where(x => !x.IsHuman && !x.Ironman).ElementAt(i), ore, false, 10, dump, out var m), m);
+            Assert.GreaterOrEqual(sim.Exchange.AiAskPrice(patient, ore), guide, "a seller who can wait doesn't chase the dumpers");
+            int urgentAsk = sim.Exchange.AiAskPrice(hasty, ore, urgent: true);
+            Assert.Less(urgentAsk, guide * 0.97f, "a seller who needs coins now sells under the going rate");
+            Assert.Greater(urgentAsk, dump, "but isn't as reckless as the dumpers");
+        }
+
+        [Test]
+        public void BrowsingAiBuysBargainsItWillUse()
+        {
+            var sim = WorldFactory.Create(Db(), 44, 20, 0);
+            var recipe = sim.Db.Recipes.Values.First(r => r.Level == 1 && r.Inputs.Count == 1 && sim.Db.Item(r.Inputs[0].Item).Tradeable
+                                                         && !sim.Db.Item(r.Inputs[0].Item).QuestItem);
+            string item = recipe.Inputs[0].Item;
+            var seller = Trader(sim, 0, 0.5f, 0.5f);
+            seller.Bank.Add(sim.Db, item, 100);
+            int cheap = System.Math.Max(1, sim.Exchange.Guide(item) / 2);
+            Assert.IsNotNull(sim.Exchange.Place(seller, item, false, 100, cheap, out var m), m);
+            var buyer = Trader(sim, 1, 0.5f, 0.5f);
+            buyer.Likes[recipe.Skill] = 1f;
+            buyer.KnownLocations.Add(sim.Db.ExchangeLocation);
+            buyer.Bank.Add(sim.Db, "coins", 100000);
+            long coinsBefore = buyer.Coins, sellerBefore = seller.Coins;
+            sim.Director.Market.ShopAround(buyer);
+            int got = buyer.Bank.Count(item);
+            Assert.Greater(got, 0, $"someone who trains {recipe.Skill} snaps up cheap {item}");
+            Assert.AreEqual(coinsBefore - (long)got * cheap, buyer.Coins, "paid with their own coins at the listed price");
+            Assert.Greater(seller.Coins, sellerBefore, "the seller was paid");
+        }
+
+        [Test]
+        public void MerchantsSnapUpCarelessListings()
+        {
+            var sim = WorldFactory.Create(Db(), 45, 20, 0);
+            const string ore = "iron_ore";
+            int guide = sim.Exchange.Guide(ore);
+            var careless = Trader(sim, 0, 0.1f, 0f);
+            careless.Bank.Add(sim.Db, ore, 40);
+            Assert.IsNotNull(sim.Exchange.Place(careless, ore, false, 40, guide / 3, out var m), m);
+            var merchant = Trader(sim, 1, 0.8f, 0.9f);
+            merchant.Bank.Add(sim.Db, "coins", 50000);
+            Merchant.Act(sim, merchant);
+            Assert.AreEqual(40, merchant.Bank.Count(ore), "a merchant buys stock listed far under its worth");
+        }
+
+        [Test]
+        public void AiWontGatherWhereMonstersWouldKillThem()
+        {
+            var sim = WorldFactory.Create(Db(), 46, 20, 0);
+            var a = sim.State.Adventurers.First(x => !x.IsHuman);
+            a.Skills.Xp["divination"] = XpTable.XpForLevel(45);       // glowing wisps grow in Blackfen, among the bog lurkers
+            a.Knowledge = 1f; a.P.RiskTolerance = 0.5f;
+            foreach (var l in sim.Db.LocationList) a.KnownLocations.Add(l.Id);
+            Assert.IsNotNull(GameRules.Ambusher(sim.Db, a, "blackfen"), "bog lurkers set on a low-level adventurer");
+            for (int i = 0; i < 20; i++)
+            {
+                var m = sim.Brain.ChooseTrainingMethod(a, "divination", new System.Collections.Generic.List<string>());
+                Assert.IsNotNull(m);
+                Assert.AreNotEqual("blackfen", m.Location, "a weak diviner trains somewhere the bog lurkers won't kill them");
+            }
+        }
+
+        [Test]
+        public void RawMaterialsHaveSeveralUses()
+        {
+            var db = Db();
+            // recipes that use it, plus recipes that use what those make (ore -> bar -> parts)
+            int Uses(string item, int depth) => !db.RecipesUsing.TryGetValue(item, out var rs) ? 0
+                : rs.Count + (depth > 0 ? rs.SelectMany(r => r.Outputs).Select(o => o.Item).Distinct().Sum(o => Uses(o, depth - 1)) : 0);
+            foreach (var raw in new[] { "copper_ore", "tin_ore", "iron_ore", "coal", "feather", "bones", "pale_energy", "flickering_energy", "glowing_energy", "radiant_energy" })
+                Assert.GreaterOrEqual(Uses(raw, 2), 4, raw + " needs more uses");
+            // nothing the workshop makes is a dead end: it's eaten, or built or crafted into something else
+            foreach (var id in new[] { "bronze_wire", "bronze_rivets", "iron_rivets", "iron_chain", "steel_chain", "headless_arrow", "bone_broth" })
+                Assert.IsTrue(db.RecipesUsing.ContainsKey(id) || db.Item(id).Heal > 0, id + " has no use");
+            // arrows now take headless arrows (shafts + feathers) and arrowheads
+            var arrows = db.RecipesProducing["bronze_arrows"].Single();
+            CollectionAssert.AreEquivalent(new[] { "headless_arrow", "bronze_arrowheads" }, arrows.Inputs.Select(i => i.Item));
+        }
+
         [Test]
         public void TradehallIsOneMarketAcrossAllWorlds()
         {

@@ -160,6 +160,21 @@ namespace RealmBound.Game.Render
             }
         }
 
+        static Material _glass;
+        /// <summary>See-through glass (bank partitions, windows). Falls back to a pale opaque pane if the shader is missing.</summary>
+        public static Material GlassPane
+        {
+            get
+            {
+                if (_glass == null)
+                {
+                    _glass = Resources.Load<Material>("Materials/RB_Glass");
+                    if (_glass == null) { var sh = Shader.Find("RealmBound/Glass"); _glass = sh != null ? new Material(sh) : new Material(Lit); }
+                }
+                return _glass;
+            }
+        }
+
         /// <summary>Emissive variant for fires, furnaces, magic.</summary>
         static readonly Dictionary<Color, Material> _glows = new Dictionary<Color, Material>();
         public static Material Glow(Color c)

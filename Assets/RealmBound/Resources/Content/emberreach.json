@@ -1768,6 +1768,12 @@
         {
           "Item": "azure_charm",
           "Weight": 2
+        },
+        {
+          "Item": "curved_bone",
+          "Min": 1,
+          "Max": 1,
+          "Weight": 1
         }
       ],
       "NothingWeight": 8,
@@ -1850,6 +1856,18 @@
         {
           "Item": "azure_charm",
           "Weight": 5
+        },
+        {
+          "Item": "curved_bone",
+          "Min": 1,
+          "Max": 1,
+          "Weight": 2
+        },
+        {
+          "Item": "elder_wyrm_bones",
+          "Min": 1,
+          "Max": 1,
+          "Weight": 3
         }
       ],
       "NothingWeight": 8,
@@ -2376,6 +2394,14 @@
         {
           "Node": "coal_rock",
           "Count": 5
+        },
+        {
+          "Node": "brimstone_rock",
+          "Count": 4
+        },
+        {
+          "Node": "verdite_rock",
+          "Count": 3
         }
       ],
       "Stations": [

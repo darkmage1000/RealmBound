@@ -32,6 +32,8 @@ namespace RealmBound.Core.Sim
         public readonly Shops Shops;
         public readonly ChatSystem Chat;
         public readonly PopulationDirector Director;
+        /// <summary>Validation counters (not saved): production, consumption, spending, order waits.</summary>
+        public readonly Diagnostics.EconLedger Ledger = new Diagnostics.EconLedger();
         public readonly RelationshipSystem Social;
         public readonly NewsSystem News;
         public readonly HumanInterface Player;
@@ -125,6 +127,7 @@ namespace RealmBound.Core.Sim
             Chat.Process();
             long p = Diagnostics.Prof.Begin();
             if (t % State.Settings.DirectorIntervalTicks == 0) { Director.Refresh(); Diagnostics.Prof.End("director", p); p = Diagnostics.Prof.Begin(); }
+            if (t % TicksPerMinute == 0) Brain.PrimeTime();
             if (t % 100 == 0) { Shops.Restock(); Exchange.Housekeeping(); RespawnMonsters(); Social.Decay(); Diagnostics.Prof.End("periodic100", p); p = Diagnostics.Prof.Begin(); }
             if (t % 500 == 0) { Chat.Ambient(); Diagnostics.Prof.End("chatAmbient", p); }
             if (t % TicksPerDay == 0) RollDay();

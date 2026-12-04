@@ -1,0 +1,3218 @@
+{
+  "Items": [
+    {
+      "Id": "clay",
+      "Name": "Clay",
+      "Value": 3,
+      "Category": "ore",
+      "Color": "#b07850",
+      "Model": "ore",
+      "Examine": "Soft clay. Fire it into bricks or shape it into urns.",
+      "Stackable": false
+    },
+    {
+      "Id": "limestone",
+      "Name": "Limestone",
+      "Value": 10,
+      "Category": "ore",
+      "Color": "#d8d0b8",
+      "Model": "ore",
+      "Examine": "Pale stone. Dressed into blocks for building."
+    },
+    {
+      "Id": "spirit_quartz",
+      "Name": "Spirit quartz",
+      "Value": 30,
+      "Category": "ore",
+      "Color": "#c0e0f0",
+      "Model": "fragment",
+      "Examine": "Quartz that hums faintly. Summoners bind familiars with it."
+    },
+    {
+      "Id": "brimstone",
+      "Name": "Brimstone",
+      "Value": 25,
+      "Category": "ore",
+      "Color": "#e0c020",
+      "Model": "ore",
+      "Examine": "Yellow, smoky stone from hot rock. Herbalists and runebinders want it."
+    },
+    {
+      "Id": "fired_brick",
+      "Name": "Fired brick",
+      "Value": 9,
+      "Category": "bar",
+      "Color": "#a8502e",
+      "Model": "bar",
+      "Examine": "A hard red brick."
+    },
+    {
+      "Id": "clay_urn",
+      "Name": "Clay urn",
+      "Value": 12,
+      "Category": "misc",
+      "Color": "#b07850",
+      "Model": "pot",
+      "Examine": "An empty urn for a cremation's ashes."
+    },
+    {
+      "Id": "limestone_block",
+      "Name": "Limestone block",
+      "Value": 18,
+      "Category": "bar",
+      "Color": "#e0d8c0",
+      "Model": "bar",
+      "Examine": "A dressed block of limestone."
+    },
+    {
+      "Id": "throwing_harness",
+      "Name": "Throwing harness",
+      "Value": 160,
+      "Category": "weapon",
+      "Color": "#7a5a3a",
+      "Model": "gloves",
+      "Examine": "A leather harness of knife loops. Throws throwing knives.",
+      "Slot": "Weapon",
+      "WeaponStyle": "Ranged",
+      "AmmoClass": "knife",
+      "AmmoTier": 6,
+      "RangedBonus": 8,
+      "AttackSpeed": 3,
+      "EquipReqs": [
+        {
+          "Skill": "ranged",
+          "Level": 1
+        }
+      ]
+    },
+    {
+      "Id": "tidebound_amulet",
+      "Name": "Tidebound amulet",
+      "Value": 1300,
+      "Category": "armour",
+      "Color": "#4a80ff",
+      "Model": "amulet",
+      "Examine": "An enchanted sapphire amulet.",
+      "Slot": "Neck",
+      "MagicBonus": 12,
+      "DefMagic": 6
+    },
+    {
+      "Id": "galewind_amulet",
+      "Name": "Galewind amulet",
+      "Value": 2000,
+      "Category": "armour",
+      "Color": "#40d070",
+      "Model": "amulet",
+      "Examine": "An enchanted emerald amulet.",
+      "Slot": "Neck",
+      "StrengthBonus": 8,
+      "RangedBonus": 9
+    },
+    {
+      "Id": "flamekissed_amulet",
+      "Name": "Flamekissed amulet",
+      "Value": 3400,
+      "Category": "armour",
+      "Color": "#ff5040",
+      "Model": "amulet",
+      "Examine": "An enchanted ruby amulet.",
+      "Slot": "Neck",
+      "AttackBonus": 13,
+      "StrengthBonus": 8,
+      "EquipReqs": [
+        {
+          "Skill": "attack",
+          "Level": 25
+        }
+      ]
+    },
+    {
+      "Id": "stonewarden_amulet",
+      "Name": "Stonewarden amulet",
+      "Value": 7400,
+      "Category": "armour",
+      "Color": "#e8e8f8",
+      "Model": "amulet",
+      "Examine": "An enchanted diamond amulet.",
+      "Slot": "Neck",
+      "AttackBonus": 13,
+      "StrengthBonus": 11,
+      "MagicBonus": 9,
+      "RangedBonus": 9,
+      "DefMelee": 6,
+      "DefRanged": 6,
+      "DefMagic": 6,
+      "EquipReqs": [
+        {
+          "Skill": "defense",
+          "Level": 45
+        }
+      ]
+    },
+    {
+      "Id": "grave_iron_bar",
+      "Name": "Grave-iron bar",
+      "Value": 60,
+      "Category": "bar",
+      "Color": "#5a6a62",
+      "Model": "bar",
+      "Examine": "Iron quenched in a necromancer's ritual. Cold to the touch."
+    },
+    {
+      "Id": "grave_steel_bar",
+      "Name": "Grave-steel bar",
+      "Value": 160,
+      "Category": "bar",
+      "Color": "#6a8078",
+      "Model": "bar",
+      "Examine": "Steel treated in a ritual of spectral ink."
+    },
+    {
+      "Id": "bone_knight_thrall_scroll",
+      "Name": "Bone knight thrall scroll",
+      "Value": 260,
+      "Category": "scroll",
+      "Color": "#c0c8c0",
+      "Model": "banner",
+      "Examine": "Raises a skeleton thrall that fights beside you for 10 minutes (max hit 6).",
+      "Companion": "skeleton",
+      "CompanionMaxHit": 6,
+      "CompanionSpeed": 4,
+      "CompanionAccuracy": 45,
+      "CompanionMinutes": 10,
+      "EquipReqs": [
+        {
+          "Skill": "necromancy",
+          "Level": 30
+        }
+      ]
+    },
+    {
+      "Id": "barrow_champion_thrall_scroll",
+      "Name": "Barrow champion thrall scroll",
+      "Value": 700,
+      "Category": "scroll",
+      "Color": "#a0d0c0",
+      "Model": "banner",
+      "Examine": "Raises a ghost thrall that fights beside you for 10 minutes (max hit 11).",
+      "Companion": "ghost",
+      "CompanionMaxHit": 11,
+      "CompanionSpeed": 4,
+      "CompanionAccuracy": 75,
+      "CompanionMinutes": 10,
+      "EquipReqs": [
+        {
+          "Skill": "necromancy",
+          "Level": 55
+        }
+      ]
+    },
+    {
+      "Id": "dusk_bat_pouch",
+      "Name": "Dusk bat pouch",
+      "Value": 80,
+      "Category": "pouch",
+      "Color": "#6a5a7a",
+      "Model": "pot",
+      "Examine": "Summons a dusk familiar that fights beside you for 15 minutes (max hit 3).",
+      "Companion": "owl",
+      "CompanionMaxHit": 3,
+      "CompanionSpeed": 4,
+      "CompanionAccuracy": 22,
+      "CompanionMinutes": 15,
+      "EquipReqs": [
+        {
+          "Skill": "summoning",
+          "Level": 14
+        }
+      ]
+    },
+    {
+      "Id": "ironclad_golem_pouch",
+      "Name": "Ironclad golem pouch",
+      "Value": 220,
+      "Category": "pouch",
+      "Color": "#8a8d91",
+      "Model": "pot",
+      "Examine": "Summons a ironclad familiar that fights beside you for 15 minutes (max hit 5).",
+      "Companion": "troll",
+      "CompanionMaxHit": 5,
+      "CompanionSpeed": 4,
+      "CompanionAccuracy": 38,
+      "CompanionMinutes": 15,
+      "EquipReqs": [
+        {
+          "Skill": "summoning",
+          "Level": 28
+        }
+      ]
+    },
+    {
+      "Id": "bonewalker_pouch",
+      "Name": "Bonewalker pouch",
+      "Value": 320,
+      "Category": "pouch",
+      "Color": "#d8d0b0",
+      "Model": "pot",
+      "Examine": "Summons a bonewalker familiar that fights beside you for 15 minutes (max hit 7).",
+      "Companion": "ogre",
+      "CompanionMaxHit": 7,
+      "CompanionSpeed": 4,
+      "CompanionAccuracy": 50,
+      "CompanionMinutes": 15,
+      "EquipReqs": [
+        {
+          "Skill": "summoning",
+          "Level": 40
+        }
+      ]
+    },
+    {
+      "Id": "steel_titan_pouch",
+      "Name": "Steel titan pouch",
+      "Value": 640,
+      "Category": "pouch",
+      "Color": "#c9d1d8",
+      "Model": "pot",
+      "Examine": "Summons a steel familiar that fights beside you for 15 minutes (max hit 9).",
+      "Companion": "troll",
+      "CompanionMaxHit": 9,
+      "CompanionSpeed": 4,
+      "CompanionAccuracy": 66,
+      "CompanionMinutes": 15,
+      "EquipReqs": [
+        {
+          "Skill": "summoning",
+          "Level": 55
+        }
+      ]
+    },
+    {
+      "Id": "bat_bones",
+      "Name": "Bat bones",
+      "Value": 4,
+      "Category": "misc",
+      "Color": "#d8d0c8",
+      "Model": "bones",
+      "Examine": "Bat bones. Bury them, offer them, or grind them down."
+    },
+    {
+      "Id": "wolf_bones",
+      "Name": "Wolf bones",
+      "Value": 5,
+      "Category": "misc",
+      "Color": "#e0d8c8",
+      "Model": "bones",
+      "Examine": "Wolf bones. Bury them, offer them, or grind them down."
+    },
+    {
+      "Id": "barrow_remains",
+      "Name": "Barrow remains",
+      "Value": 8,
+      "Category": "misc",
+      "Color": "#c8c0b0",
+      "Model": "bones",
+      "Examine": "Dry remains of the restless dead."
+    },
+    {
+      "Id": "ogre_bones",
+      "Name": "Ogre bones",
+      "Value": 30,
+      "Category": "misc",
+      "Color": "#d8d0a8",
+      "Model": "bones",
+      "Examine": "Ogre bones. Bury them, offer them, or grind them down."
+    },
+    {
+      "Id": "elder_wyrm_bones",
+      "Name": "Elder wyrm bones",
+      "Value": 400,
+      "Category": "misc",
+      "Color": "#f0e0c0",
+      "Model": "bones",
+      "Examine": "Huge, heavy bones from a wyrm of great age."
+    },
+    {
+      "Id": "long_bone",
+      "Name": "Long bone",
+      "Value": 600,
+      "Category": "misc",
+      "Color": "#f0e8d0",
+      "Model": "bones",
+      "Examine": "An unusually long bone. A builder would mount it as a trophy."
+    },
+    {
+      "Id": "curved_bone",
+      "Name": "Curved bone",
+      "Value": 900,
+      "Category": "misc",
+      "Color": "#f0e8d0",
+      "Model": "bones",
+      "Examine": "A great curved rib. Builders prize them for arches."
+    },
+    {
+      "Id": "bonemeal",
+      "Name": "Bonemeal",
+      "Value": 4,
+      "Category": "potion-ingredient",
+      "Color": "#eee8d8",
+      "Model": "fragment",
+      "Examine": "Ground bone. Pour it into the ossuary well with some divination energy.",
+      "Stackable": true
+    },
+    {
+      "Id": "wolf_bonemeal",
+      "Name": "Wolf bonemeal",
+      "Value": 5,
+      "Category": "potion-ingredient",
+      "Color": "#eee8d8",
+      "Model": "fragment",
+      "Examine": "Ground bone. Pour it into the ossuary well with some divination energy.",
+      "Stackable": true
+    },
+    {
+      "Id": "big_bonemeal",
+      "Name": "Coarse bonemeal",
+      "Value": 10,
+      "Category": "potion-ingredient",
+      "Color": "#eee8d8",
+      "Model": "fragment",
+      "Examine": "Ground bone. Pour it into the ossuary well with some divination energy.",
+      "Stackable": true
+    },
+    {
+      "Id": "ogre_bonemeal",
+      "Name": "Ogre bonemeal",
+      "Value": 14,
+      "Category": "potion-ingredient",
+      "Color": "#eee8d8",
+      "Model": "fragment",
+      "Examine": "Ground bone. Pour it into the ossuary well with some divination energy.",
+      "Stackable": true
+    },
+    {
+      "Id": "wyrm_bonemeal",
+      "Name": "Wyrm bonemeal",
+      "Value": 32,
+      "Category": "potion-ingredient",
+      "Color": "#eee8d8",
+      "Model": "fragment",
+      "Examine": "Ground bone. Pour it into the ossuary well with some divination energy.",
+      "Stackable": true
+    },
+    {
+      "Id": "ancient_bonemeal",
+      "Name": "Ancient bonemeal",
+      "Value": 42,
+      "Category": "potion-ingredient",
+      "Color": "#eee8d8",
+      "Model": "fragment",
+      "Examine": "Ground bone. Pour it into the ossuary well with some divination energy.",
+      "Stackable": true
+    },
+    {
+      "Id": "blessed_bone_shard",
+      "Name": "Blessed bone shard",
+      "Value": 2,
+      "Category": "misc",
+      "Color": "#f8f0d0",
+      "Model": "fragment",
+      "Examine": "A sliver of blessed bone. Burn them by the hundred on a pyre.",
+      "Stackable": true
+    },
+    {
+      "Id": "ash_urn",
+      "Name": "Ash urn",
+      "Value": 40,
+      "Category": "misc",
+      "Color": "#8a7a6a",
+      "Model": "pot",
+      "Examine": "A sealed urn of cremated ashes. Inter it at an altar."
+    },
+    {
+      "Id": "great_ash_urn",
+      "Name": "Great ash urn",
+      "Value": 150,
+      "Category": "misc",
+      "Color": "#6a5a4a",
+      "Model": "pot",
+      "Examine": "A heavy urn of a great cremation. Inter it at an altar."
+    },
+    {
+      "Id": "marrowloaf",
+      "Name": "Marrowloaf",
+      "Value": 6,
+      "Category": "food",
+      "Color": "#d8c090",
+      "Model": "bread",
+      "Examine": "A dense loaf conjured from bones. Heals 5.",
+      "Heal": 5
+    },
+    {
+      "Id": "bone_arrowheads",
+      "Name": "Bone arrowheads",
+      "Value": 1,
+      "Category": "ammo",
+      "Color": "#e8e0c8",
+      "Model": "arrowheads",
+      "Examine": "Fit to headless arrows to make bone arrows.",
+      "Stackable": true
+    },
+    {
+      "Id": "bone_arrows",
+      "Name": "Bone arrows",
+      "Value": 1,
+      "Category": "ammo",
+      "Color": "#e8e0c8",
+      "Model": "arrows",
+      "Examine": "Arrows tipped with carved bone.",
+      "Stackable": true,
+      "Slot": "Ammo",
+      "AmmoClass": "arrow",
+      "AmmoTier": 1,
+      "RangedStrength": 6,
+      "EquipReqs": [
+        {
+          "Skill": "ranged",
+          "Level": 1
+        }
+      ]
+    },
+    {
+      "Id": "emberward_draught",
+      "Name": "Emberward draught",
+      "Value": 300,
+      "Category": "potion",
+      "Color": "#e07020",
+      "Model": "pot",
+      "Examine": "Wards off wyrm flame: +4 Defence and 8% for 6 minutes.",
+      "BoostSkills": [
+        "defense"
+      ],
+      "BoostFlat": 4,
+      "BoostPercent": 8,
+      "BoostMinutes": 6
+    },
+    {
+      "Id": "bone_satchel",
+      "Name": "Bone satchel",
+      "Value": 900,
+      "Category": "tool",
+      "Color": "#5a6a62",
+      "Model": "pot",
+      "Examine": "Carried, it grinds bones as they drop for the Prayer XP of burying them. Needs Prayer 30.",
+      "AutoBuryPct": 100,
+      "EquipReqs": [
+        {
+          "Skill": "prayer",
+          "Level": 30
+        }
+      ]
+    }
+  ],
+  "Nodes": [
+    {
+      "Id": "clay_rock",
+      "Name": "Clay deposit",
+      "Skill": "mining",
+      "Level": 5,
+      "ToolType": "pickaxe",
+      "Products": [
+        "clay"
+      ],
+      "ProductXp": [
+        12
+      ],
+      "BaseChance": 0.5,
+      "LevelScaling": 0.01,
+      "ToolScaling": 0.05,
+      "AttemptTicks": 4,
+      "DepleteChance": 1,
+      "RespawnTicks": 4,
+      "Color": "#a06a40",
+      "Model": "rock"
+    },
+    {
+      "Id": "limestone_rock",
+      "Name": "Limestone rock",
+      "Skill": "mining",
+      "Level": 20,
+      "ToolType": "pickaxe",
+      "Products": [
+        "limestone"
+      ],
+      "ProductXp": [
+        30
+      ],
+      "BaseChance": 0.34,
+      "LevelScaling": 0.01,
+      "ToolScaling": 0.05,
+      "AttemptTicks": 4,
+      "DepleteChance": 1,
+      "RespawnTicks": 12,
+      "Color": "#d0c8b0",
+      "Model": "rock"
+    },
+    {
+      "Id": "quartz_rock",
+      "Name": "Spirit quartz vein",
+      "Skill": "mining",
+      "Level": 35,
+      "ToolType": "pickaxe",
+      "Products": [
+        "spirit_quartz"
+      ],
+      "ProductXp": [
+        45
+      ],
+      "BaseChance": 0.26,
+      "LevelScaling": 0.01,
+      "ToolScaling": 0.05,
+      "AttemptTicks": 4,
+      "DepleteChance": 1,
+      "RespawnTicks": 30,
+      "Color": "#b8d8ec",
+      "Model": "rock"
+    },
+    {
+      "Id": "brimstone_rock",
+      "Name": "Brimstone rock",
+      "Skill": "mining",
+      "Level": 40,
+      "ToolType": "pickaxe",
+      "Products": [
+        "brimstone"
+      ],
+      "ProductXp": [
+        55
+      ],
+      "BaseChance": 0.24,
+      "LevelScaling": 0.01,
+      "ToolScaling": 0.05,
+      "AttemptTicks": 4,
+      "DepleteChance": 1,
+      "RespawnTicks": 35,
+      "Color": "#c8a818",
+      "Model": "rock"
+    }
+  ],
+  "Recipes": [
+    {
+      "Id": "fire_bricks",
+      "Name": "Fired bricks",
+      "Skill": "crafting",
+      "Level": 6,
+      "Station": "furnace",
+      "Inputs": [
+        {
+          "Item": "clay",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "fired_brick",
+          "Qty": 1
+        }
+      ],
+      "Xp": 14,
+      "Ticks": 3
+    },
+    {
+      "Id": "shape_clay_urn",
+      "Name": "Clay urn",
+      "Skill": "crafting",
+      "Level": 12,
+      "Station": "furnace",
+      "Inputs": [
+        {
+          "Item": "clay",
+          "Qty": 3
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "clay_urn",
+          "Qty": 1
+        }
+      ],
+      "Xp": 26,
+      "Ticks": 3
+    },
+    {
+      "Id": "dress_limestone",
+      "Name": "Limestone block",
+      "Skill": "construction",
+      "Level": 10,
+      "Station": "build_site",
+      "Inputs": [
+        {
+          "Item": "limestone",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "limestone_block",
+          "Qty": 1
+        }
+      ],
+      "Xp": 14,
+      "Ticks": 2,
+      "Tool": "hammer"
+    },
+    {
+      "Id": "forgefire_bronze",
+      "Name": "Forgefire: Bronze bar",
+      "Skill": "magic",
+      "Level": 15,
+      "Station": "none",
+      "Inputs": [
+        {
+          "Item": "copper_ore",
+          "Qty": 1
+        },
+        {
+          "Item": "tin_ore",
+          "Qty": 1
+        },
+        {
+          "Item": "fire_rune",
+          "Qty": 2
+        },
+        {
+          "Item": "chaos_rune",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "bronze_bar",
+          "Qty": 1
+        }
+      ],
+      "Xp": 24,
+      "Ticks": 3
+    },
+    {
+      "Id": "forgefire_iron",
+      "Name": "Forgefire: Iron bar",
+      "Skill": "magic",
+      "Level": 25,
+      "Station": "none",
+      "Inputs": [
+        {
+          "Item": "iron_ore",
+          "Qty": 1
+        },
+        {
+          "Item": "fire_rune",
+          "Qty": 3
+        },
+        {
+          "Item": "chaos_rune",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "iron_bar",
+          "Qty": 1
+        }
+      ],
+      "Xp": 32,
+      "Ticks": 3
+    },
+    {
+      "Id": "forgefire_steel",
+      "Name": "Forgefire: Steel bar",
+      "Skill": "magic",
+      "Level": 35,
+      "Station": "none",
+      "Inputs": [
+        {
+          "Item": "iron_ore",
+          "Qty": 1
+        },
+        {
+          "Item": "coal",
+          "Qty": 2
+        },
+        {
+          "Item": "fire_rune",
+          "Qty": 3
+        },
+        {
+          "Item": "chaos_rune",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "steel_bar",
+          "Qty": 1
+        }
+      ],
+      "Xp": 40,
+      "Ticks": 3
+    },
+    {
+      "Id": "forgefire_gold",
+      "Name": "Forgefire: Gold bar",
+      "Skill": "magic",
+      "Level": 45,
+      "Station": "none",
+      "Inputs": [
+        {
+          "Item": "gold_ore",
+          "Qty": 1
+        },
+        {
+          "Item": "fire_rune",
+          "Qty": 4
+        },
+        {
+          "Item": "chaos_rune",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "gold_bar",
+          "Qty": 1
+        }
+      ],
+      "Xp": 48,
+      "Ticks": 3
+    },
+    {
+      "Id": "forgefire_verdite",
+      "Name": "Forgefire: Verdite bar",
+      "Skill": "magic",
+      "Level": 55,
+      "Station": "none",
+      "Inputs": [
+        {
+          "Item": "verdite_ore",
+          "Qty": 1
+        },
+        {
+          "Item": "coal",
+          "Qty": 4
+        },
+        {
+          "Item": "fire_rune",
+          "Qty": 4
+        },
+        {
+          "Item": "chaos_rune",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "verdite_bar",
+          "Qty": 1
+        }
+      ],
+      "Xp": 58,
+      "Ticks": 3
+    },
+    {
+      "Id": "forgefire_emberite",
+      "Name": "Forgefire: Emberite bar",
+      "Skill": "magic",
+      "Level": 72,
+      "Station": "none",
+      "Inputs": [
+        {
+          "Item": "emberite_ore",
+          "Qty": 1
+        },
+        {
+          "Item": "coal",
+          "Qty": 5
+        },
+        {
+          "Item": "fire_rune",
+          "Qty": 6
+        },
+        {
+          "Item": "chaos_rune",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "emberite_bar",
+          "Qty": 1
+        }
+      ],
+      "Xp": 76,
+      "Ticks": 3
+    },
+    {
+      "Id": "bloom_bronze",
+      "Name": "Bloomery: Bronze bars",
+      "Skill": "smithing",
+      "Level": 10,
+      "Station": "bloomery",
+      "Inputs": [
+        {
+          "Item": "copper_ore",
+          "Qty": 14
+        },
+        {
+          "Item": "tin_ore",
+          "Qty": 14
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "bronze_bar",
+          "Qty": 14
+        }
+      ],
+      "Xp": 112,
+      "Ticks": 44,
+      "CoinCost": 10
+    },
+    {
+      "Id": "bloom_iron",
+      "Name": "Bloomery: Iron bars",
+      "Skill": "smithing",
+      "Level": 25,
+      "Station": "bloomery",
+      "Inputs": [
+        {
+          "Item": "iron_ore",
+          "Qty": 14
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "iron_bar",
+          "Qty": 14
+        }
+      ],
+      "Xp": 196,
+      "Ticks": 44,
+      "CoinCost": 20
+    },
+    {
+      "Id": "bloom_steel",
+      "Name": "Bloomery: Steel bars",
+      "Skill": "smithing",
+      "Level": 35,
+      "Station": "bloomery",
+      "Inputs": [
+        {
+          "Item": "iron_ore",
+          "Qty": 14
+        },
+        {
+          "Item": "coal",
+          "Qty": 14
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "steel_bar",
+          "Qty": 14
+        }
+      ],
+      "Xp": 280,
+      "Ticks": 44,
+      "CoinCost": 30
+    },
+    {
+      "Id": "bloom_gold",
+      "Name": "Bloomery: Gold bars",
+      "Skill": "smithing",
+      "Level": 45,
+      "Station": "bloomery",
+      "Inputs": [
+        {
+          "Item": "gold_ore",
+          "Qty": 14
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "gold_bar",
+          "Qty": 14
+        }
+      ],
+      "Xp": 630,
+      "Ticks": 44,
+      "CoinCost": 40
+    },
+    {
+      "Id": "bloom_verdite",
+      "Name": "Bloomery: Verdite bars",
+      "Skill": "smithing",
+      "Level": 55,
+      "Station": "bloomery",
+      "Inputs": [
+        {
+          "Item": "verdite_ore",
+          "Qty": 14
+        },
+        {
+          "Item": "coal",
+          "Qty": 28
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "verdite_bar",
+          "Qty": 14
+        }
+      ],
+      "Xp": 490,
+      "Ticks": 44,
+      "CoinCost": 60
+    },
+    {
+      "Id": "transmute_iron_ore",
+      "Name": "Transmute: iron ore",
+      "Skill": "divination",
+      "Level": 20,
+      "Station": "obelisk",
+      "Inputs": [
+        {
+          "Item": "copper_ore",
+          "Qty": 4
+        },
+        {
+          "Item": "tin_ore",
+          "Qty": 4
+        },
+        {
+          "Item": "pale_energy",
+          "Qty": 6
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "iron_ore",
+          "Qty": 1
+        }
+      ],
+      "Xp": 30,
+      "Ticks": 4
+    },
+    {
+      "Id": "transmute_coal",
+      "Name": "Transmute: coal",
+      "Skill": "divination",
+      "Level": 30,
+      "Station": "obelisk",
+      "Inputs": [
+        {
+          "Item": "iron_ore",
+          "Qty": 3
+        },
+        {
+          "Item": "flickering_energy",
+          "Qty": 6
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "coal",
+          "Qty": 2
+        }
+      ],
+      "Xp": 42,
+      "Ticks": 4
+    },
+    {
+      "Id": "transmute_gold_ore",
+      "Name": "Transmute: gold ore",
+      "Skill": "divination",
+      "Level": 40,
+      "Station": "obelisk",
+      "Inputs": [
+        {
+          "Item": "iron_ore",
+          "Qty": 6
+        },
+        {
+          "Item": "flickering_energy",
+          "Qty": 10
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "gold_ore",
+          "Qty": 1
+        }
+      ],
+      "Xp": 58,
+      "Ticks": 4
+    },
+    {
+      "Id": "transmute_verdite_ore",
+      "Name": "Transmute: verdite ore",
+      "Skill": "divination",
+      "Level": 55,
+      "Station": "obelisk",
+      "Inputs": [
+        {
+          "Item": "iron_ore",
+          "Qty": 6
+        },
+        {
+          "Item": "coal",
+          "Qty": 6
+        },
+        {
+          "Item": "glowing_energy",
+          "Qty": 10
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "verdite_ore",
+          "Qty": 1
+        }
+      ],
+      "Xp": 78,
+      "Ticks": 4
+    },
+    {
+      "Id": "transmute_emberite_ore",
+      "Name": "Transmute: emberite ore",
+      "Skill": "divination",
+      "Level": 75,
+      "Station": "obelisk",
+      "Inputs": [
+        {
+          "Item": "verdite_ore",
+          "Qty": 4
+        },
+        {
+          "Item": "radiant_energy",
+          "Qty": 12
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "emberite_ore",
+          "Qty": 1
+        }
+      ],
+      "Xp": 118,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_throwing_harness",
+      "Name": "Throwing harness",
+      "Skill": "crafting",
+      "Level": 15,
+      "Station": "none",
+      "Inputs": [
+        {
+          "Item": "leather",
+          "Qty": 3
+        },
+        {
+          "Item": "iron_rivets",
+          "Qty": 6
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "throwing_harness",
+          "Qty": 1
+        }
+      ],
+      "Xp": 60,
+      "Ticks": 4,
+      "Tool": "needle"
+    },
+    {
+      "Id": "enchant_sapphire_amulet",
+      "Name": "Enchant sapphire amulet",
+      "Skill": "magic",
+      "Level": 7,
+      "Station": "none",
+      "Inputs": [
+        {
+          "Item": "sapphire_amulet",
+          "Qty": 1
+        },
+        {
+          "Item": "water_rune",
+          "Qty": 1
+        },
+        {
+          "Item": "chaos_rune",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "tidebound_amulet",
+          "Qty": 1
+        }
+      ],
+      "Xp": 36,
+      "Ticks": 3
+    },
+    {
+      "Id": "enchant_emerald_amulet",
+      "Name": "Enchant emerald amulet",
+      "Skill": "magic",
+      "Level": 27,
+      "Station": "none",
+      "Inputs": [
+        {
+          "Item": "emerald_amulet",
+          "Qty": 1
+        },
+        {
+          "Item": "air_rune",
+          "Qty": 3
+        },
+        {
+          "Item": "chaos_rune",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "galewind_amulet",
+          "Qty": 1
+        }
+      ],
+      "Xp": 56,
+      "Ticks": 3
+    },
+    {
+      "Id": "enchant_ruby_amulet",
+      "Name": "Enchant ruby amulet",
+      "Skill": "magic",
+      "Level": 49,
+      "Station": "none",
+      "Inputs": [
+        {
+          "Item": "ruby_amulet",
+          "Qty": 1
+        },
+        {
+          "Item": "fire_rune",
+          "Qty": 5
+        },
+        {
+          "Item": "chaos_rune",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "flamekissed_amulet",
+          "Qty": 1
+        }
+      ],
+      "Xp": 80,
+      "Ticks": 3
+    },
+    {
+      "Id": "enchant_diamond_amulet",
+      "Name": "Enchant diamond amulet",
+      "Skill": "magic",
+      "Level": 57,
+      "Station": "none",
+      "Inputs": [
+        {
+          "Item": "diamond_amulet",
+          "Qty": 1
+        },
+        {
+          "Item": "earth_rune",
+          "Qty": 10
+        },
+        {
+          "Item": "chaos_rune",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "stonewarden_amulet",
+          "Qty": 1
+        }
+      ],
+      "Xp": 104,
+      "Ticks": 3
+    },
+    {
+      "Id": "ritual_grave_iron",
+      "Name": "Grave-iron bar",
+      "Skill": "necromancy",
+      "Level": 15,
+      "Station": "ritual_circle",
+      "Inputs": [
+        {
+          "Item": "iron_bar",
+          "Qty": 1
+        },
+        {
+          "Item": "ghostly_ink",
+          "Qty": 1
+        },
+        {
+          "Item": "bones",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "grave_iron_bar",
+          "Qty": 1
+        }
+      ],
+      "Xp": 40,
+      "Ticks": 4
+    },
+    {
+      "Id": "ritual_grave_steel",
+      "Name": "Grave-steel bar",
+      "Skill": "necromancy",
+      "Level": 40,
+      "Station": "ritual_circle",
+      "Inputs": [
+        {
+          "Item": "steel_bar",
+          "Qty": 1
+        },
+        {
+          "Item": "spectral_ink",
+          "Qty": 1
+        },
+        {
+          "Item": "big_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "grave_steel_bar",
+          "Qty": 1
+        }
+      ],
+      "Xp": 110,
+      "Ticks": 4
+    },
+    {
+      "Id": "bind_bone_knight_thrall",
+      "Name": "Bone knight thrall scroll",
+      "Skill": "necromancy",
+      "Level": 30,
+      "Station": "ritual_circle",
+      "Inputs": [
+        {
+          "Item": "grave_iron_bar",
+          "Qty": 1
+        },
+        {
+          "Item": "ghostly_ink",
+          "Qty": 2
+        },
+        {
+          "Item": "big_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "bone_knight_thrall_scroll",
+          "Qty": 1
+        }
+      ],
+      "Xp": 95,
+      "Ticks": 4
+    },
+    {
+      "Id": "bind_barrow_champion_thrall",
+      "Name": "Barrow champion thrall scroll",
+      "Skill": "necromancy",
+      "Level": 55,
+      "Station": "ritual_circle",
+      "Inputs": [
+        {
+          "Item": "grave_steel_bar",
+          "Qty": 1
+        },
+        {
+          "Item": "spectral_ink",
+          "Qty": 2
+        },
+        {
+          "Item": "ogre_bones",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "barrow_champion_thrall_scroll",
+          "Qty": 1
+        }
+      ],
+      "Xp": 230,
+      "Ticks": 4
+    },
+    {
+      "Id": "infuse_dusk_bat_pouch",
+      "Name": "Dusk bat pouch",
+      "Skill": "summoning",
+      "Level": 14,
+      "Station": "obelisk",
+      "Inputs": [
+        {
+          "Item": "verdant_charm",
+          "Qty": 1
+        },
+        {
+          "Item": "spirit_shard",
+          "Qty": 12
+        },
+        {
+          "Item": "bat_bones",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "dusk_bat_pouch",
+          "Qty": 1
+        }
+      ],
+      "Xp": 30,
+      "Ticks": 3
+    },
+    {
+      "Id": "infuse_ironclad_golem_pouch",
+      "Name": "Ironclad golem pouch",
+      "Skill": "summoning",
+      "Level": 28,
+      "Station": "obelisk",
+      "Inputs": [
+        {
+          "Item": "amber_charm",
+          "Qty": 1
+        },
+        {
+          "Item": "spirit_shard",
+          "Qty": 18
+        },
+        {
+          "Item": "iron_bar",
+          "Qty": 1
+        },
+        {
+          "Item": "spirit_quartz",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "ironclad_golem_pouch",
+          "Qty": 1
+        }
+      ],
+      "Xp": 58,
+      "Ticks": 3
+    },
+    {
+      "Id": "infuse_bonewalker_pouch",
+      "Name": "Bonewalker pouch",
+      "Skill": "summoning",
+      "Level": 40,
+      "Station": "obelisk",
+      "Inputs": [
+        {
+          "Item": "crimson_charm",
+          "Qty": 1
+        },
+        {
+          "Item": "spirit_shard",
+          "Qty": 25
+        },
+        {
+          "Item": "ogre_bones",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "bonewalker_pouch",
+          "Qty": 1
+        }
+      ],
+      "Xp": 86,
+      "Ticks": 3
+    },
+    {
+      "Id": "infuse_steel_titan_pouch",
+      "Name": "Steel titan pouch",
+      "Skill": "summoning",
+      "Level": 55,
+      "Station": "obelisk",
+      "Inputs": [
+        {
+          "Item": "crimson_charm",
+          "Qty": 1
+        },
+        {
+          "Item": "spirit_shard",
+          "Qty": 32
+        },
+        {
+          "Item": "steel_bar",
+          "Qty": 2
+        },
+        {
+          "Item": "spirit_quartz",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "steel_titan_pouch",
+          "Qty": 1
+        }
+      ],
+      "Xp": 118,
+      "Ticks": 3
+    },
+    {
+      "Id": "bind_brimstone_fire",
+      "Name": "Brimstone fire runes",
+      "Skill": "runebinding",
+      "Level": 25,
+      "Station": "fire_altar",
+      "Inputs": [
+        {
+          "Item": "rune_essence",
+          "Qty": 10
+        },
+        {
+          "Item": "brimstone",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "fire_rune",
+          "Qty": 20
+        }
+      ],
+      "Xp": 110,
+      "Ticks": 4
+    },
+    {
+      "Id": "build_brick_hearth",
+      "Name": "Brick hearth",
+      "Skill": "construction",
+      "Level": 16,
+      "Station": "build_site",
+      "Inputs": [
+        {
+          "Item": "fired_brick",
+          "Qty": 8
+        },
+        {
+          "Item": "plank",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [],
+      "Xp": 150,
+      "Ticks": 4,
+      "Tool": "hammer",
+      "Furniture": "decor"
+    },
+    {
+      "Id": "build_brick_oven",
+      "Name": "Brick oven",
+      "Skill": "construction",
+      "Level": 28,
+      "Station": "build_site",
+      "Inputs": [
+        {
+          "Item": "fired_brick",
+          "Qty": 12
+        },
+        {
+          "Item": "iron_rivets",
+          "Qty": 4
+        }
+      ],
+      "Outputs": [],
+      "Xp": 250,
+      "Ticks": 4,
+      "Tool": "hammer",
+      "Furniture": "decor"
+    },
+    {
+      "Id": "build_limestone_altar",
+      "Name": "Limestone altar",
+      "Skill": "construction",
+      "Level": 20,
+      "Station": "build_site",
+      "Inputs": [
+        {
+          "Item": "limestone_block",
+          "Qty": 6
+        },
+        {
+          "Item": "plank",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [],
+      "Xp": 230,
+      "Ticks": 4,
+      "Tool": "hammer",
+      "Furniture": "altar"
+    },
+    {
+      "Id": "build_grave_iron_coffer",
+      "Name": "Grave-iron coffer",
+      "Skill": "construction",
+      "Level": 35,
+      "Station": "build_site",
+      "Inputs": [
+        {
+          "Item": "grave_iron_bar",
+          "Qty": 2
+        },
+        {
+          "Item": "oak_plank",
+          "Qty": 3
+        }
+      ],
+      "Outputs": [],
+      "Xp": 330,
+      "Ticks": 4,
+      "Tool": "hammer",
+      "Furniture": "decor"
+    },
+    {
+      "Id": "build_long_bone_trophy",
+      "Name": "Long-bone trophy",
+      "Skill": "construction",
+      "Level": 30,
+      "Station": "build_site",
+      "Inputs": [
+        {
+          "Item": "long_bone",
+          "Qty": 1
+        },
+        {
+          "Item": "oak_plank",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [],
+      "Xp": 420,
+      "Ticks": 4,
+      "Tool": "hammer",
+      "Furniture": "decor"
+    },
+    {
+      "Id": "build_curved_bone_arch",
+      "Name": "Curved-bone arch",
+      "Skill": "construction",
+      "Level": 45,
+      "Station": "build_site",
+      "Inputs": [
+        {
+          "Item": "curved_bone",
+          "Qty": 2
+        },
+        {
+          "Item": "maple_plank",
+          "Qty": 2
+        },
+        {
+          "Item": "limestone_block",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [],
+      "Xp": 950,
+      "Ticks": 4,
+      "Tool": "hammer",
+      "Furniture": "decor"
+    },
+    {
+      "Id": "bury_bat_bones",
+      "Name": "Bat bones",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "none",
+      "Inputs": [
+        {
+          "Item": "bat_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 6,
+      "Ticks": 2
+    },
+    {
+      "Id": "bury_wolf_bones",
+      "Name": "Wolf bones",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "none",
+      "Inputs": [
+        {
+          "Item": "wolf_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 7,
+      "Ticks": 2
+    },
+    {
+      "Id": "bury_barrow_remains",
+      "Name": "Barrow remains",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "none",
+      "Inputs": [
+        {
+          "Item": "barrow_remains",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 10,
+      "Ticks": 2
+    },
+    {
+      "Id": "bury_ogre_bones",
+      "Name": "Ogre bones",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "none",
+      "Inputs": [
+        {
+          "Item": "ogre_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 24,
+      "Ticks": 2
+    },
+    {
+      "Id": "bury_elder_wyrm_bones",
+      "Name": "Elder wyrm bones",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "none",
+      "Inputs": [
+        {
+          "Item": "elder_wyrm_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 84,
+      "Ticks": 2
+    },
+    {
+      "Id": "gild_offer_bones",
+      "Name": "Bones",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "gilded_altar",
+      "Inputs": [
+        {
+          "Item": "bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 16,
+      "Ticks": 3
+    },
+    {
+      "Id": "offer_bat_bones",
+      "Name": "Bat bones",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "altar",
+      "Inputs": [
+        {
+          "Item": "bat_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 18,
+      "Ticks": 3
+    },
+    {
+      "Id": "gild_offer_bat_bones",
+      "Name": "Bat bones",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "gilded_altar",
+      "Inputs": [
+        {
+          "Item": "bat_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 19,
+      "Ticks": 3
+    },
+    {
+      "Id": "offer_wolf_bones",
+      "Name": "Wolf bones",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "altar",
+      "Inputs": [
+        {
+          "Item": "wolf_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 21,
+      "Ticks": 3
+    },
+    {
+      "Id": "gild_offer_wolf_bones",
+      "Name": "Wolf bones",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "gilded_altar",
+      "Inputs": [
+        {
+          "Item": "wolf_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 22,
+      "Ticks": 3
+    },
+    {
+      "Id": "forsaken_offer_wolf_bones",
+      "Name": "Wolf bones",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "forsaken_altar",
+      "Inputs": [
+        {
+          "Item": "wolf_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 24,
+      "Ticks": 3
+    },
+    {
+      "Id": "offer_barrow_remains",
+      "Name": "Barrow remains",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "altar",
+      "Inputs": [
+        {
+          "Item": "barrow_remains",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 30,
+      "Ticks": 3
+    },
+    {
+      "Id": "gild_offer_barrow_remains",
+      "Name": "Barrow remains",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "gilded_altar",
+      "Inputs": [
+        {
+          "Item": "barrow_remains",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 32,
+      "Ticks": 3
+    },
+    {
+      "Id": "forsaken_offer_barrow_remains",
+      "Name": "Barrow remains",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "forsaken_altar",
+      "Inputs": [
+        {
+          "Item": "barrow_remains",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 35,
+      "Ticks": 3
+    },
+    {
+      "Id": "gild_offer_big_bones",
+      "Name": "Big bones",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "gilded_altar",
+      "Inputs": [
+        {
+          "Item": "big_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 52,
+      "Ticks": 3
+    },
+    {
+      "Id": "forsaken_offer_big_bones",
+      "Name": "Big bones",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "forsaken_altar",
+      "Inputs": [
+        {
+          "Item": "big_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 56,
+      "Ticks": 3
+    },
+    {
+      "Id": "offer_ogre_bones",
+      "Name": "Ogre bones",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "altar",
+      "Inputs": [
+        {
+          "Item": "ogre_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 72,
+      "Ticks": 3
+    },
+    {
+      "Id": "gild_offer_ogre_bones",
+      "Name": "Ogre bones",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "gilded_altar",
+      "Inputs": [
+        {
+          "Item": "ogre_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 78,
+      "Ticks": 3
+    },
+    {
+      "Id": "forsaken_offer_ogre_bones",
+      "Name": "Ogre bones",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "forsaken_altar",
+      "Inputs": [
+        {
+          "Item": "ogre_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 84,
+      "Ticks": 3
+    },
+    {
+      "Id": "gild_offer_delver_bones",
+      "Name": "Delver bones",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "gilded_altar",
+      "Inputs": [
+        {
+          "Item": "delver_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 156,
+      "Ticks": 3
+    },
+    {
+      "Id": "forsaken_offer_delver_bones",
+      "Name": "Delver bones",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "forsaken_altar",
+      "Inputs": [
+        {
+          "Item": "delver_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 168,
+      "Ticks": 3
+    },
+    {
+      "Id": "gild_offer_wyrm_bones",
+      "Name": "Wyrm bones",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "gilded_altar",
+      "Inputs": [
+        {
+          "Item": "wyrm_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 195,
+      "Ticks": 3
+    },
+    {
+      "Id": "forsaken_offer_wyrm_bones",
+      "Name": "Wyrm bones",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "forsaken_altar",
+      "Inputs": [
+        {
+          "Item": "wyrm_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 210,
+      "Ticks": 3
+    },
+    {
+      "Id": "gild_offer_ancient_bones",
+      "Name": "Ancient bones",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "gilded_altar",
+      "Inputs": [
+        {
+          "Item": "ancient_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 260,
+      "Ticks": 3
+    },
+    {
+      "Id": "forsaken_offer_ancient_bones",
+      "Name": "Ancient bones",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "forsaken_altar",
+      "Inputs": [
+        {
+          "Item": "ancient_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 280,
+      "Ticks": 3
+    },
+    {
+      "Id": "offer_elder_wyrm_bones",
+      "Name": "Elder wyrm bones",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "altar",
+      "Inputs": [
+        {
+          "Item": "elder_wyrm_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 252,
+      "Ticks": 3
+    },
+    {
+      "Id": "gild_offer_elder_wyrm_bones",
+      "Name": "Elder wyrm bones",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "gilded_altar",
+      "Inputs": [
+        {
+          "Item": "elder_wyrm_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 273,
+      "Ticks": 3
+    },
+    {
+      "Id": "forsaken_offer_elder_wyrm_bones",
+      "Name": "Elder wyrm bones",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "forsaken_altar",
+      "Inputs": [
+        {
+          "Item": "elder_wyrm_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 294,
+      "Ticks": 3
+    },
+    {
+      "Id": "grind_bones",
+      "Name": "Bonemeal",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "mill",
+      "Inputs": [
+        {
+          "Item": "bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "bonemeal",
+          "Qty": 1
+        }
+      ],
+      "Xp": 1,
+      "Ticks": 2
+    },
+    {
+      "Id": "ossuary_bonemeal",
+      "Name": "Bonemeal",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "ossuary_well",
+      "Inputs": [
+        {
+          "Item": "bonemeal",
+          "Qty": 1
+        },
+        {
+          "Item": "pale_energy",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 16,
+      "Ticks": 3
+    },
+    {
+      "Id": "grind_wolf_bones",
+      "Name": "Wolf bonemeal",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "mill",
+      "Inputs": [
+        {
+          "Item": "wolf_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "wolf_bonemeal",
+          "Qty": 1
+        }
+      ],
+      "Xp": 1,
+      "Ticks": 2
+    },
+    {
+      "Id": "ossuary_wolf_bonemeal",
+      "Name": "Wolf bonemeal",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "ossuary_well",
+      "Inputs": [
+        {
+          "Item": "wolf_bonemeal",
+          "Qty": 1
+        },
+        {
+          "Item": "pale_energy",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 22,
+      "Ticks": 3
+    },
+    {
+      "Id": "grind_big_bones",
+      "Name": "Coarse bonemeal",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "mill",
+      "Inputs": [
+        {
+          "Item": "big_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "big_bonemeal",
+          "Qty": 1
+        }
+      ],
+      "Xp": 1,
+      "Ticks": 2
+    },
+    {
+      "Id": "ossuary_big_bonemeal",
+      "Name": "Coarse bonemeal",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "ossuary_well",
+      "Inputs": [
+        {
+          "Item": "big_bonemeal",
+          "Qty": 1
+        },
+        {
+          "Item": "pale_energy",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [],
+      "Xp": 52,
+      "Ticks": 3
+    },
+    {
+      "Id": "grind_ogre_bones",
+      "Name": "Ogre bonemeal",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "mill",
+      "Inputs": [
+        {
+          "Item": "ogre_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "ogre_bonemeal",
+          "Qty": 1
+        }
+      ],
+      "Xp": 1,
+      "Ticks": 2
+    },
+    {
+      "Id": "ossuary_ogre_bonemeal",
+      "Name": "Ogre bonemeal",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "ossuary_well",
+      "Inputs": [
+        {
+          "Item": "ogre_bonemeal",
+          "Qty": 1
+        },
+        {
+          "Item": "flickering_energy",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [],
+      "Xp": 78,
+      "Ticks": 3
+    },
+    {
+      "Id": "grind_wyrm_bones",
+      "Name": "Wyrm bonemeal",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "mill",
+      "Inputs": [
+        {
+          "Item": "wyrm_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "wyrm_bonemeal",
+          "Qty": 1
+        }
+      ],
+      "Xp": 1,
+      "Ticks": 2
+    },
+    {
+      "Id": "ossuary_wyrm_bonemeal",
+      "Name": "Wyrm bonemeal",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "ossuary_well",
+      "Inputs": [
+        {
+          "Item": "wyrm_bonemeal",
+          "Qty": 1
+        },
+        {
+          "Item": "glowing_energy",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [],
+      "Xp": 195,
+      "Ticks": 3
+    },
+    {
+      "Id": "grind_ancient_bones",
+      "Name": "Ancient bonemeal",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "mill",
+      "Inputs": [
+        {
+          "Item": "ancient_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "ancient_bonemeal",
+          "Qty": 1
+        }
+      ],
+      "Xp": 1,
+      "Ticks": 2
+    },
+    {
+      "Id": "ossuary_ancient_bonemeal",
+      "Name": "Ancient bonemeal",
+      "Skill": "prayer",
+      "Level": 1,
+      "Station": "ossuary_well",
+      "Inputs": [
+        {
+          "Item": "ancient_bonemeal",
+          "Qty": 1
+        },
+        {
+          "Item": "glowing_energy",
+          "Qty": 3
+        }
+      ],
+      "Outputs": [],
+      "Xp": 260,
+      "Ticks": 3
+    },
+    {
+      "Id": "chip_big_bones",
+      "Name": "Big bones",
+      "Skill": "prayer",
+      "Level": 10,
+      "Station": "altar",
+      "Inputs": [
+        {
+          "Item": "big_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "blessed_bone_shard",
+          "Qty": 8
+        }
+      ],
+      "Xp": 2,
+      "Ticks": 2
+    },
+    {
+      "Id": "chip_ogre_bones",
+      "Name": "Ogre bones",
+      "Skill": "prayer",
+      "Level": 10,
+      "Station": "altar",
+      "Inputs": [
+        {
+          "Item": "ogre_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "blessed_bone_shard",
+          "Qty": 12
+        }
+      ],
+      "Xp": 2,
+      "Ticks": 2
+    },
+    {
+      "Id": "chip_delver_bones",
+      "Name": "Delver bones",
+      "Skill": "prayer",
+      "Level": 10,
+      "Station": "altar",
+      "Inputs": [
+        {
+          "Item": "delver_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "blessed_bone_shard",
+          "Qty": 24
+        }
+      ],
+      "Xp": 2,
+      "Ticks": 2
+    },
+    {
+      "Id": "chip_wyrm_bones",
+      "Name": "Wyrm bones",
+      "Skill": "prayer",
+      "Level": 10,
+      "Station": "altar",
+      "Inputs": [
+        {
+          "Item": "wyrm_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "blessed_bone_shard",
+          "Qty": 30
+        }
+      ],
+      "Xp": 2,
+      "Ticks": 2
+    },
+    {
+      "Id": "chip_ancient_bones",
+      "Name": "Ancient bones",
+      "Skill": "prayer",
+      "Level": 10,
+      "Station": "altar",
+      "Inputs": [
+        {
+          "Item": "ancient_bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "blessed_bone_shard",
+          "Qty": 40
+        }
+      ],
+      "Xp": 2,
+      "Ticks": 2
+    },
+    {
+      "Id": "pyre_blessed_shards",
+      "Name": "Blessed shard sacrifice",
+      "Skill": "prayer",
+      "Level": 30,
+      "Station": "funeral_pyre",
+      "Inputs": [
+        {
+          "Item": "blessed_bone_shard",
+          "Qty": 100
+        },
+        {
+          "Item": "maple_logs",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 700,
+      "Ticks": 12
+    },
+    {
+      "Id": "cremate_bones",
+      "Name": "Cremation (bones)",
+      "Skill": "firemaking",
+      "Level": 5,
+      "Station": "funeral_pyre",
+      "Inputs": [
+        {
+          "Item": "logs",
+          "Qty": 1
+        },
+        {
+          "Item": "bones",
+          "Qty": 3
+        },
+        {
+          "Item": "clay_urn",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "ash_urn",
+          "Qty": 1
+        }
+      ],
+      "Xp": 60,
+      "Ticks": 4
+    },
+    {
+      "Id": "cremate_wolf_bones",
+      "Name": "Cremation (wolf bones)",
+      "Skill": "firemaking",
+      "Level": 12,
+      "Station": "funeral_pyre",
+      "Inputs": [
+        {
+          "Item": "logs",
+          "Qty": 1
+        },
+        {
+          "Item": "wolf_bones",
+          "Qty": 3
+        },
+        {
+          "Item": "clay_urn",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "ash_urn",
+          "Qty": 1
+        }
+      ],
+      "Xp": 70,
+      "Ticks": 4
+    },
+    {
+      "Id": "cremate_big_bones",
+      "Name": "Cremation (big bones)",
+      "Skill": "firemaking",
+      "Level": 25,
+      "Station": "funeral_pyre",
+      "Inputs": [
+        {
+          "Item": "oak_logs",
+          "Qty": 1
+        },
+        {
+          "Item": "big_bones",
+          "Qty": 2
+        },
+        {
+          "Item": "clay_urn",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "great_ash_urn",
+          "Qty": 1
+        }
+      ],
+      "Xp": 110,
+      "Ticks": 4
+    },
+    {
+      "Id": "cremate_ogre_bones",
+      "Name": "Cremation (ogre bones)",
+      "Skill": "firemaking",
+      "Level": 40,
+      "Station": "funeral_pyre",
+      "Inputs": [
+        {
+          "Item": "maple_logs",
+          "Qty": 1
+        },
+        {
+          "Item": "ogre_bones",
+          "Qty": 2
+        },
+        {
+          "Item": "clay_urn",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "great_ash_urn",
+          "Qty": 1
+        }
+      ],
+      "Xp": 160,
+      "Ticks": 4
+    },
+    {
+      "Id": "inter_ash_urn",
+      "Name": "Inter ash urn",
+      "Skill": "prayer",
+      "Level": 5,
+      "Station": "altar",
+      "Inputs": [
+        {
+          "Item": "ash_urn",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 48,
+      "Ticks": 2
+    },
+    {
+      "Id": "inter_great_ash_urn",
+      "Name": "Inter great ash urn",
+      "Skill": "prayer",
+      "Level": 25,
+      "Station": "altar",
+      "Inputs": [
+        {
+          "Item": "great_ash_urn",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [],
+      "Xp": 150,
+      "Ticks": 2
+    },
+    {
+      "Id": "hallowed_ancient_bones",
+      "Name": "Hallowed offering (ancient bones)",
+      "Skill": "prayer",
+      "Level": 70,
+      "Station": "altar",
+      "Inputs": [
+        {
+          "Item": "ancient_bones",
+          "Qty": 1
+        },
+        {
+          "Item": "storm_rune",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [],
+      "Xp": 264,
+      "Ticks": 3
+    },
+    {
+      "Id": "hallowed_elder_wyrm_bones",
+      "Name": "Hallowed offering (elder wyrm bones)",
+      "Skill": "prayer",
+      "Level": 82,
+      "Station": "altar",
+      "Inputs": [
+        {
+          "Item": "elder_wyrm_bones",
+          "Qty": 1
+        },
+        {
+          "Item": "void_rune",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [],
+      "Xp": 276,
+      "Ticks": 3
+    },
+    {
+      "Id": "spell_marrowloaf",
+      "Name": "Marrowloaf (bones to food)",
+      "Skill": "magic",
+      "Level": 15,
+      "Station": "none",
+      "Inputs": [
+        {
+          "Item": "bones",
+          "Qty": 4
+        },
+        {
+          "Item": "earth_rune",
+          "Qty": 2
+        },
+        {
+          "Item": "water_rune",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "marrowloaf",
+          "Qty": 4
+        }
+      ],
+      "Xp": 30,
+      "Ticks": 3
+    },
+    {
+      "Id": "communion_wolf",
+      "Name": "Wolf communion",
+      "Skill": "necromancy",
+      "Level": 12,
+      "Station": "ritual_circle",
+      "Inputs": [
+        {
+          "Item": "ghostly_ink",
+          "Qty": 2
+        },
+        {
+          "Item": "wolf_bones",
+          "Qty": 4
+        }
+      ],
+      "Outputs": [],
+      "Xp": 75,
+      "Ticks": 5
+    },
+    {
+      "Id": "communion_barrow",
+      "Name": "Barrow communion",
+      "Skill": "necromancy",
+      "Level": 25,
+      "Station": "ritual_circle",
+      "Inputs": [
+        {
+          "Item": "ghostly_ink",
+          "Qty": 3
+        },
+        {
+          "Item": "barrow_remains",
+          "Qty": 4
+        }
+      ],
+      "Outputs": [],
+      "Xp": 150,
+      "Ticks": 5
+    },
+    {
+      "Id": "communion_ogre",
+      "Name": "Ogre communion",
+      "Skill": "necromancy",
+      "Level": 50,
+      "Station": "ritual_circle",
+      "Inputs": [
+        {
+          "Item": "spectral_ink",
+          "Qty": 2
+        },
+        {
+          "Item": "ogre_bones",
+          "Qty": 3
+        }
+      ],
+      "Outputs": [],
+      "Xp": 390,
+      "Ticks": 5
+    },
+    {
+      "Id": "communion_wyrm",
+      "Name": "Wyrm communion",
+      "Skill": "necromancy",
+      "Level": 70,
+      "Station": "ritual_circle",
+      "Inputs": [
+        {
+          "Item": "abyssal_ink",
+          "Qty": 2
+        },
+        {
+          "Item": "wyrm_bones",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [],
+      "Xp": 660,
+      "Ticks": 5
+    },
+    {
+      "Id": "carve_bone_arrowheads",
+      "Name": "Bone arrowheads",
+      "Skill": "fletching",
+      "Level": 5,
+      "Station": "none",
+      "Inputs": [
+        {
+          "Item": "bones",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "bone_arrowheads",
+          "Qty": 8
+        }
+      ],
+      "Xp": 6,
+      "Ticks": 2,
+      "Tool": "knife"
+    },
+    {
+      "Id": "fletch_bone_arrows",
+      "Name": "Bone arrows",
+      "Skill": "fletching",
+      "Level": 5,
+      "Station": "none",
+      "Inputs": [
+        {
+          "Item": "headless_arrow",
+          "Qty": 15
+        },
+        {
+          "Item": "bone_arrowheads",
+          "Qty": 15
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "bone_arrows",
+          "Qty": 15
+        }
+      ],
+      "Xp": 32,
+      "Ticks": 3
+    },
+    {
+      "Id": "brew_emberward",
+      "Name": "Emberward draught",
+      "Skill": "herbalism",
+      "Level": 45,
+      "Station": "none",
+      "Inputs": [
+        {
+          "Item": "vial_of_water",
+          "Qty": 1
+        },
+        {
+          "Item": "brimstone",
+          "Qty": 1
+        },
+        {
+          "Item": "wyrm_bonemeal",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "emberward_draught",
+          "Qty": 1
+        }
+      ],
+      "Xp": 140,
+      "Ticks": 3
+    },
+    {
+      "Id": "brew_prayer_tonic_bonemeal",
+      "Name": "Prayer tonic (bonemeal)",
+      "Skill": "herbalism",
+      "Level": 20,
+      "Station": "none",
+      "Inputs": [
+        {
+          "Item": "vial_of_water",
+          "Qty": 1
+        },
+        {
+          "Item": "marshwort",
+          "Qty": 1
+        },
+        {
+          "Item": "bonemeal",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "prayer_tonic",
+          "Qty": 1
+        }
+      ],
+      "Xp": 55,
+      "Ticks": 3
+    },
+    {
+      "Id": "build_bone_satchel",
+      "Name": "Bone satchel",
+      "Skill": "invention",
+      "Level": 35,
+      "Station": "workbench",
+      "Inputs": [
+        {
+          "Item": "grave_iron_bar",
+          "Qty": 2
+        },
+        {
+          "Item": "sturdy_parts",
+          "Qty": 10
+        },
+        {
+          "Item": "leather",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "bone_satchel",
+          "Qty": 1
+        }
+      ],
+      "Xp": 260,
+      "Ticks": 4
+    }
+  ],
+  "Quests": [
+    {
+      "Id": "commission_watch_helms",
+      "Name": "Commission: Watch helms",
+      "Difficulty": "Intermediate",
+      "StartNpc": "smith_hilda",
+      "StartLocation": "smithy",
+      "Repeatable": true,
+      "CooldownHours": 20,
+      "Summary": "The watch needs helms. Six iron ones, well made.",
+      "Requirements": [
+        {
+          "Skill": "smithing",
+          "Level": 18
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "smith_hilda",
+          "Journal": "Take the commission from Smith Hilda.",
+          "Dialogue": [
+            "Smith Hilda: The watch needs helms. Six iron ones, well made."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "smith_hilda",
+          "Location": "smithy",
+          "Item": "iron_helm",
+          "Qty": 6,
+          "Journal": "Bring 6 iron helm to Smith Hilda."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "smith_hilda",
+          "Journal": "Collect your fee from Smith Hilda.",
+          "Dialogue": [
+            "Smith Hilda: Good work. Come back tomorrow, there's always more."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 40,
+        "Xp": [
+          {
+            "Skill": "smithing",
+            "Amount": 700
+          }
+        ],
+        "Items": []
+      }
+    },
+    {
+      "Id": "commission_rivets",
+      "Name": "Commission: Shipwright's rivets",
+      "Difficulty": "Intermediate",
+      "StartNpc": "harbourmaster_quenby",
+      "StartLocation": "gullhaven",
+      "Repeatable": true,
+      "CooldownHours": 20,
+      "Summary": "The yards eat rivets. Bring me a hundred and twenty iron ones.",
+      "Requirements": [
+        {
+          "Skill": "smithing",
+          "Level": 22
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "harbourmaster_quenby",
+          "Journal": "Take the commission from Harbourmaster Quenby.",
+          "Dialogue": [
+            "Harbourmaster Quenby: The yards eat rivets. Bring me a hundred and twenty iron ones."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "harbourmaster_quenby",
+          "Location": "gullhaven",
+          "Item": "iron_rivets",
+          "Qty": 120,
+          "Journal": "Bring 120 iron rivets to Harbourmaster Quenby."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "harbourmaster_quenby",
+          "Journal": "Collect your fee from Harbourmaster Quenby.",
+          "Dialogue": [
+            "Harbourmaster Quenby: Good work. Come back tomorrow, there's always more."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 50,
+        "Xp": [
+          {
+            "Skill": "smithing",
+            "Amount": 900
+          }
+        ],
+        "Items": []
+      }
+    },
+    {
+      "Id": "commission_picks",
+      "Name": "Commission: Hammerdeep picks",
+      "Difficulty": "Intermediate",
+      "StartNpc": "foreman_durga",
+      "StartLocation": "hammerdeep",
+      "Repeatable": true,
+      "CooldownHours": 20,
+      "Summary": "Four steel picks for the new seam.",
+      "Requirements": [
+        {
+          "Skill": "smithing",
+          "Level": 36
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "foreman_durga",
+          "Journal": "Take the commission from Foreman Durga.",
+          "Dialogue": [
+            "Foreman Durga: Four steel picks for the new seam."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "foreman_durga",
+          "Location": "hammerdeep",
+          "Item": "steel_pickaxe",
+          "Qty": 4,
+          "Journal": "Bring 4 steel pickaxe to Foreman Durga."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "foreman_durga",
+          "Journal": "Collect your fee from Foreman Durga.",
+          "Dialogue": [
+            "Foreman Durga: Good work. Come back tomorrow, there's always more."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 120,
+        "Xp": [
+          {
+            "Skill": "smithing",
+            "Amount": 1800
+          }
+        ],
+        "Items": []
+      }
+    },
+    {
+      "Id": "commission_crown_plate",
+      "Name": "Commission: Crown plate",
+      "Difficulty": "Intermediate",
+      "StartNpc": "sergeant_brannoc",
+      "StartLocation": "highcrown_plaza",
+      "Repeatable": true,
+      "CooldownHours": 20,
+      "Summary": "Two reinforced steel platebodies for the Crown's guard.",
+      "Requirements": [
+        {
+          "Skill": "smithing",
+          "Level": 56
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "sergeant_brannoc",
+          "Journal": "Take the commission from Sergeant Brannoc.",
+          "Dialogue": [
+            "Sergeant Brannoc: Two reinforced steel platebodies for the Crown's guard."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "sergeant_brannoc",
+          "Location": "highcrown_plaza",
+          "Item": "reinforced_steel_platebody",
+          "Qty": 2,
+          "Journal": "Bring 2 reinforced steel platebody to Sergeant Brannoc."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "sergeant_brannoc",
+          "Journal": "Collect your fee from Sergeant Brannoc.",
+          "Dialogue": [
+            "Sergeant Brannoc: Good work. Come back tomorrow, there's always more."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 300,
+        "Xp": [
+          {
+            "Skill": "smithing",
+            "Amount": 4200
+          }
+        ],
+        "Items": []
+      }
+    },
+    {
+      "Id": "commission_cragmoor_shields",
+      "Name": "Commission: Cragmoor shields",
+      "Difficulty": "Intermediate",
+      "StartNpc": "quartermaster_brenna",
+      "StartLocation": "cragmoor_outpost",
+      "Repeatable": true,
+      "CooldownHours": 20,
+      "Summary": "Three verdite shields for the outpost wall.",
+      "Requirements": [
+        {
+          "Skill": "smithing",
+          "Level": 58
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "quartermaster_brenna",
+          "Journal": "Take the commission from Quartermaster Brenna.",
+          "Dialogue": [
+            "Quartermaster Brenna: Three verdite shields for the outpost wall."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "quartermaster_brenna",
+          "Location": "cragmoor_outpost",
+          "Item": "verdite_shield",
+          "Qty": 3,
+          "Journal": "Bring 3 verdite shield to Quartermaster Brenna."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "quartermaster_brenna",
+          "Journal": "Collect your fee from Quartermaster Brenna.",
+          "Dialogue": [
+            "Quartermaster Brenna: Good work. Come back tomorrow, there's always more."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 400,
+        "Xp": [
+          {
+            "Skill": "smithing",
+            "Amount": 5200
+          }
+        ],
+        "Items": []
+      }
+    },
+    {
+      "Id": "contract_ossuary_tithe",
+      "Name": "Contract: Ossuary tithe",
+      "Difficulty": "Intermediate",
+      "StartNpc": "brother_odric",
+      "StartLocation": "chapel_of_dawn",
+      "Repeatable": true,
+      "CooldownHours": 20,
+      "Summary": "The chapel's ossuary takes a tithe of big bones.",
+      "Requirements": [
+        {
+          "Skill": "prayer",
+          "Level": 20
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "brother_odric",
+          "Journal": "Speak to Brother Odric at the Chapel of Dawn.",
+          "Dialogue": [
+            "Brother Odric: The ossuary must be kept. Twenty big bones, if you can."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "brother_odric",
+          "Location": "chapel_of_dawn",
+          "Item": "big_bones",
+          "Qty": 20,
+          "Journal": "Bring 20 big bones to Brother Odric."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "brother_odric",
+          "Journal": "Return to Brother Odric.",
+          "Dialogue": [
+            "Brother Odric: They'll rest well here. Bless you."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 40,
+        "Xp": [
+          {
+            "Skill": "prayer",
+            "Amount": 1600
+          }
+        ],
+        "Items": []
+      }
+    }
+  ]
+}

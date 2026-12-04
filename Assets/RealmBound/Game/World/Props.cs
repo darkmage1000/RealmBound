@@ -468,6 +468,63 @@ namespace RealmBound.Game.World
             foreach (var x in new[] { -0.8f, 0.8f }) b.Cylinder(new Vector3(x, 1.3f, 0.4f), 0.06f, 0.05f, 0.35f, 6, C("#f0e8d0"));
         }
 
+        /// <summary>A gold-trimmed altar (better bone offerings).</summary>
+        public static void GildedAltar(MeshBuilder b)
+        {
+            Altar(b, C("#ffe080"));
+            b.Box(new Vector3(0, 1.32f, 0), new Vector3(2.1f, 0.05f, 1.3f), Gold);
+            foreach (var x in new[] { -1.05f, 1.05f }) b.Box(new Vector3(x, 0.75f, 0), new Vector3(0.1f, 0.9f, 1.05f), Gold);
+        }
+
+        /// <summary>A black, mossy altar out in the wilds (best offerings, dangerous to reach).</summary>
+        public static void ForsakenAltar(MeshBuilder b)
+        {
+            b.Box(new Vector3(0, 0.15f, 0), new Vector3(2.4f, 0.3f, 1.6f), C("#3a3a34"));
+            b.Box(new Vector3(0, 0.75f, 0), new Vector3(1.8f, 0.9f, 1.0f), C("#2e2c2a"), C("#4a5a3a"));
+            b.Box(new Vector3(0, 1.25f, 0), new Vector3(2.0f, 0.1f, 1.2f), C("#24221f"));
+            b.Sphere(new Vector3(0, 1.6f, 0), Vector3.one * 0.32f, 4, 8, C("#8a3ad0"));
+            foreach (var x in new[] { -0.9f, 0.9f }) b.Cone(new Vector3(x, 1.3f, -0.4f), 0.12f, 0.6f, 5, C("#d8d0c0"));
+        }
+
+        /// <summary>A squat clay-and-stone bulk smelter with a bellows.</summary>
+        public static void Bloomery(MeshBuilder b)
+        {
+            b.Cylinder(Vector3.zero, 1.2f, 0.8f, 2.4f, 10, C("#8a5a3a"));
+            b.Cylinder(new Vector3(0, 2.4f, 0), 0.5f, 0.4f, 0.6f, 8, DarkStone);
+            b.Box(new Vector3(0, 0.45f, 1.0f), new Vector3(0.6f, 0.5f, 0.3f), C("#ff8a30"));
+            b.Box(new Vector3(1.4f, 0.5f, 0), new Vector3(0.9f, 0.4f, 0.6f), C("#6b4a2f"), C("#4a3322"));
+        }
+
+        /// <summary>A smiths' memorial: a plinth where remembrance armour is laid to rest.</summary>
+        public static void Cenotaph(MeshBuilder b)
+        {
+            b.Box(new Vector3(0, 0.2f, 0), new Vector3(2.2f, 0.4f, 1.4f), Stone);
+            b.Box(new Vector3(0, 1.4f, -0.3f), new Vector3(1.4f, 2.0f, 0.4f), DarkStone, Stone);
+            b.Box(new Vector3(0, 0.6f, 0.3f), new Vector3(1.0f, 0.4f, 0.6f), C("#9aa0a8"));
+            b.Box(new Vector3(0, 2.0f, -0.08f), new Vector3(0.7f, 0.12f, 0.05f), Gold);
+        }
+
+        /// <summary>A stone well heaped round with bones (bonemeal is poured in).</summary>
+        public static void OssuaryWell(MeshBuilder b)
+        {
+            b.Cylinder(Vector3.zero, 1.1f, 1.1f, 0.9f, 10, Stone);
+            b.Cylinder(new Vector3(0, 0.88f, 0), 0.85f, 0.85f, 0.04f, 10, C("#1a2a3a"));
+            foreach (var x in new[] { -1.0f, 1.0f }) b.Box(new Vector3(x, 1.4f, 0), new Vector3(0.15f, 1.2f, 0.15f), Timber);
+            b.Box(new Vector3(0, 2.05f, 0), new Vector3(2.3f, 0.15f, 0.2f), Timber);
+            for (int i = 0; i < 6; i++) { float a = i * 1.05f; b.Box(new Vector3(Mathf.Cos(a) * 1.3f, 0.08f, Mathf.Sin(a) * 1.3f), new Vector3(0.5f, 0.1f, 0.12f), C("#e8e0c8")); }
+        }
+
+        /// <summary>A stacked-log pyre on a stone bed.</summary>
+        public static void FuneralPyre(MeshBuilder b)
+        {
+            b.Box(new Vector3(0, 0.1f, 0), new Vector3(2.2f, 0.2f, 1.6f), DarkStone);
+            for (int l = 0; l < 4; l++)
+                for (int i = 0; i < 4; i++)
+                    b.Box(l % 2 == 0 ? new Vector3(-0.6f + i * 0.4f, 0.3f + l * 0.2f, 0) : new Vector3(0, 0.3f + l * 0.2f, -0.5f + i * 0.33f),
+                          l % 2 == 0 ? new Vector3(0.18f, 0.18f, 1.3f) : new Vector3(1.6f, 0.18f, 0.18f), l % 2 == 0 ? Bark : DarkBark);
+            b.Box(new Vector3(0, 1.15f, 0), new Vector3(1.2f, 0.12f, 0.5f), C("#e8e0c8"));
+        }
+
         public static void Mill(MeshBuilder b)
         {
             b.Cylinder(Vector3.zero, 2.2f, 1.6f, 6f, 10, C("#d8c8a0"), false);

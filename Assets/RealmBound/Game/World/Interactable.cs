@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace RealmBound.Game.World
 {
-    public enum InteractKind { Ground, Node, Monster, Npc, Station, Bank, Exchange, Shop, Adventurer, Gate, House, Portal, Ferry }
+    public enum InteractKind { Ground, Node, Monster, Npc, Station, Bank, Exchange, Shop, Adventurer, Gate, House, Portal, Ferry, Door }
 
     /// <summary>Tags a clickable world object with the simulation ids it represents.</summary>
     public class Interactable : MonoBehaviour
@@ -14,6 +14,9 @@ namespace RealmBound.Game.World
         public int AdventurerId = -1;
         public string Label;
         public float Reach = 2.2f;
+        /// <summary>Indoors: the building it's in (you must be inside to use it) and where to stand to use it.</summary>
+        public string Interior;
+        public Vector3? ApproachPoint;
 
         public Vector3 Point => transform.position;
     }

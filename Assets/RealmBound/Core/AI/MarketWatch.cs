@@ -158,10 +158,79 @@ namespace RealmBound.Core.AI
             return Math.Max(0, Math.Min(batch, Math.Min(listed, afford)));
         }
 
+        public int ShopperBuys, StandingBids;       // diagnostics: bargains bought / bids left by AI browsing the Tradehall
+
+        /// <summary>
+        /// While an AI is at the Tradehall anyway, it browses like a player: buys goods it really uses when the asking price
+        /// is a good deal for it, and leaves a standing bid under the market for supplies it goes through. Own coins only,
+        /// a small share of them, and never more than it would keep in stock.
+        /// </summary>
+        public void ShopAround(Adventurer a)
+        {
+            if (a.IsHuman || a.Ironman || Db.ExchangeLocation == null) return;
+            var ex = _s.Exchange;
+            long budget = (long)(a.Coins * (0.04 + 0.12 * a.P.Spending));
+            if (budget < 20) return;
+            var items = _s.State.Orders.Where(o => o.Remaining > 0 && o.Owner != a.Id).Select(o => o.Item).Distinct().ToList();
+            // supplies they work with but nobody happens to be selling right now are worth a standing bid too
+            foreach (var kv in _s.State.Market)
+                if (kv.Value.TotalVolume > 0 && !items.Contains(kv.Key) && _s.Rng.Chance(0.15)) items.Add(kv.Key);
+            _s.Rng.Shuffle(items);
+            int bids = 0, looked = 0;
+            foreach (var item in items)
+            {
+                if (budget <= 0 || ++looked > 30) break;
+                if (ex.OrdersOf(a.Id).Count() >= Economy.Exchange.MaxOrdersPerAgent - 1) break;
+                if (ex.OrdersOf(a.Id).Any(o => o.Item == item)) continue;
+                var use = UseFor(a, item, out float want);
+                if (use == null) continue;
+                var d = Db.Item(item);
+                // materials: only for skills they enjoy enough to keep a working stock (otherwise they'd sell it straight back)
+                if (Db.RecipesUsing.TryGetValue(item, out var uses) && !uses.Any(r => Like(a, r.Skill) > 0.5f && a.Skills.Level(r.Skill) >= r.Level)) continue;
+                int cap = d.Slot != EquipSlot.None && d.Slot != EquipSlot.Ammo || d.ToolType != null ? 1 : d.Stackable ? 600 : d.Heal > 0 ? 28 : 56;
+                int room = cap - a.Inv.Count(item) - a.Bank.Count(item);
+                if (room <= 0) continue;
+                int guide = ex.Guide(item);
+                // what it's worth to them: the going rate, more if they really want it
+                int worth = Math.Max(1, (int)(guide * (0.85f + 0.3f * want)));
+                var asks = ex.OrdersFor(item, false).Where(o => o.Owner != a.Id && o.Price <= worth).OrderBy(o => o.Price).ToList();
+                if (asks.Count > 0)
+                {
+                    long qty = 0; int price = 0;
+                    foreach (var o in asks) { qty += o.Remaining; price = o.Price; if (qty >= room) break; }
+                    int n = (int)Math.Min(Math.Min(qty, room), budget / Math.Max(1, price));
+                    if (n <= 0) continue;
+                    var placed = ex.Place(a, item, true, n, price, out _);
+                    if (placed == null) continue;
+                    budget -= (long)n * price;
+                    ShopperBuys++;
+                    a.Log(_s.Tick, $"Picked up {n}x {Db.ItemName(item)} at {price} on the Tradehall ({use})");
+                }
+                else if (bids < 2 && cap > 1 && _s.Rng.Chance(0.35 + 0.4 * a.P.Patience))
+                {
+                    // nothing cheap enough: leave a bid under the market and let a seller come to them
+                    int low = ex.BestAsk(item)?.Price ?? guide;
+                    int price = Math.Max(1, (int)Math.Min(guide * 0.97f, Math.Min(low, guide) * (0.8f + 0.1f * want + _s.Rng.Range(-0.04f, 0.04f))));
+                    int n = (int)Math.Min(room / 2, budget / 2 / price);
+                    if (n < 5) continue;
+                    if (ex.Place(a, item, true, n, price, out _) == null) continue;
+                    budget -= (long)n * price;
+                    bids++; StandingBids++;
+                }
+            }
+        }
+
         public IEnumerable<string> Report()
         {
             var watched = Items.Values.Where(p => p.SellQty + p.BuyQty > 0 || p.VolumeToday > 0).ToList();
-            yield return $"Market watch: {Items.Count} items tracked, {watched.Count} active, {watched.Count(p => p.Undersold)} undersold; nudged {Nudged} adventurers, {NudgedBuysPlaced} buy offers placed from those nudges";
+            yield return $"Market watch: {Items.Count} items tracked, {watched.Count} active, {watched.Count(p => p.Undersold)} undersold; nudged {Nudged} adventurers, {NudgedBuysPlaced} buy offers placed from those nudges; browsing AI bought {ShopperBuys} bargains and left {StandingBids} standing bids";
+            var ex = _s.Exchange;
+            long all = Math.Max(1, ex.TradedUnder + ex.TradedNear + ex.TradedOver);
+            yield return $"  Trades vs guide price: average {ex.PriceVsGuide / Math.Max(1, ex.PriceVsGuideQty):0.00}x; {100 * ex.TradedUnder / all}% under (<0.95x), {100 * ex.TradedNear / all}% near, {100 * ex.TradedOver / all}% over (>1.05x)";
+            yield return $"  AI listings: {ex.ListedAlone:N0} only seller, {ex.ListedPatient:N0} patient, {ex.ListedHurried:N0} hurried, {ex.ListedUrgent:N0} needing coins, {ex.ListedCareless:N0} careless; under-guide trades: {ex.UnderFromAsks:N0} from cheap listings, {ex.UnderFromBids:N0} from sellers hitting low bids";
+            var book = _s.State.Orders.Where(o => o.Remaining > 0).ToList();
+            double AskVs(bool buy) => book.Where(o => o.Buy == buy).Select(o => o.Price / Math.Max(1.0, ex.Market(o.Item).Guide)).DefaultIfEmpty(0).Average();
+            yield return $"  Open book: {book.Count(o => !o.Buy):N0} sell offers averaging {AskVs(false):0.00}x guide, {book.Count(o => o.Buy):N0} buy offers averaging {AskVs(true):0.00}x guide";
             foreach (var p in watched.Where(p => p.Undersold).OrderByDescending(p => p.SellQty).Take(6))
                 yield return $"  {Db.ItemName(p.Item)}: {p.Sellers} sellers ({p.SellQty:N0}), {p.Buyers} buyers ({p.BuyQty:N0}), last trade {(p.TicksSinceTrade < 0 ? "never" : $"{p.TicksSinceTrade / (float)Simulation.TicksPerHour:0.0}h ago")}, "
                              + $"vol today {p.VolumeToday:N0}, {p.Consumers} could use it ({p.ConsumerCoins:N0} coins between them) — {p.Why}";

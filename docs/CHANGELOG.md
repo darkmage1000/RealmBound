@@ -1,5 +1,162 @@
 # Changelog
 
+## Unreleased — the Azure Spire, busier worlds, walk-in buildings and new character models
+**The Azure Spire (a three-floor wizards' tower)**
+- The tower on the Azure Spire islet is now a real three-floor building you walk into and climb by ramps:
+  - ground floor: the rune altars, the rune shop, Archmage Ilvara and her apprentices;
+  - first floor, **the Spire Halls**: umbral magi and Magister Vael (moved up from the islet);
+  - top floor, **the Sealed Sanctum**: behind a sealed door that opens only once you've finished *The Spire Divided*.
+- **New boss: the Umbral Eidolon** (in the sanctum). It always drops ancient bones and drops high runes and coins. It can drop the **Eidolon staff** (Magic 55, the best magic weapon so far), roughly 1 kill in 25.
+- Floors above you, upper walls and the roof hide as you climb, so you can always see your character.
+- AI use the same rules: they can't fight in the sanctum before finishing the quest (the planner already checked this, and now the player's fight is checked too). They walk the ramps on the navmesh.
+
+**More people about while you play**
+- While you're online, offline AI adventurers drop into your world for a quick session (about 2 per realm minute) until the world has the crowd you picked. They are real sessions under the normal rules, and they log out when their session ends.
+- AI also prefer to join the world you're in (more so the sociable ones). Ironman AI keep to their own schedule.
+- New launcher setting **Settings › While you play**: Own schedules only / Lively (60) / Busy (100, the default) / Packed (150).
+- Measured in Thornvale: World 1 went from 30 to about 100 online within 10 realm minutes of logging in.
+
+**Walk-in buildings**
+- The bank, forge, inn, shop and Tradehall have interiors you walk into through the door. Walls, roof and upper floors cut away around you.
+- At the bank you talk to tellers behind a glass screen. Smelters and stoves are indoors at the forge and the inn, and shops have counters and shelves.
+- Plaza houses no longer overlap the bigger buildings.
+
+**Character models**
+- New body parts for every person:
+  - a shaped head with eyes, brows and a mouth, and seven hair styles (some with beards);
+  - a tapered torso with a collar, puffed sleeves, bare forearms and hands;
+  - a belt with a buckle and a tunic hem (longer for women);
+  - thicker legs with knees, and cuffed boots.
+- Plate armour gets layered shoulder plates. Capes sit clear of the body.
+- Townsfolk dress for their trade:
+  - robes, a wizard hat and a staff for mages;
+  - robes for priests and druids;
+  - aprons for smiths, cooks and innkeepers;
+  - plate for guards and captains;
+  - capes for merchants, bankers and shopkeepers.
+- Indoor staff (forge, inn, shop, bank) dress the same way. Wizard monsters wear robes.
+
+**AI fix**
+- AI with a pack full of food no longer loop on "bank: make room for loot". If banking everything else wouldn't free 4 slots, they bank the food too and take back what the fight needs. In a 14-day, 1,000-adventurer run, those failures went from 69 a day to 0 and stuck bank loops from 13 to 0.
+
+## Unreleased — ore and bone
+**Metal**
+- **Reinforced armour.** Every metal from bronze to starmetal has reinforced helms, shields, platelegs and platebodies. You make them from the normal piece plus bars and rivets. They give 25% more defence, need 5 more Defence, and an inventor can take them apart.
+- **Remembrance plate.** Forge 6 bars into a plate that can't be traded, then lay it to rest at a smiths' cenotaph (Hammerdeep and the Highcrown forge). It gives about 1.8× the Smithing XP per bar of normal smithing, at a similar XP per hour.
+- **Bulk and magic smelting.**
+  - The bloomery (Hammerdeep and the Highcrown forge) smelts 14 bars at once for a small fee. Steel takes half the coal.
+  - Forgefire (Magic 15–72) smelts one bar from ore with fire and chaos runes.
+- **Divination transmutation** at an obelisk turns common ore into scarcer ore: copper and tin into iron, iron into coal, gold or verdite, and verdite into emberite.
+- **Throwing knives and a throwing harness** (Ranged), plus **armour spikes**: a Defence boost you fit before a fight that is used up.
+- **Grave-iron and grave-steel bars** (Necromancy) go into the bone knight and barrow champion thrall scrolls.
+- **Metal familiars and amulets.**
+  - Ironclad golem and steel titan pouches take bars (Summoning).
+  - Four enchanted gem amulets (Magic).
+- **Five repeatable smithing commissions:** watch helms, shipwright's rivets, Hammerdeep picks, Crown plate and Cragmoor shields (Smithing 18–58).
+
+**New stone**
+- **New rocks:**
+  - clay (Mining 5), limestone (20), spirit quartz (35) and brimstone (40);
+  - more verdite rocks (Cinderpeak Mine and Gloomhollow Depths).
+- **What they make:**
+  - fired bricks and clay urns (Crafting);
+  - limestone blocks (Construction);
+  - brimstone fire runes (Runebinding);
+  - the emberward draught (Herbalism).
+- **New house builds:** brick hearth, brick oven, limestone altar, grave-iron coffer, long-bone trophy and curved-bone arch.
+
+**Bones**
+- **New bones:**
+  - wolf, bat and ogre bones, and barrow remains;
+  - elder wyrm bones;
+  - rare long and curved bones, which go into Construction.
+- **Where to offer them:**
+  - Every bone can be offered at an altar (×3 burial XP).
+  - Gilded altars (×3.25) are in the Highcrown cathedral and the house.
+  - The forsaken altar in dangerous Blackfen gives ×3.5.
+- **Other ways to use bones:**
+  - grind them to bonemeal and pour it into the Chapel of Dawn's ossuary well with divination energy;
+  - chip big bones into blessed shards and burn them by the hundred on a funeral pyre;
+  - cremate bones into urns (Firemaking), then inter the urns (Prayer);
+  - hallowed offerings with storm or void runes;
+  - the Marrowloaf spell turns bones into food;
+  - Necromancy communions;
+  - bone arrowheads and arrows.
+- **Bone satchel** (Invention 35, Prayer 30): carried in a fight, it buries every bone a kill drops for full burial XP.
+- **Ossuary tithe contract:** a repeatable Prayer contract for 20 big bones.
+
+**AI**
+- AI judge whether they can afford a training method. Before choosing one, they price a working batch of what they'd have to buy. A method fades if they can't pay for the batch or there isn't enough for sale. Inputs they hold, gather, loot or make themselves count as free.
+- AI never pick a food that nobody sells.
+- AI craft to earn coins when the finished goods sell for more than the inputs cost. The goods must actually sell, and the batch must fit their wallet.
+- AI carry a bone satchel into fights if they own one, and keen Prayer trainers with spare coins buy one.
+
+**Client**
+- New station models with map icons: bloomery, cenotaph, gilded and forsaken altars, ossuary well and funeral pyre.
+- New right-click verbs at those stations.
+- The gilded altar also opens the plain altar list.
+- The house shows the new builds.
+- Craft window titles read "Gilded Altar", not "Gilded_altar".
+
+**Measured** (HeadlessSim, before vs after, 600 to 2,000 adventurers, days 7/30/90):
+- **Bones get used.** At day 30, 58–60% of bones are used up (was 45–47%). Equipment taken apart or used rises to 28–30% (was 21–23%).
+- **Ore still clears.** Ore output is about 15–20% higher at day 30, and 91–96% of it is still used up.
+- **Fewer struggling AI.** AI with more than 25 failures a day at day 30: 14 (was 19) at 1,000, 25 (was 36) at 1,500, 34 (was 61) at 2,000.
+- **Prices hold up instead of sliding.** The price index (guide/base, top 40 traded) at day 90 at 1,000 adventurers is 1.52 (was 0.57: raw materials used to fall to almost nothing). At 600 it runs hotter, 1.96 (was 1.24).
+- **Less Tradehall trade.** At day 30 Tradehall volume is about 30–40% lower (401k vs 591k items at 1,000) and fewer coins circulate (1.52M vs 1.80M). AI now count inputs they gather themselves as free and make more of their own supplies. Watch it.
+- Activity coverage reads lower (20% vs 27% at 1,000), but there are 190 more activities to cover.
+
+**Tools**
+- HeadlessSim `--econ-days 7,30,90` prints, at each checkpoint:
+  - items made vs used up per category, Tradehall order waits and watched prices;
+  - AI spending by goal, the price index and realm XP by skill.
+
+## Unreleased — more uses for raw materials
+- **Workshop parts (Smithing).** Bronze wire (level 3, 8 per bar), bronze rivets (6, 12 per bar), iron rivets (20, 12 per bar), iron chain (24, 2 bars) and steel chain (38, 2 bars).
+- **Eight new Construction builds** at the Builders' Yard that use those parts and other glutted goods:
+  - bronze lantern (4), bone chimes (10, 10 bones), bronze bell (14), feather bed (18, 40 feathers and 4 wool);
+  - iron-bound chest (24), iron chandelier (34), weapon rack (40), steel candle stand (50).
+- **Boats need fittings.** The rowboat takes 12 bronze rivets, the sloop 2 iron chains and the galleon 4 steel chains.
+- **Arrows take a step more.** Fletch headless arrows (level 1: 15 shafts and 15 feathers make 15), then fit arrowheads to them. Feathers now have a steady use.
+- **Bone broth** (Cooking 12, at a range): 2 bones and a potato make a cheap food that heals 6.
+- **Divination charms.** Weave pale, flickering, glowing or radiant energy into verdant, amber, crimson or azure charms (levels 10, 30, 45 and 65). Charm XP was set so the hours to level 99 haven't changed.
+- **Smarter AI shopping lists.**
+  - A big order only counts as easy to buy if that much has traded lately, after what other buyers are already waiting for. Otherwise the AI makes it or gathers it. Before, low-level fletchers bid for 420 headless arrows that nobody sold.
+  - AI don't pick a training method that needs a part nobody sells and they can't make (a fletcher with no Smithing who needs arrowheads). They train another way, such as making headless arrows.
+  - When fetching materials, AI prefer a gathering spot where nothing will attack them, and use a risky one only if there's nowhere safe.
+- **Measured** over 7 days at 1,000 adventurers (two runs):
+  - Items crafted 1.47–1.61M (was 1.44M).
+  - Tradehall volume 279–299k (was 275k).
+  - 8–9 AI a day pass 25 failures (was 14).
+  - Unfilled bids for arrow parts dropped from about 25k to 2k.
+  - Ores, bones and energy still trade at 1–2 coins in the first week. Nobody is yet high enough in Construction to build the iron and steel pieces.
+- HeadlessSim `--prices id1,id2,...` prints each item's guide and base value, the last day's volume and what's listed and wanted, plus the biggest waiting buyers and why. `--deaths` also shows what the top killers' victims were doing just before.
+
+## Unreleased — a livelier Tradehall
+- **No price floor on the Tradehall.** AI sellers no longer refuse to list below what the general store pays. Any price from 1 coin up is allowed for everyone, and supply sets the price: the only seller of something asks well over the going rate, and a crowded market gets undercut.
+- **Traders differ, and the gap between buyers and sellers is where trades happen.**
+  - Most sellers can wait: they ask a bit over the guide price and let cheaper stock sell first. Most buyers bid a bit under it.
+  - Impatient sellers undercut the cheapest rival down to the going rate. Impatient buyers pay a seller's asking price.
+  - AI who need coins for something right now (a tool, a crafting fee) sell under the going rate. AI who need an item right now pay over it. Saving up (for a house) doesn't count as urgent.
+  - Careless sellers sometimes dump goods far too cheaply, and careless buyers sometimes bid far too high. Merchants live off both: they snap up the cheap listings and sell their stock into the high bids.
+  - Over a week, trades settle around the guide price (about 0.96×: two thirds within 5% of it, about a fifth under, a tenth over).
+- **AI shop around while they're at the Tradehall.** When an AI comes to sell or buy, it also picks up goods it really uses (materials for skills it enjoys, food, runes, gear upgrades) if the price is a fair deal, and sometimes leaves a standing bid under the market. Own coins only, a small share of them, and never more than it would keep in stock.
+- **AI keep their listings tidy.** One listing per item (new stock joins it). Impatient sellers relist at today's price when a rival undercuts them for a few hours. A listing that hasn't sold in 6 hours can make room for a new one. AI no longer cancel and relist the same goods over and over.
+- **The guide price is steadier.** Each trade moves it a little, weighted by size, and one odd trade (a steal or an overpriced bid) only nudges it.
+- **Tradehall window.**
+  - The buy list shows each item's cheapest current offer, with goods on sale listed first.
+  - A new **Latest trades** view lists the last 60 trades (who bought what from whom, at what price, how long ago) plus today's volume and the number of open offers. Your own trades are in gold.
+  - The price box now reads "Your price per item".
+- Bought goods go straight to your bank, which stacks everything, so you can withdraw a few at a time.
+- AI carry at most 18 food into a fight, so there is always room for runes, coins and loot. Before, an AI with a full pack of food could bank over and over to "make room for loot".
+- **AI don't gather where monsters would kill them.** Low-level diviners used to walk into Blackfen for glowing wisps and die to bog lurkers. Training, money-making and gathering for an item now skip places where something that attacks on sight would kill them (beginners still misjudge it sometimes).
+- **Measured** over 7 days at 1,000 adventurers, against the same run before this change:
+  - Tradehall volume 275k items (was 110k), worth 1.49M coins (was 0.76M).
+  - AI spend far less time waiting on unfilled bids (Tradehall steps 0.45M, was 1.86M), so they gather 2.3× and craft 1.6× as much.
+  - Deaths vary a lot from run to run (about 120–250); most are quest and combat fights.
+  - Coins created 2.47M and destroyed 1.74M (was 1.13M and 0.74M): the economy as a whole is busier.
+- The world report shows where trades land against the guide price, the open book's asking and bidding levels, and how many listings came from each kind of seller. HeadlessSim `--deaths` lists deaths by monster.
+
 ## Unreleased — the 0.6 map
 - **A realm three times the size, laid out by level.** Thornvale (levels 1–30) is now the middle of a bigger map, with the Westmarch to the west, the Northreach to the north and the Emberreach still in the east. Roads follow every link between places, bridges carry them over rivers and fen channels, and the realm map draws roads and the ferry route. See `docs/WORLD_DESIGN.md` for the regions and level bands.
 - **Dawnmere Isle, a tutorial start.** New characters wake on an island off the south coast. Tutors at the grove, quarry, beach and training yard hand out free starter kits (axe, pickaxe, net, bronze sword, shield and helm, a bow with 150 arrows, runes and a staff, a snare, ore and a hammer for smithing, crafting supplies and bread) while your level in that skill is under 15, at most once every 30 game-minutes each. The quest **First Steps** walks you round all of them, and a ferry from Dawnmere Jetty takes you to Saltmarsh Coast. AI adventurers still start in Brackenford, but some visit the isle to train.

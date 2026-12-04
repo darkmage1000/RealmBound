@@ -27,16 +27,26 @@
 - In very small worlds (the 40-adventurer test worlds), an AI that runs out of food can spend hours bidding at the Tradehall because nobody sells food. It now tries another way after an unfilled bid, but food remains the weak point for high-level AI far from Highcrown.
 - Camp bosses (brigand captain, raider warchief) respawn slowly but the XP-pacing tool doesn't model respawn, so their armour was raised to keep them from topping the training tables.
 - Haverley Fields has a single gate (west side, facing Brackenford). Coming from Saltmarsh, Greenhollow or Mudtooth Camp you walk round to it automatically, which takes a few extra seconds.
+- The Umbral Eidolon (Sealed Sanctum) is a level-70-ish boss. In a 14-day, 1,000-adventurer run, 77 AI finished The Spire Divided and fought in the Spire Halls, but none was strong enough to take on the Eidolon yet.
+- Prime time (more AI in your world while you play) runs extra AI sessions in your world: about 100 online at the default **Busy** setting. That costs a little more CPU, which hasn't been measured on phones yet; pick **Lively** or **Own schedules only** if a phone struggles.
+- At 1,000 adventurers, Tradehall volume is about 30–40% lower at day 30 than before the ore-and-bone update, because AI now make more of their own inputs. At 600 adventurers the price index climbs to about 2 by day 90.
 - Entering the bigger 0.6 world takes about 5 seconds on PC (terrain and navmesh bake); phone timing hasn't been measured.
 - Cinder wyrmlings use the generic four-legged creature model (no wings yet), and the boss uses an enlarged humanoid rig.
 - With the faster early levels, top AI adventurers reach 70–80 in Thieving, Agility, Fishing and Firemaking within 7 days; contested gold/gem rocks and the gem stall then cause many "all nodes taken" retries (~450 per day at 500 population). More of those nodes would help.
+
+- Ore and bone expansion: there is no item durability, so "repair" isn't a mechanic (armour spikes are the consumable metal sink instead). Necromancy communions give XP only; they don't unlock permanent abilities. The antifire-style emberward draught is a Defence boost, since there's no dragonfire.
+- The XP-pacing tool treats inputs as free, so the high-value Prayer offerings (gilded and forsaken altars, hallowed offerings, the blessed-shard pyre) and remembrance armour were tuned so that no single step beats the skill's 99 target by more than 20%. Their real advantage is more XP per bone or bar, not per hour.
 
 ## Economy
 - Coins still grow, but slowly: 14-day, 500-adventurer runs create ~275–350k coins per week and destroy ~200–270k (net ~+75k, down from ~+130–220k before waystones and fines). Monster drops are now the largest source. `Coins in` / `Coins out` lines in the world report show the breakdown.
 - Herbalism is the slowest new skill to be adopted (top level ~11 after 7 days): herbs are scarce and expensive, so potions are rarely worth brewing yet. Flour and Prayer bones also have unmet buy orders.
 - Items no shop sells (flour, big bones, delver bones) still see low Tradehall bids that wait and are raised step by step ("Nobody sold Pot of flour at 6"). The market watch finds many undersold goods (feathers, raw chicken, divination energy) whose supply far outstrips what the population can use; it nudges real buyers but can't absorb a glut that size.
 - Abstract (off-screen) AI fights resolve a whole kill at once, so an AI's prayers can outlast its points by a few seconds at the end of a fight.
-- Raw materials trade below base value (e.g. iron ore ~8 vs base 25) because supply outpaces demand. Shops now pay nothing for glutted goods, so there is no store floor for cheap items; they sell to players or not at all.
+- There is no price floor on the Tradehall, so glutted raw materials sink far below base value: after a week at 1,000 adventurers, iron, copper and tin ore, feathers, bones and divination energy trade at 1–2 coins (iron ore base 25). Thousands of gatherers produce far more than the smiths and crafters use. Finished goods hold up better (bread 7 of 8, cowhide 10 of 15). Most sellers still ask over the guide and most trades land near it, but the cheapest listings set each trade, so a glutted guide keeps drifting down. The workshop recipes (wire, rivets, chain, headless arrows, bone broth, charms, new Construction builds) add uses, but in a fresh world's first week they don't lift ore, bone or energy prices yet: the iron and steel builds need Construction 24–50 and nobody is that high. NPC orders or upkeep would add steadier demand.
+- The economy is busier since AI stopped waiting on unfilled bids: in a 7-day, 1,000-adventurer run, coins created rose to ~2.5M and destroyed to ~1.7M (net ~+0.7M a week, was ~+0.4M). Pickpocketing (~1M) is now the largest coin source.
+- Low-level fletchers who can't smith still sometimes bid for arrowheads nobody sells (about 2k waiting in a week at 1,000 adventurers). Arrowheads come only from smiths, who rarely make them to sell.
+- Deaths vary a lot between 7-day, 1,000-adventurer runs (about 120–250). Most are quest and combat fights (dire boars on The Runaway Familiar, smugglers on Flour and Falsehoods, cave spiders in Hammerdeep Mine). `--deaths` shows what the victims were doing.
+- With AI doing more, contested spots fill up: gem rocks, the gem stall and camp bosses (the smuggler bosun) cause most "all nodes taken" / "no free monsters" retries, and about 14 AI a day pass 25 failures, nearly all of them on those spots.
 
 ## Client
 - In the Unity editor, play mode only advances while the editor has focus (Run In Background is now enabled in Player Settings for builds).
@@ -44,3 +54,5 @@
 - Monsters pursue and attack whoever is fighting them, but none start fights on their own (no aggressive monsters yet).
 - The `com.unity.ai.assistant` package (from the project template) brings App UI, whose "Auto Override Android Manifest" option made the APK crash on launch. It is switched off in `Assets/RealmBound/Settings/AppUISettings.asset`; consider removing the package before release.
 - Long developer reports are split into multiple labels (uGUI vertex cap).
+- The Sanctum door swings open for any AI adventurer standing at it, even before you may go in. Only the door's look is affected: you still can't pass, and the seal stays lit until you finish the quest.
+- Character models are still built from simple shapes: no fingers, and faces don't animate.

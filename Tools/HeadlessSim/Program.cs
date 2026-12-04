@@ -89,6 +89,24 @@ namespace RealmBound.Headless
                 foreach (var x in picks) Console.WriteLine($"== {x.Name}: delving {x.Skills.Level("delving")}, floors {x.DelvesDone}; plan: {x.PlanText}");
                 return 0;
             }
+            string econDays = ArgS(args, "--econ-days", null);
+            if (econDays != null)
+            {
+                // economy validation: run to each checkpoint day, printing the world report and the economy ledger for the period since the last one
+                int prevDay = 0;
+                foreach (int d in econDays.Split(',').Select(int.Parse))
+                {
+                    var t0 = sw.Elapsed;
+                    sim.AdvanceTicks((long)(d - prevDay) * Simulation.TicksPerDay);
+                    Console.WriteLine();
+                    Console.WriteLine($"######## DAY {d} (pop {pop}) — {(sw.Elapsed - t0).TotalSeconds:0}s real for {d - prevDay} days");
+                    Console.WriteLine(WorldReport.Build(sim, false));
+                    Console.WriteLine(EconReport(sim, d - prevDay));
+                    sim.Ledger.Reset();
+                    prevDay = d;
+                }
+                return 0;
+            }
             long total = (long)(days * Simulation.TicksPerDay);
             long chunk = (long)(reportEvery * Simulation.TicksPerDay);
             for (long done = 0; done < total; done += chunk)
@@ -100,6 +118,50 @@ namespace RealmBound.Headless
                 Console.WriteLine($"[{el.TotalSeconds:0.0}s real for {Math.Min(chunk, total - done) / (double)Simulation.TicksPerDay:0.##} sim days — {Math.Min(chunk, total - done) * Simulation.TickSeconds / Math.Max(0.001, el.TotalSeconds):N0}x real time]");
                 Console.WriteLine(WorldReport.Build(sim, verbose));
                 if (RealmBound.Core.Diagnostics.Prof.Enabled) { Console.WriteLine(RealmBound.Core.Diagnostics.Prof.Report()); Console.WriteLine(RealmBound.Core.Diagnostics.Prof.TallyReport()); RealmBound.Core.Diagnostics.Prof.Reset(); }
+            }
+            string OrderAge(Simulation sm, long t) => $"{(sm.Tick - t) / (double)Simulation.TicksPerHour:0.#}h";
+            int pi = Array.IndexOf(args, "--prices");
+            if (pi >= 0 && pi + 1 < args.Length)
+            {
+                // chosen items: guide vs base value, last day's volume, what's waiting on the book, and recipes using it today
+                Console.WriteLine("Prices (guide / base, traded last day, listed / wanted):");
+                foreach (var id in args[pi + 1].Split(','))
+                {
+                    var d = sim.Db.Item(id);
+                    if (d == null) { Console.WriteLine($"  {id}: unknown item"); continue; }
+                    var m = sim.Exchange.Market(id);
+                    long last = m.History.Count > 0 ? m.History[m.History.Count - 1].Volume : 0;
+                    long asks = sim.Exchange.OrdersFor(id, false).Sum(o => (long)o.Remaining), bids = sim.Exchange.OrdersFor(id, true).Sum(o => (long)o.Remaining);
+                    Console.WriteLine($"  {d.Name}: {sim.Exchange.Guide(id)} / {d.Value}, traded {last:N0}, listed {asks:N0} / wanted {bids:N0}");
+                    // the biggest waiting buyers and what they want it for
+                    if (bids > 1000)
+                        foreach (var o in sim.Exchange.OrdersFor(id, true).OrderByDescending(o => o.Remaining).Take(3))
+                        {
+                            var buyer = sim.State.Adventurers.FirstOrDefault(x => x.Id == o.Owner);
+                            Console.WriteLine($"      {o.Remaining}x @ {o.Price}, {(OrderAge(sim, o.Tick))} old: {buyer?.PlanText ?? "?"}");
+                        }
+                }
+            }
+            if (args.Contains("--deaths"))
+            {
+                // what's killing adventurers: deaths by monster, with the victims' average combat level
+                var died = sim.State.Adventurers.SelectMany(x => x.History.Where(h => h.Text.StartsWith("Died to ")).Select(h => (m: h.Text.Substring(8), lvl: x.CombatLevel)))
+                    .GroupBy(d => d.m).OrderByDescending(g => g.Count()).Take(12);
+                Console.WriteLine("Deaths by monster: " + string.Join("; ", died.Select(g => $"{g.Key} {g.Count()} (victims' combat now ~{g.Average(d => d.lvl):0})")));
+                // what the victims of the top killers were doing just before
+                foreach (var g in died.Take(3))
+                {
+                    var seen = new System.Collections.Generic.Dictionary<string, int>();
+                    foreach (var x in sim.State.Adventurers)
+                        for (int k = 1; k < x.Decisions.Count; k++)
+                            if (x.Decisions[k].Text.StartsWith("Died to " + g.Key + ","))
+                            {
+                                string before = x.Decisions[k - 1].Text;
+                                before = before.Length > 70 ? before.Substring(0, 70) : before;
+                                seen[before] = seen.TryGetValue(before, out int c) ? c + 1 : 1;
+                            }
+                    Console.WriteLine($"  {g.Key}: " + string.Join(" | ", seen.OrderByDescending(kv => kv.Value).Take(4).Select(kv => $"{kv.Value}x {kv.Key}")));
+                }
             }
             Console.WriteLine("--- sample adventurers ---");
             var rng = new Random(1);
@@ -201,6 +263,88 @@ namespace RealmBound.Headless
 
         // Hands every quest (or one, with --quest id) to a seasoned AI (level 60 everywhere, 50k coins) and reports
         // whether it finishes within three game days using the normal rules, how long it took and where it got stuck.
+        static readonly string[] Watch = { "copper_ore", "tin_ore", "iron_ore", "coal", "gold_ore", "verdite_ore", "clay", "limestone", "spirit_quartz", "brimstone",
+            "bronze_bar", "iron_bar", "steel_bar", "gold_bar", "verdite_bar", "bones", "wolf_bones", "bat_bones", "barrow_remains", "big_bones", "ogre_bones", "delver_bones", "wyrm_bones", "ancient_bones",
+            "iron_platebody", "steel_platebody", "reinforced_iron_platebody", "iron_rivets", "bonemeal", "bone_arrows", "bone_satchel", "grave_iron_bar", "feather", "pale_energy", "flickering_energy" };
+
+        static string Cat(ContentDb db, string id)
+        {
+            var d = db.Item(id);
+            if (d == null) return "other";
+            if (id.Contains("bone") && d.Category != "food" && d.Category != "ammo" && d.Category != "pouch" && d.Category != "tool" && !id.Contains("meal") && !id.Contains("shard") && !id.Contains("thrall") || id == "barrow_remains") return "bones";
+            if (d.Category == "ore") return "ore & minerals";
+            if (d.Category == "bar") return "bars & blocks";
+            if (d.Slot != EquipSlot.None && d.Slot != EquipSlot.Ammo && (d.Category == "weapon" || d.Category == "armour" || d.Category == "tool")) return "equipment";
+            return "other";
+        }
+
+        /// <summary>Ore, bone, bar and equipment flows, the Tradehall book, prices, spending by skill and inflation since the last checkpoint.</summary>
+        static string EconReport(Simulation sim, int days)
+        {
+            var db = sim.Db; var L = sim.Ledger; var sb = new System.Text.StringBuilder();
+            sb.AppendLine($"=== ECON ({days} days) ===");
+            foreach (var cat in new[] { "ore & minerals", "bars & blocks", "bones", "equipment" })
+            {
+                long made = L.Produced.Where(kv => Cat(db, kv.Key) == cat).Sum(kv => kv.Value), used = L.Consumed.Where(kv => Cat(db, kv.Key) == cat).Sum(kv => kv.Value);
+                long shop = L.SoldToShops.Where(kv => Cat(db, kv.Key) == cat).Sum(kv => kv.Value);
+                sb.AppendLine($"  {cat,-15} produced {made,10:N0} | used up {used,10:N0} ({(made > 0 ? 100.0 * used / made : 0):0}%) | sold to NPC shops {shop,9:N0} ({(made > 0 ? 100.0 * shop / made : 0):0}%)");
+            }
+            long laid = L.Consumed.Where(kv => kv.Key.EndsWith("_remembrance_plate")).Sum(kv => kv.Value);
+            sb.AppendLine($"  remembrance plate laid to rest {laid:N0} | equipment disassembled {L.Consumed.Where(kv => Cat(db, kv.Key) == "equipment").Sum(kv => kv.Value):N0}");
+            sb.AppendLine("  top used up: " + string.Join(", ", L.Consumed.Where(kv => Cat(db, kv.Key) != "other").OrderByDescending(kv => kv.Value).Take(14).Select(kv => $"{kv.Key} {kv.Value:N0}")));
+            var orders = sim.State.Orders.Where(o => o.Remaining > 0).ToList();
+            sb.AppendLine($"  Tradehall: {orders.Count(o => o.Buy):N0} buy orders ({orders.Where(o => o.Buy).Sum(o => (long)o.Remaining):N0} items) | {orders.Count(o => !o.Buy):N0} sell orders ({orders.Where(o => !o.Buy).Sum(o => (long)o.Remaining):N0} items) | trades {L.Trades:N0}, {L.BuyQtyFilled:N0} items");
+            sb.AppendLine($"  order waits (item-weighted): buyers {(L.BuyQtyFilled > 0 ? L.BuyWaitTicks / L.BuyQtyFilled / Simulation.TicksPerHour : 0):0.0}h, sellers {(L.SellQtyFilled > 0 ? L.SellWaitTicks / L.SellQtyFilled / Simulation.TicksPerHour : 0):0.0}h");
+            sb.AppendLine("  prices (guide/base, traded last day): " + string.Join("; ", Watch.Where(id => db.Item(id) != null).Select(id =>
+            {
+                var m = sim.Exchange.Market(id); long v = m.History.Count > 0 ? m.History[m.History.Count - 1].Volume : 0;
+                return $"{id} {sim.Exchange.Guide(id)}/{db.Item(id).Value} ({v:N0})";
+            })));
+            long spent = L.SpentBySkill.Values.Sum();
+            sb.AppendLine($"  AI spending {spent:N0} coins by goal: " + string.Join(", ", L.SpentBySkill.OrderByDescending(kv => kv.Value).Take(16).Select(kv => $"{kv.Key} {kv.Value:N0}")));
+            // inflation: coins in circulation, and a price index over the 40 most traded goods (guide / base value)
+            long coins = sim.State.Adventurers.Sum(x => x.Coins) + sim.State.Orders.Where(o => o.Buy).Sum(o => (long)o.Remaining * o.Price);
+            var traded = sim.State.Market.Where(kv => kv.Value.TotalVolume > 0 && db.Item(kv.Key) != null).OrderByDescending(kv => kv.Value.TotalVolume).Take(40).ToList();
+            double index = traded.Count == 0 ? 0 : traded.Average(kv => kv.Value.Guide / Math.Max(1, db.Item(kv.Key).Value));
+            sb.AppendLine($"  coins in circulation {coins:N0} ({coins / Math.Max(1, sim.State.Adventurers.Count):N0} per adventurer) | price index (top 40 traded, guide/base) {index:0.00}");
+            var tl = sim.State.Adventurers.Where(x => !x.IsHuman).Select(x => x.Skills.Total(db.Skills.Keys)).OrderBy(x => x).ToList();
+            sb.AppendLine($"  total level median {tl[tl.Count / 2]}, p90 {tl[tl.Count * 9 / 10]}; Smithing/Prayer/Mining/Necromancy/Summoning/Divination/Invention medians (of those above 1): " +
+                string.Join(", ", new[] { "smithing", "prayer", "mining", "necromancy", "summoning", "divination", "invention" }.Select(k =>
+                {
+                    var ls = sim.State.Adventurers.Select(x => x.Skills.Level(k)).Where(l => l > 1).OrderBy(l => l).ToList();
+                    return ls.Count == 0 ? $"{k} -" : $"{k} {ls[ls.Count / 2]} (max {ls[ls.Count - 1]}, n {ls.Count})";
+                })));
+            sb.AppendLine("  realm XP by skill (thousands): " + string.Join(", ", db.Skills.Keys.Select(k => (k, xp: sim.State.Adventurers.Where(x => !x.IsHuman).Sum(x => (double)x.Skills.GetXp(k))))
+                .OrderByDescending(t => t.xp).Select(t => $"{t.k} {t.xp / 1000:N0}")));
+            if (Environment.GetEnvironmentVariable("RB_METHODS") != null)
+            {
+                var hist = sim.State.Adventurers.SelectMany(x => x.Decisions).Select(e => e.Text)
+                    .Where(t => t.StartsWith("Training ") || t.StartsWith("New goal:") || t.StartsWith("Set aside"))
+                    .Select(t => t.StartsWith("New goal:") ? System.Text.RegularExpressions.Regex.Replace(t.Split('(')[0], @"\d+x? ", "N ") : t.StartsWith("Set aside") ? "Set aside: " + t.Split(':').Last() : t)
+                    .GroupBy(t => t).OrderByDescending(g => g.Count()).Take(70);
+                foreach (var g in hist) sb.AppendLine($"  {g.Count(),6}  {g.Key}");
+            }
+            var acts = Environment.GetEnvironmentVariable("RB_ACTS");   // a regex of recipe/node/monster ids: adventurer-hours spent on each so far
+            if (acts != null)
+            {
+                var rx = new System.Text.RegularExpressions.Regex(acts);
+                var rows = db.Activities.Where(x => rx.IsMatch(x.Target ?? ""))
+                    .Select(x => (x, h: (sim.Director.TotalParticipantTicks.TryGetValue(x.Id, out var t) ? t : 0) / (double)Simulation.TicksPerHour)).OrderByDescending(r => r.h).ToList();
+                sb.AppendLine($"  activity hours ({rows.Count(r => r.h > 0)} of {rows.Count} used): " + string.Join("; ", rows.Select(r => $"{r.x.Target} {r.h:0}")));
+            }
+            var gsk = Environment.GetEnvironmentVariable("RB_GOAL");
+            if (gsk != null)
+                foreach (var x in sim.State.Adventurers.Where(x => x.Current?.Skill == gsk).Take(12))
+                    sb.AppendLine($"  [{gsk}] {x.Name} lvl {x.Skills.Level(gsk)} coins {x.Coins} at {x.Location}: {x.PlanText}");
+            if (Environment.GetEnvironmentVariable("RB_SLOWEST") != null)
+                foreach (var x in sim.State.Adventurers.Where(x => !x.IsHuman).OrderBy(x => x.Skills.Total(db.Skills.Keys)).Take(6))
+                {
+                    sb.AppendLine($"  slow: {x.Name} total {x.Skills.Total(db.Skills.Keys)} coins {x.Coins} at {x.Location}; plan: {x.PlanText}");
+                    foreach (var e in x.Decisions.Skip(Math.Max(0, x.Decisions.Count - 10))) sb.AppendLine("       " + e.Text);
+                }
+            return sb.ToString();
+        }
+
         static int QuestCheck(ContentDb db, string only, int seed, int runs)
         {
             int failed = 0;

@@ -352,11 +352,11 @@ namespace RealmBound.Core.Sim
             {
                 if (!Summon(s, a, d, out _)) return false;
                 a.Inv.Remove(item, 1);
-                s.State.EconomyToday.ItemsConsumed++;
+                s.State.EconomyToday.ItemsConsumed++; s.Ledger.Used(item, 1);
                 return true;
             }
             a.Inv.Remove(item, 1);
-            s.State.EconomyToday.ItemsConsumed++;
+            s.State.EconomyToday.ItemsConsumed++; s.Ledger.Used(item, 1);
             if (d.RestorePrayerFlat > 0 || d.RestorePrayerPercent > 0)
                 a.PrayerPoints = Math.Min(MaxPrayer(a), a.PrayerPoints + d.RestorePrayerFlat + MaxPrayer(a) * d.RestorePrayerPercent / 100f);
             if (d.BoostSkills.Count > 0)
@@ -478,13 +478,13 @@ namespace RealmBound.Core.Sim
         public const int HouseCost = 1000;
         /// <summary>Stations an owner's house provides: a build spot always, plus whatever the furniture built there gives.</summary>
         public static bool HomeHas(ContentDb db, Adventurer a, string station) =>
-            a.House != null && (station == "build_site" || a.House.Furniture.Any(f => db.Recipes.TryGetValue(f, out var r) && r.Furniture == station));
+            a.House != null && (station == "build_site" || a.House.Furniture.Any(f => db.Recipes.TryGetValue(f, out var r) && (r.Furniture == station || station == "altar" && r.Furniture == "gilded_altar")));   // a gilded altar is an altar too
         /// <summary>Is this station usable by this adventurer here (shared stations, or their own house)?</summary>
         public static bool HasStation(ContentDb db, Adventurer a, string loc, string station) =>
             loc != null && ((db.Locations.TryGetValue(loc, out var l) && l.Stations.Contains(station)) || (loc == HouseLocation && HomeHas(db, a, station)));
         public static bool IsFurniture(RecipeDef r) => !string.IsNullOrEmpty(r?.Furniture);
         public static string FurniturePerk(string f) => f == "bank" ? "a storage wardrobe (bank)" : f == "range" ? "a fireplace to cook on" : f == "waystone" ? "a portal (free teleports home)"
-                                                     : f == "altar" ? "an altar (pray and offer bones at home)" : "decoration";
+                                                     : f == "altar" ? "an altar (pray and offer bones at home)" : f == "gilded_altar" ? "a gilded altar (bones offered here give more Prayer XP)" : "decoration";
 
         /// <summary>Coins the waystone keeper charges to send you from one stone to another: a base fee plus distance.</summary>
         public static int WaystoneFee(ContentDb db, string from, string to) => from == HouseLocation || to == HouseLocation ? 0 : 25 + (int)Math.Round(db.Distance(from, to) * 0.6f);

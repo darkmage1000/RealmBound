@@ -1,0 +1,505 @@
+{
+  "Items": [
+    {
+      "Id": "bronze_wire",
+      "Name": "Bronze wire",
+      "Value": 2,
+      "Category": "component",
+      "Color": "#c8843c",
+      "Model": "thread",
+      "Stackable": true,
+      "Examine": "Thin bronze wire for lanterns, chimes and fittings."
+    },
+    {
+      "Id": "bronze_rivets",
+      "Name": "Bronze rivets",
+      "Value": 1,
+      "Category": "component",
+      "Color": "#b87333",
+      "Model": "fragment",
+      "Stackable": true,
+      "Examine": "Rivets for bells and boat hulls."
+    },
+    {
+      "Id": "iron_rivets",
+      "Name": "Iron rivets",
+      "Value": 3,
+      "Category": "component",
+      "Color": "#8a8d91",
+      "Model": "fragment",
+      "Stackable": true,
+      "Examine": "Sturdy rivets for chests, racks and stands."
+    },
+    {
+      "Id": "iron_chain",
+      "Name": "Iron chain",
+      "Value": 60,
+      "Category": "component",
+      "Color": "#7a7d81",
+      "Model": "fragment",
+      "Examine": "A length of iron chain. Hangs chandeliers and anchors sloops."
+    },
+    {
+      "Id": "steel_chain",
+      "Name": "Steel chain",
+      "Value": 95,
+      "Category": "component",
+      "Color": "#a0a4aa",
+      "Model": "fragment",
+      "Examine": "Heavy steel chain for a galleon's anchor or a grand candle stand."
+    },
+    {
+      "Id": "headless_arrow",
+      "Name": "Headless arrow",
+      "Value": 1,
+      "Category": "ammo",
+      "Color": "#d8c8a8",
+      "Model": "arrows",
+      "Stackable": true,
+      "Examine": "A shaft with feathers. Add arrowheads to make arrows."
+    },
+    {
+      "Id": "bone_broth",
+      "Name": "Bone broth",
+      "Value": 12,
+      "Category": "food",
+      "Color": "#c8b890",
+      "Model": "pot",
+      "Heal": 6,
+      "Examine": "Bones and potato simmered for hours. Cheap, warm and filling."
+    }
+  ],
+  "Recipes": [
+    {
+      "Id": "smith_bronze_wire",
+      "Name": "Bronze wire",
+      "Skill": "smithing",
+      "Level": 3,
+      "Station": "anvil",
+      "Tool": "hammer",
+      "Inputs": [
+        {
+          "Item": "bronze_bar",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "bronze_wire",
+          "Qty": 8
+        }
+      ],
+      "Xp": 12,
+      "Ticks": 4
+    },
+    {
+      "Id": "smith_bronze_rivets",
+      "Name": "Bronze rivets",
+      "Skill": "smithing",
+      "Level": 6,
+      "Station": "anvil",
+      "Tool": "hammer",
+      "Inputs": [
+        {
+          "Item": "bronze_bar",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "bronze_rivets",
+          "Qty": 12
+        }
+      ],
+      "Xp": 12,
+      "Ticks": 4
+    },
+    {
+      "Id": "smith_iron_rivets",
+      "Name": "Iron rivets",
+      "Skill": "smithing",
+      "Level": 20,
+      "Station": "anvil",
+      "Tool": "hammer",
+      "Inputs": [
+        {
+          "Item": "iron_bar",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "iron_rivets",
+          "Qty": 12
+        }
+      ],
+      "Xp": 25,
+      "Ticks": 4
+    },
+    {
+      "Id": "smith_iron_chain",
+      "Name": "Iron chain",
+      "Skill": "smithing",
+      "Level": 24,
+      "Station": "anvil",
+      "Tool": "hammer",
+      "Inputs": [
+        {
+          "Item": "iron_bar",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "iron_chain",
+          "Qty": 1
+        }
+      ],
+      "Xp": 50,
+      "Ticks": 4
+    },
+    {
+      "Id": "smith_steel_chain",
+      "Name": "Steel chain",
+      "Skill": "smithing",
+      "Level": 38,
+      "Station": "anvil",
+      "Tool": "hammer",
+      "Inputs": [
+        {
+          "Item": "steel_bar",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "steel_chain",
+          "Qty": 1
+        }
+      ],
+      "Xp": 76,
+      "Ticks": 4
+    },
+    {
+      "Id": "build_bronze_lantern",
+      "Name": "Bronze lantern",
+      "Skill": "construction",
+      "Level": 4,
+      "Station": "build_site",
+      "Tool": "hammer",
+      "Inputs": [
+        {
+          "Item": "plank",
+          "Qty": 1
+        },
+        {
+          "Item": "bronze_wire",
+          "Qty": 4
+        }
+      ],
+      "Xp": 40,
+      "Ticks": 4,
+      "Furniture": "decor"
+    },
+    {
+      "Id": "build_bone_chimes",
+      "Name": "Bone wind chimes",
+      "Skill": "construction",
+      "Level": 10,
+      "Station": "build_site",
+      "Tool": "hammer",
+      "Inputs": [
+        {
+          "Item": "plank",
+          "Qty": 2
+        },
+        {
+          "Item": "bones",
+          "Qty": 10
+        },
+        {
+          "Item": "bronze_wire",
+          "Qty": 4
+        }
+      ],
+      "Xp": 75,
+      "Ticks": 4,
+      "Furniture": "decor"
+    },
+    {
+      "Id": "build_bronze_bell",
+      "Name": "Bronze bell",
+      "Skill": "construction",
+      "Level": 14,
+      "Station": "build_site",
+      "Tool": "hammer",
+      "Inputs": [
+        {
+          "Item": "plank",
+          "Qty": 3
+        },
+        {
+          "Item": "bronze_bar",
+          "Qty": 2
+        },
+        {
+          "Item": "bronze_rivets",
+          "Qty": 6
+        }
+      ],
+      "Xp": 100,
+      "Ticks": 4,
+      "Furniture": "decor"
+    },
+    {
+      "Id": "build_feather_bed",
+      "Name": "Feather bed",
+      "Skill": "construction",
+      "Level": 18,
+      "Station": "build_site",
+      "Tool": "hammer",
+      "Inputs": [
+        {
+          "Item": "plank",
+          "Qty": 4
+        },
+        {
+          "Item": "wool",
+          "Qty": 4
+        },
+        {
+          "Item": "feather",
+          "Qty": 40
+        }
+      ],
+      "Xp": 120,
+      "Ticks": 4,
+      "Furniture": "decor"
+    },
+    {
+      "Id": "build_iron_bound_chest",
+      "Name": "Iron-bound chest",
+      "Skill": "construction",
+      "Level": 24,
+      "Station": "build_site",
+      "Tool": "hammer",
+      "Inputs": [
+        {
+          "Item": "oak_plank",
+          "Qty": 4
+        },
+        {
+          "Item": "iron_rivets",
+          "Qty": 8
+        }
+      ],
+      "Xp": 170,
+      "Ticks": 4,
+      "Furniture": "decor"
+    },
+    {
+      "Id": "build_iron_chandelier",
+      "Name": "Iron chandelier",
+      "Skill": "construction",
+      "Level": 34,
+      "Station": "build_site",
+      "Tool": "hammer",
+      "Inputs": [
+        {
+          "Item": "oak_plank",
+          "Qty": 2
+        },
+        {
+          "Item": "iron_chain",
+          "Qty": 2
+        },
+        {
+          "Item": "bronze_wire",
+          "Qty": 6
+        }
+      ],
+      "Xp": 290,
+      "Ticks": 4,
+      "Furniture": "decor"
+    },
+    {
+      "Id": "build_weapon_rack",
+      "Name": "Weapon rack",
+      "Skill": "construction",
+      "Level": 40,
+      "Station": "build_site",
+      "Tool": "hammer",
+      "Inputs": [
+        {
+          "Item": "oak_plank",
+          "Qty": 6
+        },
+        {
+          "Item": "iron_rivets",
+          "Qty": 12
+        },
+        {
+          "Item": "iron_chain",
+          "Qty": 1
+        }
+      ],
+      "Xp": 320,
+      "Ticks": 4,
+      "Furniture": "decor"
+    },
+    {
+      "Id": "build_steel_candle_stand",
+      "Name": "Steel candle stand",
+      "Skill": "construction",
+      "Level": 50,
+      "Station": "build_site",
+      "Tool": "hammer",
+      "Inputs": [
+        {
+          "Item": "maple_plank",
+          "Qty": 3
+        },
+        {
+          "Item": "steel_chain",
+          "Qty": 2
+        },
+        {
+          "Item": "iron_rivets",
+          "Qty": 6
+        }
+      ],
+      "Xp": 380,
+      "Ticks": 4,
+      "Furniture": "decor"
+    },
+    {
+      "Id": "fletch_headless_arrows",
+      "Name": "Headless arrows",
+      "Skill": "fletching",
+      "Level": 1,
+      "Inputs": [
+        {
+          "Item": "arrow_shaft",
+          "Qty": 15
+        },
+        {
+          "Item": "feather",
+          "Qty": 15
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "headless_arrow",
+          "Qty": 15
+        }
+      ],
+      "Xp": 10,
+      "Ticks": 3
+    },
+    {
+      "Id": "cook_bone_broth",
+      "Name": "Bone broth",
+      "Skill": "cooking",
+      "Level": 12,
+      "Station": "range",
+      "Inputs": [
+        {
+          "Item": "bones",
+          "Qty": 2
+        },
+        {
+          "Item": "potato",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "bone_broth",
+          "Qty": 1
+        }
+      ],
+      "Xp": 50,
+      "Ticks": 4
+    },
+    {
+      "Id": "weave_verdant_charm",
+      "Name": "Verdant charm",
+      "Skill": "divination",
+      "Level": 10,
+      "Inputs": [
+        {
+          "Item": "pale_energy",
+          "Qty": 20
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "verdant_charm",
+          "Qty": 1
+        }
+      ],
+      "Xp": 12,
+      "Ticks": 3
+    },
+    {
+      "Id": "weave_amber_charm",
+      "Name": "Amber charm",
+      "Skill": "divination",
+      "Level": 30,
+      "Inputs": [
+        {
+          "Item": "flickering_energy",
+          "Qty": 16
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "amber_charm",
+          "Qty": 1
+        }
+      ],
+      "Xp": 30,
+      "Ticks": 3
+    },
+    {
+      "Id": "weave_crimson_charm",
+      "Name": "Crimson charm",
+      "Skill": "divination",
+      "Level": 45,
+      "Inputs": [
+        {
+          "Item": "glowing_energy",
+          "Qty": 16
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "crimson_charm",
+          "Qty": 1
+        }
+      ],
+      "Xp": 40,
+      "Ticks": 4
+    },
+    {
+      "Id": "weave_azure_charm",
+      "Name": "Azure charm",
+      "Skill": "divination",
+      "Level": 65,
+      "Inputs": [
+        {
+          "Item": "radiant_energy",
+          "Qty": 16
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "azure_charm",
+          "Qty": 1
+        }
+      ],
+      "Xp": 50,
+      "Ticks": 4
+    }
+  ]
+}
