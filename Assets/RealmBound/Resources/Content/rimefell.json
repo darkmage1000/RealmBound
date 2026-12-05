@@ -1,0 +1,3180 @@
+{
+  "Items": [
+    {
+      "Id": "wagon_manifest",
+      "Name": "Wagon manifest",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "A list of everything on Dagny's ore wagon, countersigned in three places.",
+      "QuestItem": true,
+      "Tradeable": false,
+      "Color": "#d8ccaa",
+      "Model": "hide"
+    },
+    {
+      "Id": "gate_seal",
+      "Name": "Gate seal",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "The Rimegate's brass seal. Whoever holds it can pass any wagon through the gate.",
+      "QuestItem": true,
+      "Tradeable": false,
+      "Color": "#c8a050",
+      "Model": "amulet"
+    },
+    {
+      "Id": "tribute_horn",
+      "Name": "Tribute horn",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "A great curled horn. The Icebrand clan blow it to demand tribute from the city.",
+      "QuestItem": true,
+      "Tradeable": false,
+      "Color": "#e0d0b0",
+      "Model": "hide"
+    },
+    {
+      "Id": "long_night_candle",
+      "Name": "Long Night candle",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "A fat white candle that has been put out a hundred times and lit again a hundred and one.",
+      "QuestItem": true,
+      "Tradeable": false,
+      "Color": "#f0ecd8",
+      "Model": "pot"
+    },
+    {
+      "Id": "drake_heart",
+      "Name": "Hoarfrost drake's heart",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "Still cold. Colder than the snow it was cut out on.",
+      "QuestItem": true,
+      "Tradeable": false,
+      "Color": "#6ab0e0",
+      "Model": "fragment"
+    },
+    {
+      "Id": "wolf_tally",
+      "Name": "Wolf tally",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "A notched stick: one notch for every hoarfrost wolf that won't trouble the cutters.",
+      "QuestItem": true,
+      "Tradeable": false,
+      "Color": "#a08060",
+      "Model": "log"
+    },
+    {
+      "Id": "snowmaw_pelt",
+      "Name": "Snowmaw pelt",
+      "Value": 380,
+      "Category": "hide",
+      "Examine": "Thick white fur, warm as a hearth. The outfitters of Rimehold pay well for it.",
+      "Color": "#eef2f4",
+      "Model": "hide"
+    },
+    {
+      "Id": "snowmaw_hood",
+      "Name": "Snowmaw hood",
+      "Value": 1500,
+      "Category": "armour",
+      "Slot": "Head",
+      "DefMelee": 12,
+      "DefRanged": 10,
+      "DefMagic": 8,
+      "Color": "#eef2f4",
+      "Model": "cowl",
+      "EquipReqs": [
+        {
+          "Skill": "defense",
+          "Level": 45
+        }
+      ],
+      "Examine": "A fur hood stitched from snowmaw pelt. Your ears will thank you."
+    },
+    {
+      "Id": "snowmaw_coat",
+      "Name": "Snowmaw coat",
+      "Value": 3200,
+      "Category": "armour",
+      "Slot": "Body",
+      "DefMelee": 30,
+      "DefRanged": 26,
+      "DefMagic": 14,
+      "Color": "#eef2f4",
+      "Model": "body",
+      "EquipReqs": [
+        {
+          "Skill": "defense",
+          "Level": 50
+        }
+      ],
+      "Examine": "A heavy white fur coat. Blades catch in it; so does snow."
+    },
+    {
+      "Id": "icebrand_axe",
+      "Name": "Icebrand axe",
+      "Value": 7000,
+      "Category": "weapon",
+      "Slot": "Weapon",
+      "WeaponStyle": "Melee",
+      "AttackBonus": 42,
+      "StrengthBonus": 46,
+      "AttackSpeed": 5,
+      "Color": "#8aa8c0",
+      "Model": "axe",
+      "EquipReqs": [
+        {
+          "Skill": "attack",
+          "Level": 40
+        }
+      ],
+      "Examine": "A bearded axe with a blue-white edge. The thanes of the Icebrand carry nothing else."
+    },
+    {
+      "Id": "rimefang_spear",
+      "Name": "Rimefang spear",
+      "Value": 30000,
+      "Category": "weapon",
+      "Slot": "Weapon",
+      "WeaponStyle": "Melee",
+      "AttackBonus": 72,
+      "StrengthBonus": 66,
+      "AttackSpeed": 5,
+      "TwoHanded": true,
+      "Color": "#9ad0f0",
+      "Model": "spear",
+      "EquipReqs": [
+        {
+          "Skill": "attack",
+          "Level": 60
+        }
+      ],
+      "Examine": "Tipped with a drake's fang. Frost creeps along the shaft on a warm day."
+    },
+    {
+      "Id": "rimeward_shield",
+      "Name": "Rimeward shield",
+      "Value": 9000,
+      "Category": "armour",
+      "Slot": "Shield",
+      "DefMelee": 54,
+      "DefRanged": 52,
+      "DefMagic": 30,
+      "Color": "#7aa0c0",
+      "Model": "shield",
+      "EquipReqs": [
+        {
+          "Skill": "defense",
+          "Level": 50
+        }
+      ],
+      "Examine": "Glacier ice that never melts, bound in iron."
+    },
+    {
+      "Id": "snowmaw_mantle",
+      "Name": "Snowmaw mantle",
+      "Value": 6000,
+      "Category": "armour",
+      "Slot": "Cape",
+      "DefMelee": 8,
+      "DefRanged": 8,
+      "DefMagic": 6,
+      "StrengthBonus": 4,
+      "Color": "#eef2f4",
+      "Model": "cape",
+      "EquipReqs": [
+        {
+          "Skill": "defense",
+          "Level": 45
+        }
+      ],
+      "Examine": "An elder's pelt, worn over the shoulders. Snow slides straight off it."
+    },
+    {
+      "Id": "sleetcrown_diadem",
+      "Name": "Sleetcrown diadem",
+      "Value": 12000,
+      "Category": "armour",
+      "Slot": "Head",
+      "DefMelee": 20,
+      "DefRanged": 22,
+      "DefMagic": 18,
+      "MagicBonus": 8,
+      "Color": "#c8e4f8",
+      "Model": "circlet",
+      "EquipReqs": [
+        {
+          "Skill": "defense",
+          "Level": 55
+        }
+      ],
+      "Examine": "A circlet of ice that does not melt. It was the queen's, and it remembers."
+    },
+    {
+      "Id": "glacierheart_staff",
+      "Name": "Glacierheart staff",
+      "Value": 11000,
+      "Category": "weapon",
+      "Slot": "Weapon",
+      "WeaponStyle": "Magic",
+      "MagicBonus": 24,
+      "AttackBonus": 6,
+      "DefMagic": 10,
+      "AttackSpeed": 5,
+      "ProvidesRune": "water_rune",
+      "Color": "#9ad0f0",
+      "Model": "staff",
+      "EquipReqs": [
+        {
+          "Skill": "magic",
+          "Level": 60
+        }
+      ],
+      "Examine": "A clear blue heart of ice sits in its head. You never run short of water runes holding it."
+    },
+    {
+      "Id": "winterglass_bow",
+      "Name": "Winterglass bow",
+      "Value": 11000,
+      "Category": "weapon",
+      "Slot": "Weapon",
+      "WeaponStyle": "Ranged",
+      "RangedBonus": 54,
+      "AmmoClass": "arrow",
+      "AmmoTier": 6,
+      "AttackSpeed": 4,
+      "TwoHanded": true,
+      "Color": "#c8e4f8",
+      "Model": "bow",
+      "EquipReqs": [
+        {
+          "Skill": "ranged",
+          "Level": 60
+        }
+      ],
+      "Examine": "Clear as glass and cold to hold. The string hums when you draw it."
+    },
+    {
+      "Id": "rimefell_cape",
+      "Name": "Rimefell cape",
+      "Value": 0,
+      "Tradeable": false,
+      "Category": "armour",
+      "Slot": "Cape",
+      "AttackBonus": 3,
+      "StrengthBonus": 3,
+      "RangedBonus": 3,
+      "MagicBonus": 3,
+      "DefMelee": 5,
+      "DefRanged": 5,
+      "DefMagic": 5,
+      "Color": "#a8d0f0",
+      "Model": "cape",
+      "Examine": "Given by the Warden of Rimehold to the one who saw the Long Night through."
+    }
+  ],
+  "Recipes": [
+    {
+      "Id": "craft_snowmaw_hood",
+      "Name": "Snowmaw hood",
+      "Skill": "crafting",
+      "Level": 56,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "snowmaw_pelt",
+          "Qty": 2
+        },
+        {
+          "Item": "thread",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "snowmaw_hood",
+          "Qty": 1
+        }
+      ],
+      "Xp": 200,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_snowmaw_coat",
+      "Name": "Snowmaw coat",
+      "Skill": "crafting",
+      "Level": 66,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "snowmaw_pelt",
+          "Qty": 3
+        },
+        {
+          "Item": "thread",
+          "Qty": 3
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "snowmaw_coat",
+          "Qty": 1
+        }
+      ],
+      "Xp": 300,
+      "Ticks": 4
+    }
+  ],
+  "Monsters": [
+    {
+      "Id": "hoarfrost_wolf",
+      "Name": "Hoarfrost wolf",
+      "Hitpoints": 40,
+      "Attack": 26,
+      "Strength": 26,
+      "Defense": 24,
+      "MaxHit": 4,
+      "AttackSpeed": 4,
+      "DefMelee": 12,
+      "DefRanged": 10,
+      "DefMagic": 8,
+      "RespawnTicks": 28,
+      "Color": "#d8e0e8",
+      "Model": "quadruped",
+      "Scale": 1.1,
+      "Always": [
+        {
+          "Item": "wolf_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "wolf_pelt",
+          "Weight": 6
+        },
+        {
+          "Item": "raw_beef",
+          "Weight": 3
+        },
+        {
+          "Item": "coins",
+          "Weight": 4,
+          "Min": 5,
+          "Max": 25
+        }
+      ],
+      "NothingWeight": 10,
+      "Aggressive": true
+    },
+    {
+      "Id": "coldhearth_deserter",
+      "Name": "Coldhearth deserter",
+      "Hitpoints": 34,
+      "Attack": 26,
+      "Strength": 26,
+      "Defense": 22,
+      "MaxHit": 4,
+      "AttackSpeed": 4,
+      "DefMelee": 10,
+      "DefRanged": 8,
+      "DefMagic": 4,
+      "RespawnTicks": 30,
+      "Color": "#5a6470",
+      "Model": "outlaw",
+      "Scale": 1.0,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 14,
+          "Min": 15,
+          "Max": 60
+        },
+        {
+          "Item": "iron_bar",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "steel_bar",
+          "Weight": 2
+        },
+        {
+          "Item": "cooked_salmon",
+          "Weight": 3
+        },
+        {
+          "Item": "steel_sword",
+          "Weight": 1
+        },
+        {
+          "Item": "frostcap_seed",
+          "Weight": 1
+        },
+        {
+          "Item": "sapphire",
+          "Weight": 1
+        }
+      ],
+      "NothingWeight": 10,
+      "Hostile": true
+    },
+    {
+      "Id": "coldhearth_sergeant",
+      "Name": "Coldhearth sergeant",
+      "Hitpoints": 64,
+      "Attack": 34,
+      "Strength": 36,
+      "Defense": 34,
+      "MaxHit": 6,
+      "AttackSpeed": 4,
+      "DefMelee": 22,
+      "DefRanged": 18,
+      "DefMagic": 8,
+      "RespawnTicks": 150,
+      "Color": "#3a4450",
+      "Model": "outlaw",
+      "Scale": 1.15,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 15,
+          "Min": 90,
+          "Max": 260
+        },
+        {
+          "Item": "steel_bar",
+          "Weight": 3,
+          "Min": 2,
+          "Max": 4
+        },
+        {
+          "Item": "steel_platelegs",
+          "Weight": 2
+        },
+        {
+          "Item": "emerald",
+          "Weight": 2
+        },
+        {
+          "Item": "cooked_salmon",
+          "Weight": 3,
+          "Min": 2,
+          "Max": 4
+        }
+      ],
+      "NothingWeight": 4,
+      "Hostile": true
+    },
+    {
+      "Id": "icebrand_raider",
+      "Name": "Icebrand raider",
+      "Hitpoints": 56,
+      "Attack": 42,
+      "Strength": 42,
+      "Defense": 40,
+      "MaxHit": 6,
+      "AttackSpeed": 4,
+      "DefMelee": 26,
+      "DefRanged": 22,
+      "DefMagic": 10,
+      "RespawnTicks": 30,
+      "Color": "#8a9aa8",
+      "Model": "outlaw",
+      "Scale": 1.0,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 15,
+          "Min": 40,
+          "Max": 120
+        },
+        {
+          "Item": "steel_bar",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 3
+        },
+        {
+          "Item": "verdite_bar",
+          "Weight": 1
+        },
+        {
+          "Item": "cooked_swordfish",
+          "Weight": 3
+        },
+        {
+          "Item": "wolf_pelt",
+          "Weight": 2
+        },
+        {
+          "Item": "ruby",
+          "Weight": 1
+        },
+        {
+          "Item": "strength_potion",
+          "Weight": 1
+        }
+      ],
+      "NothingWeight": 10,
+      "Hostile": true
+    },
+    {
+      "Id": "icebrand_skald",
+      "Name": "Icebrand skald",
+      "Hitpoints": 48,
+      "Attack": 18,
+      "Strength": 16,
+      "Defense": 30,
+      "MaxHit": 7,
+      "AttackSpeed": 4,
+      "DefMelee": 12,
+      "DefRanged": 14,
+      "DefMagic": 32,
+      "RespawnTicks": 30,
+      "Color": "#6a8aa8",
+      "Model": "wizard",
+      "Scale": 1.0,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "storm_rune",
+          "Weight": 4,
+          "Min": 2,
+          "Max": 6
+        },
+        {
+          "Item": "chaos_rune",
+          "Weight": 4,
+          "Min": 4,
+          "Max": 12
+        },
+        {
+          "Item": "water_rune",
+          "Weight": 5,
+          "Min": 15,
+          "Max": 40
+        },
+        {
+          "Item": "coins",
+          "Weight": 6,
+          "Min": 30,
+          "Max": 90
+        },
+        {
+          "Item": "frostcap",
+          "Weight": 2
+        },
+        {
+          "Item": "staff_of_air",
+          "Weight": 1
+        }
+      ],
+      "NothingWeight": 10,
+      "Hostile": true,
+      "AttackStyle": "Magic",
+      "Magic": 56
+    },
+    {
+      "Id": "icebrand_thane",
+      "Name": "Icebrand thane",
+      "Hitpoints": 100,
+      "Attack": 50,
+      "Strength": 52,
+      "Defense": 46,
+      "MaxHit": 9,
+      "AttackSpeed": 4,
+      "DefMelee": 34,
+      "DefRanged": 30,
+      "DefMagic": 14,
+      "RespawnTicks": 180,
+      "Color": "#4a5a6a",
+      "Model": "outlaw",
+      "Scale": 1.3,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 15,
+          "Min": 200,
+          "Max": 500
+        },
+        {
+          "Item": "verdite_bar",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "diamond",
+          "Weight": 1
+        },
+        {
+          "Item": "ruby",
+          "Weight": 2
+        },
+        {
+          "Item": "greater_strength_potion",
+          "Weight": 1
+        },
+        {
+          "Item": "cooked_swordfish",
+          "Weight": 2,
+          "Min": 2,
+          "Max": 4
+        }
+      ],
+      "NothingWeight": 4,
+      "Hostile": true,
+      "Rare": [
+        {
+          "Item": "icebrand_axe"
+        }
+      ],
+      "RareChance": 15
+    },
+    {
+      "Id": "snowmaw",
+      "Name": "Snowmaw",
+      "Hitpoints": 120,
+      "Attack": 56,
+      "Strength": 58,
+      "Defense": 52,
+      "MaxHit": 10,
+      "AttackSpeed": 4,
+      "DefMelee": 40,
+      "DefRanged": 36,
+      "DefMagic": 26,
+      "RespawnTicks": 40,
+      "Color": "#e8eef2",
+      "Model": "humanoid",
+      "Scale": 1.9,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 12,
+          "Min": 60,
+          "Max": 220
+        },
+        {
+          "Item": "snowmaw_pelt",
+          "Weight": 6
+        },
+        {
+          "Item": "raw_beef",
+          "Weight": 3,
+          "Min": 2,
+          "Max": 5
+        },
+        {
+          "Item": "frostcap_seed",
+          "Weight": 2
+        },
+        {
+          "Item": "cooked_swordfish",
+          "Weight": 2,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "diamond",
+          "Weight": 1
+        }
+      ],
+      "NothingWeight": 6,
+      "Hostile": true
+    },
+    {
+      "Id": "snowmaw_elder",
+      "Name": "Snowmaw elder",
+      "Hitpoints": 190,
+      "Attack": 64,
+      "Strength": 66,
+      "Defense": 60,
+      "MaxHit": 12,
+      "AttackSpeed": 4,
+      "DefMelee": 50,
+      "DefRanged": 46,
+      "DefMagic": 34,
+      "RespawnTicks": 300,
+      "Color": "#c8d4dc",
+      "Model": "humanoid",
+      "Scale": 2.2,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 12,
+          "Min": 300,
+          "Max": 900
+        },
+        {
+          "Item": "snowmaw_pelt",
+          "Weight": 6,
+          "Min": 2,
+          "Max": 4
+        },
+        {
+          "Item": "diamond",
+          "Weight": 2
+        },
+        {
+          "Item": "verdite_bar",
+          "Weight": 3,
+          "Min": 2,
+          "Max": 4
+        },
+        {
+          "Item": "greater_defense_potion",
+          "Weight": 2
+        }
+      ],
+      "NothingWeight": 2,
+      "Hostile": true,
+      "Rare": [
+        {
+          "Item": "snowmaw_mantle"
+        }
+      ],
+      "RareChance": 20,
+      "DropRolls": 2
+    },
+    {
+      "Id": "rime_wyrmling",
+      "Name": "Rime wyrmling",
+      "Hitpoints": 150,
+      "Attack": 70,
+      "Strength": 70,
+      "Defense": 62,
+      "MaxHit": 15,
+      "AttackSpeed": 4,
+      "DefMelee": 36,
+      "DefRanged": 55,
+      "DefMagic": 70,
+      "RespawnTicks": 50,
+      "Color": "#8ac0e0",
+      "Model": "quadruped",
+      "Scale": 1.5,
+      "Always": [
+        {
+          "Item": "wyrm_bones"
+        },
+        {
+          "Item": "wyrm_scale"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 22,
+          "Min": 120,
+          "Max": 480
+        },
+        {
+          "Item": "starmetal_ore",
+          "Weight": 3
+        },
+        {
+          "Item": "sapphire",
+          "Weight": 3
+        },
+        {
+          "Item": "water_rune",
+          "Weight": 5,
+          "Min": 30,
+          "Max": 80
+        },
+        {
+          "Item": "frostcap_seed",
+          "Weight": 3
+        },
+        {
+          "Item": "voidmoss_seed",
+          "Weight": 1
+        },
+        {
+          "Item": "azure_charm",
+          "Weight": 5
+        },
+        {
+          "Item": "curved_bone",
+          "Weight": 2,
+          "Min": 1,
+          "Max": 1
+        },
+        {
+          "Item": "elder_wyrm_bones",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 1
+        }
+      ],
+      "NothingWeight": 8,
+      "Hostile": true,
+      "AttackStyle": "Magic",
+      "Magic": 70
+    },
+    {
+      "Id": "hoarfrost_drake",
+      "Name": "Hoarfrost drake",
+      "Hitpoints": 280,
+      "Attack": 76,
+      "Strength": 78,
+      "Defense": 70,
+      "MaxHit": 17,
+      "AttackSpeed": 4,
+      "DefMelee": 55,
+      "DefRanged": 60,
+      "DefMagic": 75,
+      "RespawnTicks": 400,
+      "Color": "#5a90c0",
+      "Model": "quadruped",
+      "Scale": 2.4,
+      "Always": [
+        {
+          "Item": "elder_wyrm_bones"
+        },
+        {
+          "Item": "wyrm_scale"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 12,
+          "Min": 500,
+          "Max": 1400
+        },
+        {
+          "Item": "starmetal_bar",
+          "Weight": 2,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "diamond",
+          "Weight": 2
+        },
+        {
+          "Item": "wyrm_scale",
+          "Weight": 3,
+          "Min": 2,
+          "Max": 4
+        },
+        {
+          "Item": "water_rune",
+          "Weight": 3,
+          "Min": 80,
+          "Max": 200
+        }
+      ],
+      "NothingWeight": 2,
+      "Hostile": true,
+      "AttackStyle": "Magic",
+      "Magic": 78,
+      "Rare": [
+        {
+          "Item": "rimefang_spear"
+        }
+      ],
+      "RareChance": 18,
+      "DropRolls": 2
+    },
+    {
+      "Id": "ice_wight",
+      "Name": "Ice wight",
+      "Hitpoints": 75,
+      "Attack": 46,
+      "Strength": 44,
+      "Defense": 42,
+      "MaxHit": 7,
+      "AttackSpeed": 4,
+      "DefMelee": 32,
+      "DefRanged": 34,
+      "DefMagic": 22,
+      "RespawnTicks": 40,
+      "Color": "#c0d8ec",
+      "Model": "humanoid",
+      "Scale": 1.1,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "chaos_rune",
+          "Weight": 5,
+          "Min": 5,
+          "Max": 15
+        },
+        {
+          "Item": "storm_rune",
+          "Weight": 2,
+          "Min": 2,
+          "Max": 6
+        },
+        {
+          "Item": "coins",
+          "Weight": 8,
+          "Min": 30,
+          "Max": 120
+        },
+        {
+          "Item": "spirit_shard",
+          "Weight": 3,
+          "Min": 10,
+          "Max": 30
+        },
+        {
+          "Item": "sapphire",
+          "Weight": 2
+        },
+        {
+          "Item": "big_bones",
+          "Weight": 2,
+          "Min": 1,
+          "Max": 2
+        }
+      ],
+      "NothingWeight": 8,
+      "Aggressive": true
+    },
+    {
+      "Id": "the_hoarwarden",
+      "Name": "The Hoarwarden",
+      "Hitpoints": 140,
+      "Attack": 52,
+      "Strength": 54,
+      "Defense": 50,
+      "MaxHit": 10,
+      "AttackSpeed": 4,
+      "DefMelee": 44,
+      "DefRanged": 42,
+      "DefMagic": 32,
+      "RespawnTicks": 600,
+      "Color": "#7aa0c0",
+      "Model": "humanoid",
+      "Scale": 1.8,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 12,
+          "Min": 300,
+          "Max": 900
+        },
+        {
+          "Item": "big_bones",
+          "Weight": 4,
+          "Min": 2,
+          "Max": 5
+        },
+        {
+          "Item": "diamond",
+          "Weight": 2
+        },
+        {
+          "Item": "chaos_rune",
+          "Weight": 4,
+          "Min": 20,
+          "Max": 60
+        },
+        {
+          "Item": "starmetal_ore",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 3
+        }
+      ],
+      "NothingWeight": 2,
+      "Rare": [
+        {
+          "Item": "rimeward_shield"
+        }
+      ],
+      "RareChance": 12,
+      "DropRolls": 2
+    },
+    {
+      "Id": "the_sleetcrown",
+      "Name": "The Sleetcrown",
+      "Hitpoints": 1500,
+      "Attack": 62,
+      "Strength": 62,
+      "Defense": 56,
+      "Magic": 64,
+      "MaxHit": 15,
+      "AttackSpeed": 5,
+      "AttackStyle": "Magic",
+      "DefMelee": 52,
+      "DefRanged": 50,
+      "DefMagic": 60,
+      "RespawnTicks": 3000,
+      "Color": "#b8d8f0",
+      "Model": "wizard",
+      "Scale": 2.2,
+      "Always": [
+        {
+          "Item": "ancient_bones"
+        },
+        {
+          "Item": "coins",
+          "Min": 400,
+          "Max": 1000
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "water_rune",
+          "Weight": 5,
+          "Min": 80,
+          "Max": 200
+        },
+        {
+          "Item": "storm_rune",
+          "Weight": 4,
+          "Min": 10,
+          "Max": 30
+        },
+        {
+          "Item": "starmetal_ore",
+          "Weight": 3,
+          "Min": 2,
+          "Max": 5
+        },
+        {
+          "Item": "diamond",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "coins",
+          "Weight": 5,
+          "Min": 600,
+          "Max": 1800
+        }
+      ],
+      "DropRolls": 2,
+      "NothingWeight": 2,
+      "Rare": [
+        {
+          "Item": "sleetcrown_diadem"
+        },
+        {
+          "Item": "glacierheart_staff"
+        },
+        {
+          "Item": "winterglass_bow"
+        }
+      ],
+      "RareChance": 60
+    }
+  ],
+  "Locations": [
+    {
+      "Id": "rimehold_plaza",
+      "Name": "Rimehold Square",
+      "Kind": "Town",
+      "Region": "rimefell",
+      "X": 555,
+      "Z": 420,
+      "Radius": 16,
+      "Ground": "cobble",
+      "Links": [
+        "rimegate",
+        "pinehollow",
+        "tarnwick",
+        "rimehold_tradehall",
+        "rimehold_bank",
+        "rimehold_strongroom",
+        "rimehold_outfitter",
+        "rimehold_apothecary",
+        "rimehold_forge",
+        "antler_hall",
+        "hall_of_the_long_night",
+        "glacier_halls",
+        "frostvein_mine",
+        "aurora_ridge"
+      ],
+      "Town": "rimehold_plaza",
+      "City": true,
+      "Social": true,
+      "Nodes": [
+        {
+          "Node": "gem_stall",
+          "Count": 2
+        },
+        {
+          "Node": "silk_stall",
+          "Count": 2
+        },
+        {
+          "Node": "noble_mark",
+          "Count": 3
+        },
+        {
+          "Node": "bakery_stall",
+          "Count": 2
+        }
+      ],
+      "Stations": [
+        "waystone"
+      ],
+      "Npcs": [
+        {
+          "Id": "warden_ingrith",
+          "Name": "Warden Ingrith",
+          "Role": "Warden of Rimehold",
+          "Greeting": "Rimehold keeps the north. Bandits, the Icebrand clan, snowmaws, wyrms... and every winter something new."
+        },
+        {
+          "Id": "huntmaster_sorrel",
+          "Name": "Huntmaster Sorrel",
+          "Role": "Huntmaster",
+          "Greeting": "The Huntmaster's purse pays for deserters, raiders, snowmaws and wyrmlings. Ask about a contract."
+        },
+        {
+          "Id": "crier_bekka",
+          "Name": "Bekka",
+          "Role": "Town crier",
+          "Greeting": "Hear ye! Rimehold's Tradehall is open: the same book as Highcrown and Corvane, without the long walk south!"
+        }
+      ],
+      "Description": "The snow-swept square of Rimehold, the high city of the north. Its walls have never fallen, though the winters have tried."
+    },
+    {
+      "Id": "rimehold_tradehall",
+      "Name": "Rimehold Tradehall",
+      "Kind": "Exchange",
+      "Region": "rimefell",
+      "X": 555,
+      "Z": 452,
+      "Radius": 8,
+      "Ground": "cobble",
+      "Links": [
+        "rimehold_plaza"
+      ],
+      "Town": "rimehold_plaza",
+      "Exchange": true,
+      "Description": "The northern Tradehall. Its book is the realm's book: what is listed here can be bought in Highcrown or Corvane."
+    },
+    {
+      "Id": "rimehold_bank",
+      "Name": "Bank of Rimehold",
+      "Kind": "Bank",
+      "Region": "rimefell",
+      "X": 580,
+      "Z": 432,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "rimehold_plaza"
+      ],
+      "Town": "rimehold_plaza",
+      "Bank": true
+    },
+    {
+      "Id": "rimehold_strongroom",
+      "Name": "The Strongroom",
+      "Kind": "Bank",
+      "Region": "rimefell",
+      "X": 528,
+      "Z": 420,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "rimehold_plaza"
+      ],
+      "Town": "rimehold_plaza",
+      "Bank": true
+    },
+    {
+      "Id": "rimehold_outfitter",
+      "Name": "Hearthfur Outfitters",
+      "Kind": "Shop",
+      "Region": "rimefell",
+      "X": 584,
+      "Z": 408,
+      "Radius": 6,
+      "Ground": "cobble",
+      "Links": [
+        "rimehold_plaza"
+      ],
+      "Town": "rimehold_plaza",
+      "Shop": "rimehold_outfitter"
+    },
+    {
+      "Id": "rimehold_apothecary",
+      "Name": "Snowberry Apothecary",
+      "Kind": "Shop",
+      "Region": "rimefell",
+      "X": 530,
+      "Z": 398,
+      "Radius": 6,
+      "Ground": "cobble",
+      "Links": [
+        "rimehold_plaza"
+      ],
+      "Town": "rimehold_plaza",
+      "Shop": "rimehold_apothecary"
+    },
+    {
+      "Id": "rimehold_forge",
+      "Name": "Rimehold Forge",
+      "Kind": "Station",
+      "Region": "rimefell",
+      "X": 532,
+      "Z": 440,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "rimehold_plaza"
+      ],
+      "Town": "rimehold_plaza",
+      "Stations": [
+        "furnace",
+        "anvil"
+      ]
+    },
+    {
+      "Id": "antler_hall",
+      "Name": "The Antler Hall",
+      "Kind": "Social",
+      "Region": "rimefell",
+      "X": 578,
+      "Z": 450,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "rimehold_plaza"
+      ],
+      "Town": "rimehold_plaza",
+      "Social": true,
+      "Stations": [
+        "range",
+        "task_board"
+      ],
+      "Shop": "antler_hall_shop",
+      "Npcs": [
+        {
+          "Id": "brewmistress_hild",
+          "Name": "Brewmistress Hild",
+          "Role": "Brewmistress",
+          "Greeting": "Sit by the fire. Nobody talks business in the Antler Hall until their boots have thawed."
+        }
+      ],
+      "Description": "A long hall with a fire down the middle. Hunters drink here, cooks cook, and there is a task board by the door."
+    },
+    {
+      "Id": "hall_of_the_long_night",
+      "Name": "Hall of the Long Night",
+      "Kind": "Station",
+      "Region": "rimefell",
+      "X": 555,
+      "Z": 392,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "rimehold_plaza"
+      ],
+      "Town": "rimehold_plaza",
+      "Stations": [
+        "altar"
+      ],
+      "Npcs": [
+        {
+          "Id": "keeper_aldous",
+          "Name": "Keeper Aldous",
+          "Role": "Keeper of the Long Night",
+          "Greeting": "We keep a candle lit through the longest night. Lately, something under the glacier keeps blowing it out."
+        }
+      ]
+    },
+    {
+      "Id": "glacier_halls",
+      "Name": "The Glacier Halls",
+      "Kind": "Dungeon",
+      "Region": "rimefell",
+      "X": 630,
+      "Z": 478,
+      "Radius": 14,
+      "Ground": "cave",
+      "Links": [
+        "rimehold_plaza"
+      ],
+      "DangerLevel": 60,
+      "Monsters": [
+        {
+          "Monster": "ice_wight",
+          "Count": 5
+        },
+        {
+          "Monster": "the_hoarwarden",
+          "Count": 1
+        }
+      ],
+      "Description": "Halls cut into the glacier behind the city, older than Rimehold. Ice wights walk there, and their warden keeps the cold."
+    },
+    {
+      "Id": "rimegate",
+      "Name": "Rimegate",
+      "Kind": "Town",
+      "Region": "rimefell",
+      "X": 575,
+      "Z": 292,
+      "Radius": 12,
+      "Ground": "rock",
+      "Links": [
+        "kettlewick",
+        "rimehold_plaza",
+        "pinehollow",
+        "coldhearth_camp"
+      ],
+      "Town": "rimegate",
+      "Bank": true,
+      "Shop": "rimegate_quartermaster",
+      "Stations": [
+        "range",
+        "waystone"
+      ],
+      "Npcs": [
+        {
+          "Id": "gatecaptain_torva",
+          "Name": "Gatecaptain Torva",
+          "Role": "Gatecaptain",
+          "Greeting": "Papers, cargo, name. In that order. And keep an eye out for deserters on the road."
+        }
+      ],
+      "Description": "A walled gate-town on the pass above Kettlewick. Every wagon bound for Rimehold is counted here."
+    },
+    {
+      "Id": "greycairn",
+      "Name": "Greycairn",
+      "Kind": "Landmark",
+      "Region": "rimefell",
+      "X": 230,
+      "Z": 455,
+      "Radius": 9,
+      "Ground": "rock",
+      "Links": [
+        "hammerdeep",
+        "pinehollow"
+      ],
+      "Stations": [
+        "range"
+      ],
+      "Npcs": [
+        {
+          "Id": "hermit_corwin",
+          "Name": "Corwin",
+          "Role": "Hermit",
+          "Greeting": "Lights dance over Aurora Ridge some nights. I've watched them forty winters and I still can't read them."
+        }
+      ],
+      "Description": "A tall cairn on the old road between Hammerdeep and the Rimefell. A hermit keeps a fire in its lee."
+    },
+    {
+      "Id": "pinehollow",
+      "Name": "Pinehollow",
+      "Kind": "Town",
+      "Region": "rimefell",
+      "X": 425,
+      "Z": 385,
+      "Radius": 13,
+      "Ground": "snow",
+      "Links": [
+        "greycairn",
+        "rimegate",
+        "rimehold_plaza",
+        "whitepine_forest"
+      ],
+      "Town": "pinehollow",
+      "Bank": true,
+      "Shop": "pinehollow_store",
+      "Stations": [
+        "range",
+        "mill",
+        "waystone"
+      ],
+      "Nodes": [
+        {
+          "Node": "frostcap_patch",
+          "Count": 3
+        },
+        {
+          "Node": "flax_patch",
+          "Count": 2
+        },
+        {
+          "Node": "farmer_pocket",
+          "Count": 2
+        }
+      ],
+      "Npcs": [
+        {
+          "Id": "woodwarden_elske",
+          "Name": "Woodwarden Elske",
+          "Role": "Woodwarden",
+          "Greeting": "The wolves are bold this winter, and the snowmaws bolder. My cutters won't go past the treeline."
+        }
+      ],
+      "Description": "A logging village under the pines. Frostcap grows on the terraces above the sawpit, and the woodwarden counts every tree."
+    },
+    {
+      "Id": "tarnwick",
+      "Name": "Tarnwick",
+      "Kind": "Fishing",
+      "Region": "rimefell",
+      "X": 680,
+      "Z": 385,
+      "Radius": 13,
+      "Ground": "snow",
+      "Links": [
+        "rimehold_plaza",
+        "icebrand_steading"
+      ],
+      "Town": "tarnwick",
+      "Bank": true,
+      "Shop": "tarnwick_tackle",
+      "Stations": [
+        "range"
+      ],
+      "Nodes": [
+        {
+          "Node": "fly_spot",
+          "Count": 2
+        },
+        {
+          "Node": "harpoon_spot",
+          "Count": 3
+        },
+        {
+          "Node": "brineback_spot",
+          "Count": 2
+        },
+        {
+          "Node": "deepwater_spot",
+          "Count": 2
+        }
+      ],
+      "Npcs": [
+        {
+          "Id": "old_vesna",
+          "Name": "Old Vesna",
+          "Role": "Ice-fisher",
+          "Greeting": "Glimmer Tarn is deeper than the hill is high, they say. I've never touched bottom with a line."
+        }
+      ],
+      "Description": "Huts on the shore of Glimmer Tarn, a deep cold lake that never quite freezes. The fish in it are big and slow and worth the wait."
+    },
+    {
+      "Id": "whitepine_forest",
+      "Name": "Whitepine Forest",
+      "Kind": "Forest",
+      "Region": "rimefell",
+      "X": 395,
+      "Z": 470,
+      "Radius": 22,
+      "Ground": "forest",
+      "Links": [
+        "pinehollow",
+        "snowmaw_caves"
+      ],
+      "DangerLevel": 30,
+      "Monsters": [
+        {
+          "Monster": "hoarfrost_wolf",
+          "Count": 6
+        }
+      ],
+      "Nodes": [
+        {
+          "Node": "elder_tree",
+          "Count": 4
+        },
+        {
+          "Node": "spiritbark_tree",
+          "Count": 2
+        },
+        {
+          "Node": "maple_tree",
+          "Count": 3
+        },
+        {
+          "Node": "lynx_den",
+          "Count": 3
+        },
+        {
+          "Node": "rabbit_burrow",
+          "Count": 2
+        }
+      ],
+      "Description": "Old pines heavy with snow, and elder and spiritbark where the ground is warm. Hoarfrost wolves hunt the clearings."
+    },
+    {
+      "Id": "frostvein_mine",
+      "Name": "Frostvein Mine",
+      "Kind": "Mine",
+      "Region": "rimefell",
+      "X": 490,
+      "Z": 535,
+      "Radius": 16,
+      "Ground": "rock",
+      "Links": [
+        "rimehold_plaza",
+        "sleetcrown_vault"
+      ],
+      "Nodes": [
+        {
+          "Node": "starmetal_rock",
+          "Count": 3
+        },
+        {
+          "Node": "deep_gem_rock",
+          "Count": 3
+        },
+        {
+          "Node": "verdite_rock",
+          "Count": 3
+        },
+        {
+          "Node": "gold_rock",
+          "Count": 3
+        },
+        {
+          "Node": "coal_rock",
+          "Count": 5
+        },
+        {
+          "Node": "iron_rock",
+          "Count": 2
+        }
+      ],
+      "Npcs": [
+        {
+          "Id": "prospector_ulla",
+          "Name": "Prospector Ulla",
+          "Role": "Prospector",
+          "Greeting": "Starmetal, here! Not much, and cold work, but it's here."
+        }
+      ],
+      "Description": "Shafts sunk through the ice into the mountain. Starmetal and deep gems, the richest seam north of the Emberreach."
+    },
+    {
+      "Id": "aurora_ridge",
+      "Name": "Aurora Ridge",
+      "Kind": "Landmark",
+      "Region": "rimefell",
+      "X": 640,
+      "Z": 535,
+      "Radius": 14,
+      "Ground": "snow",
+      "Links": [
+        "rimehold_plaza",
+        "wyrmrest_glacier"
+      ],
+      "Nodes": [
+        {
+          "Node": "starlit_wisp",
+          "Count": 2
+        },
+        {
+          "Node": "radiant_wisp",
+          "Count": 2
+        },
+        {
+          "Node": "cliff_course",
+          "Count": 1
+        }
+      ],
+      "Description": "A knife-edge ridge where the night sky burns green. Wisps gather when the lights are out, and the climb is not for the timid."
+    },
+    {
+      "Id": "coldhearth_camp",
+      "Name": "Coldhearth Camp",
+      "Kind": "Hunting",
+      "Region": "rimefell",
+      "X": 470,
+      "Z": 320,
+      "Radius": 15,
+      "Ground": "dirt",
+      "Links": [
+        "rimegate"
+      ],
+      "DangerLevel": 28,
+      "Monsters": [
+        {
+          "Monster": "coldhearth_deserter",
+          "Count": 6
+        },
+        {
+          "Monster": "coldhearth_sergeant",
+          "Count": 2
+        }
+      ],
+      "Description": "A ring of lean-tos in a gully off the pass. Deserters from the Rimehold watch live here, on whatever the wagons carry."
+    },
+    {
+      "Id": "icebrand_steading",
+      "Name": "Icebrand Steading",
+      "Kind": "Hunting",
+      "Region": "rimefell",
+      "X": 720,
+      "Z": 330,
+      "Radius": 16,
+      "Ground": "snow",
+      "Links": [
+        "tarnwick"
+      ],
+      "DangerLevel": 42,
+      "Monsters": [
+        {
+          "Monster": "icebrand_raider",
+          "Count": 5
+        },
+        {
+          "Monster": "icebrand_skald",
+          "Count": 2
+        },
+        {
+          "Monster": "icebrand_thane",
+          "Count": 1
+        }
+      ],
+      "Description": "The longhouses of the Icebrand clan, hung with shields. They have demanded tribute from Rimehold for three winters running."
+    },
+    {
+      "Id": "snowmaw_caves",
+      "Name": "Snowmaw Caves",
+      "Kind": "Hunting",
+      "Region": "rimefell",
+      "X": 330,
+      "Z": 520,
+      "Radius": 16,
+      "Ground": "rock",
+      "Links": [
+        "whitepine_forest"
+      ],
+      "DangerLevel": 54,
+      "Monsters": [
+        {
+          "Monster": "snowmaw",
+          "Count": 4
+        },
+        {
+          "Monster": "snowmaw_elder",
+          "Count": 1
+        }
+      ],
+      "Description": "Ice caves above the forest, reeking of old kills. The snowmaws sleep here between hunts, and wake hungry."
+    },
+    {
+      "Id": "wyrmrest_glacier",
+      "Name": "Wyrmrest Glacier",
+      "Kind": "Hunting",
+      "Region": "rimefell",
+      "X": 715,
+      "Z": 540,
+      "Radius": 16,
+      "Ground": "snow",
+      "Links": [
+        "aurora_ridge"
+      ],
+      "DangerLevel": 68,
+      "Monsters": [
+        {
+          "Monster": "rime_wyrmling",
+          "Count": 4
+        },
+        {
+          "Monster": "hoarfrost_drake",
+          "Count": 1
+        }
+      ],
+      "Description": "Blue ice in the far corner of the north, where the rime wyrms lay their eggs. Their mother circles overhead."
+    },
+    {
+      "Id": "sleetcrown_vault",
+      "Name": "The Sleetcrown Vault",
+      "Kind": "Dungeon",
+      "Region": "rimefell",
+      "X": 430,
+      "Z": 540,
+      "Radius": 14,
+      "Ground": "cave",
+      "Links": [
+        "frostvein_mine"
+      ],
+      "DangerLevel": 62,
+      "MinParty": 3,
+      "Monsters": [
+        {
+          "Monster": "the_sleetcrown",
+          "Count": 1
+        }
+      ],
+      "Description": "A vault the miners broke into and sealed again. The queen who sleeps in it wakes for no one alone: come with a party of three or more."
+    }
+  ],
+  "Shops": [
+    {
+      "Id": "rimehold_outfitter",
+      "Name": "Hearthfur Outfitters",
+      "Location": "rimehold_outfitter",
+      "Keeper": "Torsten",
+      "SellMultiplier": 1.15,
+      "BuyMultiplier": 0.5,
+      "RestockTicks": 120,
+      "Stock": [
+        {
+          "Item": "leather_body",
+          "Qty": 3
+        },
+        {
+          "Item": "leather_chaps",
+          "Qty": 3
+        },
+        {
+          "Item": "leather_vambraces",
+          "Qty": 3
+        },
+        {
+          "Item": "leather_cowl",
+          "Qty": 3
+        },
+        {
+          "Item": "steel_pickaxe",
+          "Qty": 3
+        },
+        {
+          "Item": "steel_axe",
+          "Qty": 3
+        },
+        {
+          "Item": "verdite_pickaxe",
+          "Qty": 1
+        },
+        {
+          "Item": "verdite_axe",
+          "Qty": 1
+        },
+        {
+          "Item": "willow_shortbow",
+          "Qty": 2
+        },
+        {
+          "Item": "maple_shortbow",
+          "Qty": 1
+        },
+        {
+          "Item": "steel_arrows",
+          "Qty": 300
+        },
+        {
+          "Item": "verdite_arrows",
+          "Qty": 120
+        },
+        {
+          "Item": "snare",
+          "Qty": 4
+        },
+        {
+          "Item": "box_trap",
+          "Qty": 3
+        }
+      ]
+    },
+    {
+      "Id": "rimehold_apothecary",
+      "Name": "Snowberry Apothecary",
+      "Location": "rimehold_apothecary",
+      "Keeper": "Maelis",
+      "SellMultiplier": 1.1,
+      "BuyMultiplier": 0.5,
+      "RestockTicks": 120,
+      "Stock": [
+        {
+          "Item": "vial_of_water",
+          "Qty": 100
+        },
+        {
+          "Item": "eye_of_newt",
+          "Qty": 120
+        },
+        {
+          "Item": "frostcap_seed",
+          "Qty": 8
+        },
+        {
+          "Item": "marshwort_seed",
+          "Qty": 15
+        },
+        {
+          "Item": "prayer_tonic",
+          "Qty": 10
+        },
+        {
+          "Item": "air_rune",
+          "Qty": 1000
+        },
+        {
+          "Item": "water_rune",
+          "Qty": 800
+        },
+        {
+          "Item": "mind_rune",
+          "Qty": 800
+        },
+        {
+          "Item": "chaos_rune",
+          "Qty": 80
+        },
+        {
+          "Item": "staff_of_air",
+          "Qty": 2
+        },
+        {
+          "Item": "staff_of_water",
+          "Qty": 2
+        }
+      ]
+    },
+    {
+      "Id": "antler_hall_shop",
+      "Name": "The Antler Hall",
+      "Location": "antler_hall",
+      "Keeper": "Hild",
+      "SellMultiplier": 1.15,
+      "BuyMultiplier": 0.5,
+      "RestockTicks": 120,
+      "Stock": [
+        {
+          "Item": "bread",
+          "Qty": 30
+        },
+        {
+          "Item": "potato_stew",
+          "Qty": 20
+        },
+        {
+          "Item": "cooked_salmon",
+          "Qty": 20
+        },
+        {
+          "Item": "cooked_swordfish",
+          "Qty": 10
+        }
+      ]
+    },
+    {
+      "Id": "rimegate_quartermaster",
+      "Name": "Rimegate Quartermaster",
+      "Location": "rimegate",
+      "Keeper": "Osk",
+      "SellMultiplier": 1.15,
+      "BuyMultiplier": 0.45,
+      "RestockTicks": 120,
+      "Stock": [
+        {
+          "Item": "bread",
+          "Qty": 30
+        },
+        {
+          "Item": "cooked_trout",
+          "Qty": 30
+        },
+        {
+          "Item": "cooked_salmon",
+          "Qty": 15
+        },
+        {
+          "Item": "iron_arrows",
+          "Qty": 300
+        },
+        {
+          "Item": "steel_arrows",
+          "Qty": 150
+        },
+        {
+          "Item": "tinderbox",
+          "Qty": 3
+        },
+        {
+          "Item": "hammer",
+          "Qty": 3
+        }
+      ]
+    },
+    {
+      "Id": "pinehollow_store",
+      "Name": "Pinehollow Store",
+      "Location": "pinehollow",
+      "Keeper": "Agna",
+      "BuysAnything": true,
+      "SellMultiplier": 1.05,
+      "BuyMultiplier": 0.4,
+      "RestockTicks": 120,
+      "Stock": [
+        {
+          "Item": "bronze_axe",
+          "Qty": 3
+        },
+        {
+          "Item": "iron_axe",
+          "Qty": 3
+        },
+        {
+          "Item": "steel_axe",
+          "Qty": 2
+        },
+        {
+          "Item": "knife",
+          "Qty": 4
+        },
+        {
+          "Item": "tinderbox",
+          "Qty": 4
+        },
+        {
+          "Item": "hammer",
+          "Qty": 3
+        },
+        {
+          "Item": "needle",
+          "Qty": 3
+        },
+        {
+          "Item": "thread",
+          "Qty": 200
+        },
+        {
+          "Item": "trowel",
+          "Qty": 3
+        },
+        {
+          "Item": "flax_seed",
+          "Qty": 40
+        },
+        {
+          "Item": "frostcap_seed",
+          "Qty": 6
+        },
+        {
+          "Item": "bread",
+          "Qty": 30
+        },
+        {
+          "Item": "snare",
+          "Qty": 4
+        }
+      ]
+    },
+    {
+      "Id": "tarnwick_tackle",
+      "Name": "Tarnwick Tackle",
+      "Location": "tarnwick",
+      "Keeper": "Vesna's grandson Pell",
+      "SellMultiplier": 1.1,
+      "BuyMultiplier": 0.45,
+      "RestockTicks": 120,
+      "Stock": [
+        {
+          "Item": "fly_rod",
+          "Qty": 4
+        },
+        {
+          "Item": "harpoon",
+          "Qty": 4
+        },
+        {
+          "Item": "small_net",
+          "Qty": 4
+        },
+        {
+          "Item": "feather",
+          "Qty": 1000
+        },
+        {
+          "Item": "cooked_salmon",
+          "Qty": 20
+        },
+        {
+          "Item": "rowboat",
+          "Qty": 1
+        }
+      ]
+    }
+  ],
+  "Quests": [
+    {
+      "Id": "the_rimegate",
+      "Name": "The Rimegate",
+      "Difficulty": "Novice",
+      "StartNpc": "foreman_dagny",
+      "StartLocation": "kettlewick",
+      "Summary": "Foreman Dagny's ore wagon is stuck at the Rimegate for want of a manifest. Carry it up the pass to the Gatecaptain, then go on to Rimehold.",
+      "Region": "rimefell",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "foreman_dagny",
+          "Journal": "Speak to Foreman Dagny in Kettlewick.",
+          "Dialogue": [
+            "Foreman Dagny: My wagon's sat at the Rimegate three days because some clerk lost the manifest. Here's a copy.",
+            "Foreman Dagny: North, up the pass. You can't miss the gate; it's the only thing up there that isn't snow."
+          ],
+          "Gives": [
+            {
+              "Item": "wagon_manifest",
+              "Qty": 1
+            }
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "rimegate",
+          "Journal": "Climb the pass north of Kettlewick to the Rimegate.",
+          "Dialogue": [
+            "The road climbs into the cold. Ahead, a wall of grey stone closes the pass, and snow lies on everything."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "gatecaptain_torva",
+          "Item": "wagon_manifest",
+          "Qty": 1,
+          "Journal": "Give the manifest to Gatecaptain Torva.",
+          "Dialogue": [
+            "Gatecaptain Torva: Countersigned in three places. Dagny does things properly, I'll give her that. The wagon can go through.",
+            "Gatecaptain Torva: You'll want to see the Warden in Rimehold. She's looking for people who can hold a sword."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "warden_ingrith",
+          "Journal": "Present yourself to Warden Ingrith in Rimehold Square.",
+          "Dialogue": [
+            "Warden Ingrith: A southerner, up here in winter? Then you're either lost or useful. Welcome to Rimehold.",
+            "Warden Ingrith: We've a Tradehall now, and a waystone. Stay a while."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 500,
+        "Xp": [
+          {
+            "Skill": "agility",
+            "Amount": 800
+          },
+          {
+            "Skill": "strength",
+            "Amount": 400
+          }
+        ],
+        "Items": [
+          {
+            "Item": "cooked_salmon",
+            "Qty": 5
+          }
+        ]
+      },
+      "RequiredCombat": 12,
+      "Series": "The Long Night",
+      "SeriesPart": 1,
+      "CompletionDialogue": [
+        "Rimehold's waystone and Tradehall are yours to use from now on."
+      ]
+    },
+    {
+      "Id": "deserters_of_coldhearth",
+      "Name": "Deserters of Coldhearth",
+      "Difficulty": "Intermediate",
+      "StartNpc": "gatecaptain_torva",
+      "StartLocation": "rimegate",
+      "Summary": "Deserters from the Rimehold watch are robbing wagons on the pass, and they stole the gate's seal to do it. Get it back.",
+      "Region": "rimefell",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "gatecaptain_torva",
+          "Journal": "Speak to Gatecaptain Torva at the Rimegate.",
+          "Dialogue": [
+            "Gatecaptain Torva: Deserters. Men I trained. They took the gate seal when they ran, and now they wave wagons into their gully with it.",
+            "Gatecaptain Torva: Coldhearth Camp, west of the pass. Their sergeant will have the seal."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "coldhearth_deserter",
+          "Qty": 6,
+          "Journal": "Defeat 6 deserters at Coldhearth Camp."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "coldhearth_sergeant",
+          "Qty": 1,
+          "Journal": "Defeat the Coldhearth sergeant and take the gate seal.",
+          "Item": "gate_seal",
+          "DropChance": 1.0
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "gatecaptain_torva",
+          "Item": "gate_seal",
+          "Qty": 1,
+          "Journal": "Bring the gate seal back to Gatecaptain Torva.",
+          "Dialogue": [
+            "Gatecaptain Torva: The seal. And the sergeant? ...Right. I'll tell the Warden it's done."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 1800,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 2500
+          },
+          {
+            "Skill": "strength",
+            "Amount": 2500
+          },
+          {
+            "Skill": "defense",
+            "Amount": 2000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "cooked_salmon",
+            "Qty": 10
+          }
+        ]
+      },
+      "RequiredCombat": 24,
+      "RequiredQuests": [
+        "the_rimegate"
+      ],
+      "Series": "The Long Night",
+      "SeriesPart": 2
+    },
+    {
+      "Id": "the_tribute_horn",
+      "Name": "The Tribute Horn",
+      "Difficulty": "Experienced",
+      "StartNpc": "warden_ingrith",
+      "StartLocation": "rimehold_plaza",
+      "Summary": "Every winter the Icebrand clan blow their horn and Rimehold pays. Warden Ingrith has decided this winter it won't.",
+      "Region": "rimefell",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "warden_ingrith",
+          "Journal": "Speak to Warden Ingrith.",
+          "Dialogue": [
+            "Warden Ingrith: Three winters we've paid the Icebrand. Grain, coin, iron. This year the granary is half empty.",
+            "Warden Ingrith: Their steading is past Tarnwick. Bring me their tribute horn, and they'll have nothing to blow."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "icebrand_raider",
+          "Qty": 5,
+          "Journal": "Defeat 5 Icebrand raiders at the Icebrand Steading, past Tarnwick."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "icebrand_skald",
+          "Qty": 2,
+          "Journal": "Defeat 2 Icebrand skalds."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "icebrand_thane",
+          "Qty": 1,
+          "Journal": "Defeat the Icebrand thane and take the tribute horn.",
+          "Item": "tribute_horn",
+          "DropChance": 1.0
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "warden_ingrith",
+          "Item": "tribute_horn",
+          "Qty": 1,
+          "Journal": "Bring the tribute horn to Warden Ingrith.",
+          "Dialogue": [
+            "Warden Ingrith: I'll hang it over the gate. Let them see it every time they think of coming back."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 3800,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 5500
+          },
+          {
+            "Skill": "strength",
+            "Amount": 5500
+          },
+          {
+            "Skill": "defense",
+            "Amount": 4000
+          },
+          {
+            "Skill": "magic",
+            "Amount": 1500
+          }
+        ],
+        "Items": [
+          {
+            "Item": "greater_attack_potion",
+            "Qty": 2
+          }
+        ]
+      },
+      "RequiredCombat": 40,
+      "RequiredQuests": [
+        "the_rimegate"
+      ],
+      "Series": "The Long Night",
+      "SeriesPart": 3
+    },
+    {
+      "Id": "the_glacier_halls",
+      "Name": "The Glacier Halls",
+      "Difficulty": "Experienced",
+      "StartNpc": "keeper_aldous",
+      "StartLocation": "hall_of_the_long_night",
+      "Summary": "Something under the glacier keeps putting out the Long Night candle. Keeper Aldous asks you to go into the Glacier Halls and find out what.",
+      "Region": "rimefell",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "keeper_aldous",
+          "Journal": "Speak to Keeper Aldous in the Hall of the Long Night.",
+          "Dialogue": [
+            "Keeper Aldous: The candle has burned through every winter for three hundred years. This winter it goes out every night. Cold air, from below.",
+            "Keeper Aldous: The Glacier Halls. Take this candle. If it stays lit down there, we'll know the cold has gone."
+          ],
+          "Gives": [
+            {
+              "Item": "long_night_candle",
+              "Qty": 1
+            }
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "glacier_halls",
+          "Journal": "Go into the Glacier Halls behind Rimehold.",
+          "Dialogue": [
+            "Blue light comes through the ice walls. Your candle gutters, and somewhere ahead a door of ice grinds open."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "ice_wight",
+          "Qty": 5,
+          "Journal": "Defeat 5 ice wights."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "the_hoarwarden",
+          "Qty": 1,
+          "Journal": "Defeat the Hoarwarden."
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "keeper_aldous",
+          "Item": "long_night_candle",
+          "Qty": 1,
+          "Journal": "Bring the candle, still burning, back to Keeper Aldous.",
+          "Dialogue": [
+            "Keeper Aldous: Still lit. Then whatever was breathing on it is gone. Thank you. We'll sleep tonight."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 4200,
+        "Xp": [
+          {
+            "Skill": "prayer",
+            "Amount": 9000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 4500
+          },
+          {
+            "Skill": "constitution",
+            "Amount": 3500
+          }
+        ],
+        "Items": [
+          {
+            "Item": "big_bones",
+            "Qty": 25
+          }
+        ]
+      },
+      "RequiredCombat": 48,
+      "RequiredQuests": [
+        "deserters_of_coldhearth"
+      ],
+      "Series": "The Long Night",
+      "SeriesPart": 4
+    },
+    {
+      "Id": "mother_of_wyrms",
+      "Name": "Mother of Wyrms",
+      "Difficulty": "Master",
+      "StartNpc": "huntmaster_sorrel",
+      "StartLocation": "rimehold_plaza",
+      "Summary": "Rime wyrms are nesting on the glacier past Aurora Ridge, and their mother has started hunting the herds. Huntmaster Sorrel wants her heart.",
+      "Region": "rimefell",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "huntmaster_sorrel",
+          "Journal": "Speak to Huntmaster Sorrel.",
+          "Dialogue": [
+            "Huntmaster Sorrel: The hoarfrost drake. Twenty years she's kept to the glacier. Now she takes a reindeer a night.",
+            "Huntmaster Sorrel: Thin her brood first, or they'll swarm you. Then bring me her heart. Nothing else will convince the Warden."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "rime_wyrmling",
+          "Qty": 4,
+          "Journal": "Defeat 4 rime wyrmlings on Wyrmrest Glacier, past Aurora Ridge."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "hoarfrost_drake",
+          "Qty": 1,
+          "Journal": "Defeat the hoarfrost drake and cut out her heart.",
+          "Item": "drake_heart",
+          "DropChance": 1.0
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "huntmaster_sorrel",
+          "Item": "drake_heart",
+          "Qty": 1,
+          "Journal": "Bring the drake's heart to Huntmaster Sorrel.",
+          "Dialogue": [
+            "Huntmaster Sorrel: Cold as the day she was hatched. The herds are safe. You've my respect, and that's rarer than wyrm-scale."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 7000,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 10000
+          },
+          {
+            "Skill": "strength",
+            "Amount": 10000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 8000
+          },
+          {
+            "Skill": "ranged",
+            "Amount": 4000
+          },
+          {
+            "Skill": "slaying",
+            "Amount": 4000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "greater_defense_potion",
+            "Qty": 3
+          }
+        ]
+      },
+      "RequiredCombat": 62,
+      "RequiredQuests": [
+        "the_tribute_horn"
+      ],
+      "Series": "The Long Night",
+      "SeriesPart": 5
+    },
+    {
+      "Id": "the_long_nights_end",
+      "Name": "The Long Night's End",
+      "Difficulty": "Master",
+      "StartNpc": "warden_ingrith",
+      "StartLocation": "rimehold_plaza",
+      "Summary": "With the pass clear, the Icebrand quiet, the halls silent and the drake dead, Rimehold can hold its Long Night feast for the first time in years.",
+      "Region": "rimefell",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "warden_ingrith",
+          "Journal": "Speak to Warden Ingrith.",
+          "Dialogue": [
+            "Warden Ingrith: Deserters, the Icebrand, the Halls, the drake. And the snowmaws, I hear. For once there's nothing at our walls.",
+            "Warden Ingrith: We'll hold the feast. Starmetal for the feast-hall doors, and the Keeper's blessing."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "warden_ingrith",
+          "Item": "starmetal_bar",
+          "Qty": 2,
+          "Journal": "Bring Warden Ingrith 2 starmetal bars for the feast-hall doors.",
+          "Dialogue": [
+            "Warden Ingrith: They'll stand longer than the city."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "keeper_aldous",
+          "Journal": "Ask Keeper Aldous to bless the feast.",
+          "Dialogue": [
+            "Keeper Aldous: Gladly. The candle burns, the city stands. Let them eat."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "warden_ingrith",
+          "Journal": "Return to Warden Ingrith.",
+          "Dialogue": [
+            "Warden Ingrith: Rimehold owes you more than a cape, but a cape is what we have. Wear it. Every gate in the north will open for you."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 12000,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 9000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 9000
+          },
+          {
+            "Skill": "mining",
+            "Amount": 6000
+          },
+          {
+            "Skill": "smithing",
+            "Amount": 6000
+          },
+          {
+            "Skill": "prayer",
+            "Amount": 5000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "rimefell_cape",
+            "Qty": 1
+          }
+        ]
+      },
+      "RequiredCombat": 55,
+      "RequiredQuests": [
+        "mother_of_wyrms",
+        "the_glacier_halls",
+        "snowmaw_winter"
+      ],
+      "Series": "The Long Night",
+      "SeriesPart": 6
+    },
+    {
+      "Id": "wolves_at_the_treeline",
+      "Name": "Wolves at the Treeline",
+      "Difficulty": "Novice",
+      "StartNpc": "woodwarden_elske",
+      "StartLocation": "pinehollow",
+      "Summary": "Hoarfrost wolves have the Pinehollow cutters too scared to work. Woodwarden Elske wants the pack taught a lesson, with a tally to prove it.",
+      "Region": "rimefell",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "woodwarden_elske",
+          "Journal": "Speak to Woodwarden Elske in Pinehollow.",
+          "Dialogue": [
+            "Woodwarden Elske: Notch this stick for every wolf. Five notches and my cutters will believe you."
+          ],
+          "Gives": [
+            {
+              "Item": "wolf_tally",
+              "Qty": 1
+            }
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "hoarfrost_wolf",
+          "Qty": 5,
+          "Journal": "Defeat 5 hoarfrost wolves in Whitepine Forest."
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "woodwarden_elske",
+          "Item": "wolf_tally",
+          "Qty": 1,
+          "Journal": "Bring the notched tally back to Woodwarden Elske.",
+          "Dialogue": [
+            "Woodwarden Elske: Five notches. Right. Axes out, everyone!"
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 900,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 1800
+          },
+          {
+            "Skill": "strength",
+            "Amount": 1800
+          },
+          {
+            "Skill": "woodcutting",
+            "Amount": 1500
+          }
+        ],
+        "Items": [
+          {
+            "Item": "cooked_salmon",
+            "Qty": 5
+          }
+        ]
+      },
+      "RequiredCombat": 20
+    },
+    {
+      "Id": "snowmaw_winter",
+      "Name": "Snowmaw Winter",
+      "Difficulty": "Experienced",
+      "StartNpc": "woodwarden_elske",
+      "StartLocation": "pinehollow",
+      "Summary": "The snowmaws have come down from their caves and taken two of the Pinehollow cutters' oxen. Elske asks you to go up and end it.",
+      "Region": "rimefell",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "woodwarden_elske",
+          "Journal": "Speak to Woodwarden Elske.",
+          "Dialogue": [
+            "Woodwarden Elske: Snowmaws. Two oxen, gone in a night, and tracks the size of tables. Their caves are above the forest."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "snowmaw",
+          "Qty": 4,
+          "Journal": "Defeat 4 snowmaws in the Snowmaw Caves above Whitepine Forest."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "snowmaw_elder",
+          "Qty": 1,
+          "Journal": "Defeat the snowmaw elder."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "woodwarden_elske",
+          "Journal": "Tell Woodwarden Elske the caves are quiet.",
+          "Dialogue": [
+            "Woodwarden Elske: Quiet. Truly? Then the whole village owes you a drink, and so do the oxen."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 5500,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 8000
+          },
+          {
+            "Skill": "strength",
+            "Amount": 8000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 6000
+          },
+          {
+            "Skill": "constitution",
+            "Amount": 4000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "greater_strength_potion",
+            "Qty": 3
+          }
+        ]
+      },
+      "RequiredCombat": 52
+    },
+    {
+      "Id": "warmth_for_the_watch",
+      "Name": "Warmth for the Watch",
+      "Difficulty": "Novice",
+      "StartNpc": "gatecaptain_torva",
+      "StartLocation": "rimegate",
+      "Summary": "The Rimegate watch is freezing at its posts. Torva needs firewood and hot food before the next storm.",
+      "Region": "rimefell",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "gatecaptain_torva",
+          "Journal": "Speak to Gatecaptain Torva.",
+          "Dialogue": [
+            "Gatecaptain Torva: Twenty willow logs for the braziers and ten cooked salmon for the men. Before the storm, if you can."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "gatecaptain_torva",
+          "Item": "willow_logs",
+          "Qty": 20,
+          "Journal": "Bring Gatecaptain Torva 20 willow logs.",
+          "Dialogue": [
+            "Gatecaptain Torva: The braziers will burn till morning."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "gatecaptain_torva",
+          "Item": "cooked_salmon",
+          "Qty": 10,
+          "Journal": "Bring Gatecaptain Torva 10 cooked salmon.",
+          "Dialogue": [
+            "Gatecaptain Torva: Hot food on the wall. The men will remember your name."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 1100,
+        "Xp": [
+          {
+            "Skill": "woodcutting",
+            "Amount": 3000
+          },
+          {
+            "Skill": "cooking",
+            "Amount": 2500
+          }
+        ],
+        "Items": [
+          {
+            "Item": "steel_axe",
+            "Qty": 1
+          }
+        ]
+      },
+      "RequiredCombat": 0,
+      "Requirements": [
+        {
+          "Skill": "woodcutting",
+          "Level": 30
+        },
+        {
+          "Skill": "cooking",
+          "Level": 25
+        }
+      ]
+    },
+    {
+      "Id": "the_frostcap_terraces",
+      "Name": "The Frostcap Terraces",
+      "Difficulty": "Intermediate",
+      "StartNpc": "woodwarden_elske",
+      "StartLocation": "pinehollow",
+      "Summary": "Pinehollow's frostcap terraces failed last summer, and the apothecary in Rimehold is out. Elske needs a crop to pay the village's debts.",
+      "Region": "rimefell",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "woodwarden_elske",
+          "Journal": "Speak to Woodwarden Elske.",
+          "Dialogue": [
+            "Woodwarden Elske: Frostcap is the only thing that grows up here worth selling. Eight of them would clear our debt with the apothecary."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "woodwarden_elske",
+          "Item": "frostcap",
+          "Qty": 8,
+          "Journal": "Bring Woodwarden Elske 8 frostcap.",
+          "Dialogue": [
+            "Woodwarden Elske: Plump ones, too. The terraces will be glad of a farmer who knows what they're doing."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 2000,
+        "Xp": [
+          {
+            "Skill": "farming",
+            "Amount": 6000
+          },
+          {
+            "Skill": "herbalism",
+            "Amount": 2000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "frostcap_seed",
+            "Qty": 5
+          }
+        ]
+      },
+      "RequiredCombat": 0,
+      "Requirements": [
+        {
+          "Skill": "farming",
+          "Level": 52
+        }
+      ]
+    },
+    {
+      "Id": "deep_in_the_tarn",
+      "Name": "Deep in the Tarn",
+      "Difficulty": "Intermediate",
+      "StartNpc": "old_vesna",
+      "StartLocation": "tarnwick",
+      "Summary": "Old Vesna has fished Glimmer Tarn for sixty years and never touched the bottom. She'd like a catch big enough to tell stories about.",
+      "Region": "rimefell",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "old_vesna",
+          "Journal": "Speak to Old Vesna in Tarnwick.",
+          "Dialogue": [
+            "Old Vesna: Bring me a dozen swordfish from the tarn, and I'll tell you what my mother told me lives at the bottom."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "old_vesna",
+          "Item": "raw_swordfish",
+          "Qty": 12,
+          "Journal": "Bring Old Vesna 12 raw swordfish.",
+          "Dialogue": [
+            "Old Vesna: Lovely. Now. My mother said there's a city down there. Bells and all. I've never believed her. Mostly."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "old_vesna",
+          "Journal": "Hear Old Vesna's story.",
+          "Dialogue": [
+            "Old Vesna: Here, take my old harpoon. It's caught more than you'd credit."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 1600,
+        "Xp": [
+          {
+            "Skill": "fishing",
+            "Amount": 7000
+          },
+          {
+            "Skill": "cooking",
+            "Amount": 2000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "harpoon",
+            "Qty": 1
+          },
+          {
+            "Item": "cooked_swordfish",
+            "Qty": 5
+          }
+        ]
+      },
+      "RequiredCombat": 0,
+      "Requirements": [
+        {
+          "Skill": "fishing",
+          "Level": 50
+        }
+      ]
+    },
+    {
+      "Id": "the_frostvein",
+      "Name": "The Frostvein",
+      "Difficulty": "Intermediate",
+      "StartNpc": "prospector_ulla",
+      "StartLocation": "frostvein_mine",
+      "Summary": "Prospector Ulla has found starmetal under the ice, but the shaft won't hold without steel props and proof that the seam pays.",
+      "Region": "rimefell",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "prospector_ulla",
+          "Journal": "Speak to Prospector Ulla in Frostvein Mine.",
+          "Dialogue": [
+            "Prospector Ulla: Ten steel bars for props, and ten gold ore to show the Warden this mine is worth her coin."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "prospector_ulla",
+          "Item": "steel_bar",
+          "Qty": 10,
+          "Journal": "Bring Prospector Ulla 10 steel bars.",
+          "Dialogue": [
+            "Prospector Ulla: Props in. The shaft won't come down on us now."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "prospector_ulla",
+          "Item": "gold_ore",
+          "Qty": 10,
+          "Journal": "Bring Prospector Ulla 10 gold ore.",
+          "Dialogue": [
+            "Prospector Ulla: The Warden will have to listen now. The Frostvein is open to anyone with a pick and warm boots."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 2600,
+        "Xp": [
+          {
+            "Skill": "mining",
+            "Amount": 7000
+          },
+          {
+            "Skill": "smithing",
+            "Amount": 3000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "gold_bar",
+            "Qty": 2
+          }
+        ]
+      },
+      "RequiredCombat": 0,
+      "Requirements": [
+        {
+          "Skill": "mining",
+          "Level": 45
+        },
+        {
+          "Skill": "smithing",
+          "Level": 30
+        }
+      ]
+    },
+    {
+      "Id": "lights_over_aurora",
+      "Name": "Lights over Aurora",
+      "Difficulty": "Novice",
+      "StartNpc": "hermit_corwin",
+      "StartLocation": "greycairn",
+      "Summary": "Corwin the hermit has watched the lights over Aurora Ridge for forty winters. He asks you to climb up and see them close, then tell the Keeper in Rimehold what you saw.",
+      "Region": "rimefell",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "hermit_corwin",
+          "Journal": "Speak to Corwin at Greycairn.",
+          "Dialogue": [
+            "Corwin: Forty winters I've watched them, and never been up. My knees won't. Yours will. Go and look, then tell the Keeper."
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "aurora_ridge",
+          "Journal": "Climb Aurora Ridge, north-east of Rimehold.",
+          "Dialogue": [
+            "Green light pours across the sky in long slow curtains. Wisps drift up from the snow to meet it."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "keeper_aldous",
+          "Journal": "Tell Keeper Aldous what you saw on Aurora Ridge.",
+          "Dialogue": [
+            "Keeper Aldous: Wisps rising to the lights? Then the old books were right. Thank you. Corwin will be glad; tell him so if you pass."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 700,
+        "Xp": [
+          {
+            "Skill": "divination",
+            "Amount": 2500
+          },
+          {
+            "Skill": "agility",
+            "Amount": 1500
+          }
+        ],
+        "Items": [
+          {
+            "Item": "bread",
+            "Qty": 5
+          }
+        ]
+      },
+      "RequiredCombat": 0,
+      "Requirements": [
+        {
+          "Skill": "divination",
+          "Level": 20
+        }
+      ]
+    },
+    {
+      "Id": "contract_deserters",
+      "Name": "Contract: Deserters",
+      "Difficulty": "Intermediate",
+      "StartNpc": "huntmaster_sorrel",
+      "StartLocation": "rimehold_plaza",
+      "Summary": "Deserters keep drifting back to Coldhearth. The Huntmaster pays by the head.",
+      "Region": "rimefell",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "huntmaster_sorrel",
+          "Journal": "Take the contract from Huntmaster Sorrel.",
+          "Dialogue": [
+            "Huntmaster Sorrel: Coldhearth Camp, off the pass. Six of them."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "coldhearth_deserter",
+          "Qty": 6,
+          "Journal": "Defeat 6 deserters at Coldhearth Camp."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "huntmaster_sorrel",
+          "Journal": "Return to Huntmaster Sorrel for your pay.",
+          "Dialogue": [
+            "Huntmaster Sorrel: The wagons will roll easier. Your pay."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 400,
+        "Xp": [
+          {
+            "Skill": "slaying",
+            "Amount": 1500
+          }
+        ],
+        "Items": []
+      },
+      "RequiredCombat": 22,
+      "Repeatable": true,
+      "CooldownHours": 20
+    },
+    {
+      "Id": "contract_icebrand",
+      "Name": "Contract: Icebrand",
+      "Difficulty": "Experienced",
+      "StartNpc": "huntmaster_sorrel",
+      "StartLocation": "rimehold_plaza",
+      "Summary": "The Icebrand clan send raiders down to Tarnwick when they think nobody's looking. Somebody should be.",
+      "Region": "rimefell",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "huntmaster_sorrel",
+          "Journal": "Take the contract from Huntmaster Sorrel.",
+          "Dialogue": [
+            "Huntmaster Sorrel: The Steading, past Tarnwick. Five raiders and a skald."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "icebrand_raider",
+          "Qty": 5,
+          "Journal": "Defeat 5 Icebrand raiders."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "icebrand_skald",
+          "Qty": 1,
+          "Journal": "Defeat an Icebrand skald."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "huntmaster_sorrel",
+          "Journal": "Return to Huntmaster Sorrel for your pay.",
+          "Dialogue": [
+            "Huntmaster Sorrel: Tarnwick sleeps easier. Here."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 850,
+        "Xp": [
+          {
+            "Skill": "slaying",
+            "Amount": 3000
+          }
+        ],
+        "Items": []
+      },
+      "RequiredCombat": 40,
+      "Repeatable": true,
+      "CooldownHours": 20
+    },
+    {
+      "Id": "contract_snowmaws",
+      "Name": "Contract: Snowmaws",
+      "Difficulty": "Experienced",
+      "StartNpc": "huntmaster_sorrel",
+      "StartLocation": "rimehold_plaza",
+      "Summary": "Pinehollow pays the Huntmaster to keep the snowmaws in their caves; the Huntmaster pays you.",
+      "Region": "rimefell",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "huntmaster_sorrel",
+          "Journal": "Take the contract from Huntmaster Sorrel.",
+          "Dialogue": [
+            "Huntmaster Sorrel: The caves above Whitepine. Four snowmaws."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "snowmaw",
+          "Qty": 4,
+          "Journal": "Defeat 4 snowmaws in the Snowmaw Caves."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "huntmaster_sorrel",
+          "Journal": "Return to Huntmaster Sorrel for your pay.",
+          "Dialogue": [
+            "Huntmaster Sorrel: Pinehollow thanks you, and so does my purse."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 1400,
+        "Xp": [
+          {
+            "Skill": "slaying",
+            "Amount": 4800
+          }
+        ],
+        "Items": []
+      },
+      "RequiredCombat": 52,
+      "Repeatable": true,
+      "CooldownHours": 20
+    },
+    {
+      "Id": "contract_wyrmlings",
+      "Name": "Contract: Wyrmlings",
+      "Difficulty": "Master",
+      "StartNpc": "huntmaster_sorrel",
+      "StartLocation": "rimehold_plaza",
+      "Summary": "The wyrm brood on the glacier grows back every spring. The Huntmaster keeps it small.",
+      "Region": "rimefell",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "huntmaster_sorrel",
+          "Journal": "Take the contract from Huntmaster Sorrel.",
+          "Dialogue": [
+            "Huntmaster Sorrel: Wyrmrest Glacier. Four wyrmlings. Mind the mother."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "rime_wyrmling",
+          "Qty": 4,
+          "Journal": "Defeat 4 rime wyrmlings on Wyrmrest Glacier."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "huntmaster_sorrel",
+          "Journal": "Return to Huntmaster Sorrel for your pay.",
+          "Dialogue": [
+            "Huntmaster Sorrel: Fewer wyrms, fatter reindeer. Your pay."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 2200,
+        "Xp": [
+          {
+            "Skill": "slaying",
+            "Amount": 7000
+          }
+        ],
+        "Items": []
+      },
+      "RequiredCombat": 62,
+      "Repeatable": true,
+      "CooldownHours": 20
+    }
+  ]
+}

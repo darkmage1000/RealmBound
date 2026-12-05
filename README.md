@@ -27,8 +27,9 @@
   - The **Northreach**, with the three-floor **Azure Spire** wizards' tower and its quest-sealed boss.
   - The high-level **Emberreach**.
   - The **Sunfall Coast**, with the harbour city of **Corvane** (a second Tradehall on the same order book), three towns, a fen, a gem-rich mine and four enemy camps.
+  - The snowy **Rimefell** in the north-east, with the hill city of **Rimehold** (a third Tradehall), three towns, Glimmer Tarn, a starmetal mine, four enemy camps and a raid vault.
   - Roads, bridges, a ferry and enemy camps connect the regions.
-- **Quests and contracts.** 57 quests with storylines by region, plus repeatable contracts and smithing commissions.
+- **Quests and contracts.** 74 quests with storylines by region, plus repeatable contracts and smithing commissions.
 - **A real economy.**
   - The Tradehall has escrow, order matching, tax and price history, and no price floor: supply and demand set prices.
   - Everything is made from gathered materials, and gold leaves the economy through shops, fees and deaths.
@@ -41,7 +42,7 @@
 - **Playing together.**
   - Parties of up to five, with AI who accept your invites (or send you theirs) and follow your lead.
   - Clans with ranks, clan chat across worlds and clan XP.
-  - Two raid bosses that need a party of three: the Hollow King (combat 38) and the Drowned Tyrant (combat 55).
+  - Three raid bosses that need a party of three: the Hollow King (combat 38), the Drowned Tyrant (combat 55) and the Sleetcrown (combat 62). AI raid groups stay together until the raid is done.
   - Two lawless zones, the Reaving Grounds and the higher-level Cinderwastes, where adventurers can attack each other and the winner takes the loser's pack.
   - Two arenas: the Proving Pit (five waves) and the Ironhall Gauntlet (eight tougher waves, combat 40+). Their points buy potions, trophies and gear.
   - Ten worlds of nine types: Standard, Quiet, PvP, Roleplaying, Ironman, High-population, Fresh-start, Skill-training and Minigames. Their rules apply to the AI too.
@@ -78,7 +79,7 @@ Builds target **Windows x64** and **Android** (IL2CPP ARM64, API 26+). Saves go 
 | `Assets/RealmBound/Core` | The whole simulation in pure C# with no UnityEngine dependency. Every rule lives here, and the player and the AI use the same code paths. |
 | `Assets/RealmBound/Game` | The Unity client: procedural world, characters, UI and launcher. It changes game state only through `Simulation.Player`. |
 | `Assets/RealmBound/Resources/Content` | All game content as JSON (see `docs/CONTENT_PIPELINE.md`). |
-| `Assets/RealmBound/Tests/Editor` | NUnit EditMode tests (154, all passing). |
+| `Assets/RealmBound/Tests/Editor` | NUnit EditMode tests (177, all passing). |
 | `Tools/HeadlessSim` | Runs the Core simulation without Unity, for fast multi-day checks. |
 | `docs/` | Design, architecture, roadmap, changelog and known issues. |
 
@@ -94,7 +95,7 @@ Useful flags:
 - `--quests`: checks that a seasoned AI can finish every quest.
 
 ## Status
-RealmBound is in active development and plays end to end on PC and Android. Parties, clans, two raid bosses, two PvP zones, two minigames, nine world types and several characters per realm are in. Not built yet: a standalone launcher executable and an installer.
+RealmBound is in active development and plays end to end on PC and Android. Parties, clans, three raid bosses, two PvP zones, two minigames, nine world types and several characters per realm are in. Not built yet: a standalone launcher executable and an installer.
 
 Phone performance hasn't been measured yet. For the honest details, see:
 - [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md): what's done and what's next;

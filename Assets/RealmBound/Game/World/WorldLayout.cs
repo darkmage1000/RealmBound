@@ -16,6 +16,7 @@ namespace RealmBound.Game.World
         public const float DistanceAttackReach = 13f;
         // The realm: southern sea (with Dawnmere Isle), western highlands, northern peaks, the Emberreach to the east (x > 205)
         // and beyond it the Sunfall Coast (x > 400): low coastal country round Corvane, with the Kettle Hills to the north.
+        // North of the Kettle Hills, past the Rimegate, the snowy Rimefell rises to Rimehold on its hill (z > 290).
         public readonly Rect Bounds = new Rect(-760, -345, 1520, 915);
         // the Brackwater flows from Lake Mirrowmere, past Brackenford's west side, into the sea
         public readonly List<Vector2> River = new List<Vector2> { new Vector2(-236, 287), new Vector2(-224, 250), new Vector2(-206, 205), new Vector2(-190, 160), new Vector2(-175, 120), new Vector2(-148, 90), new Vector2(-128, 52), new Vector2(-130, 14), new Vector2(-108, -30), new Vector2(-84, -62), new Vector2(-66, -96), new Vector2(-60, -140) };
@@ -25,6 +26,7 @@ namespace RealmBound.Game.World
         public static readonly Vector2 Lake = new Vector2(-250, 340); public const float LakeR = 56f, IsletR = 16f;   // Lake Mirrowmere and the Azure Spire's islet
         public static readonly Vector2 Isle = new Vector2(-20, -250); public const float IsleR = 78f;                 // Dawnmere Isle (tutorial)
         public static readonly Vector2 Fen = new Vector2(-590, 10); public const float FenR = 120f;                   // Blackfen lowland
+        public static readonly Vector2 Tarn = new Vector2(705, 455); public const float TarnR = 40f;                  // Glimmer Tarn, high in the Rimefell
 
         /// <summary>Roads between linked places, and the bridges (or causeways) that carry them over water.</summary>
         public readonly List<(Vector2 a, Vector2 b)> Roads = new List<(Vector2, Vector2)>();
@@ -188,6 +190,9 @@ namespace RealmBound.Game.World
             return new Vector3(x, h, z);
         }
 
+        /// <summary>How deep into the Rimefell's snowfield a point is (0 outside, 1 well inside): snow lies there whatever the height.</summary>
+        public static float Snowfield(float x, float z) => Mathf.Clamp01((z - 320f) / 50f) * Mathf.Clamp01((x - 330f) / 40f);
+
         static float Bump(float x, float z, Vector2 c, float r) { float d = Vector2.Distance(new Vector2(x, z), c); return d >= r ? 0 : Mathf.SmoothStep(0, 1, 1 - d / r); }
 
         // ---------------- terrain ----------------
@@ -223,6 +228,8 @@ namespace RealmBound.Game.World
             h += Bump(x, z, new Vector2(-445, 190), 115f) * 5f;                                                    // Highcrown's hill
             float fen = Bump(x, z, Fen, FenR);
             if (fen > 0) h = Mathf.Lerp(h, 0.8f + Mathf.PerlinNoise(x * 0.06f, z * 0.06f) * 1.4f, Mathf.Clamp01(fen * 1.6f));   // Blackfen lowland
+            float dt = Vector2.Distance(new Vector2(x, z), Tarn);
+            if (dt < TarnR + 90f) h = Mathf.Lerp(h, Mathf.Min(h, 4f), Mathf.SmoothStep(0, 1, (TarnR + 90f - dt) / 90f));   // Glimmer Tarn's wide cold bowl
             return h + 1.2f;
         }
 
@@ -265,6 +272,9 @@ namespace RealmBound.Game.World
                 if (dl < IsletR + 6f) h = Mathf.Clamp(h, 2.2f, 3.4f);   // a low, flat islet so the bridge lands gently
                 h = Mathf.Lerp(h, -2.4f, water);
             }
+            // Glimmer Tarn fills the bottom of its bowl
+            float dtn = Vector2.Distance(new Vector2(x, z), Tarn);
+            if (dtn < TarnR + 10f) h = Mathf.Lerp(h, -2.4f, 1 - Mathf.SmoothStep(0, 1, (dtn - (TarnR - 8f)) / 16f));
             float land = h;
             float coast = CoastZ + Mathf.Sin(x * 0.05f) * 5f;
             if (z < coast + 14f) h = Mathf.Lerp(-3.5f, h, Mathf.SmoothStep(0, 1, (z - coast) / 14f));

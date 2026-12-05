@@ -66,6 +66,8 @@ namespace RealmBound.Game.World
                 float w = 1 - d / r;
                 if (w > bestW && GroundCol.TryGetValue(l.Ground, out var gc)) { c = Color.Lerp(GroundCol["grass"], gc, Mathf.SmoothStep(0, 1, w * 1.6f)); bestW = w; locGround = l.Ground; }
             }
+            float snowfield = WorldLayout.Snowfield(x, z);   // the Rimefell is white even down in Glimmer Tarn's bowl
+            if (snowfield > 0) c = Color.Lerp(c, GroundCol["snow"], snowfield * (locGround == "cave" || locGround == "rock" || locGround == "dirt" ? 0.55f : 0.92f));
             float town = 0;
             foreach (var pz in _L.Plazas)
             {
@@ -460,12 +462,12 @@ namespace RealmBound.Game.World
                             mb.M = Matrix4x4.TRS(pos, Quaternion.Euler(0, (float)rnd.NextDouble() * 360, 0), Vector3.one);
                             if (roll < density)
                             {
-                                string kind = ground == "autumn" ? (rnd.NextDouble() < 0.6 ? "maple" : "oak") : ground == "dead" || ground == "ash" || (ground == "swamp" && rnd.NextDouble() < 0.6) ? "dead" : ground == "swamp" ? "willow" : ground == "snow" || h > 11 ? "pine" : rnd.NextDouble() < 0.3 ? "oak" : rnd.NextDouble() < 0.25 ? "pine" : "normal";
+                                string kind = ground == "autumn" ? (rnd.NextDouble() < 0.6 ? "maple" : "oak") : ground == "dead" || ground == "ash" || (ground == "swamp" && rnd.NextDouble() < 0.6) ? "dead" : ground == "swamp" ? "willow" : ground == "snow" || h > 11 || WorldLayout.Snowfield(px, pz) > 0.5f ? "pine" : rnd.NextDouble() < 0.3 ? "oak" : rnd.NextDouble() < 0.25 ? "pine" : "normal";
                                 Props.Tree(mb, kind, rnd.Next(), 1.1f);
                                 colliders.Add(pos);
                             }
                             else if (roll < density + 0.1) Props.Bush(mb, rnd.Next());
-                            else if (roll < density + 0.18 && ground == "grass") Props.Flowers(mb, rnd.Next());
+                            else if (roll < density + 0.18 && ground == "grass" && WorldLayout.Snowfield(px, pz) < 0.5f) Props.Flowers(mb, rnd.Next());
                             else if (roll < density + 0.3 && ground == "swamp") RealmProps.Reeds(mb, rnd.Next());
                             else if (roll < density + 0.21) Props.Rock(mb, Props.Stone, rnd.Next(), true, 0.6f + (float)rnd.NextDouble());
                         }

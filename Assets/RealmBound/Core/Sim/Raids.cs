@@ -17,7 +17,27 @@ namespace RealmBound.Core.Sim
         public const int SliceTicks = 25;            // AI raid fights run in short slices so partners trade blows in turn
 
         /// <summary>AI rest a while between raids (they'd rather do other things in between); the human can raid as often as they like.</summary>
-        public const long AiRaidRest = 8 * Simulation.TicksPerHour;
+        public const long AiRaidRest = 4 * Simulation.TicksPerHour;
+        /// <summary>How long past the end of their session an AI stays online to finish a raid they're in.</summary>
+        public const long StayForRaid = 90 * Simulation.TicksPerMinute;
+
+        /// <summary>An AI in a raid group on its way to (or at) the lair: they see it through rather than wander off or log out.</summary>
+        public static bool Committed(Simulation s, Adventurer a)
+        {
+            if (a.IsHuman || a.PartyId == 0 || a.Current == null || a.Current.Kind != GoalKind.Raid) return false;
+            var p = s.Groups.PartyOf(a);
+            return p != null && p.Purpose == "raid:" + a.Current.Item;
+        }
+
+        /// <summary>AI in a raid group who have moved on to something else (a new goal after retreating, say) leave it, so the group's count is honest and the leader can find someone else.</summary>
+        public static void Prune(Simulation s, Party p)
+        {
+            if (p == null || !p.Purpose.StartsWith("raid:")) return;
+            string lair = p.Purpose.Substring(5);
+            foreach (var m in s.Groups.Members(p).ToList())
+                if (!m.IsHuman && (m.Current == null || m.Current.Kind != GoalKind.Raid || m.Current.Item != lair)) s.Groups.Leave(m, "had other plans");
+        }
+
         public static bool Rested(Simulation s, Adventurer a) => a.IsHuman || a.LastRaidTick == 0 || s.Tick - a.LastRaidTick >= AiRaidRest;
 
         public static bool IsLair(ContentDb db, string loc) => loc != null && db.Locations.TryGetValue(loc, out var l) && l.MinParty > 0;

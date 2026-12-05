@@ -135,6 +135,7 @@ namespace RealmBound.Core.Social
             var p = PartyOf(a);
             a.PartyId = 0;
             if (p == null) return;
+            if (p.Purpose.StartsWith("raid:")) Diagnostics.RaidDiag.Note("left raid party: " + why);
             p.Members.Remove(a.Id);
             PartySystemLine(p, $"{a.Name} has left the party.");
             if (!a.IsHuman) a.Log(_s.Tick, $"Left the party ({why})");
@@ -312,7 +313,7 @@ namespace RealmBound.Core.Social
             st.PartyInvites.RemoveAll(i => i.ExpiresTick <= _s.Tick);
             // AI raid groups that never got going break up after a couple of hours
             foreach (var p in st.Parties.Where(p => p.Purpose.StartsWith("raid:") && _s.Tick - p.CreatedTick > 2 * Simulation.TicksPerHour
-                                                    && _s.ById.TryGetValue(p.Leader, out var l) && !l.IsHuman).ToList()) Disband(p);
+                                                    && _s.ById.TryGetValue(p.Leader, out var l) && !l.IsHuman).ToList()) { Diagnostics.RaidDiag.Note("raid party disbanded after 2 hours"); Disband(p); }
 
             var online = st.Adventurers.Where(a => a.Online && !a.IsHuman).ToList();
             if (online.Count == 0) return;

@@ -26,8 +26,9 @@ namespace RealmBound.Core.AI
                 // nobody strong enough around to raid with in this world: not now
                 if (a.PartyId == 0 && !_s.OnlineIn(a.World).Any(o => o != a && o.PartyId == 0 && o.CombatLevel >= rec - 8 && o.Delve == null && Raids.Rested(_s, o))) continue;
                 // an outing for those strong enough, now and then: regulars come back, but the novelty wears off after many kills
-                float s = 0.6f + Like(a, "combat") * 1.0f + a.P.Cooperation * 0.5f + a.P.Competitiveness * 0.4f + (a.ClanId > 0 ? 0.2f : 0f)
+                float s = 1.6f + Like(a, "combat") * 1.0f + a.P.Cooperation * 0.5f + a.P.Competitiveness * 0.4f + (a.ClanId > 0 ? 0.2f : 0f)
                         + (a.RaidKills > 0 ? 0.3f : 0f) - Math.Min(1f, a.RaidKills * 0.03f) + arenaWorld;
+                Diagnostics.RaidDiag.Note("candidate raid goal");
                 add(new Goal { Kind = GoalKind.Raid, Item = lair.Id, Monster = lair.Monsters[0].Monster, Target = 1 }, s, "wants to raid " + lair.Name);
                 break;
             }
@@ -70,6 +71,14 @@ namespace RealmBound.Core.AI
                 trace.Add("the raid never got going");
                 return new ActionState { Kind = ActionKind.Idle, Location = a.Location, EndTick = _s.Tick + _s.Rng.Range(50, 200), Reason = "giving up on the raid" };
             }
+            // someone who joined another's raid group and saw it break up: the keen ones put a new group together, the rest go their own way
+            if (party == null && g.Reason != null && g.Reason.StartsWith("joined ") && Noise(a.Id, "raidlead" + g.CreatedTick, 0) > 0.35f + a.P.Cooperation * 0.3f + a.P.Competitiveness * 0.3f)
+            {
+                g.Method = "gave-up";
+                a.Log(_s.Tick, $"The raid group for {lair.Name} broke up");
+                trace.Add("the raid group broke up");
+                return new ActionState { Kind = ActionKind.Idle, Location = a.Location, EndTick = _s.Tick + _s.Rng.Range(20, 100), Reason = "the raid group broke up" };
+            }
             if (party == null || party.Members.Count < lair.MinParty)
             {
                 if (party != null && party.Leader != a.Id)
@@ -106,18 +115,14 @@ namespace RealmBound.Core.AI
         bool GatherRaidParty(Adventurer a, LocationDef lair, List<string> trace)
         {
             int rec = Raids.RecommendedCombat(Db, lair);
-            var party = _s.Groups.PartyOf(a) ?? _s.Groups.CreateParty(a, "raid:" + lair.Id);
-            party.Purpose = "raid:" + lair.Id;
-            var pool = _s.OnlineIn(a.World).Where(o => o != a && o.PartyId == 0 && o.CombatLevel >= rec - 8 && o.Delve == null && o.Action.Kind != ActionKind.Duel && Raids.Rested(_s, o)
-                                                    && GameRules.LocationAccessible(Db, o, lair.Id))
-                .OrderByDescending(o => (a.Rel(o.Id).Friend ? 2f : 0f) + (o.ClanId > 0 && o.ClanId == a.ClanId ? 1.5f : 0f) + a.Rel(o.Id).Affinity + o.P.Cooperation + _s.Rng.Value())
-                .Take(12).ToList();
-            foreach (var o in pool)
+            string purpose = "raid:" + lair.Id;
+            // who can come along (they stay online past their usual time to see a raid through)
+            bool CanCome(Adventurer o) => o.Online && o.World == a.World && o.CombatLevel >= rec - 8 && o.Delve == null && o.Action.Kind != ActionKind.Duel && Raids.Rested(_s, o)
+ && GameRules.LocationAccessible(Db, o, lair.Id);
+            // a member drops what they were doing and comes along
+            void Bring(Adventurer o)
             {
-                if (party.Members.Count >= Math.Min(Party.MaxSize, lair.MinParty + 1)) break;
-                if (o.IsHuman && !(a.Rel(o.Id).Friend || (a.ClanId > 0 && a.ClanId == o.ClanId))) continue;
-                if (!_s.Groups.Invite(a, o, party.Purpose, out _) || o.IsHuman) continue;
-                // a new member drops what they were doing and comes along
+                if (o.Current != null && o.Current.Kind == GoalKind.Raid && o.Current.Item == lair.Id && !IsComplete(o, o.Current)) return;
                 var g = new Goal { Kind = GoalKind.Raid, Item = lair.Id, Monster = lair.Monsters[0].Monster, Target = 1, CreatedTick = _s.Tick, Reason = "joined " + a.Name + "'s raid" };
                 _s.Actions.ReleaseNode(o);
                 o.Action = new ActionState();
@@ -126,6 +131,29 @@ namespace RealmBound.Core.AI
                 o.Log(_s.Tick, $"Joined {a.Name}'s raid on {lair.Name}");
                 _s.Schedule(o, _s.Tick + _s.Rng.Range(2, 20));
             }
+            Raids.Prune(_s, _s.Groups.PartyOf(a));
+            var party = _s.Groups.PartyOf(a);
+            if (party == null) party = _s.Groups.CreateParty(a, purpose);
+            else if (party.Purpose != purpose)
+            {
+                // an ordinary party turning into a raid group: those who can come are asked along, the rest go their own way
+                party.Purpose = purpose;
+                foreach (var m in _s.Groups.Members(party).Where(m => m != a && !m.IsHuman).ToList())
+                    if (CanCome(m)) Bring(m); else _s.Groups.Leave(m, "not up for the raid");
+                party = _s.Groups.PartyOf(a) ?? _s.Groups.CreateParty(a, purpose);
+                party.Purpose = purpose;
+            }
+            var pool = _s.OnlineIn(a.World).Where(o => o != a && o.PartyId == 0 && CanCome(o))
+                .OrderByDescending(o => (a.Rel(o.Id).Friend ? 2f : 0f) + (o.ClanId > 0 && o.ClanId == a.ClanId ? 1.5f : 0f) + a.Rel(o.Id).Affinity + o.P.Cooperation + _s.Rng.Value())
+                .Take(12).ToList();
+            foreach (var o in pool)
+            {
+                if (party.Members.Count >= Math.Min(Party.MaxSize, lair.MinParty + 1)) break;
+                if (o.IsHuman && !(a.Rel(o.Id).Friend || (a.ClanId > 0 && a.ClanId == o.ClanId))) continue;
+                if (!_s.Groups.Invite(a, o, party.Purpose, out _) || o.IsHuman) continue;
+                Bring(o);
+            }
+            Diagnostics.RaidDiag.Note($"gather: pool {pool.Count}, party now {party.Members.Count}");
             if (party.Members.Count < lair.MinParty)
             {
                 trace.Add($"couldn't find a raid group ({party.Members.Count}/{lair.MinParty})");

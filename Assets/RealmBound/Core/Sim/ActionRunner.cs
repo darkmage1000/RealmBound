@@ -463,9 +463,36 @@ namespace RealmBound.Core.Sim
             {
                 if (a.IsHuman) { r = StepResult.Failed; Fail(a, notReady); return 1; }
                 if (act.EndTick == 0) act.EndTick = _s.Tick + 20 * Simulation.TicksPerMinute;
+                // the boss just fell to this group (which breaks up once it's down): the raid is over, not a failure
+                if (a.LastRaidTick > 0 && _s.Tick - a.LastRaidTick < 10 * Simulation.TicksPerMinute) { r = StepResult.Completed; return 1; }
+                // the group fell apart (members logged out or gave up): stop waiting, so the leader can recruit again
+                Raids.Prune(_s, _s.Groups.PartyOf(a));
+                var wp = _s.Groups.PartyOf(a);
+                if (wp == null || _s.Groups.PresentAt(wp, a.World, act.Location) + Raids.OnTheirWay(_s, a, act.Location) < Db.Locations[act.Location].MinParty)
+                {
+                    Diagnostics.RaidDiag.Note(wp == null ? "fell apart: no party" : $"fell apart: party {wp.Members.Count}, here {_s.Groups.PresentAt(wp, a.World, act.Location)}, coming {Raids.OnTheirWay(_s, a, act.Location)}");
+                    if (wp != null && Diagnostics.RaidDiag.Enabled)
+                        foreach (var m in _s.Groups.Members(wp).Where(m => m != a && m.Location != act.Location && m.Current != null && m.Current.Kind != GoalKind.Raid))
+                            Diagnostics.RaidDiag.Sample($"{m.Name} (leader {(wp.Leader == m.Id ? "yes" : "no")}, goal {m.Current.Describe(Db)}): " + string.Join(" | ", m.Decisions.Skip(Math.Max(0, m.Decisions.Count - 8)).Select(d => $"[{d.Tick / Simulation.TicksPerMinute}m] {d.Text}")));
+                    if (wp != null && Diagnostics.RaidDiag.Enabled)
+                        foreach (var m in _s.Groups.Members(wp).Where(m => m != a && m.Location != act.Location))
+                            Diagnostics.RaidDiag.Note("  not coming: " + (!m.Online ? "offline" : m.World != a.World ? "other world" : m.Current == null ? "no goal, doing " + m.Action.Kind + " " + m.Action.Reason : m.Current.Kind != GoalKind.Raid ? "goal " + m.Current.Kind : m.Current.Item != act.Location ? "other lair" : "?"));
+                    r = StepResult.Failed; Fail(a, "the raid party fell apart"); return 1;
+                }
                 // keep waiting (up to 40 minutes more) while enough of the party is still on its way
                 if (_s.Tick > act.EndTick && act.Fails < 4 && _s.Groups.PresentAt(_s.Groups.PartyOf(a), a.World, act.Location) + Raids.OnTheirWay(_s, a, act.Location) >= Db.Locations[act.Location].MinParty)
                 { act.EndTick = _s.Tick + 10 * Simulation.TicksPerMinute; act.Fails++; }
+                if (_s.Tick > act.EndTick && Diagnostics.RaidDiag.Enabled)
+                {
+                    var dp = _s.Groups.PartyOf(a);
+                    if (dp == null) Diagnostics.RaidDiag.Note("fail: no party any more");
+                    else
+                    {
+                        Diagnostics.RaidDiag.Note($"fail: party of {dp.Members.Count}, {_s.Groups.PresentAt(dp, a.World, act.Location)} here, needs {Db.Locations[act.Location].MinParty}, leader {(dp.Leader == a.Id ? "me" : "other")}");
+                        foreach (var m in _s.Groups.Members(dp).Where(m => m != a && m.Location != act.Location))
+                            Diagnostics.RaidDiag.Note("absent: " + (!m.Online ? "offline" : m.World != a.World ? "other world" : m.Current == null || m.Current.Kind != GoalKind.Raid ? "other goal " + (m.Current?.Kind.ToString() ?? "none") : $"{m.Action.Kind} {m.Action.Reason}"));
+                    }
+                }
                 if (_s.Tick > act.EndTick) { r = StepResult.Failed; Fail(a, "the raid party never gathered"); if (a.Current?.Kind == GoalKind.Raid) _s.Director.Demand.Failed(a.Current); return 1; }
                 act.Reason = "waiting for the raid party";
                 return 30;

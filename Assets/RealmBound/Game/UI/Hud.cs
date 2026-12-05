@@ -421,9 +421,9 @@ namespace RealmBound.Game.UI
         // repeatable contracts sit in their own section with their cooldowns.
         static readonly HashSet<string> _foldedRegions = new HashSet<string>();
         static bool _hideFinishedQuests;
-        static readonly string[] RegionOrder = { "dawnmere", "thornvale", "westmarch", "highcrown", "northreach", "gnarl", "sunfall", "emberreach" };
+        static readonly string[] RegionOrder = { "dawnmere", "thornvale", "westmarch", "highcrown", "northreach", "gnarl", "sunfall", "rimefell", "emberreach" };
         static readonly string[] DifficultyOrder = { "Novice", "Intermediate", "Experienced", "Master", "Grandmaster" };
-        public static string RegionName(string r) => string.IsNullOrEmpty(r) ? "Elsewhere" : r == "dawnmere" ? "Dawnmere Isle" : r == "sunfall" ? "The Sunfall Coast" : r == "gnarl" ? "The Gnarl Hills" : char.ToUpper(r[0]) + r.Substring(1);
+        public static string RegionName(string r) => string.IsNullOrEmpty(r) ? "Elsewhere" : r == "dawnmere" ? "Dawnmere Isle" : r == "sunfall" ? "The Sunfall Coast" : r == "rimefell" ? "The Rimefell" : r == "gnarl" ? "The Gnarl Hills" : char.ToUpper(r[0]) + r.Substring(1);
         static int Rank(string[] order, string v) { int i = System.Array.IndexOf(order, v); return i < 0 ? 99 : i; }
 
         void QuestsTab()

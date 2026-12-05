@@ -1,5 +1,58 @@
 # Changelog
 
+## Unreleased — the Rimefell and Rimehold, raid groups that hold together
+**The Rimefell and Rimehold, the third city**
+- A snowy upland in the north-east, past the **Rimegate** above Kettlewick. A second way in runs from Hammerdeep along the cairn road past **Greycairn**. Foreman Dagny in Kettlewick starts the climb (combat 12).
+- **Rimehold**, a walled city on a hill, has:
+  - a third **Tradehall** on the same order book as Highcrown's and Corvane's;
+  - two banks, an outfitter (furs, steel and verdite tools, arrows) and an apothecary (herblore supplies, runes, staves);
+  - a forge, the Antler Hall with a task board, and the Hall of the Long Night (altar);
+  - the **Glacier Halls** behind the city, with the Hoarwarden as boss.
+- Three towns:
+  - **Rimegate**: the walled pass town.
+  - **Pinehollow**: a logging village with frostcap terraces.
+  - **Tarnwick**: ice-fishers on **Glimmer Tarn**, a new lake in a snowy bowl.
+- Whitepine Forest (hoarfrost wolves), Frostvein Mine and Aurora Ridge.
+- The north gives the realm a second home for the top gathering spots, which until now each stood in one place: starmetal and deep gem rocks, elder and spiritbark trees, lynx dens, deepwater and brineback fishing, starlit wisps. Frostcap patches move from one to two places.
+- Four dead-end camps, each harder than the last:
+  - Coldhearth Camp: deserters, danger 28.
+  - The Icebrand Steading: a raiding clan with skalds who cast spells, danger 42.
+  - The Snowmaw Caves: danger 54.
+  - Wyrmrest Glacier: rime wyrmlings and the hoarfrost drake, danger 68.
+- A third raid lair, the **Sleetcrown Vault**, for parties of three or more (danger 62), with three new rares: the Sleetcrown diadem, the Glacierheart staff and the Winterglass bow.
+- 17 quests:
+  - the six-part *Long Night* series, ending in **The Long Night's End** and the Rimefell cape;
+  - seven side quests;
+  - four repeatable contracts from Huntmaster Sorrel.
+- New items:
+  - snowmaw pelts, which Crafting turns into a snowmaw hood (level 56) and coat (level 66);
+  - rares: the Icebrand axe, the Rimefang spear, the Rimeward shield and the snowmaw mantle.
+- The whole Rimefell lies under snow, with pines, even down in the tarn's bowl.
+
+**Raid groups that hold together**
+- AI who have joined a raid group now finish the raid:
+  - They stay logged in for up to 90 minutes past their usual session end.
+  - They don't hop worlds.
+  - They don't drop the raid for another goal.
+  - They hurry their Tradehall shopping: shorter waits and one repricing at most.
+- Anyone in a raid group who does move on now leaves the group, so the leader sees they are a member short and recruits someone else. Before, they stayed listed and the party waited for someone who wasn't coming.
+- Leaders now recruit only people who can actually come: online, in the same world, strong enough, rested and free. A party formed for something else is turned into the raid party, and anyone not up for the raid leaves it.
+- A member who has just helped kill the boss counts the raid as done, instead of reporting "the raid party fell apart".
+- AI rest 4 hours between raids, and keen raiders may lead a group as well as join one.
+- `--raid-diag` in HeadlessSim prints why raid parties fail to gather.
+
+**Numbers**
+- Content: 467 items, 77 monsters, 136 locations, 74 quests, 804 activities. 177 EditMode tests.
+- Raid fix: 14-day, 1,000-adventurer headless run, seed 7.
+  - Raid gathering left the top failure reasons: about 177 failed attempts a day before, now about 8 ("fell apart" about 5 and "never gathered" about 3).
+  - Raid kills fell from 573 to 265. The old count came from endless retries.
+  - Hollowcrown Barrow: 16 wins and 9 failures. No stuck adventurers.
+- With the Rimefell, same run:
+  - 425 AI finished The Rimegate, 77 Deserters of Coldhearth, 15 The Tribute Horn and 2 The Glacier Halls.
+  - Raid wins rose from 17 to 21. Deaths went from 365 to 380 (19 to Coldhearth deserters, 16 to hoarfrost wolves).
+  - No stuck adventurers.
+  - The lone Coldhearth sergeant was the most contested monster, so there are now two.
+
 ## Unreleased — the Sunfall Coast, aggressive creatures, faster phone start
 **The Sunfall Coast and Corvane, the second city**
 - A new eastern region past Stormbreak Cove: lowland coast, the Sunwater river and the Kettle Hills. Bryn the carter in Brackenford starts the road east (combat 10).

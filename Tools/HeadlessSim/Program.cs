@@ -55,6 +55,7 @@ namespace RealmBound.Headless
                 return 0;
             }
             RealmBound.Core.Diagnostics.Prof.Enabled = args.Contains("--prof");
+            RealmBound.Core.Diagnostics.RaidDiag.Enabled = args.Contains("--raid-diag");
             var sw = Stopwatch.StartNew();
             // create with no history, then run the requested days in report chunks
             var sim = WorldFactory.Create(db, seed, pop, 0);
@@ -226,6 +227,7 @@ namespace RealmBound.Headless
                 foreach (var a in sim.State.Adventurers.Where(a => (a.Current?.Describe(sim.Db) ?? "").Contains(who) || a.Failures.Any(f => f.Text.Contains(who))).Take(3))
                     Console.WriteLine(WorldReport.Inspect(sim, a));
             }
+            if (args.Contains("--raid-diag")) Console.WriteLine("--- raid parties ---" + Environment.NewLine + RealmBound.Core.Diagnostics.RaidDiag.Report());
             if (args.Contains("--stuck"))
             {
                 Console.WriteLine("--- stuck adventurers ---");

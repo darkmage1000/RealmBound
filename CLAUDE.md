@@ -8,14 +8,14 @@ Master brief: the "MASTER PROJECT DIRECTIVE" (living offline MMORPG). Honest sta
 - `Assets/RealmBound/Game` — Unity client (procedural world, characters, UI, launcher). Changes state only via `Simulation.Player` (HumanInterface).
 - `Assets/RealmBound/Resources/Content/*.json` — all game content (data-driven; see docs/CONTENT_PIPELINE.md).
 - `Assets/RealmBound/Tests/Editor` — NUnit EditMode tests (keep green).
-- `Tools/HeadlessSim` — `dotnet run -c Release -- --pop 500 --days 14 --prof --stuck` for accelerated validation (`--deaths` lists deaths by monster; `--prices id1,id2` shows guide, volume, listed/wanted and the biggest waiting buyers).
+- `Tools/HeadlessSim` — `dotnet run -c Release -- --pop 500 --days 14 --prof --stuck` for accelerated validation (`--deaths` lists deaths by monster; `--prices id1,id2` shows guide, volume, listed/wanted and the biggest waiting buyers; `--raid-diag` counts why raid parties fail to gather).
   `--pacing` prints hours to 50/70/99 per skill vs RuneScape-like targets; tune `XpRates` in `core.json` with it whenever training content changes.
   `--econ-days 7,30,90` prints an economy report at each checkpoint (ore/bar/bone/equipment made vs used up, Tradehall orders and waits, watched prices, AI spending by goal, price index, realm XP by skill); compare against a build without the change to judge it.
 - Scene: `Assets/Scenes/RealmBound.unity` (GameApp also self-boots in any scene).
 
 ## Rules of the road
 - Never let AI bypass rules or fabricate items/coins/xp/news/player counts.
-- New content must be plannable by the AI and registered by the director automatically (it is, if it goes through ContentDb).
+- New content must be plannable by the AI and registered by the director automatically (it is, if it goes through ContentDb). Check new quests with `--quests` (AI planning only follows quest prerequisite chains about three deep). Every new item needs a use (EveryItemHasAUse test).
 - After Core changes: build HeadlessSim and run a multi-day sim; check "Top failure reasons", "Stuck repeating", coverage and market lines.
 - Editor play mode only advances while Unity has focus; via MCP use `EditorApplication.isPaused = true; EditorApplication.Step()` loops and `RealmBound.Game.App.DevCapture.Shot(path)` for screenshots including UI.
 - Save files: `%USERPROFILE%/AppData/LocalLow/RealmBound/RealmBound/Realms/*.rbworld`.

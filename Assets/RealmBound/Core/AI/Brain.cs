@@ -25,7 +25,9 @@ namespace RealmBound.Core.AI
                 if (ShouldBeOnline(a, _s.Tick)) Login(a);
                 else return NextLoginTick(a);
             }
-            if (_s.Tick >= a.SessionEndTick && a.Action.Kind != ActionKind.Fight && a.Action.Kind != ActionKind.Duel)
+            // a session ends at its time, unless mid-fight or in a raid group (they stay up to 90 minutes more to see it through)
+            if (_s.Tick >= a.SessionEndTick && a.Action.Kind != ActionKind.Fight && a.Action.Kind != ActionKind.Duel
+                && !(Raids.Committed(_s, a) && _s.Tick < a.SessionEndTick + Raids.StayForRaid))
             {
                 Logout(a, "session over");
                 return NextLoginTick(a);
@@ -267,7 +269,7 @@ namespace RealmBound.Core.AI
 
         public void TryHop(Adventurer a, string why)
         {
-            if (Db.Worlds.Count < 2 || a.IsHuman) return;
+            if (Db.Worlds.Count < 2 || a.IsHuman || a.PartyId > 0) return;   // a party plays in one world: members don't hop away from it
             int from = a.World;
             var options = Db.Worlds.Where(w => w.Id != from && !w.Pvp && w.FreshStartDays == 0 && WorldRules.CanEnter(_s, w, a, out _)).ToList();
             if (options.Count == 0) return;
@@ -333,6 +335,7 @@ namespace RealmBound.Core.AI
                     a.Current = null;
                     continue;
                 }
+                if (a.Current.Kind == GoalKind.Raid) Diagnostics.RaidDiag.Note("raid: no viable plan: " + a.PlanText);
                 a.Current.Failures++;
                 a.Fail(_s.Tick, $"No viable plan for '{a.Current.Describe(Db)}': {a.PlanText}");
                 if (a.Current.Failures >= 3) Abandon(a, "no viable plan");
@@ -348,6 +351,7 @@ namespace RealmBound.Core.AI
         {
             if (a.Current == null) return true;
             if (IsComplete(a, a.Current)) return true;
+            if (Raids.Committed(_s, a)) return false;   // the group is counting on them: no wandering off mid-raid
             string cat = GoalCategory(a.Current);
             float bored = cat != null && a.Boredom.TryGetValue(cat, out var b) ? b : 0;
             long spent = _s.Tick - a.GoalStartedTick;
@@ -360,6 +364,7 @@ namespace RealmBound.Core.AI
         void Abandon(Adventurer a, string why, bool soft = false)
         {
             if (a.Current == null) return;
+            if (a.Current.Kind == GoalKind.Raid && a.PartyId > 0) Diagnostics.RaidDiag.Note("raid: abandoned in a party: " + why);
             a.Log(_s.Tick, $"{(soft ? "Set aside" : "Abandoned")} goal '{a.Current.Describe(Db)}': {why}");
             _s.Publish(new SimEvent { Type = SimEventType.GoalAbandoned, Actor = a.Id, Text = why, World = a.World });
             if (!soft) a.Goals.Remove(a.Current);
@@ -412,6 +417,8 @@ namespace RealmBound.Core.AI
         /// <summary>Generate candidate goals from ambition + needs, score them, pick one with personality-weighted randomness.</summary>
         public void ChooseGoal(Adventurer a)
         {
+            if (Diagnostics.RaidDiag.Enabled && a.PartyId > 0 && (_s.Groups.PartyOf(a)?.Purpose ?? "").StartsWith("raid:"))
+                Diagnostics.RaidDiag.Note("choosing a goal while in a raid party (current " + (a.Current == null ? "none" : a.Current.Kind + (a.Current.Kind == GoalKind.Raid && IsComplete(a, a.Current) ? " complete " + a.Current.Method : "")) + ")");
             // boredom of other categories recovers when we switch
             foreach (var k in a.Boredom.Keys.ToList()) a.Boredom[k] = Math.Max(0, a.Boredom[k] - 0.25f);
             // archers and mages who ran out of arrows or runes go back to their real style once they can afford it
@@ -504,6 +511,7 @@ namespace RealmBound.Core.AI
             a.LastUtility.Clear();
             foreach (var c in cands.OrderByDescending(c => c.score).Take(10)) a.LastUtility[c.g.Describe(Db)] = (float)Math.Round(c.score, 2);
             a.Current = chosen.g;
+            if (chosen.g.Kind == GoalKind.Raid) Diagnostics.RaidDiag.Note("chose raid goal");
             if (chosen.g.Kind == GoalKind.AcquireItem && chosen.g.Method == "buy") _s.Director.Market.Nudged++;
             _s.Director.Demand.Chosen(chosen.g);
             if (!a.Goals.Contains(chosen.g)) { a.Goals.Add(chosen.g); if (a.Goals.Count > 8) a.Goals.RemoveAt(0); }

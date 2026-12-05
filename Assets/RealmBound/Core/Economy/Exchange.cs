@@ -319,9 +319,11 @@ namespace RealmBound.Core.Economy
             }
             if (existing == null) { r = StepResult.Completed; return 5; } // fully filled & removed
             long patience = (long)(400 + 2600 * a.P.Patience);
+            bool hurry = Raids.Committed(_s, a);   // a raid group is waiting: one short bid, then go with what they have
+            if (hurry) patience = Math.Min(patience, 300);
             if (_s.Tick - act.StartTick > patience)
             {
-                if (act.Fails < 3 && a.P.Spending > 0.2f)
+                if (act.Fails < (hurry ? 1 : 3) && a.P.Spending > 0.2f)
                 {
                     int newPrice = (int)Math.Ceiling(existing.Price * (1.08 + 0.1 * (1 - a.P.Patience)));
                     int remaining = existing.Remaining;
