@@ -25,9 +25,23 @@ namespace RealmBound.Core.Sim
         // ---------------- hostile monsters, disguises, tutors, ferries ----------------
         public static bool Wearing(Adventurer a, string item) => item != null && a.Gear.Worn.ContainsValue(item);
 
-        /// <summary>A hostile monster goes for anyone under twice its combat level, unless they wear its disguise.</summary>
+        /// <summary>A hostile or aggressive monster goes for anyone under twice its combat level, unless they wear its disguise.</summary>
         public static bool WillAggro(ContentDb db, Adventurer a, MonsterDef m) =>
-            m != null && m.Hostile && a.CombatLevel < ContentDb.CombatLevelOf(m) * 2 && !Wearing(a, m.PeaceItem);
+            m != null && (m.Hostile || m.Aggressive) && a.CombatLevel < ContentDb.CombatLevelOf(m) * 2 && !Wearing(a, m.PeaceItem);
+
+        /// <summary>How long you must stay in one place before its wild beasts stop setting on you.</summary>
+        public const int ToleranceTicks = 10 * Simulation.TicksPerMinute;
+
+        /// <summary>Wild (aggressive, not hostile) beasts lose interest in someone who has stayed at their spot for ten minutes.
+        /// Camp guards, raiders and goblins never do. Notes where the adventurer is, so the clock starts on arrival.</summary>
+        public static bool Tolerated(Simulation s, Adventurer a, MonsterDef m)
+        {
+            if (a.TolerLoc != a.Location) { a.TolerLoc = a.Location; a.TolerSinceTick = s.Tick; }
+            return m != null && m.Aggressive && !m.Hostile && s.Tick - a.TolerSinceTick >= ToleranceTicks;
+        }
+
+        /// <summary>Will this monster set on the adventurer right now (level, disguise and tolerance)?</summary>
+        public static bool WillAggroNow(Simulation s, Adventurer a, MonsterDef m) => WillAggro(s.Db, a, m) && !Tolerated(s, a, m);
 
         /// <summary>The first monster at this location that would set on the adventurer, or null.</summary>
         public static MonsterDef Ambusher(ContentDb db, Adventurer a, string loc)

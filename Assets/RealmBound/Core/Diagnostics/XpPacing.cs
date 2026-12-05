@@ -120,7 +120,7 @@ namespace RealmBound.Core.Diagnostics
         static double Trip(ContentDb db, string loc)
         {
             if (loc == null) return 8;
-            var bank = db.NearestOf(loc, db.BankLocations.Concat(db.ExchangeLocation != null ? new[] { db.ExchangeLocation } : new string[0]));
+            var bank = db.NearestOf(loc, db.BankLocations.Concat(db.ExchangeLocations));
             return 2 * db.Distance(loc, bank) / Simulation.TravelMetersPerTick + 8;
         }
 

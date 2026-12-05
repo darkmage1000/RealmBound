@@ -38,6 +38,15 @@ namespace RealmBound.Game.App
         public bool Busy { get; private set; }
         [System.NonSerialized] public string BusyText = ""; [System.NonSerialized] public float BusyProgress;
         [System.NonSerialized] public string LastError;
+        /// <summary>Set by the developer benchmark: nothing is written to disk while it runs.</summary>
+        [System.NonSerialized] public bool NoSave;
+        /// <summary>How long the last EnterWorld took, and its main parts (milliseconds).</summary>
+        [System.NonSerialized] public float LastEnterMs, LastLayoutMs, LastBuildMs, LastNavMs;
+        /// <summary>Simulation time per frame (smoothed) and its peak since the last reset.</summary>
+        [System.NonSerialized] public float SimMsAvg, SimMsPeak;
+        public void ResetSimMs() { SimMsPeak = 0; }
+        public PlayerController PlayerCtl => _player;
+        public PopulationPresenter Presenter => _presenter;
 
         public Transform UiRoot { get; private set; }
         Canvas _canvas; CanvasScaler _scaler;
@@ -72,6 +81,7 @@ namespace RealmBound.Game.App
             EnsureCamera();
             _launcher = gameObject.AddComponent<LauncherUI>();
             _launcher.Init(UiRoot);
+            PhoneBench.TryStart(this);
             AutoLoad();
         }
 
@@ -198,7 +208,7 @@ namespace RealmBound.Game.App
 
         public void SaveWorld()
         {
-            if (Sim == null || SavePath == null) return;
+            if (Sim == null || SavePath == null || NoSave) return;
             try { SaveSystem.Write(SavePath, Sim.State, Platform, RealmName); }
             catch (Exception e) { LastError = "Save failed: " + e.Message; Debug.LogException(e); }
             _nextSave = Time.unscaledTime + 120f;
@@ -231,12 +241,16 @@ namespace RealmBound.Game.App
             h.Online = true; h.OnlineSinceTick = Sim.Tick;
             if (h.Location == null) h.Location = Db.SpawnLocation;
             h.Hitpoints = Mathf.Max(h.Hitpoints, 1);
+            var swEnter = System.Diagnostics.Stopwatch.StartNew();
             Layout = Layout ?? new WorldLayout(Db);
+            LastLayoutMs = (float)swEnter.Elapsed.TotalMilliseconds;
             _worldRoot = new GameObject("World").transform;
             var builder = new WorldBuilder(Sim, Layout, _worldRoot);
             builder.Build();
             RealmBound.Game.World.HearthfieldView.Create(Sim, Layout, _worldRoot);
-            _nav = NavBaker.Bake(Layout, _worldRoot);
+            LastBuildMs = (float)swEnter.Elapsed.TotalMilliseconds - LastLayoutMs;
+            _nav = NavBaker.Bake(Layout, _worldRoot, Layout.Center(h.Location));
+            LastNavMs = (float)swEnter.Elapsed.TotalMilliseconds - LastLayoutMs - LastBuildMs;
             // sun & sky
             var sunGo = new GameObject("Sun"); sunGo.transform.SetParent(_worldRoot);
             _sun = sunGo.AddComponent<Light>(); _sun.type = LightType.Directional; _sun.shadows = LightShadows.Soft; _sun.shadowStrength = 0.75f;
@@ -265,6 +279,7 @@ namespace RealmBound.Game.App
             _launcher.Hide();
             InWorld = true;
             Sim.Chat.System($"{h.Name} has logged in.", h.World);
+            LastEnterMs = (float)swEnter.Elapsed.TotalMilliseconds;
         }
 
         public void LeaveWorld()
@@ -276,7 +291,7 @@ namespace RealmBound.Game.App
             foreach (var id in Sim.Materialized.ToList()) Sim.Materialized.Remove(id);
             if (_hud) Destroy(_hud.gameObject);
             if (_worldRoot) Destroy(_worldRoot.gameObject);
-            NavMesh.RemoveNavMeshData(_nav);
+            NavMesh.RemoveNavMeshData(_nav); NavBaker.Forget();
             var rig = Camera.main?.GetComponent<CameraRig>(); if (rig) rig.enabled = false;
             _player = null; _presenter = null; _hud = null;
             InWorld = false;
@@ -302,6 +317,8 @@ namespace RealmBound.Game.App
                     if (sw.Elapsed.TotalMilliseconds > budget * 4) break;
                 }
                 if (_accum > Simulation.TickSeconds * 10) _accum = Simulation.TickSeconds * 10; // never spiral
+                float simMs = (float)sw.Elapsed.TotalMilliseconds;
+                SimMsAvg = Mathf.Lerp(SimMsAvg, simMs, 0.05f); SimMsPeak = Mathf.Max(SimMsPeak, simMs);
                 if (Time.unscaledTime > _nextSave && SavePath != null) SaveWorld();
             }
             AutoPerf();

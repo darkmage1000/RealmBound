@@ -402,7 +402,7 @@ namespace RealmBound.Core.Social
             var o = new TradeOffer
             {
                 Id = _s.State.NextOfferId++, From = ai.Id, To = h.Id, Item = item, Qty = qty, Price = price, SellerIsFrom = sellerIsAi,
-                ExpiresTick = _s.Tick + Simulation.TicksPerMinute * 15, MeetLocation = Db.ExchangeLocation ?? Db.SpawnLocation
+                ExpiresTick = _s.Tick + Simulation.TicksPerMinute * 15, MeetLocation = Db.NearestExchange(ai.Location) ?? Db.SpawnLocation
             };
             _s.State.Offers.Add(o);
             return o;

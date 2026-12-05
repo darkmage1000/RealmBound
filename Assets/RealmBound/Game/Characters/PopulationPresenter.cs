@@ -398,15 +398,8 @@ namespace RealmBound.Game.Characters
             var def = _def;
             name = def.Name;
             _home = home;
-            bool onMesh = NavMesh.SamplePosition(_home, out var spawn, 6f, NavMesh.AllAreas);
-            if (onMesh) _home = spawn.position;
             transform.position = _home; _wander = _home;
-            if (onMesh)
-            {
-                _walker = gameObject.AddComponent<NavMeshAgent>();
-                _walker.radius = 0.35f * def.Scale;
-                _walker.updateRotation = false;
-            }
+            TryAttachWalker();
             _rig = CreatureRig.BuildMonster(transform, def);
             if (boss) foreach (Transform t in transform) t.localScale *= 1.35f;
             var cc = gameObject.AddComponent<CapsuleCollider>(); cc.center = new Vector3(0, 0.9f * def.Scale, 0); cc.height = 1.8f * def.Scale; cc.radius = 0.5f * def.Scale;
@@ -419,6 +412,19 @@ namespace RealmBound.Game.Characters
             _hpBar = MeshKit.Part("bg", bar.transform, MeshKit.Box(new Color(0.7f, 0.1f, 0.1f)), Vector3.zero, new Vector3(0.9f, 0.1f, 0.02f)).transform;
             _hpFill = MeshKit.Part("fill", bar.transform, MeshKit.Box(new Color(0.2f, 0.85f, 0.2f)), new Vector3(0, 0, -0.012f), new Vector3(0.9f, 0.1f, 0.02f)).transform;
             bar.SetActive(false);
+        }
+
+        float _nextWalkerTry;
+        /// <summary>Monsters walk on the NavMesh. Right after logging in, far ground may still be baking; try again shortly.</summary>
+        void TryAttachWalker()
+        {
+            if (_walker) return;
+            _nextWalkerTry = Time.time + 1.5f;
+            if (!NavMesh.SamplePosition(_home, out var spawn, 6f, NavMesh.AllAreas)) return;
+            _home = spawn.position; transform.position = _home; _wander = _home;
+            _walker = gameObject.AddComponent<NavMeshAgent>();
+            _walker.radius = 0.35f * _def.Scale;
+            _walker.updateRotation = false;
         }
 
         public void TakeHit(int dmg)
@@ -452,6 +458,7 @@ namespace RealmBound.Game.Characters
         void Update()
         {
             if (_sim == null) return;
+            if (!_walker && Time.time > _nextWalkerTry) TryAttachWalker();
             MonsterInstance mi; bool dead; int maxHp = _def.Hitpoints;
             Adventurer attacker = null;
             if (_delve)

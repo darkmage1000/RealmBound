@@ -1522,7 +1522,13 @@
           "Id": "captain_aldric",
           "Name": "Captain Aldric",
           "Role": "Captain of the Watch",
-          "Greeting": "Keep your blade sharp. The goblins have been bold this season. Want the Tradehall or a proper rune shop? That's Highcrown, out west past the Crossroads."
+          "Greeting": "Keep your blade sharp. The goblins have been bold this season. Want the Tradehall or a proper rune shop? That's Highcrown out west past the Crossroads, or Corvane far to the east along the coast."
+        },
+        {
+          "Id": "carter_bryn",
+          "Name": "Bryn",
+          "Role": "Carter",
+          "Greeting": "East road's open again. Corvane's got its own Tradehall now, if you can stand the walk."
         }
       ],
       "Description": "The heart of Brackenford, where every adventurer's journey begins.",

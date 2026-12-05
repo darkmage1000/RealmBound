@@ -46,7 +46,11 @@ namespace RealmBound.Core.Content
         public readonly List<ActivityDef> Activities = new List<ActivityDef>();
         public readonly Dictionary<string, ActivityDef> ActivityById = new Dictionary<string, ActivityDef>();
         public List<string> BankLocations = new List<string>();
+        /// <summary>Every Tradehall. They share one order book; adventurers use the nearest one they know.</summary>
+        public List<string> ExchangeLocations = new List<string>();
+        /// <summary>The realm's first Tradehall (the one nearest the starting town).</summary>
         public string ExchangeLocation;
+        public string NearestExchange(string from) => NearestOf(from ?? SpawnLocation, ExchangeLocations);
         public string SpawnLocation;
         public string HumanSpawnLocation;   // new human characters (the tutorial island); falls back to SpawnLocation
 
@@ -311,7 +315,7 @@ namespace RealmBound.Core.Content
                 foreach (var st in loc.Stations) AddTo(StationLocations, st, loc);
                 foreach (var npc in loc.Npcs) { NpcLocation[npc.Id] = loc.Id; Npcs[npc.Id] = npc; }
                 if (loc.Bank) BankLocations.Add(loc.Id);
-                if (loc.Exchange) ExchangeLocation = loc.Id;
+                if (loc.Exchange) ExchangeLocations.Add(loc.Id);
                 if (loc.Spawn) SpawnLocation = loc.Id;
                 if (loc.HumanSpawn) HumanSpawnLocation = loc.Id;
             }
@@ -326,6 +330,7 @@ namespace RealmBound.Core.Content
                     if (!other.Links.Contains(loc.Id)) other.Links.Add(loc.Id);
                 }
             BuildRoutes();
+            ExchangeLocation = ExchangeLocations.Count > 0 ? NearestOf(SpawnLocation, ExchangeLocations) : null;
             BuildActivities();
             Validate();
         }

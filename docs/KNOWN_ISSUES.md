@@ -1,7 +1,7 @@
 # Known Issues (honest list)
 
 ## Not yet built
-- No standalone Windows launcher **executable** and no installer. The game builds for Windows and Android; both were launched and reached the world. Android performance has not been measured yet.
+- No standalone Windows launcher **executable** and no installer. The game builds for Windows and Android; both were launched and reached the world. On a Galaxy S26+ the built-in benchmark (push `rbbench.txt`; see `PhoneBench.cs`) measured a steady 40 fps on Balanced at nine busy spots, sim under 0.2 ms a frame and 624 MB peak reserved memory. Heat over a long session, and the Performance and Ultra profiles, haven't been measured.
 - Two raid lairs, two lawless zones and two minigames so far; no team minigame or clan halls yet.
 - Optional local LLM chat is not implemented (chat is fully procedural/offline).
 
@@ -17,7 +17,10 @@
 - Divination is the easiest new skill for AI adventurers (no tools, energy stacks), so the top diviner races ahead in the first weeks; the 99 target (150 h) still holds for a single efficient player.
 - Emberreach content needs levels 60–99, so a fresh 500-adventurer world doesn't use it in its first week; AI adventurers move in as they level.
 - The 0.6 regional quests are mid-level (The Goblin Guise needs combat 15, Fog on the Fen combat 35, A Lesson in Lockwork Thieving 20 plus gold bars), so a fresh 1,000-adventurer world finishes few or none of them in its first week. A test hands every quest to a seasoned AI (level 60, or 25 above the quest's combat level) and checks it finishes using the normal rules.
-- With the Tradehall only in Highcrown (a long walk west of Brackenford), Tradehall trade is about 20% lower in the first week and waystone fees roughly doubled. New AI adventurers who start in Brackenford buy runes and arrows from NPC shops further away (Highcrown, the Azure Spire, Huntsman's Camp) or get them as monster drops.
+- There are two Tradehalls (Highcrown and Corvane) on one order book, but both are a long walk from Brackenford, so AI who start there still pay a lot in waystone fees. New AI adventurers who start in Brackenford buy runes and arrows from NPC shops further away (Highcrown, the Azure Spire, Huntsman's Camp) or get them as monster drops.
+- In a 14-day, 1,000-adventurer run nobody finished Corvane's Charter (it needs five Sunfall quests, including The Undercroft Bells at combat 45, which only 7 AI finished) and only one AI beat Thunder on the Heights (combat 55). The trolls' contract never ran. Like the other high content, they fill up as the population levels.
+- Thieving gem stalls are the most contested spot in the realm (about 125 "all nodes taken" a day across Highcrown and Corvane), followed by gem rocks. Activity coverage reads lower (16% vs 20%) because the coast adds about 50 activities that a two-week-old world mostly doesn't reach yet.
+- "The raid party never gathered" rose to about 250 a day in the same run (from about 170), though raid kills rose too (557 → 673).
 - The Azure Spire's wizards share the islet with the altars and the rune shop; they never attack first, so runebinders can ignore them, but the islet gets crowded when many AI train there.
 - The three high enemy camps (Umbral Encampment, Raiders' Hold, Ashen Marauders' Camp) see no AI in a fresh world's first week: nobody is high enough yet, and the Umbral cultists attack the mid-level AI who could fight them. They fill up as the population levels.
 - The higher quests and contracts (Beyond the Lake, The Warchief's Horn, Ashes on the Wind, and the brigand, cult, raider and marauder contracts) weren't finished by any AI in a fresh world's first week; nobody is high enough yet. Contracts were taken 9 times in that week, all at the two low camps. The quest checker shows a strong enough AI finishes each one.
@@ -34,9 +37,10 @@
 - "All nodes taken or depleted" is still the top AI failure (about 320 a day at 1,000 adventurers, from ~440). Contested spots now count as crowded, so AI pick other spots, but a skill with one good spot (gem rocks, for instance) still has a queue there. These numbers vary a lot between runs (230–480 across five runs).
 - An occasional "Stuck repeating Equip" loop (an AI re-equipping a bow it owns) predates this release. It shows in a few long runs and is broken automatically.
 - The Umbral Eidolon (Sealed Sanctum) is a level-70-ish boss. In a 14-day, 1,000-adventurer run, 77 AI finished The Spire Divided and fought in the Spire Halls, but none was strong enough to take on the Eidolon yet.
-- Prime time (more AI in your world while you play) runs extra AI sessions in your world: about 100 online at the default **Busy** setting. That costs a little more CPU, which hasn't been measured on phones yet; pick **Lively** or **Own schedules only** if a phone struggles.
+- Prime time (more AI in your world while you play) runs extra AI sessions in your world: about 100 online at the default **Busy** setting. On the benchmark phone the whole simulation took under 0.2 ms a frame, so this is unlikely to matter on a recent phone; on older phones pick **Lively** or **Own schedules only** if a phone struggles.
 - At 1,000 adventurers, Tradehall volume is about 30–40% lower at day 30 than before the ore-and-bone update, because AI now make more of their own inputs. At 600 adventurers the price index climbs to about 2 by day 90.
-- Entering the bigger 0.6 world takes about 5 seconds on PC (terrain and navmesh bake); phone timing hasn't been measured.
+- Entering the world takes about 1 second on the benchmark phone: only the ground near you is made walkable at once, and the rest of the map follows in the background (about 4.5 s on the phone). If you warp somewhere not baked yet, you stand still for a moment until it is.
+- Phones only show whole fractions of the screen's refresh rate. Profiles now round their target up to one of those (Balanced runs at 60 on a 120 Hz screen, 45 on 90 Hz, 60 on 60 Hz); before, Balanced ran at 40 on a 120 Hz phone.
 - Cinder wyrmlings use the generic four-legged creature model (no wings yet), and the boss uses an enlarged humanoid rig.
 - With the faster early levels, top AI adventurers reach 70–80 in Thieving, Agility, Fishing and Firemaking within 7 days; contested gold/gem rocks and the gem stall then cause many "all nodes taken" retries (~450 per day at 500 population). More of those nodes would help.
 
@@ -57,7 +61,7 @@
 ## Client
 - In the Unity editor, play mode only advances while the editor has focus (Run In Background is now enabled in Player Settings for builds).
 - Characters are procedural primitive rigs with code animation — readable and stride-matched but not final art. No skinned meshes yet.
-- Monsters pursue and attack whoever is fighting them, but none start fights on their own (no aggressive monsters yet).
+- Two kinds of monsters attack first, AI and you alike, if your combat level is under twice theirs. Camp residents and disguised goblins (hostile) always do. Aggressive creatures (grey wolves, barrow rats, crypt ghouls, cinder wyrmlings, Saltcliff jackals, undercroft ghasts and a few more) stop after you've spent ten game minutes in the same place, so you can train among them. The others only fight back.
 - The `com.unity.ai.assistant` package (from the project template) brings App UI, whose "Auto Override Android Manifest" option made the APK crash on launch. It is switched off in `Assets/RealmBound/Settings/AppUISettings.asset`; consider removing the package before release.
 - Long developer reports are split into multiple labels (uGUI vertex cap).
 - The Sanctum door swings open for any AI adventurer standing at it, even before you may go in. Only the door's look is affected: you still can't pass, and the seal stays lit until you finish the quest.

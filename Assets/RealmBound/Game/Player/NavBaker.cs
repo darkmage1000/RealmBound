@@ -5,10 +5,19 @@ using UnityEngine.AI;
 
 namespace RealmBound.Game.Player
 {
-    /// <summary>Bakes a runtime NavMesh: dry land is walkable, water and solid props are not.</summary>
+    /// <summary>Bakes a runtime NavMesh: dry land is walkable, water and solid props are not.
+    /// The ground around the player is baked at once so you can move straight away; the rest of the realm is baked on
+    /// worker threads into the same NavMesh data (a few seconds on a phone), so entering the world doesn't wait for it.</summary>
     public static class NavBaker
     {
-        public static NavMeshDataInstance Bake(WorldLayout L, Transform worldRoot)
+        /// <summary>True once the whole realm is walkable (false while the background bake is still running).</summary>
+        public static bool Ready { get; private set; } = true;
+        /// <summary>How long the background part took (ms), for the developer benchmark.</summary>
+        public static float BackgroundMs { get; private set; }
+        const float PatchSize = 220f;
+        static AsyncOperation _op;
+
+        public static NavMeshDataInstance Bake(WorldLayout L, Transform worldRoot, Vector3 around)
         {
             var sources = new List<NavMeshBuildSource>();
             // walkable ground mesh without underwater triangles
@@ -60,9 +69,24 @@ namespace RealmBound.Game.Player
             }
             var settings = NavMesh.GetSettingsByID(0);
             settings.agentRadius = 0.35f; settings.agentHeight = 1.8f; settings.agentClimb = 0.7f; settings.agentSlope = 42f;
+            // half the agent radius per voxel: plenty for doorways and bridges, and less than half the bake time of the default (radius / 3)
+            settings.overrideVoxelSize = true; settings.voxelSize = 0.175f;
             var bounds = new Bounds(new Vector3(b.center.x, 0, b.center.y), new Vector3(b.width, 160, b.height));
-            var data = NavMeshBuilder.BuildNavMeshData(settings, sources, bounds, Vector3.zero, Quaternion.identity);
-            return NavMesh.AddNavMeshData(data);
+            var patch = new Bounds(new Vector3(around.x, 0, around.z), new Vector3(PatchSize, 160, PatchSize));
+            var data = NavMeshBuilder.BuildNavMeshData(settings, sources, patch, Vector3.zero, Quaternion.identity);
+            var inst = NavMesh.AddNavMeshData(data);
+            Ready = false;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var op = _op = NavMeshBuilder.UpdateNavMeshDataAsync(data, settings, sources, bounds);
+            op.completed += _ =>
+            {
+                if (_op == op) { Ready = true; _op = null; BackgroundMs = (float)sw.Elapsed.TotalMilliseconds; }
+                Object.Destroy(mesh);
+            };
+            return inst;
         }
+
+        /// <summary>Leaving the world: whatever is still baking no longer matters.</summary>
+        public static void Forget() { _op = null; Ready = true; }
     }
 }

@@ -65,6 +65,7 @@ namespace RealmBound.Game.Player
         void Update()
         {
             if (_sim == null || H == null) return;
+            if (AwaitingWarp()) { PlayerAnchor.Position = transform.position; return; }
             CameraRig.PointerOverUi = OverUi();
             if (H.Voyage == null)   // while sailing, the boat takes the controls (SailingView)
             {
@@ -94,7 +95,7 @@ namespace RealmBound.Game.Player
             if (_pres == null) return;
             foreach (var mv in _pres.MonstersNear(transform.position, 7.5f))
             {
-                if (!GameRules.WillAggro(_sim.Db, H, mv.Def)) continue;
+                if (!GameRules.WillAggroNow(_sim, H, mv.Def)) continue;
                 var it = mv.GetComponent<Interactable>();
                 if (it == null || _sim.Monster(H.World, it.Location, it.Id, it.Index).RespawnTick > _sim.Tick) continue;
                 _ambushQuietUntil = Time.time + 3f;
@@ -192,6 +193,8 @@ namespace RealmBound.Game.Player
             if (it == null) { HoverText = ""; return; }
             var o = Options(it);
             HoverText = o.Count > 0 ? $"{o[0].label}" + (o.Count > 1 ? $" <color=#{UiKit.Hex(UiKit.Dim)}>/ {o.Count - 1} more option{(o.Count > 2 ? "s" : "")}</color>" : "") : "";
+            if (it.Kind == InteractKind.Monster && _sim.Db.Monsters.TryGetValue(it.Id, out var md) && GameRules.WillAggro(_sim.Db, H, md))
+                HoverText += GameRules.Tolerated(_sim, H, md) ? $" <color=#{UiKit.Hex(UiKit.Dim)}>(used to you now)</color>" : " <color=#ff7060>(aggressive)</color>";
         }
 
         List<(string label, Action act)> OptionsAt(Vector2 screen, out string title)
@@ -432,7 +435,25 @@ namespace RealmBound.Game.Player
         public void WarpTo(Vector3 p)
         {
             CancelPending(); _follow = -1; _distanceTarget = null;
-            if (NavMesh.SamplePosition(p, out var hit, 8f, NavMesh.AllAreas)) _agent.Warp(hit.position);
+            if (NavMesh.SamplePosition(p, out var hit, 8f, NavMesh.AllAreas)) { _agent.Warp(hit.position); return; }
+            if (NavBaker.Ready) return;
+            // the far side of the realm is still being baked (the first seconds after logging in): wait there for it
+            _warpPending = p; _agent.enabled = false; transform.position = _L.Ground(p.x, p.z);
+        }
+
+        Vector3? _warpPending;
+        /// <summary>True while waiting for the ground under a warp to be baked; nothing else moves the player meanwhile.</summary>
+        bool AwaitingWarp()
+        {
+            if (_warpPending == null) return false;
+            var p = _warpPending.Value;
+            if (!NavMesh.SamplePosition(p, out var hit, 8f, NavMesh.AllAreas))
+            {
+                if (!NavBaker.Ready) return true;
+                if (!NavMesh.SamplePosition(p, out hit, 40f, NavMesh.AllAreas)) return true;   // should never happen: there's ground somewhere near every place
+            }
+            _agent.enabled = true; _agent.Warp(hit.position); _warpPending = null;
+            return false;
         }
 
         void GoAndDo(Interactable it, Action act)

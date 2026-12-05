@@ -65,6 +65,9 @@ namespace RealmBound.Core.Diagnostics
             foreach (var a in stuck.Take(5)) sb.AppendLine($"   {a.Name}: {a.Failures.Last().Text}");
             var failKinds = ai.SelectMany(a => a.Failures.Where(f => f.Tick > s.Tick - Simulation.TicksPerDay)).GroupBy(f => Trim(f.Text)).OrderByDescending(g => g.Count()).Take(8);
             sb.AppendLine("Top failure reasons (24h): " + string.Join(" | ", failKinds.Select(g => $"{g.Count()}× {g.Key}")));
+            var contested = ai.SelectMany(a => a.Failures.Where(f => f.Tick > s.Tick - Simulation.TicksPerDay && (f.Text.Contains("no free monsters") || f.Text.Contains("all nodes taken"))))
+                .GroupBy(f => f.Text.Substring(0, f.Text.IndexOf(':') > 0 ? f.Text.IndexOf(':') : f.Text.Length)).OrderByDescending(g => g.Count()).Take(8);
+            sb.AppendLine("Most contested (24h): " + string.Join(" | ", contested.Select(g => $"{g.Count()}× {g.Key}")));
             var goals = ai.Where(a => a.Current != null).GroupBy(a => a.Current.Kind).Select(g => $"{g.Key} {g.Count()}");
             sb.AppendLine("Current goals: " + string.Join(", ", goals));
             sb.AppendLine($"Friendships {ai.Sum(a => a.Relations.Values.Count(r => r.Friend)) / 2} | rivalries {ai.Sum(a => a.Relations.Values.Count(r => r.Rival)) / 2} | deaths {ai.Sum(a => a.Deaths)} | rare drops {st.News.Count(n => n.Category == "loot")}");

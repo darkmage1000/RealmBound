@@ -27,7 +27,7 @@ namespace RealmBound.Core.Sim
         {
             if (GameRules.Ambusher(Db, a, a.Location) == null) return null;
             foreach (var mp in Db.Locations[a.Location].Monsters)
-                if (Db.Monsters.TryGetValue(mp.Monster, out var md) && GameRules.WillAggro(Db, a, md) && _s.FindMonster(a.World, a.Location, md.Id, a.Id) >= 0) return md;
+                if (Db.Monsters.TryGetValue(mp.Monster, out var md) && GameRules.WillAggroNow(_s, a, md) && _s.FindMonster(a.World, a.Location, md.Id, a.Id) >= 0) return md;
             return null;
         }
 

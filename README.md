@@ -26,8 +26,9 @@
   - The **Westmarch**, including the walled city of **Highcrown**.
   - The **Northreach**, with the three-floor **Azure Spire** wizards' tower and its quest-sealed boss.
   - The high-level **Emberreach**.
+  - The **Sunfall Coast**, with the harbour city of **Corvane** (a second Tradehall on the same order book), three towns, a fen, a gem-rich mine and four enemy camps.
   - Roads, bridges, a ferry and enemy camps connect the regions.
-- **Quests and contracts.** 41 quests with storylines by region, plus repeatable contracts and smithing commissions.
+- **Quests and contracts.** 57 quests with storylines by region, plus repeatable contracts and smithing commissions.
 - **A real economy.**
   - The Tradehall has escrow, order matching, tax and price history, and no price floor: supply and demand set prices.
   - Everything is made from gathered materials, and gold leaves the economy through shops, fees and deaths.
@@ -47,7 +48,7 @@
   - Up to eight characters in one realm, sharing its AI population. You play one at a time.
 - **Content is data.** Items, monsters, locations, quests and recipes all live in JSON under `Assets/RealmBound/Resources/Content`. The AI can plan with anything added there automatically.
 
-Current content: 442 items, 453 recipes, 77 resource nodes, 50 monsters, 90 locations, 41 quests and 681 activities the AI can choose from.
+Current content: 452 items, 453 recipes, 77 resource nodes, 64 monsters, 114 locations, 57 quests and 746 activities the AI can choose from.
 
 ![Clearing a Delving dungeon](docs/images/delving.jpg)
 
@@ -77,7 +78,7 @@ Builds target **Windows x64** and **Android** (IL2CPP ARM64, API 26+). Saves go 
 | `Assets/RealmBound/Core` | The whole simulation in pure C# with no UnityEngine dependency. Every rule lives here, and the player and the AI use the same code paths. |
 | `Assets/RealmBound/Game` | The Unity client: procedural world, characters, UI and launcher. It changes game state only through `Simulation.Player`. |
 | `Assets/RealmBound/Resources/Content` | All game content as JSON (see `docs/CONTENT_PIPELINE.md`). |
-| `Assets/RealmBound/Tests/Editor` | NUnit EditMode tests (134, all passing). |
+| `Assets/RealmBound/Tests/Editor` | NUnit EditMode tests (154, all passing). |
 | `Tools/HeadlessSim` | Runs the Core simulation without Unity, for fast multi-day checks. |
 | `docs/` | Design, architecture, roadmap, changelog and known issues. |
 

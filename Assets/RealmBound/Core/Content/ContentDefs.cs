@@ -134,7 +134,7 @@ namespace RealmBound.Core.Content
         public CombatStyle AttackStyle = CombatStyle.Melee;
         public int MaxHit = 1;
         public int AttackSpeed = 4;
-        public bool Aggressive;
+        public bool Aggressive;               // a wild beast: attacks adventurers nearby under twice its level, until they've stayed a while (tolerance)
         public int RespawnTicks = 25;
         public int SlayLevel;                 // Slaying level needed to fight it at all (0 = anyone)
         public List<LootEntry> Always = new List<LootEntry>();
@@ -147,7 +147,7 @@ namespace RealmBound.Core.Content
         public string Model = "humanoid";
         public float Scale = 1f;
         public string Slayer;                 // future slayer category
-        public bool Hostile;                  // attacks adventurers nearby whose combat level is under twice its own
+        public bool Hostile;                  // a guard or raider: attacks adventurers nearby under twice its level, every time
         public string PeaceItem;              // ...unless they are wearing this (a disguise)
         public string Dungeon;                // lives only on the floors of this Delving dungeon (node id), nowhere in the open world
     }

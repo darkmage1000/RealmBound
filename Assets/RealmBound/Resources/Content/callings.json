@@ -3229,7 +3229,6 @@
       "DefMelee": 15,
       "DefRanged": 30,
       "DefMagic": 10,
-      "Aggressive": true,
       "RespawnTicks": 35,
       "SlayLevel": 35,
       "Color": "#4a3a5a",

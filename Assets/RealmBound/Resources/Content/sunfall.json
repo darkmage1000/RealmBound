@@ -1,0 +1,3045 @@
+{
+  "Items": [
+    {
+      "Id": "carters_letter",
+      "Name": "Carter's letter",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "Sealed with a thumbprint of cart-grease. Addressed to the Harbour-mistress of Corvane.",
+      "QuestItem": true,
+      "Tradeable": false,
+      "Color": "#c8b890",
+      "Model": "hide"
+    },
+    {
+      "Id": "wreckers_lantern",
+      "Name": "False lantern",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "A shuttered lantern on a long pole, painted to look like a harbour light.",
+      "QuestItem": true,
+      "Tradeable": false,
+      "Color": "#d0a040",
+      "Model": "hide"
+    },
+    {
+      "Id": "mire_idol",
+      "Name": "Mire idol",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "A reed-and-mud figure with shells for eyes. It drips.",
+      "QuestItem": true,
+      "Tradeable": false,
+      "Color": "#4a6a4a",
+      "Model": "hide"
+    },
+    {
+      "Id": "strider_plume",
+      "Name": "Strider plume",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "A long grey plume from a marsh strider's crest.",
+      "QuestItem": true,
+      "Tradeable": false,
+      "Color": "#9aa8a8",
+      "Model": "hide"
+    },
+    {
+      "Id": "sellsword_orders",
+      "Name": "Sealed orders",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "Orders from someone in Corvane, paying the free company to burn Orrin's Ford.",
+      "QuestItem": true,
+      "Tradeable": false,
+      "Color": "#c8b890",
+      "Model": "hide"
+    },
+    {
+      "Id": "bell_clapper",
+      "Name": "Drowned bell's clapper",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "Green bronze, heavier than it looks, and still faintly ringing.",
+      "QuestItem": true,
+      "Tradeable": false,
+      "Color": "#5a8a6a",
+      "Model": "hide"
+    },
+    {
+      "Id": "troll_tusk",
+      "Name": "Troll tusk",
+      "Value": 420,
+      "Category": "misc",
+      "Examine": "Thick as a wrist and yellow as old teeth. Carvers pay well for them.",
+      "Color": "#e8dcb0",
+      "Model": "hide"
+    },
+    {
+      "Id": "corvane_cutlass",
+      "Name": "Corvane cutlass",
+      "Value": 6500,
+      "Category": "weapon",
+      "Slot": "Weapon",
+      "WeaponStyle": "Melee",
+      "AttackBonus": 38,
+      "StrengthBonus": 36,
+      "AttackSpeed": 4,
+      "Color": "#9aa8b8",
+      "Model": "sword",
+      "EquipReqs": [
+        {
+          "Skill": "attack",
+          "Level": 35
+        }
+      ],
+      "Examine": "A sailor's blade, curved and quick. Wreckers prize them; so does the Watch."
+    },
+    {
+      "Id": "knell_hammer",
+      "Name": "Knell hammer",
+      "Value": 22000,
+      "Category": "weapon",
+      "Slot": "Weapon",
+      "WeaponStyle": "Melee",
+      "AttackBonus": 54,
+      "StrengthBonus": 64,
+      "AttackSpeed": 5,
+      "TwoHanded": true,
+      "Color": "#5a8a6a",
+      "Model": "hammer",
+      "EquipReqs": [
+        {
+          "Skill": "attack",
+          "Level": 50
+        },
+        {
+          "Skill": "strength",
+          "Level": 50
+        }
+      ],
+      "Examine": "Cast from a drowned bell. Every blow rings."
+    },
+    {
+      "Id": "mirefolk_charm",
+      "Name": "Mirefolk charm",
+      "Value": 4200,
+      "Category": "armour",
+      "Slot": "Neck",
+      "MagicBonus": 9,
+      "DefMagic": 6,
+      "DefRanged": 3,
+      "Color": "#4a7a5a",
+      "Model": "amulet",
+      "EquipReqs": [
+        {
+          "Skill": "magic",
+          "Level": 30
+        }
+      ],
+      "Examine": "Woven reed and a polished river-stone. It hums near water."
+    },
+    {
+      "Id": "sunfall_cape",
+      "Name": "Sunfall cape",
+      "Value": 0,
+      "Tradeable": false,
+      "Category": "armour",
+      "Slot": "Cape",
+      "AttackBonus": 3,
+      "StrengthBonus": 3,
+      "RangedBonus": 3,
+      "MagicBonus": 3,
+      "DefMelee": 4,
+      "DefRanged": 4,
+      "DefMagic": 4,
+      "Color": "#e0a040",
+      "Model": "cape",
+      "Examine": "Given by the Harbour-mistress to the one who saved Corvane's charter."
+    }
+  ],
+  "Monsters": [
+    {
+      "Id": "saltcliff_jackal",
+      "Name": "Saltcliff jackal",
+      "Hitpoints": 24,
+      "Attack": 12,
+      "Strength": 12,
+      "Defense": 12,
+      "MaxHit": 2,
+      "AttackSpeed": 4,
+      "DefMelee": 4,
+      "DefRanged": 3,
+      "DefMagic": 2,
+      "RespawnTicks": 25,
+      "Color": "#b08a5a",
+      "Model": "quadruped",
+      "Scale": 0.8,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 6,
+          "Min": 3,
+          "Max": 18
+        },
+        {
+          "Item": "rabbit_pelt",
+          "Weight": 3
+        },
+        {
+          "Item": "raw_beef",
+          "Weight": 2
+        }
+      ],
+      "NothingWeight": 12,
+      "Aggressive": true
+    },
+    {
+      "Id": "wrecker",
+      "Name": "Wrecker",
+      "Hitpoints": 32,
+      "Attack": 24,
+      "Strength": 24,
+      "Defense": 20,
+      "MaxHit": 4,
+      "AttackSpeed": 4,
+      "DefMelee": 9,
+      "DefRanged": 7,
+      "DefMagic": 4,
+      "RespawnTicks": 30,
+      "Color": "#3a4a5a",
+      "Model": "outlaw",
+      "Scale": 1.0,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 14,
+          "Min": 15,
+          "Max": 60
+        },
+        {
+          "Item": "raw_lobster",
+          "Weight": 4,
+          "Min": 1,
+          "Max": 3
+        },
+        {
+          "Item": "iron_bar",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "steel_bar",
+          "Weight": 2
+        },
+        {
+          "Item": "sapphire",
+          "Weight": 1
+        },
+        {
+          "Item": "emerald",
+          "Weight": 1
+        },
+        {
+          "Item": "cooked_lobster",
+          "Weight": 2
+        }
+      ],
+      "NothingWeight": 10,
+      "Hostile": true
+    },
+    {
+      "Id": "wrecker_chief",
+      "Name": "Wrecker chief",
+      "Hitpoints": 62,
+      "Attack": 34,
+      "Strength": 36,
+      "Defense": 34,
+      "MaxHit": 6,
+      "AttackSpeed": 4,
+      "DefMelee": 22,
+      "DefRanged": 18,
+      "DefMagic": 8,
+      "RespawnTicks": 150,
+      "Color": "#24303a",
+      "Model": "outlaw",
+      "Scale": 1.15,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 15,
+          "Min": 90,
+          "Max": 260
+        },
+        {
+          "Item": "gold_bar",
+          "Weight": 2
+        },
+        {
+          "Item": "ruby",
+          "Weight": 2
+        },
+        {
+          "Item": "steel_bar",
+          "Weight": 3,
+          "Min": 2,
+          "Max": 4
+        },
+        {
+          "Item": "cooked_swordfish",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "long_bone",
+          "Weight": 2
+        }
+      ],
+      "NothingWeight": 4,
+      "Hostile": true,
+      "Rare": [
+        {
+          "Item": "corvane_cutlass"
+        }
+      ],
+      "RareChance": 25
+    },
+    {
+      "Id": "marsh_strider",
+      "Name": "Marsh strider",
+      "Hitpoints": 44,
+      "Attack": 28,
+      "Strength": 28,
+      "Defense": 26,
+      "MaxHit": 4,
+      "AttackSpeed": 4,
+      "DefMelee": 12,
+      "DefRanged": 14,
+      "DefMagic": 10,
+      "RespawnTicks": 30,
+      "Color": "#7a8a8a",
+      "Model": "bird",
+      "Scale": 1.5,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "feather",
+          "Weight": 8,
+          "Min": 8,
+          "Max": 25
+        },
+        {
+          "Item": "marshwort",
+          "Weight": 4
+        },
+        {
+          "Item": "emberroot",
+          "Weight": 1
+        },
+        {
+          "Item": "coins",
+          "Weight": 4,
+          "Min": 8,
+          "Max": 30
+        },
+        {
+          "Item": "raw_bird",
+          "Weight": 4
+        }
+      ],
+      "NothingWeight": 10
+    },
+    {
+      "Id": "mirefolk_spearman",
+      "Name": "Mirefolk spearman",
+      "Hitpoints": 42,
+      "Attack": 32,
+      "Strength": 30,
+      "Defense": 28,
+      "MaxHit": 5,
+      "AttackSpeed": 4,
+      "DefMelee": 14,
+      "DefRanged": 12,
+      "DefMagic": 10,
+      "RespawnTicks": 30,
+      "Color": "#4a7a5a",
+      "Model": "humanoid",
+      "Scale": 1.0,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 10,
+          "Min": 20,
+          "Max": 70
+        },
+        {
+          "Item": "marshwort",
+          "Weight": 4
+        },
+        {
+          "Item": "emberroot",
+          "Weight": 2
+        },
+        {
+          "Item": "water_rune",
+          "Weight": 4,
+          "Min": 10,
+          "Max": 30
+        },
+        {
+          "Item": "raw_trout",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 3
+        },
+        {
+          "Item": "marshwort_seed",
+          "Weight": 2,
+          "Min": 1,
+          "Max": 2
+        }
+      ],
+      "NothingWeight": 10,
+      "Hostile": true
+    },
+    {
+      "Id": "mirefolk_shaman",
+      "Name": "Mirefolk shaman",
+      "Hitpoints": 38,
+      "Attack": 14,
+      "Strength": 14,
+      "Defense": 24,
+      "MaxHit": 6,
+      "AttackSpeed": 4,
+      "DefMelee": 8,
+      "DefRanged": 10,
+      "DefMagic": 26,
+      "RespawnTicks": 30,
+      "Color": "#3a6a5a",
+      "Model": "wizard",
+      "Scale": 1.0,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "water_rune",
+          "Weight": 6,
+          "Min": 15,
+          "Max": 40
+        },
+        {
+          "Item": "chaos_rune",
+          "Weight": 4,
+          "Min": 3,
+          "Max": 10
+        },
+        {
+          "Item": "marshwort",
+          "Weight": 4
+        },
+        {
+          "Item": "eye_of_newt",
+          "Weight": 3,
+          "Min": 2,
+          "Max": 5
+        },
+        {
+          "Item": "coins",
+          "Weight": 6,
+          "Min": 20,
+          "Max": 60
+        },
+        {
+          "Item": "staff_of_water",
+          "Weight": 1
+        }
+      ],
+      "NothingWeight": 10,
+      "Hostile": true,
+      "AttackStyle": "Magic",
+      "Magic": 48
+    },
+    {
+      "Id": "mirefolk_elder",
+      "Name": "Mirefolk elder",
+      "Hitpoints": 70,
+      "Attack": 36,
+      "Strength": 36,
+      "Defense": 36,
+      "MaxHit": 7,
+      "AttackSpeed": 4,
+      "DefMelee": 24,
+      "DefRanged": 22,
+      "DefMagic": 20,
+      "RespawnTicks": 180,
+      "Color": "#2a5a4a",
+      "Model": "humanoid",
+      "Scale": 1.25,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 14,
+          "Min": 100,
+          "Max": 300
+        },
+        {
+          "Item": "marshwort",
+          "Weight": 4,
+          "Min": 2,
+          "Max": 4
+        },
+        {
+          "Item": "emberroot",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 3
+        },
+        {
+          "Item": "frostcap_seed",
+          "Weight": 1
+        },
+        {
+          "Item": "water_battlestaff",
+          "Weight": 1
+        },
+        {
+          "Item": "emerald",
+          "Weight": 2
+        }
+      ],
+      "NothingWeight": 4,
+      "Hostile": true,
+      "Rare": [
+        {
+          "Item": "mirefolk_charm"
+        }
+      ],
+      "RareChance": 20
+    },
+    {
+      "Id": "thicket_boar",
+      "Name": "Thicket boar",
+      "Hitpoints": 36,
+      "Attack": 22,
+      "Strength": 24,
+      "Defense": 26,
+      "MaxHit": 4,
+      "AttackSpeed": 4,
+      "DefMelee": 12,
+      "DefRanged": 10,
+      "DefMagic": 8,
+      "RespawnTicks": 30,
+      "Color": "#6a4a3a",
+      "Model": "quadruped",
+      "Scale": 1.0,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "raw_beef",
+          "Weight": 6
+        },
+        {
+          "Item": "cowhide",
+          "Weight": 3
+        },
+        {
+          "Item": "coins",
+          "Weight": 3,
+          "Min": 5,
+          "Max": 20
+        }
+      ],
+      "NothingWeight": 10
+    },
+    {
+      "Id": "sellsword",
+      "Name": "Sellsword",
+      "Hitpoints": 56,
+      "Attack": 42,
+      "Strength": 42,
+      "Defense": 40,
+      "MaxHit": 6,
+      "AttackSpeed": 4,
+      "DefMelee": 26,
+      "DefRanged": 22,
+      "DefMagic": 10,
+      "RespawnTicks": 30,
+      "Color": "#6a5a3a",
+      "Model": "outlaw",
+      "Scale": 1.0,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 15,
+          "Min": 40,
+          "Max": 120
+        },
+        {
+          "Item": "steel_bar",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 3
+        },
+        {
+          "Item": "verdite_bar",
+          "Weight": 1
+        },
+        {
+          "Item": "cooked_swordfish",
+          "Weight": 3
+        },
+        {
+          "Item": "ruby",
+          "Weight": 1
+        },
+        {
+          "Item": "emerald",
+          "Weight": 1
+        },
+        {
+          "Item": "attack_potion",
+          "Weight": 1
+        },
+        {
+          "Item": "strength_potion",
+          "Weight": 1
+        }
+      ],
+      "NothingWeight": 10,
+      "Hostile": true
+    },
+    {
+      "Id": "sellsword_captain",
+      "Name": "Sellsword captain",
+      "Hitpoints": 90,
+      "Attack": 48,
+      "Strength": 50,
+      "Defense": 46,
+      "MaxHit": 8,
+      "AttackSpeed": 4,
+      "DefMelee": 34,
+      "DefRanged": 30,
+      "DefMagic": 14,
+      "RespawnTicks": 180,
+      "Color": "#4a3a1a",
+      "Model": "outlaw",
+      "Scale": 1.2,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 15,
+          "Min": 200,
+          "Max": 500
+        },
+        {
+          "Item": "verdite_bar",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "diamond",
+          "Weight": 1
+        },
+        {
+          "Item": "ruby",
+          "Weight": 2
+        },
+        {
+          "Item": "greater_strength_potion",
+          "Weight": 1
+        },
+        {
+          "Item": "cooked_swordfish",
+          "Weight": 2,
+          "Min": 2,
+          "Max": 4
+        }
+      ],
+      "NothingWeight": 4,
+      "Hostile": true,
+      "Rare": [
+        {
+          "Item": "corvane_cutlass"
+        }
+      ],
+      "RareChance": 15
+    },
+    {
+      "Id": "undercroft_ghast",
+      "Name": "Undercroft ghast",
+      "Hitpoints": 70,
+      "Attack": 44,
+      "Strength": 42,
+      "Defense": 40,
+      "MaxHit": 7,
+      "AttackSpeed": 4,
+      "DefMelee": 30,
+      "DefRanged": 34,
+      "DefMagic": 20,
+      "RespawnTicks": 40,
+      "Color": "#b8c8c0",
+      "Model": "humanoid",
+      "Scale": 1.1,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "chaos_rune",
+          "Weight": 5,
+          "Min": 5,
+          "Max": 15
+        },
+        {
+          "Item": "storm_rune",
+          "Weight": 2,
+          "Min": 2,
+          "Max": 6
+        },
+        {
+          "Item": "coins",
+          "Weight": 8,
+          "Min": 30,
+          "Max": 120
+        },
+        {
+          "Item": "spirit_shard",
+          "Weight": 3,
+          "Min": 10,
+          "Max": 30
+        },
+        {
+          "Item": "sapphire",
+          "Weight": 2
+        },
+        {
+          "Item": "big_bones",
+          "Weight": 2,
+          "Min": 1,
+          "Max": 2
+        }
+      ],
+      "NothingWeight": 8,
+      "Aggressive": true
+    },
+    {
+      "Id": "bell_warden",
+      "Name": "The Bell Warden",
+      "Hitpoints": 120,
+      "Attack": 48,
+      "Strength": 50,
+      "Defense": 46,
+      "MaxHit": 9,
+      "AttackSpeed": 4,
+      "DefMelee": 40,
+      "DefRanged": 40,
+      "DefMagic": 30,
+      "RespawnTicks": 600,
+      "Color": "#7a8a70",
+      "Model": "humanoid",
+      "Scale": 1.7,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 12,
+          "Min": 300,
+          "Max": 900
+        },
+        {
+          "Item": "big_bones",
+          "Weight": 4,
+          "Min": 2,
+          "Max": 5
+        },
+        {
+          "Item": "diamond",
+          "Weight": 2
+        },
+        {
+          "Item": "chaos_rune",
+          "Weight": 4,
+          "Min": 20,
+          "Max": 60
+        },
+        {
+          "Item": "gold_bar",
+          "Weight": 3,
+          "Min": 2,
+          "Max": 4
+        }
+      ],
+      "NothingWeight": 2,
+      "Rare": [
+        {
+          "Item": "knell_hammer"
+        }
+      ],
+      "RareChance": 12,
+      "DropRolls": 2
+    },
+    {
+      "Id": "thunderhide_troll",
+      "Name": "Thunderhide troll",
+      "Hitpoints": 110,
+      "Attack": 56,
+      "Strength": 58,
+      "Defense": 54,
+      "MaxHit": 9,
+      "AttackSpeed": 4,
+      "DefMelee": 40,
+      "DefRanged": 36,
+      "DefMagic": 26,
+      "RespawnTicks": 40,
+      "Color": "#5a6a7a",
+      "Model": "humanoid",
+      "Scale": 1.8,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 12,
+          "Min": 60,
+          "Max": 200
+        },
+        {
+          "Item": "troll_tusk",
+          "Weight": 6
+        },
+        {
+          "Item": "coal",
+          "Weight": 3,
+          "Min": 3,
+          "Max": 8
+        },
+        {
+          "Item": "gold_ore",
+          "Weight": 3,
+          "Min": 2,
+          "Max": 5
+        },
+        {
+          "Item": "cooked_swordfish",
+          "Weight": 2,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "diamond",
+          "Weight": 1
+        }
+      ],
+      "NothingWeight": 6,
+      "Hostile": true
+    },
+    {
+      "Id": "troll_matriarch",
+      "Name": "Troll matriarch",
+      "Hitpoints": 180,
+      "Attack": 64,
+      "Strength": 66,
+      "Defense": 62,
+      "MaxHit": 11,
+      "AttackSpeed": 4,
+      "DefMelee": 50,
+      "DefRanged": 46,
+      "DefMagic": 34,
+      "RespawnTicks": 300,
+      "Color": "#3a4a5a",
+      "Model": "humanoid",
+      "Scale": 2.1,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 12,
+          "Min": 300,
+          "Max": 900
+        },
+        {
+          "Item": "troll_tusk",
+          "Weight": 6,
+          "Min": 2,
+          "Max": 4
+        },
+        {
+          "Item": "diamond",
+          "Weight": 2
+        },
+        {
+          "Item": "verdite_bar",
+          "Weight": 3,
+          "Min": 2,
+          "Max": 4
+        },
+        {
+          "Item": "greater_defense_potion",
+          "Weight": 2
+        }
+      ],
+      "NothingWeight": 2,
+      "Hostile": true,
+      "Rare": [
+        {
+          "Item": "knell_hammer"
+        }
+      ],
+      "RareChance": 20,
+      "DropRolls": 2
+    }
+  ],
+  "Locations": [
+    {
+      "Id": "corvane_plaza",
+      "Name": "Corvane Square",
+      "Kind": "Town",
+      "Region": "sunfall",
+      "X": 560,
+      "Z": -30,
+      "Radius": 16,
+      "Ground": "cobble",
+      "Links": [
+        "saltspray_road",
+        "orrins_ford",
+        "brightwater_road",
+        "corvane_tradehall",
+        "corvane_bank",
+        "corvane_counting_house",
+        "corvane_bowyer",
+        "corvane_runewright",
+        "corvane_foundry",
+        "lantern_inn",
+        "corvane_chapel",
+        "corvane_docks",
+        "corvane_undercroft"
+      ],
+      "Town": "corvane_plaza",
+      "City": true,
+      "Social": true,
+      "Nodes": [
+        {
+          "Node": "gem_stall",
+          "Count": 3
+        },
+        {
+          "Node": "silk_stall",
+          "Count": 2
+        },
+        {
+          "Node": "noble_mark",
+          "Count": 4
+        },
+        {
+          "Node": "bakery_stall",
+          "Count": 2
+        }
+      ],
+      "Stations": [
+        "waystone"
+      ],
+      "Npcs": [
+        {
+          "Id": "harbourmistress_odile",
+          "Name": "Harbour-mistress Odile",
+          "Role": "Harbour-mistress",
+          "Greeting": "Corvane lives on its ships. Wreckers, mire-raiders, sellswords... everyone wants a bite of the coast."
+        },
+        {
+          "Id": "captain_wrenna",
+          "Name": "Captain Wrenna",
+          "Role": "Corvane Watch",
+          "Greeting": "The Watch pays for wreckers, mirefolk, sellswords and trolls. Ask about a contract."
+        },
+        {
+          "Id": "crier_tamsin",
+          "Name": "Tamsin",
+          "Role": "Town crier",
+          "Greeting": "Hear ye! A second Tradehall stands open in Corvane: buy and sell with the whole realm, no long walk west!"
+        }
+      ],
+      "Description": "The salt-white square of Corvane, the harbour city of the east. Ships from every coast unload here."
+    },
+    {
+      "Id": "corvane_tradehall",
+      "Name": "Corvane Tradehall",
+      "Kind": "Exchange",
+      "Region": "sunfall",
+      "X": 560,
+      "Z": 2,
+      "Radius": 8,
+      "Ground": "cobble",
+      "Links": [
+        "corvane_plaza"
+      ],
+      "Town": "corvane_plaza",
+      "Exchange": true,
+      "Description": "The eastern Tradehall. Its book is the same as Highcrown's: anything listed in one hall can be bought in the other."
+    },
+    {
+      "Id": "corvane_bank",
+      "Name": "Bank of Corvane",
+      "Kind": "Bank",
+      "Region": "sunfall",
+      "X": 584,
+      "Z": -10,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "corvane_plaza"
+      ],
+      "Town": "corvane_plaza",
+      "Bank": true
+    },
+    {
+      "Id": "corvane_counting_house",
+      "Name": "Saltbridge Counting House",
+      "Kind": "Bank",
+      "Region": "sunfall",
+      "X": 532,
+      "Z": -32,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "corvane_plaza"
+      ],
+      "Town": "corvane_plaza",
+      "Bank": true
+    },
+    {
+      "Id": "corvane_bowyer",
+      "Name": "Gullwing Bowyer",
+      "Kind": "Shop",
+      "Region": "sunfall",
+      "X": 590,
+      "Z": -34,
+      "Radius": 6,
+      "Ground": "cobble",
+      "Links": [
+        "corvane_plaza"
+      ],
+      "Town": "corvane_plaza",
+      "Shop": "corvane_bowyer"
+    },
+    {
+      "Id": "corvane_runewright",
+      "Name": "The Runewright",
+      "Kind": "Shop",
+      "Region": "sunfall",
+      "X": 580,
+      "Z": -52,
+      "Radius": 6,
+      "Ground": "cobble",
+      "Links": [
+        "corvane_plaza"
+      ],
+      "Town": "corvane_plaza",
+      "Shop": "corvane_runewright"
+    },
+    {
+      "Id": "corvane_foundry",
+      "Name": "Corvane Foundry",
+      "Kind": "Station",
+      "Region": "sunfall",
+      "X": 536,
+      "Z": -12,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "corvane_plaza"
+      ],
+      "Town": "corvane_plaza",
+      "Stations": [
+        "furnace",
+        "anvil"
+      ]
+    },
+    {
+      "Id": "lantern_inn",
+      "Name": "The Lantern Inn",
+      "Kind": "Social",
+      "Region": "sunfall",
+      "X": 540,
+      "Z": -52,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "corvane_plaza"
+      ],
+      "Town": "corvane_plaza",
+      "Social": true,
+      "Stations": [
+        "range",
+        "task_board"
+      ],
+      "Shop": "lantern_inn_shop",
+      "Description": "Sailors' inn by the harbour steps. Cooks, gossip and a task board."
+    },
+    {
+      "Id": "corvane_chapel",
+      "Name": "Chapel of the Tides",
+      "Kind": "Station",
+      "Region": "sunfall",
+      "X": 560,
+      "Z": -56,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "corvane_plaza"
+      ],
+      "Town": "corvane_plaza",
+      "Stations": [
+        "altar"
+      ],
+      "Npcs": [
+        {
+          "Id": "sexton_amery",
+          "Name": "Sexton Amery",
+          "Role": "Sexton",
+          "Greeting": "The bells under the city ring at night. Nobody has rung them in two hundred years."
+        }
+      ]
+    },
+    {
+      "Id": "corvane_docks",
+      "Name": "Corvane Docks",
+      "Kind": "Fishing",
+      "Region": "sunfall",
+      "X": 560,
+      "Z": -94,
+      "Radius": 14,
+      "Ground": "sand",
+      "Links": [
+        "corvane_plaza"
+      ],
+      "Nodes": [
+        {
+          "Node": "net_spot",
+          "Count": 2
+        },
+        {
+          "Node": "cage_spot",
+          "Count": 3
+        },
+        {
+          "Node": "harpoon_spot",
+          "Count": 3
+        },
+        {
+          "Node": "reef_run",
+          "Count": 1
+        }
+      ],
+      "Stations": [
+        "range"
+      ],
+      "Npcs": [
+        {
+          "Id": "dockmaster_jory",
+          "Name": "Dockmaster Jory",
+          "Role": "Dockmaster",
+          "Greeting": "Swordfish off the breakwater, lobster in the pots. Mind the gulls."
+        }
+      ],
+      "Description": "Long stone quays where the deep-water boats tie up."
+    },
+    {
+      "Id": "corvane_undercroft",
+      "Name": "Corvane Undercroft",
+      "Kind": "Dungeon",
+      "Region": "sunfall",
+      "X": 650,
+      "Z": -12,
+      "Radius": 14,
+      "Ground": "cave",
+      "Links": [
+        "corvane_plaza"
+      ],
+      "DangerLevel": 46,
+      "Monsters": [
+        {
+          "Monster": "undercroft_ghast",
+          "Count": 5
+        },
+        {
+          "Monster": "bell_warden",
+          "Count": 1
+        }
+      ],
+      "Description": "Vaults under the old city, where the drowned bells hang. Ghasts walk there, and something tends the bells."
+    },
+    {
+      "Id": "saltspray_road",
+      "Name": "Saltspray Road",
+      "Kind": "Hunting",
+      "Region": "sunfall",
+      "X": 412,
+      "Z": -82,
+      "Radius": 16,
+      "Ground": "sand",
+      "Links": [
+        "stormbreak_cove",
+        "corvane_plaza",
+        "orrins_ford"
+      ],
+      "DangerLevel": 16,
+      "Monsters": [
+        {
+          "Monster": "saltcliff_jackal",
+          "Count": 8
+        }
+      ],
+      "Description": "The cliff road from the Emberreach coast to Corvane. Saltcliff jackals hunt anyone who looks like easy prey."
+    },
+    {
+      "Id": "brightwater_road",
+      "Name": "Brightwater Road",
+      "Kind": "Landmark",
+      "Region": "sunfall",
+      "X": 630,
+      "Z": -55,
+      "Radius": 8,
+      "Ground": "dirt",
+      "Links": [
+        "corvane_plaza",
+        "brightwater"
+      ],
+      "Description": "A gull-loud track along the low cliffs east of Corvane."
+    },
+    {
+      "Id": "orrins_ford",
+      "Name": "Orrin's Ford",
+      "Kind": "Town",
+      "Region": "sunfall",
+      "X": 425,
+      "Z": 40,
+      "Radius": 13,
+      "Ground": "grass",
+      "Links": [
+        "saltspray_road",
+        "corvane_plaza",
+        "sallow_fen",
+        "drovers_rest"
+      ],
+      "Town": "orrins_ford",
+      "Bank": true,
+      "Shop": "orrins_store",
+      "Stations": [
+        "range",
+        "mill",
+        "waystone"
+      ],
+      "Nodes": [
+        {
+          "Node": "wheat_patch",
+          "Count": 2
+        },
+        {
+          "Node": "marshwort_patch",
+          "Count": 2
+        },
+        {
+          "Node": "emberroot_patch",
+          "Count": 2
+        },
+        {
+          "Node": "farmer_pocket",
+          "Count": 2
+        }
+      ],
+      "Npcs": [
+        {
+          "Id": "old_orrin",
+          "Name": "Old Orrin",
+          "Role": "Ford-keeper",
+          "Greeting": "My grandfather's grandfather set the stones of this ford. The mirefolk want it back."
+        }
+      ],
+      "Description": "A ford town where the Sunwater runs shallow. Farms, a mill and the last bank before the fens."
+    },
+    {
+      "Id": "kettlewick",
+      "Name": "Kettlewick",
+      "Kind": "Town",
+      "Region": "sunfall",
+      "X": 560,
+      "Z": 170,
+      "Radius": 13,
+      "Ground": "rock",
+      "Links": [
+        "drovers_rest",
+        "kettlewick_mine",
+        "highfang_den",
+        "sellsword_camp",
+        "stormcrest_spire"
+      ],
+      "Town": "kettlewick",
+      "Bank": true,
+      "Shop": "kettlewick_supplies",
+      "Stations": [
+        "furnace",
+        "anvil",
+        "waystone"
+      ],
+      "Npcs": [
+        {
+          "Id": "foreman_dagny",
+          "Name": "Foreman Dagny",
+          "Role": "Mine foreman",
+          "Greeting": "The deep seam's the richest in the realm, if the trolls would let us dig it."
+        }
+      ],
+      "Description": "A mining village in the Kettle Hills. Smoke from the smelters, and gold in the hills behind."
+    },
+    {
+      "Id": "brightwater",
+      "Name": "Brightwater",
+      "Kind": "Fishing",
+      "Region": "sunfall",
+      "X": 705,
+      "Z": -80,
+      "Radius": 14,
+      "Ground": "sand",
+      "Links": [
+        "brightwater_road",
+        "wreckers_cove"
+      ],
+      "Town": "brightwater",
+      "Bank": true,
+      "Shop": "brightwater_tackle",
+      "Stations": [
+        "range"
+      ],
+      "Nodes": [
+        {
+          "Node": "net_spot",
+          "Count": 2
+        },
+        {
+          "Node": "fly_spot",
+          "Count": 2
+        },
+        {
+          "Node": "cage_spot",
+          "Count": 3
+        },
+        {
+          "Node": "harpoon_spot",
+          "Count": 2
+        },
+        {
+          "Node": "shipwreck",
+          "Count": 1
+        }
+      ],
+      "Npcs": [
+        {
+          "Id": "netmender_coll",
+          "Name": "Coll",
+          "Role": "Net-mender",
+          "Greeting": "Wreckers lit false lights again last night. Lost two boats on the Teeth."
+        }
+      ],
+      "Description": "A fishing hamlet at the far end of the coast, nets drying on every wall."
+    },
+    {
+      "Id": "sallow_fen",
+      "Name": "Sallow Fen",
+      "Kind": "Hunting",
+      "Region": "sunfall",
+      "X": 615,
+      "Z": 70,
+      "Radius": 22,
+      "Ground": "swamp",
+      "Links": [
+        "orrins_ford",
+        "mirefolk_stilts"
+      ],
+      "DangerLevel": 30,
+      "Monsters": [
+        {
+          "Monster": "marsh_strider",
+          "Count": 5
+        }
+      ],
+      "Nodes": [
+        {
+          "Node": "willow_tree",
+          "Count": 3
+        },
+        {
+          "Node": "glowing_wisp",
+          "Count": 2
+        },
+        {
+          "Node": "fox_den",
+          "Count": 2
+        },
+        {
+          "Node": "marshwort_patch",
+          "Count": 1
+        }
+      ],
+      "Description": "Reed-beds and black pools north of Corvane. Striders stalk the shallows; herbs grow thick on the hummocks."
+    },
+    {
+      "Id": "drovers_rest",
+      "Name": "Drover's Rest",
+      "Kind": "Landmark",
+      "Region": "sunfall",
+      "X": 462,
+      "Z": 112,
+      "Radius": 10,
+      "Ground": "dirt",
+      "Links": [
+        "orrins_ford",
+        "sunfall_woods",
+        "kettlewick"
+      ],
+      "Stations": [
+        "range"
+      ],
+      "Shop": "drovers_rest_shop",
+      "Npcs": [
+        {
+          "Id": "drover_maud",
+          "Name": "Maud",
+          "Role": "Drover",
+          "Greeting": "Jackals took three of my sheep on the cliff road. Three!"
+        }
+      ],
+      "Description": "A walled stop on the drove road to Kettlewick: a fire, a cook-pot and a trader who sells what travellers forget."
+    },
+    {
+      "Id": "sunfall_woods",
+      "Name": "Sunfall Woods",
+      "Kind": "Forest",
+      "Region": "sunfall",
+      "X": 420,
+      "Z": 160,
+      "Radius": 20,
+      "Ground": "forest",
+      "Links": [
+        "drovers_rest"
+      ],
+      "Nodes": [
+        {
+          "Node": "maple_tree",
+          "Count": 5
+        },
+        {
+          "Node": "willow_tree",
+          "Count": 3
+        },
+        {
+          "Node": "oak_tree",
+          "Count": 3
+        },
+        {
+          "Node": "fox_den",
+          "Count": 2
+        },
+        {
+          "Node": "rabbit_burrow",
+          "Count": 2
+        }
+      ],
+      "Monsters": [
+        {
+          "Monster": "thicket_boar",
+          "Count": 4
+        }
+      ],
+      "DangerLevel": 24,
+      "Description": "Old maples and willows on the slopes below Stormcrest. Boar root under the leaves."
+    },
+    {
+      "Id": "kettlewick_mine",
+      "Name": "Kettlewick Deep Seam",
+      "Kind": "Mine",
+      "Region": "sunfall",
+      "X": 630,
+      "Z": 205,
+      "Radius": 16,
+      "Ground": "rock",
+      "Links": [
+        "kettlewick"
+      ],
+      "Nodes": [
+        {
+          "Node": "gold_rock",
+          "Count": 5
+        },
+        {
+          "Node": "gem_rock",
+          "Count": 5
+        },
+        {
+          "Node": "verdite_rock",
+          "Count": 3
+        },
+        {
+          "Node": "coal_rock",
+          "Count": 5
+        },
+        {
+          "Node": "iron_rock",
+          "Count": 3
+        },
+        {
+          "Node": "quartz_rock",
+          "Count": 2
+        }
+      ],
+      "Description": "Galleries dug deep into the Kettle Hills: gold, gems and verdite, more than anywhere else in the realm."
+    },
+    {
+      "Id": "wreckers_cove",
+      "Name": "Wreckers' Cove",
+      "Kind": "Hunting",
+      "Region": "sunfall",
+      "X": 650,
+      "Z": -100,
+      "Radius": 14,
+      "Ground": "sand",
+      "Links": [
+        "brightwater"
+      ],
+      "DangerLevel": 26,
+      "Monsters": [
+        {
+          "Monster": "wrecker",
+          "Count": 7
+        },
+        {
+          "Monster": "wrecker_chief",
+          "Count": 2
+        }
+      ],
+      "Description": "A shingle cove where wreckers hang false lanterns to lure boats onto the rocks."
+    },
+    {
+      "Id": "mirefolk_stilts",
+      "Name": "Mirefolk Stilts",
+      "Kind": "Hunting",
+      "Region": "sunfall",
+      "X": 690,
+      "Z": 105,
+      "Radius": 16,
+      "Ground": "swamp",
+      "Links": [
+        "sallow_fen"
+      ],
+      "DangerLevel": 34,
+      "Monsters": [
+        {
+          "Monster": "mirefolk_spearman",
+          "Count": 5
+        },
+        {
+          "Monster": "mirefolk_shaman",
+          "Count": 2
+        },
+        {
+          "Monster": "mirefolk_elder",
+          "Count": 1
+        }
+      ],
+      "Description": "Huts on stilts above the deepest pools, hung with reed charms. The mirefolk spear anyone who wades in."
+    },
+    {
+      "Id": "sellsword_camp",
+      "Name": "Sellsword Camp",
+      "Kind": "Hunting",
+      "Region": "sunfall",
+      "X": 480,
+      "Z": 235,
+      "Radius": 16,
+      "Ground": "dirt",
+      "Links": [
+        "kettlewick"
+      ],
+      "DangerLevel": 44,
+      "Monsters": [
+        {
+          "Monster": "sellsword",
+          "Count": 5
+        },
+        {
+          "Monster": "sellsword_captain",
+          "Count": 1
+        }
+      ],
+      "Description": "Tents and a palisade on the hill road. A free company waits here for whoever pays most, and robs whoever doesn't."
+    },
+    {
+      "Id": "highfang_den",
+      "Name": "Highfang Den",
+      "Kind": "Hunting",
+      "Region": "sunfall",
+      "X": 690,
+      "Z": 255,
+      "Radius": 18,
+      "Ground": "rock",
+      "Links": [
+        "kettlewick"
+      ],
+      "DangerLevel": 56,
+      "Monsters": [
+        {
+          "Monster": "thunderhide_troll",
+          "Count": 4
+        },
+        {
+          "Monster": "troll_matriarch",
+          "Count": 1
+        }
+      ],
+      "Description": "Caves high in the Kettle Hills, littered with gnawed bones. The thunderhide trolls guard it."
+    }
+  ],
+  "Shops": [
+    {
+      "Id": "corvane_bowyer",
+      "Name": "Gullwing Bowyer",
+      "Location": "corvane_bowyer",
+      "Keeper": "Fenn",
+      "SellMultiplier": 1.15,
+      "BuyMultiplier": 0.5,
+      "RestockTicks": 120,
+      "Stock": [
+        {
+          "Item": "shortbow",
+          "Qty": 6
+        },
+        {
+          "Item": "oak_shortbow",
+          "Qty": 3
+        },
+        {
+          "Item": "willow_shortbow",
+          "Qty": 2
+        },
+        {
+          "Item": "maple_shortbow",
+          "Qty": 1
+        },
+        {
+          "Item": "bronze_arrows",
+          "Qty": 600
+        },
+        {
+          "Item": "iron_arrows",
+          "Qty": 300
+        },
+        {
+          "Item": "steel_arrows",
+          "Qty": 200
+        },
+        {
+          "Item": "feather",
+          "Qty": 800
+        },
+        {
+          "Item": "bowstring",
+          "Qty": 60
+        },
+        {
+          "Item": "leather_cowl",
+          "Qty": 2
+        },
+        {
+          "Item": "leather_quiver",
+          "Qty": 2
+        }
+      ]
+    },
+    {
+      "Id": "corvane_runewright",
+      "Name": "The Runewright",
+      "Location": "corvane_runewright",
+      "Keeper": "Selwyn",
+      "SellMultiplier": 1.1,
+      "BuyMultiplier": 0.5,
+      "RestockTicks": 120,
+      "Stock": [
+        {
+          "Item": "air_rune",
+          "Qty": 1500
+        },
+        {
+          "Item": "mind_rune",
+          "Qty": 1200
+        },
+        {
+          "Item": "water_rune",
+          "Qty": 800
+        },
+        {
+          "Item": "earth_rune",
+          "Qty": 500
+        },
+        {
+          "Item": "fire_rune",
+          "Qty": 500
+        },
+        {
+          "Item": "chaos_rune",
+          "Qty": 120
+        },
+        {
+          "Item": "staff",
+          "Qty": 4
+        },
+        {
+          "Item": "staff_of_water",
+          "Qty": 3
+        },
+        {
+          "Item": "staff_of_air",
+          "Qty": 2
+        },
+        {
+          "Item": "staff_of_fire",
+          "Qty": 2
+        },
+        {
+          "Item": "wizard_hat",
+          "Qty": 3
+        },
+        {
+          "Item": "wizard_robe",
+          "Qty": 3
+        },
+        {
+          "Item": "vial_of_water",
+          "Qty": 80
+        },
+        {
+          "Item": "eye_of_newt",
+          "Qty": 120
+        }
+      ]
+    },
+    {
+      "Id": "lantern_inn_shop",
+      "Name": "The Lantern Inn",
+      "Location": "lantern_inn",
+      "Keeper": "Brisa",
+      "SellMultiplier": 1.15,
+      "BuyMultiplier": 0.5,
+      "RestockTicks": 120,
+      "Stock": [
+        {
+          "Item": "bread",
+          "Qty": 30
+        },
+        {
+          "Item": "cooked_lobster",
+          "Qty": 20
+        },
+        {
+          "Item": "cooked_swordfish",
+          "Qty": 10
+        }
+      ]
+    },
+    {
+      "Id": "orrins_store",
+      "Name": "Orrin's Ford Store",
+      "Location": "orrins_ford",
+      "Keeper": "Hetty",
+      "BuysAnything": true,
+      "SellMultiplier": 1.05,
+      "BuyMultiplier": 0.4,
+      "RestockTicks": 120,
+      "Stock": [
+        {
+          "Item": "hammer",
+          "Qty": 4
+        },
+        {
+          "Item": "knife",
+          "Qty": 4
+        },
+        {
+          "Item": "needle",
+          "Qty": 4
+        },
+        {
+          "Item": "thread",
+          "Qty": 300
+        },
+        {
+          "Item": "tinderbox",
+          "Qty": 4
+        },
+        {
+          "Item": "bronze_axe",
+          "Qty": 3
+        },
+        {
+          "Item": "bronze_pickaxe",
+          "Qty": 3
+        },
+        {
+          "Item": "bread",
+          "Qty": 30
+        },
+        {
+          "Item": "trowel",
+          "Qty": 3
+        },
+        {
+          "Item": "wheat_seed",
+          "Qty": 40
+        },
+        {
+          "Item": "marshwort_seed",
+          "Qty": 15
+        },
+        {
+          "Item": "emberroot_seed",
+          "Qty": 8
+        },
+        {
+          "Item": "vial_of_water",
+          "Qty": 60
+        },
+        {
+          "Item": "eye_of_newt",
+          "Qty": 40
+        },
+        {
+          "Item": "snare",
+          "Qty": 4
+        },
+        {
+          "Item": "box_trap",
+          "Qty": 3
+        }
+      ]
+    },
+    {
+      "Id": "kettlewick_supplies",
+      "Name": "Kettlewick Supplies",
+      "Location": "kettlewick",
+      "Keeper": "Brann",
+      "SellMultiplier": 1.15,
+      "BuyMultiplier": 0.45,
+      "RestockTicks": 120,
+      "Stock": [
+        {
+          "Item": "iron_pickaxe",
+          "Qty": 3
+        },
+        {
+          "Item": "steel_pickaxe",
+          "Qty": 3
+        },
+        {
+          "Item": "hammer",
+          "Qty": 4
+        },
+        {
+          "Item": "coal",
+          "Qty": 200
+        },
+        {
+          "Item": "cooked_trout",
+          "Qty": 30
+        },
+        {
+          "Item": "bread",
+          "Qty": 30
+        },
+        {
+          "Item": "tinderbox",
+          "Qty": 3
+        }
+      ]
+    },
+    {
+      "Id": "brightwater_tackle",
+      "Name": "Brightwater Tackle",
+      "Location": "brightwater",
+      "Keeper": "Nessa",
+      "SellMultiplier": 1.1,
+      "BuyMultiplier": 0.45,
+      "RestockTicks": 120,
+      "Stock": [
+        {
+          "Item": "small_net",
+          "Qty": 4
+        },
+        {
+          "Item": "fly_rod",
+          "Qty": 4
+        },
+        {
+          "Item": "lobster_pot",
+          "Qty": 4
+        },
+        {
+          "Item": "harpoon",
+          "Qty": 4
+        },
+        {
+          "Item": "feather",
+          "Qty": 1000
+        },
+        {
+          "Item": "thread",
+          "Qty": 200
+        },
+        {
+          "Item": "cooked_lobster",
+          "Qty": 20
+        },
+        {
+          "Item": "rowboat",
+          "Qty": 1
+        }
+      ]
+    },
+    {
+      "Id": "drovers_rest_shop",
+      "Name": "Maud's Wagon",
+      "Location": "drovers_rest",
+      "Keeper": "Maud",
+      "SellMultiplier": 1.2,
+      "BuyMultiplier": 0.45,
+      "RestockTicks": 120,
+      "Stock": [
+        {
+          "Item": "bread",
+          "Qty": 30
+        },
+        {
+          "Item": "cooked_trout",
+          "Qty": 20
+        },
+        {
+          "Item": "tinderbox",
+          "Qty": 3
+        },
+        {
+          "Item": "knife",
+          "Qty": 3
+        },
+        {
+          "Item": "bronze_axe",
+          "Qty": 2
+        },
+        {
+          "Item": "bronze_pickaxe",
+          "Qty": 2
+        },
+        {
+          "Item": "vial_of_water",
+          "Qty": 30
+        }
+      ]
+    }
+  ],
+  "Quests": [
+    {
+      "Id": "road_east",
+      "Name": "The Road East",
+      "Difficulty": "Novice",
+      "StartNpc": "carter_bryn",
+      "StartLocation": "brackenford_square",
+      "Summary": "Bryn the carter has a letter for the Harbour-mistress of Corvane, the harbour city past the Emberreach coast. Carry it east.",
+      "Region": "sunfall",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "carter_bryn",
+          "Journal": "Speak to Bryn the carter in Brackenford.",
+          "Dialogue": [
+            "Bryn: My axle's split and this letter can't wait. You look like you've got legs.",
+            "Bryn: Corvane. East past Cragmoor and down the Saltspray Road. Mind the jackals."
+          ],
+          "Gives": [
+            {
+              "Item": "carters_letter",
+              "Qty": 1
+            }
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "saltspray_road",
+          "Journal": "Follow the coast road east past Cragmoor Outpost to the Saltspray Road.",
+          "Dialogue": [
+            "Gulls wheel over the cliffs. Far ahead, white walls catch the sun."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "harbourmistress_odile",
+          "Item": "carters_letter",
+          "Qty": 1,
+          "Journal": "Give Bryn's letter to Harbour-mistress Odile in Corvane Square.",
+          "Dialogue": [
+            "Harbour-mistress Odile: From Bryn? He owes me a cartload of flour. ...Ah. Not just flour, then.",
+            "Harbour-mistress Odile: Welcome to Corvane. We've a Tradehall of our own now; you'll not need the long walk to Highcrown."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 400,
+        "Xp": [
+          {
+            "Skill": "agility",
+            "Amount": 600
+          },
+          {
+            "Skill": "thieving",
+            "Amount": 200
+          }
+        ],
+        "Items": [
+          {
+            "Item": "cooked_lobster",
+            "Qty": 5
+          }
+        ]
+      },
+      "RequiredCombat": 10,
+      "Series": "The Sunfall Coast",
+      "SeriesPart": 1,
+      "CompletionDialogue": [
+        "Corvane's waystone and Tradehall are yours to use from now on."
+      ]
+    },
+    {
+      "Id": "salt_for_the_harbour",
+      "Name": "Salt for the Harbour",
+      "Difficulty": "Novice",
+      "StartNpc": "harbourmistress_odile",
+      "StartLocation": "corvane_plaza",
+      "Summary": "The fleet sails at dawn and the galley is empty. Odile needs cooked lobster for the crews, and the dockmaster needs a hand.",
+      "Region": "sunfall",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "harbourmistress_odile",
+          "Journal": "Speak to Harbour-mistress Odile.",
+          "Dialogue": [
+            "Harbour-mistress Odile: Eight cooked lobster for the galley, and help Jory on the docks. The fleet won't wait."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "harbourmistress_odile",
+          "Item": "cooked_lobster",
+          "Qty": 8,
+          "Journal": "Bring Odile 8 cooked lobster.",
+          "Dialogue": [
+            "Harbour-mistress Odile: That'll keep them quiet as far as the Teeth."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "dockmaster_jory",
+          "Journal": "Help Dockmaster Jory on Corvane Docks.",
+          "Dialogue": [
+            "Dockmaster Jory: Hold this. Pull that. ...There. You've the hands of a sailor, near enough."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 1200,
+        "Xp": [
+          {
+            "Skill": "fishing",
+            "Amount": 2500
+          },
+          {
+            "Skill": "cooking",
+            "Amount": 1500
+          }
+        ],
+        "Items": [
+          {
+            "Item": "cooked_swordfish",
+            "Qty": 3
+          }
+        ]
+      },
+      "RequiredCombat": 0,
+      "Requirements": [
+        {
+          "Skill": "fishing",
+          "Level": 20
+        },
+        {
+          "Skill": "cooking",
+          "Level": 20
+        }
+      ],
+      "RequiredQuests": [
+        "road_east"
+      ],
+      "Series": "The Sunfall Coast",
+      "SeriesPart": 2
+    },
+    {
+      "Id": "the_false_lantern",
+      "Name": "The False Lantern",
+      "Difficulty": "Intermediate",
+      "StartNpc": "harbourmistress_odile",
+      "StartLocation": "corvane_plaza",
+      "Summary": "Wreckers are luring boats onto the Teeth with false lights. Find the cove they work from and bring back one of their lanterns.",
+      "Region": "sunfall",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "harbourmistress_odile",
+          "Journal": "Speak to Harbour-mistress Odile.",
+          "Dialogue": [
+            "Harbour-mistress Odile: Two boats lost this month, and lights on the cliffs where no light should be.",
+            "Harbour-mistress Odile: Coll in Brightwater says they work from a cove east of the village. Bring me one of their lanterns. And their chief."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "wrecker",
+          "Qty": 6,
+          "Journal": "Defeat 6 wreckers at Wreckers' Cove, east of Brightwater."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "wrecker_chief",
+          "Qty": 1,
+          "Journal": "Defeat the wrecker chief and take his false lantern.",
+          "Item": "wreckers_lantern",
+          "DropChance": 1.0
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "harbourmistress_odile",
+          "Item": "wreckers_lantern",
+          "Qty": 1,
+          "Journal": "Bring the false lantern to Odile.",
+          "Dialogue": [
+            "Harbour-mistress Odile: Painted to look like the breakwater light. Clever, wicked work. The Watch will hang this in the square as a warning."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 2400,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 3000
+          },
+          {
+            "Skill": "strength",
+            "Amount": 3000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 2000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "cooked_swordfish",
+            "Qty": 5
+          }
+        ]
+      },
+      "RequiredCombat": 25,
+      "RequiredQuests": [
+        "road_east"
+      ],
+      "Series": "The Sunfall Coast",
+      "SeriesPart": 3
+    },
+    {
+      "Id": "nets_of_brightwater",
+      "Name": "Nets of Brightwater",
+      "Difficulty": "Novice",
+      "StartNpc": "netmender_coll",
+      "StartLocation": "brightwater",
+      "Summary": "The wreckers cut Brightwater's nets. Coll needs thread to mend them and a catch to feed the village meanwhile.",
+      "Region": "sunfall",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "netmender_coll",
+          "Journal": "Speak to Coll in Brightwater.",
+          "Dialogue": [
+            "Coll: Cut every net on the beach. Bring me thread, and a catch to tide us over."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "netmender_coll",
+          "Item": "thread",
+          "Qty": 30,
+          "Journal": "Bring Coll 30 thread.",
+          "Dialogue": [
+            "Coll: That's the nets sorted. Now food."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "netmender_coll",
+          "Item": "raw_lobster",
+          "Qty": 10,
+          "Journal": "Bring Coll 10 raw lobster.",
+          "Dialogue": [
+            "Coll: The whole village will eat tonight. Thank you, friend."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 900,
+        "Xp": [
+          {
+            "Skill": "fishing",
+            "Amount": 4000
+          },
+          {
+            "Skill": "crafting",
+            "Amount": 1500
+          }
+        ],
+        "Items": [
+          {
+            "Item": "lobster_pot",
+            "Qty": 1
+          }
+        ]
+      },
+      "RequiredCombat": 0,
+      "Requirements": [
+        {
+          "Skill": "fishing",
+          "Level": 40
+        }
+      ]
+    },
+    {
+      "Id": "the_drovers_debt",
+      "Name": "The Drover's Debt",
+      "Difficulty": "Novice",
+      "StartNpc": "drover_maud",
+      "StartLocation": "drovers_rest",
+      "Summary": "Saltcliff jackals keep taking Maud's sheep on the cliff road. Thin the pack and she'll see you right.",
+      "Region": "sunfall",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "drover_maud",
+          "Journal": "Speak to Maud at Drover's Rest.",
+          "Dialogue": [
+            "Maud: Five jackals. That's what it'll take to make the rest think twice."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "saltcliff_jackal",
+          "Qty": 5,
+          "Journal": "Defeat 5 saltcliff jackals on the Saltspray Road."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "drover_maud",
+          "Journal": "Tell Maud the road is safer.",
+          "Dialogue": [
+            "Maud: Good. Here, eat something, and take this for your trouble."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 600,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 1200
+          },
+          {
+            "Skill": "strength",
+            "Amount": 1200
+          },
+          {
+            "Skill": "constitution",
+            "Amount": 800
+          }
+        ],
+        "Items": [
+          {
+            "Item": "bread",
+            "Qty": 5
+          }
+        ]
+      },
+      "RequiredCombat": 10
+    },
+    {
+      "Id": "mire_and_murk",
+      "Name": "Mire and Murk",
+      "Difficulty": "Intermediate",
+      "StartNpc": "old_orrin",
+      "StartLocation": "orrins_ford",
+      "Summary": "The mirefolk of the Sallow Fen have started raiding the ford. Old Orrin wants to know why, and their shamans carry the answer.",
+      "Region": "sunfall",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "old_orrin",
+          "Journal": "Speak to Old Orrin at Orrin's Ford.",
+          "Dialogue": [
+            "Old Orrin: The mirefolk never crossed the ford in my lifetime. Now they come every new moon.",
+            "Old Orrin: Their shamans carry idols. Bring me one and I'll read what it says."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "mirefolk_spearman",
+          "Qty": 5,
+          "Journal": "Fight your way into the Mirefolk Stilts: defeat 5 spearmen."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "mirefolk_shaman",
+          "Qty": 1,
+          "Journal": "Defeat mirefolk shamans until one drops a mire idol.",
+          "Item": "mire_idol",
+          "DropChance": 0.5
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "old_orrin",
+          "Item": "mire_idol",
+          "Qty": 1,
+          "Journal": "Bring the mire idol to Old Orrin.",
+          "Dialogue": [
+            "Old Orrin: Shells for eyes... this is a mourning idol. Someone poisoned their pools. Someone upstream. Someone with a mill."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "old_orrin",
+          "Journal": "Hear Old Orrin out.",
+          "Dialogue": [
+            "Old Orrin: I'll speak to the miller. Here, for your trouble. And take care in the fens."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 1800,
+        "Xp": [
+          {
+            "Skill": "herbalism",
+            "Amount": 3000
+          },
+          {
+            "Skill": "attack",
+            "Amount": 2000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 2000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "marshwort_seed",
+            "Qty": 5
+          }
+        ]
+      },
+      "RequiredCombat": 30
+    },
+    {
+      "Id": "strider_plumes",
+      "Name": "Plumes of the Sallow",
+      "Difficulty": "Novice",
+      "StartNpc": "old_orrin",
+      "StartLocation": "orrins_ford",
+      "Summary": "A Corvane hatter pays well for strider plumes, and Orrin has a cut in it. Bring him four.",
+      "Region": "sunfall",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "old_orrin",
+          "Journal": "Speak to Old Orrin.",
+          "Dialogue": [
+            "Old Orrin: Four strider plumes. Mind their beaks; they go for the eyes."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "marsh_strider",
+          "Qty": 4,
+          "Journal": "Gather 4 strider plumes from the marsh striders of the Sallow Fen.",
+          "Item": "strider_plume",
+          "DropChance": 0.6
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "old_orrin",
+          "Item": "strider_plume",
+          "Qty": 4,
+          "Journal": "Bring Old Orrin 4 strider plumes.",
+          "Dialogue": [
+            "Old Orrin: Lovely. The hatter will weep. Here's your share."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 1100,
+        "Xp": [
+          {
+            "Skill": "crafting",
+            "Amount": 2000
+          },
+          {
+            "Skill": "ranged",
+            "Amount": 1500
+          }
+        ],
+        "Items": [
+          {
+            "Item": "feather",
+            "Qty": 100
+          }
+        ]
+      },
+      "RequiredCombat": 20
+    },
+    {
+      "Id": "kettlewick_deep_seam",
+      "Name": "The Deep Seam",
+      "Difficulty": "Intermediate",
+      "StartNpc": "foreman_dagny",
+      "StartLocation": "kettlewick",
+      "Summary": "Kettlewick's deep seam is the richest in the realm, but the props are rotten and the smelters are cold. Foreman Dagny needs ore and bars to get it going again.",
+      "Region": "sunfall",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "foreman_dagny",
+          "Journal": "Speak to Foreman Dagny in Kettlewick.",
+          "Dialogue": [
+            "Foreman Dagny: Ten gold ore to prove the seam still pays, and five steel bars for new props."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "foreman_dagny",
+          "Item": "gold_ore",
+          "Qty": 10,
+          "Journal": "Bring Foreman Dagny 10 gold ore.",
+          "Dialogue": [
+            "Foreman Dagny: Still pays. Good."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "foreman_dagny",
+          "Item": "steel_bar",
+          "Qty": 5,
+          "Journal": "Bring Foreman Dagny 5 steel bars.",
+          "Dialogue": [
+            "Foreman Dagny: New props in by nightfall. The seam's open to anyone who can swing a pick."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 2500,
+        "Xp": [
+          {
+            "Skill": "mining",
+            "Amount": 6000
+          },
+          {
+            "Skill": "smithing",
+            "Amount": 3000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "gold_bar",
+            "Qty": 2
+          }
+        ]
+      },
+      "RequiredCombat": 0,
+      "Requirements": [
+        {
+          "Skill": "mining",
+          "Level": 40
+        },
+        {
+          "Skill": "smithing",
+          "Level": 20
+        }
+      ]
+    },
+    {
+      "Id": "sellsword_season",
+      "Name": "Sellsword Season",
+      "Difficulty": "Experienced",
+      "StartNpc": "captain_wrenna",
+      "StartLocation": "corvane_plaza",
+      "Summary": "A free company has camped on the Kettlewick road, and someone in Corvane is paying them. Break the camp and find their orders.",
+      "Region": "sunfall",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "captain_wrenna",
+          "Journal": "Speak to Captain Wrenna in Corvane Square.",
+          "Dialogue": [
+            "Captain Wrenna: Sellswords on the hill road, paid in Corvane silver. I want to know whose."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "sellsword",
+          "Qty": 6,
+          "Journal": "Defeat 6 sellswords at the Sellsword Camp above Kettlewick."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "sellsword_captain",
+          "Qty": 1,
+          "Journal": "Defeat the sellsword captain and take his sealed orders.",
+          "Item": "sellsword_orders",
+          "DropChance": 1.0
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "captain_wrenna",
+          "Item": "sellsword_orders",
+          "Qty": 1,
+          "Journal": "Bring the sealed orders to Captain Wrenna.",
+          "Dialogue": [
+            "Captain Wrenna: Burn Orrin's Ford... signed by the miller. The same man who poisoned the fen. The Watch will have him by morning."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 4000,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 6000
+          },
+          {
+            "Skill": "strength",
+            "Amount": 6000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 4000
+          },
+          {
+            "Skill": "slaying",
+            "Amount": 2000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "greater_attack_potion",
+            "Qty": 2
+          }
+        ]
+      },
+      "RequiredCombat": 42,
+      "RequiredQuests": [
+        "mire_and_murk"
+      ]
+    },
+    {
+      "Id": "undercroft_bells",
+      "Name": "The Undercroft Bells",
+      "Difficulty": "Experienced",
+      "StartNpc": "sexton_amery",
+      "StartLocation": "corvane_chapel",
+      "Summary": "The drowned bells under Corvane have started ringing at night. Sexton Amery asks you to go down and silence them.",
+      "Region": "sunfall",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "sexton_amery",
+          "Journal": "Speak to Sexton Amery in the Chapel of the Tides.",
+          "Dialogue": [
+            "Sexton Amery: Every night now. And every night something walks up the undercroft stair a little further."
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "corvane_undercroft",
+          "Journal": "Go down into the Corvane Undercroft.",
+          "Dialogue": [
+            "Water drips from the vaults. Somewhere ahead, a bell tolls once."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "undercroft_ghast",
+          "Qty": 5,
+          "Journal": "Defeat 5 undercroft ghasts."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "bell_warden",
+          "Qty": 1,
+          "Journal": "Defeat the Bell Warden and take the clapper of the great bell.",
+          "Item": "bell_clapper",
+          "DropChance": 1.0
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "sexton_amery",
+          "Item": "bell_clapper",
+          "Qty": 1,
+          "Journal": "Bring the bell's clapper to Sexton Amery.",
+          "Dialogue": [
+            "Sexton Amery: Silence at last. We'll sink this in the harbour, where it can ring for the fish."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 3500,
+        "Xp": [
+          {
+            "Skill": "prayer",
+            "Amount": 8000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 4000
+          },
+          {
+            "Skill": "constitution",
+            "Amount": 3000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "big_bones",
+            "Qty": 20
+          }
+        ]
+      },
+      "RequiredCombat": 45,
+      "RequiredQuests": [
+        "the_false_lantern"
+      ],
+      "Series": "The Sunfall Coast",
+      "SeriesPart": 4
+    },
+    {
+      "Id": "thunder_on_the_heights",
+      "Name": "Thunder on the Heights",
+      "Difficulty": "Experienced",
+      "StartNpc": "foreman_dagny",
+      "StartLocation": "kettlewick",
+      "Summary": "Thunderhide trolls have come down from Highfang Den and are taking the miners' carts. Dagny wants the matriarch dealt with.",
+      "Region": "sunfall",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "foreman_dagny",
+          "Journal": "Speak to Foreman Dagny.",
+          "Dialogue": [
+            "Foreman Dagny: Trolls. Again. Their matriarch leads them down every time the seam opens."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "thunderhide_troll",
+          "Qty": 4,
+          "Journal": "Defeat 4 thunderhide trolls at Highfang Den."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "troll_matriarch",
+          "Qty": 1,
+          "Journal": "Defeat the troll matriarch."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "foreman_dagny",
+          "Journal": "Tell Foreman Dagny the den is quiet.",
+          "Dialogue": [
+            "Foreman Dagny: Quiet as a chapel. Here, the whole village chipped in."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 6000,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 9000
+          },
+          {
+            "Skill": "strength",
+            "Amount": 9000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 7000
+          },
+          {
+            "Skill": "constitution",
+            "Amount": 5000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "greater_strength_potion",
+            "Qty": 3
+          }
+        ]
+      },
+      "RequiredCombat": 55
+    },
+    {
+      "Id": "corvanes_charter",
+      "Name": "Corvane's Charter",
+      "Difficulty": "Master",
+      "StartNpc": "harbourmistress_odile",
+      "StartLocation": "corvane_plaza",
+      "Summary": "With the coast safe, Corvane can renew its royal charter. Odile needs gold for the seal, and the Watch's word that the coast is clear.",
+      "Region": "sunfall",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "harbourmistress_odile",
+          "Journal": "Speak to Harbour-mistress Odile.",
+          "Dialogue": [
+            "Harbour-mistress Odile: Wreckers, mirefolk, sellswords, the bells, the trolls... the coast is quiet. Time to renew the charter."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "harbourmistress_odile",
+          "Item": "gold_bar",
+          "Qty": 5,
+          "Journal": "Bring Odile 5 gold bars for the charter seal.",
+          "Dialogue": [
+            "Harbour-mistress Odile: Good gold. Now the Watch must swear to it."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "captain_wrenna",
+          "Journal": "Ask Captain Wrenna to witness the charter.",
+          "Dialogue": [
+            "Captain Wrenna: The coast is clear. I'll swear it on my sword."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "harbourmistress_odile",
+          "Journal": "Return to Odile.",
+          "Dialogue": [
+            "Harbour-mistress Odile: Sealed and sworn. Corvane stands another hundred years. Wear this; the city owes you."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 10000,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 8000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 8000
+          },
+          {
+            "Skill": "fishing",
+            "Amount": 5000
+          },
+          {
+            "Skill": "mining",
+            "Amount": 5000
+          },
+          {
+            "Skill": "prayer",
+            "Amount": 4000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "sunfall_cape",
+            "Qty": 1
+          }
+        ]
+      },
+      "RequiredCombat": 50,
+      "RequiredQuests": [
+        "the_false_lantern",
+        "mire_and_murk",
+        "sellsword_season",
+        "undercroft_bells",
+        "thunder_on_the_heights"
+      ],
+      "Series": "The Sunfall Coast",
+      "SeriesPart": 5
+    },
+    {
+      "Id": "contract_wreckers",
+      "Name": "Contract: Wreckers",
+      "Difficulty": "Intermediate",
+      "StartNpc": "captain_wrenna",
+      "StartLocation": "corvane_plaza",
+      "Summary": "The Watch pays for every wrecker who won't be hanging false lights again.",
+      "Region": "sunfall",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "captain_wrenna",
+          "Journal": "Take the contract from Captain Wrenna.",
+          "Dialogue": [
+            "Captain Wrenna: Wreckers' Cove, past Brightwater. Usual terms."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "wrecker",
+          "Qty": 6,
+          "Journal": "Defeat 6 wreckers at Wreckers' Cove."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "captain_wrenna",
+          "Journal": "Return to Captain Wrenna for your pay.",
+          "Dialogue": [
+            "Captain Wrenna: Good work. More tomorrow, I don't doubt."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 380,
+        "Xp": [
+          {
+            "Skill": "slaying",
+            "Amount": 1400
+          }
+        ],
+        "Items": []
+      },
+      "RequiredCombat": 22,
+      "Repeatable": true,
+      "CooldownHours": 20
+    },
+    {
+      "Id": "contract_mirefolk",
+      "Name": "Contract: Mirefolk",
+      "Difficulty": "Intermediate",
+      "StartNpc": "captain_wrenna",
+      "StartLocation": "corvane_plaza",
+      "Summary": "Keep the mirefolk off the ford road. The Watch pays by the raider.",
+      "Region": "sunfall",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "captain_wrenna",
+          "Journal": "Take the contract from Captain Wrenna.",
+          "Dialogue": [
+            "Captain Wrenna: The Stilts, north of the fen. Keep them busy."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "mirefolk_spearman",
+          "Qty": 5,
+          "Journal": "Defeat 5 mirefolk spearmen."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "mirefolk_shaman",
+          "Qty": 2,
+          "Journal": "Defeat 2 mirefolk shamans."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "captain_wrenna",
+          "Journal": "Return to Captain Wrenna for your pay.",
+          "Dialogue": [
+            "Captain Wrenna: The ford's quiet. Here."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 520,
+        "Xp": [
+          {
+            "Skill": "slaying",
+            "Amount": 2000
+          }
+        ],
+        "Items": []
+      },
+      "RequiredCombat": 30,
+      "Repeatable": true,
+      "CooldownHours": 20
+    },
+    {
+      "Id": "contract_sellswords",
+      "Name": "Contract: Sellswords",
+      "Difficulty": "Experienced",
+      "StartNpc": "captain_wrenna",
+      "StartLocation": "corvane_plaza",
+      "Summary": "Free companies keep drifting back to the Kettlewick road. The Watch would rather they didn't.",
+      "Region": "sunfall",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "captain_wrenna",
+          "Journal": "Take the contract from Captain Wrenna.",
+          "Dialogue": [
+            "Captain Wrenna: Same camp, new faces. Six of them."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "sellsword",
+          "Qty": 6,
+          "Journal": "Defeat 6 sellswords at the Sellsword Camp."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "captain_wrenna",
+          "Journal": "Return to Captain Wrenna for your pay.",
+          "Dialogue": [
+            "Captain Wrenna: That'll thin their ranks. Your pay."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 900,
+        "Xp": [
+          {
+            "Skill": "slaying",
+            "Amount": 3200
+          }
+        ],
+        "Items": []
+      },
+      "RequiredCombat": 42,
+      "Repeatable": true,
+      "CooldownHours": 20
+    },
+    {
+      "Id": "contract_trolls",
+      "Name": "Contract: Trolls",
+      "Difficulty": "Experienced",
+      "StartNpc": "captain_wrenna",
+      "StartLocation": "corvane_plaza",
+      "Summary": "Kettlewick pays the Watch to keep the trolls in their den; the Watch pays you.",
+      "Region": "sunfall",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "captain_wrenna",
+          "Journal": "Take the contract from Captain Wrenna.",
+          "Dialogue": [
+            "Captain Wrenna: Highfang Den. Four trolls and the miners sleep easy."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "thunderhide_troll",
+          "Qty": 4,
+          "Journal": "Defeat 4 thunderhide trolls at Highfang Den."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "captain_wrenna",
+          "Journal": "Return to Captain Wrenna for your pay.",
+          "Dialogue": [
+            "Captain Wrenna: Kettlewick thanks you. So does my purse."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 1400,
+        "Xp": [
+          {
+            "Skill": "slaying",
+            "Amount": 4800
+          }
+        ],
+        "Items": []
+      },
+      "RequiredCombat": 55,
+      "Repeatable": true,
+      "CooldownHours": 20
+    }
+  ]
+}

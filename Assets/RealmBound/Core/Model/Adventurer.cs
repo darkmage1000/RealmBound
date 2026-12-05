@@ -279,6 +279,7 @@ namespace RealmBound.Core.Model
         public int PvpKills, PvpDeaths, RaidKills;
         public long LastRaidTick;      // when they last helped bring a raid boss down
         public long SkullUntilTick;               // attacked someone in a lawless zone recently (they may fight back freely)
+        public string TolerLoc; public long TolerSinceTick;   // where they've been staying, and since when (wild beasts there lose interest after a while)
         public List<LogEntry> Decisions = new List<LogEntry>();
         public List<LogEntry> History = new List<LogEntry>();
         public List<LogEntry> Failures = new List<LogEntry>();

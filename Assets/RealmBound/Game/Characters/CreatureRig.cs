@@ -77,7 +77,7 @@ namespace RealmBound.Game.Characters
             }
             else
             {
-                bool wolf = kind.Contains("wolf");
+                bool wolf = kind.Contains("wolf") || kind.Contains("jackal");
                 float h = wolf ? 0.75f : 1.0f;
                 r._body = J(go.transform, "body", new Vector3(0, h, 0));
                 MeshKit.Part("torso", r._body, MeshKit.Ball(col), Vector3.zero, wolf ? new Vector3(0.55f, 0.55f, 1.3f) : new Vector3(0.9f, 0.85f, 1.7f));

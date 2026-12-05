@@ -14,10 +14,13 @@ namespace RealmBound.Game.World
         public readonly ContentDb Db;
         public const float WaterLevel = 0f;
         public const float DistanceAttackReach = 13f;
-        // The realm: southern sea (with Dawnmere Isle), western highlands, northern peaks, the Emberreach to the east (x > 205).
-        public readonly Rect Bounds = new Rect(-760, -345, 1160, 915);
+        // The realm: southern sea (with Dawnmere Isle), western highlands, northern peaks, the Emberreach to the east (x > 205)
+        // and beyond it the Sunfall Coast (x > 400): low coastal country round Corvane, with the Kettle Hills to the north.
+        public readonly Rect Bounds = new Rect(-760, -345, 1520, 915);
         // the Brackwater flows from Lake Mirrowmere, past Brackenford's west side, into the sea
         public readonly List<Vector2> River = new List<Vector2> { new Vector2(-236, 287), new Vector2(-224, 250), new Vector2(-206, 205), new Vector2(-190, 160), new Vector2(-175, 120), new Vector2(-148, 90), new Vector2(-128, 52), new Vector2(-130, 14), new Vector2(-108, -30), new Vector2(-84, -62), new Vector2(-66, -96), new Vector2(-60, -140) };
+        // the Sunwater rises in the Kettle Hills and reaches the sea between Orrin's Ford and Corvane
+        public readonly List<Vector2> River2 = new List<Vector2> { new Vector2(628, 142), new Vector2(582, 110), new Vector2(530, 86), new Vector2(498, 52), new Vector2(482, 16), new Vector2(468, -36), new Vector2(460, -80), new Vector2(456, -130) };
         public const float CoastZ = -112f;
         public static readonly Vector2 Lake = new Vector2(-250, 340); public const float LakeR = 56f, IsletR = 16f;   // Lake Mirrowmere and the Azure Spire's islet
         public static readonly Vector2 Isle = new Vector2(-20, -250); public const float IsleR = 78f;                 // Dawnmere Isle (tutorial)
@@ -193,6 +196,7 @@ namespace RealmBound.Game.World
             float best = float.MaxValue;
             var p = new Vector2(x, z);
             for (int i = 0; i < River.Count - 1; i++) best = Mathf.Min(best, DistSeg(p, River[i], River[i + 1]));
+            if (x > 380) for (int i = 0; i < River2.Count - 1; i++) best = Mathf.Min(best, DistSeg(p, River2[i], River2[i + 1]));
             return best;
         }
 
@@ -208,8 +212,11 @@ namespace RealmBound.Game.World
                     + Mathf.PerlinNoise(x * 0.04f + 7.1f, z * 0.04f + 3.9f) * 2.2f
                     + Mathf.PerlinNoise(x * 0.11f, z * 0.11f) * 0.5f;
             h += Mathf.Clamp01((z - 120f) / 60f) * 14f * Mathf.PerlinNoise(x * 0.03f + 5, z * 0.03f + 9);  // northern highlands
-            h += Mathf.Clamp01((x - 120f) / 50f) * 8f;                                                         // eastern hills
-            h += Mathf.Clamp01((x - 250f) / 70f) * 12f * Mathf.Clamp01((z - (CoastZ + 25f)) / 40f);              // Emberreach mountains, falling to the sea
+            float sunfall = Mathf.Clamp01((x - 430f) / 80f);                                                      // the Sunfall Coast: lowland by the sea
+            float lowCoast = 1f - sunfall * 0.85f * Mathf.Clamp01((90f - z) / 120f);
+            h += Mathf.Clamp01((x - 120f) / 50f) * 8f * lowCoast;                                              // eastern hills
+            h += Mathf.Clamp01((x - 250f) / 70f) * 12f * Mathf.Clamp01((z - (CoastZ + 25f)) / 40f) * (1f - sunfall * 0.9f);   // Emberreach mountains, falling to the sea
+            h += Bump(x, z, new Vector2(655, 225), 150f) * 12f * (0.5f + 0.5f * Mathf.PerlinNoise(x * 0.04f + 6f, z * 0.04f + 1f));   // the Kettle Hills
             h += Mathf.Clamp01((z - 380f) / 140f) * 34f * (0.55f + 0.45f * Mathf.PerlinNoise(x * 0.02f + 3f, z * 0.02f + 8f));   // the northern peaks
             h += Mathf.Clamp01((-650f - x) / 90f) * 22f * (0.5f + 0.5f * Mathf.PerlinNoise(x * 0.025f, z * 0.025f + 4f));      // western highlands
             h += Bump(x, z, new Vector2(170, 340), 140f) * 9f * (0.4f + 0.6f * Mathf.PerlinNoise(x * 0.05f + 1f, z * 0.05f + 2f)); // the Gnarl Hills
@@ -238,7 +245,8 @@ namespace RealmBound.Game.World
                 float reach = TownReach(pz), d = Vector2.Distance(new Vector2(x, z), new Vector2(pz.X, pz.Z));
                 if (d > reach + 30f) continue;
                 float tw = Mathf.Clamp01(1 - (d - reach) / 30f);
-                float level = pz.City ? RawHeight(pz.X, pz.Z) : Mathf.Max(1.4f, RawHeight(pz.X, pz.Z) * 0.6f + 0.8f);
+                // a city stands on its hill, unless it's a harbour city: that one sits low by its quays
+                float level = pz.City && pz.Z > CoastZ + 120f ? RawHeight(pz.X, pz.Z) : Mathf.Max(1.4f, RawHeight(pz.X, pz.Z) * (pz.City ? 0.4f : 0.6f) + 0.8f);
                 wSum += tw * 2; hFlat += tw * 2 * level;
             }
             if (wSum > 0) h = Mathf.Lerp(h, hFlat / wSum, Mathf.Clamp01(wSum));

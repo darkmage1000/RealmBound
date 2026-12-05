@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased — the Sunfall Coast, aggressive creatures, faster phone start
+**The Sunfall Coast and Corvane, the second city**
+- A new eastern region past Stormbreak Cove: lowland coast, the Sunwater river and the Kettle Hills. Bryn the carter in Brackenford starts the road east (combat 10).
+- **Corvane**, a walled harbour city: a second **Tradehall** (same order book as Highcrown's, so an order listed in one fills a buyer in the other), two banks, a bowyer, a runewright, a foundry, the Lantern Inn with a task board, a chapel, docks with four fishing spots, and the Undercroft below the bell tower (the **Bell Warden** boss).
+- Three towns: **Orrin's Ford** (farms and a mill), **Kettlewick** (a mining village by a mine rich in gold, gems and verdite) and **Brightwater** (a fishing town). Plus the Sallow Fen, Sunfall Woods, Drover's Rest and Saltspray Road.
+- Four dead-end camps, each harder than the last: Wreckers' Cove (danger 26), the Mirefolk Stilts (34), the Sellsword Camp (44) and Highfang Den (56, thunderhide trolls).
+- 16 quests: the five-part *Sunfall Coast* series ending in **Corvane's Charter** (the Sunfall cape), seven side quests and four repeatable contracts from Captain Wrenna. New rares: the Corvane cutlass, the Knell hammer and the Mirefolk charm.
+- More contested spots now have room: the Smugglers' Cove bosun and the wrecker chief come in twos, and Corvane's stalls add gem and noble targets. The world report lists the **most contested** spots of the last day.
+- AI use whichever Tradehall is nearest (or the one they know). You can place orders from either.
+
+**Aggressive creatures**
+- The `Aggressive` flag on monsters now works (it was set on nine monsters but nothing read it). Aggressive creatures attack AI and you on sight if your combat level is under twice theirs, like camp residents already did. Unlike camp residents, they lose interest once you've spent ten game minutes in the same place, so you can still train among them.
+- Mouse-over shows "(aggressive)" in red, or "(used to you now)".
+- New aggressive creatures: Saltcliff jackals on Saltspray Road and the Undercroft ghasts. Gloomwings are no longer aggressive (they live in a level-5 mine).
+
+**Phones**
+- **Faster world entry:** only the ground near you is made walkable at once; the rest of the map follows in the background. On a Galaxy S26+ entering the world went from 9.0 s to 1.0 s (the rest of the map is ready about 4.5 s later). Warping into ground that isn't ready yet waits a moment.
+- **Steadier frame rate:** phones only show whole fractions of the screen's refresh rate, so Balanced (45 fps) ran at 40 on a 120 Hz phone. Profiles now round up to the next such rate: Balanced runs at 60 on 120 Hz screens.
+- **Built-in benchmark:** push a file named `rbbench.txt` to the app's data folder and launch; it opens your last realm without saving, visits nine busy spots and logs frame time, simulation time and memory with the tag `[RBBENCH]`, then quits. Measured on Balanced: 40 fps at every spot, 0 of 3,604 frames over 50 ms, sim under 0.2 ms a frame, 624 MB peak reserved.
+
+**Numbers**
+- Content: 452 items, 64 monsters, 114 locations, 57 quests, 746 activities. 154 EditMode tests.
+- 14-day, 1,000-adventurer headless run (seed 7), new code and old content vs. new code and the Sunfall Coast: deaths 388 → 306 (13 to jackals); "no free monsters" 136 → 134 a day (it was 286 before the bosun and wrecker chief were doubled); raid kills 557 → 673; 442 AI finished The Road East, 118 The False Lantern, 7 The Undercroft Bells; the Wreckers contract ran 13 times. No stuck adventurers.
+
 ## Unreleased — world types, more characters, a second lair, zone and arena
 **World types**
 - Ten worlds of nine types. Entry rules apply to the AI exactly as to you, and the Worlds tab shows each world's rules. A world you can't enter is marked Locked, with the reason.

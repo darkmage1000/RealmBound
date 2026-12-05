@@ -72,11 +72,12 @@ namespace RealmBound.Core.AI
                     }
                 case GoalKind.Merchanting:
                     {
-                        if (a.Ironman || Db.ExchangeLocation == null) return null;
-                        var go = GoTo(a, Db.ExchangeLocation, "merchanting");
+                        var hall = ExchangeFor(a);
+                        if (a.Ironman || hall == null) return null;
+                        var go = GoTo(a, hall, "merchanting");
                         if (go != null) return go;
                         g.Cycles++;
-                        return new ActionState { Kind = ActionKind.Exchange, Target = "merchant", Location = a.Location, Reason = "flipping", ActivityId = "trade@" + Db.ExchangeLocation };
+                        return new ActionState { Kind = ActionKind.Exchange, Target = "merchant", Location = a.Location, Reason = "flipping", ActivityId = "trade@" + hall };
                     }
                 case GoalKind.Socialize:
                     {
@@ -388,7 +389,12 @@ namespace RealmBound.Core.AI
             return t;
         }
 
-        string NearestBank(Adventurer a) => Db.NearestOf(a.Location ?? Db.SpawnLocation, Db.BankLocations.Concat(Db.ExchangeLocation != null ? new[] { Db.ExchangeLocation } : new string[0])
+        /// <summary>The nearest Tradehall this adventurer knows of, else the nearest one at all (null if the realm has none).</summary>
+        string ExchangeFor(Adventurer a) => KnownExchange(a) ?? Db.NearestExchange(a.Location);
+        /// <summary>The nearest Tradehall this adventurer knows of, or null.</summary>
+        string KnownExchange(Adventurer a) => Db.NearestOf(a.Location ?? Db.SpawnLocation, Db.ExchangeLocations.Where(a.KnownLocations.Contains));
+
+        string NearestBank(Adventurer a) => Db.NearestOf(a.Location ?? Db.SpawnLocation, Db.BankLocations.Concat(Db.ExchangeLocations)
                                                           .Concat(GameRules.HomeHas(Db, a, "bank") ? new[] { GameRules.HouseLocation } : new string[0]));
 
         ActionState BankTrip(Adventurer a, string withdraw, IEnumerable<string> keep, string reason, List<string> trace)
@@ -978,7 +984,8 @@ namespace RealmBound.Core.AI
             if (shop != null && a.KnownLocations.Contains(shop.Location) | a.Knowledge > 0.2f)
                 opts.Add(("shop", shop.Id, shopPrice * qty * thrift / cpt + Db.Distance(a.Location, shop.Location) / 3f));
 
-            if (!a.Ironman && Db.ExchangeLocation != null && a.KnownLocations.Contains(Db.ExchangeLocation) && d.Tradeable)
+            var knownHall = KnownExchange(a);
+            if (!a.Ironman && knownHall != null && d.Tradeable)
             {
                 int price = ExchangeBuyPrice(a, item, qty);
                 // sellers listed right now make a bid quick; past trading only counts when no shop stocks it,
@@ -991,7 +998,7 @@ namespace RealmBound.Core.AI
                 // a bid for this that just went unfilled: nobody is selling, so don't stand at the Tradehall again for a while
                 string unsold = "Nobody sold " + d.Name + " at";
                 bool justFailed = asks < qty && a.Failures.Any(f => f.Tick > _s.Tick - 2 * Simulation.TicksPerHour && f.Text.StartsWith(unsold));
-                if (price > 0 && !justFailed) opts.Add(("exchange", null, (long)price * qty * thrift / cpt + Db.Distance(a.Location, Db.ExchangeLocation) / 3f + (supply ? 50 : 900)));
+                if (price > 0 && !justFailed) opts.Add(("exchange", null, (long)price * qty * thrift / cpt + Db.Distance(a.Location, knownHall) / 3f + (supply ? 50 : 900)));
             }
             if (Db.NodesProducing.TryGetValue(item, out var nodes))
                 foreach (var n in nodes)
@@ -1066,10 +1073,11 @@ namespace RealmBound.Core.AI
                             int price = ExchangeBuyPrice(a, item, qty);
                             int maxQty = (int)Math.Min(qty, a.Coins / Math.Max(1, price));
                             if (maxQty <= 0) { needCoins = Math.Max(needCoins, (long)price * qty); break; }
-                            var go = GoTo(a, Db.ExchangeLocation, "buying " + d.Name);
+                            var hall = ExchangeFor(a);
+                            var go = GoTo(a, hall, "buying " + d.Name);
                             if (go != null) { trace.Add("go to Tradehall"); return go; }
                             trace.Add($"bid {maxQty}x {d.Name} @ {price}");
-                            return new ActionState { Kind = ActionKind.Exchange, Target = "buy", Item = item, Count = maxQty, Price = price, Location = a.Location, Reason = trace[0], ActivityId = "trade@" + Db.ExchangeLocation };
+                            return new ActionState { Kind = ActionKind.Exchange, Target = "buy", Item = item, Count = maxQty, Price = price, Location = a.Location, Reason = trace[0], ActivityId = "trade@" + hall };
                         }
                     case "gather":
                         {
@@ -1108,19 +1116,20 @@ namespace RealmBound.Core.AI
         ActionState BuyListed(Adventurer a, Goal g, List<string> trace)
         {
             int need = (int)g.Target - a.Inv.Count(g.Item) - a.Bank.Count(g.Item);
-            if (need <= 0 || a.Ironman || Db.ExchangeLocation == null) { g.Cycles++; return null; }
+            var bidHall = ExchangeFor(a);
+            if (need <= 0 || a.Ironman || bidHall == null) { g.Cycles++; return null; }
             // pay what the listed sellers ask (walk the book far enough to cover the batch)
             int price = 0; long acc = 0;
             foreach (var o in _s.Exchange.OrdersFor(g.Item, false).Where(o => o.Owner != a.Id).OrderBy(o => o.Price)) { acc += o.Remaining; price = o.Price; if (acc >= need) break; }
             if (price <= 0) { g.Cycles++; return null; }
             int qty = (int)Math.Min(need, Math.Min(acc, (long)(a.Coins * 0.3) / Math.Max(1, price)));
             if (qty <= 0 || _s.Exchange.BestAsk(g.Item) == null) { g.Cycles++; return null; }
-            var go = GoTo(a, Db.ExchangeLocation, "buying " + Db.ItemName(g.Item));
+            var go = GoTo(a, bidHall, "buying " + Db.ItemName(g.Item));
             if (go != null) { trace.Add("go to Tradehall"); return go; }
             trace.Add($"bid {qty}x {Db.ItemName(g.Item)} @ {price}");
             g.Cycles++;
             _s.Director.Market.NudgedBuysPlaced++;
-            return new ActionState { Kind = ActionKind.Exchange, Target = "buy", Item = g.Item, Count = qty, Price = price, Location = a.Location, Reason = trace[0], ActivityId = "trade@" + Db.ExchangeLocation };
+            return new ActionState { Kind = ActionKind.Exchange, Target = "buy", Item = g.Item, Count = qty, Price = price, Location = a.Location, Reason = trace[0], ActivityId = "trade@" + bidHall };
         }
 
         int ExchangeBuyPrice(Adventurer a, string item, int qty)
@@ -1229,7 +1238,7 @@ namespace RealmBound.Core.AI
         /// </summary>
         float CraftProfitRate(Adventurer a, RecipeDef rc)
         {
-            if (a.Ironman || Db.ExchangeLocation == null || !a.KnownLocations.Contains(Db.ExchangeLocation)) return 0;
+            if (a.Ironman || KnownExchange(a) == null) return 0;
             if (rc.Outputs.Count == 0 || GameRules.IsFurniture(rc) || a.Skills.Level(rc.Skill) < rc.Level) return 0;
             if (rc.Station != "none" && GameRules.StationLocationFor(Db, a, rc, a.Location) == null) return 0;
             float fail = GameRules.CraftFailChance(rc, a.Skills.Level(rc.Skill));
@@ -1262,7 +1271,7 @@ namespace RealmBound.Core.AI
         {
             if (item == "coins") return 1;
             int store = StoreFloor(item);
-            if (a.Ironman || !a.KnownLocations.Contains(Db.ExchangeLocation ?? "")) return store;
+            if (a.Ironman || KnownExchange(a) == null) return store;
             return Math.Max(store, (int)(_s.Exchange.Guide(item) * 0.95f));
         }
 
@@ -1286,7 +1295,8 @@ namespace RealmBound.Core.AI
             surplus = surplus.Where(s => s.qty > 0 && SaleValue(a, s.id) > 0).ToList();
             long value = surplus.Sum(s => (long)SaleValue(a, s.id) * s.qty);
             if (surplus.Count == 0 || (!force && value < 120)) return null;
-            bool canExchange = !a.Ironman && Db.ExchangeLocation != null && a.KnownLocations.Contains(Db.ExchangeLocation) && a.Knowledge > 0.08f;
+            var sellHall = KnownExchange(a);
+            bool canExchange = !a.Ironman && sellHall != null && a.Knowledge > 0.08f;
             // items nobody trades go to the general store (that's where new coins enter the economy);
             // anything with a market goes to the Tradehall at whatever the market pays: no price floor, supply sets the price
             var forExchange = canExchange ? surplus.Where(s => _s.Exchange.HasAnyOrders(s.id) || _s.Exchange.Market(s.id).TotalVolume > 0 || Db.Item(s.id).Value >= 12
@@ -1305,11 +1315,11 @@ namespace RealmBound.Core.AI
             bool impatient = a.P.Patience < 0.3f || a.Knowledge < 0.2f;
             if (toList.Count > 0 && !(impatient && _s.Rng.Chance(0.2)))
             {
-                var go = GoTo(a, Db.ExchangeLocation, "selling loot");
+                var go = GoTo(a, sellHall, "selling loot");
                 if (go != null) { trace.Add("take surplus to Tradehall"); return go; }
                 var list = toList.Select(s => $"{s.id}:{s.qty}:{_s.Exchange.AiAskPrice(a, s.id, urgent: urgent)}").ToList();
                 trace.Add($"list {list.Count} items for sale");
-                return new ActionState { Kind = ActionKind.Exchange, Target = "sell", Item = string.Join(";", list), Location = a.Location, Reason = "selling surplus", ActivityId = "trade@" + Db.ExchangeLocation };
+                return new ActionState { Kind = ActionKind.Exchange, Target = "sell", Item = string.Join(";", list), Location = a.Location, Reason = "selling surplus", ActivityId = "trade@" + sellHall };
             }
             var store = _s.Shops.GeneralStore();
             if (store == null) return null;

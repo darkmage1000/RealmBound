@@ -70,10 +70,10 @@ namespace RealmBound.Core.AI
             }
             // match undersold items with adventurers who'd genuinely use them and can pay
             var undersold = Items.Values.Where(p => p.Undersold && p.BestAsk > 0).ToList();
-            if (undersold.Count == 0 || Db.ExchangeLocation == null) return;
+            if (undersold.Count == 0 || Db.ExchangeLocations.Count == 0) return;
             foreach (var a in _s.State.Adventurers)
             {
-                if (a.IsHuman || a.Ironman || !a.KnownLocations.Contains(Db.ExchangeLocation)) continue;
+                if (a.IsHuman || a.Ironman || !Db.ExchangeLocations.Any(a.KnownLocations.Contains)) continue;
                 foreach (var p in undersold)
                 {
                     var use = UseFor(a, p.Item, out float want);
@@ -167,7 +167,7 @@ namespace RealmBound.Core.AI
         /// </summary>
         public void ShopAround(Adventurer a)
         {
-            if (a.IsHuman || a.Ironman || Db.ExchangeLocation == null) return;
+            if (a.IsHuman || a.Ironman || Db.ExchangeLocations.Count == 0) return;
             var ex = _s.Exchange;
             long budget = (long)(a.Coins * (0.04 + 0.12 * a.P.Spending));
             if (budget < 20) return;

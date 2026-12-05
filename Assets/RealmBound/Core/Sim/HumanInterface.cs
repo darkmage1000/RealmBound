@@ -332,7 +332,7 @@ namespace RealmBound.Core.Sim
 
         public MarketOrder PlaceOrder(string item, bool buy, int qty, int price)
         {
-            H.Location = Db.ExchangeLocation;
+            if (!_s.Exchange.AtExchange(H)) H.Location = Db.NearestExchange(H.Location);
             var o = _s.Exchange.Place(H, item, buy, qty, price, out var m);
             Message = o == null ? m : o.Remaining == 0 ? "Your offer was completed instantly." : "Offer placed. It will fill when someone trades at your price.";
             return o;

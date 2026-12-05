@@ -7,9 +7,11 @@ namespace RealmBound.Game.App
     /// <summary>Device-local settings (PlayerPrefs). World data lives in the portable save file instead.</summary>
     public static class GameSettings
     {
+        /// <summary>A profile used for this run only (the developer benchmark); never saved.</summary>
+        public static PerfProfile? Override;
         public static PerfProfile Profile
         {
-            get => (PerfProfile)PlayerPrefs.GetInt("rb.profile", Application.isMobilePlatform ? (int)PerfProfile.Balanced : (int)PerfProfile.Ultra);
+            get => Override ?? (PerfProfile)PlayerPrefs.GetInt("rb.profile", Application.isMobilePlatform ? (int)PerfProfile.Balanced : (int)PerfProfile.Ultra);
             set => PlayerPrefs.SetInt("rb.profile", (int)value);
         }
         public static float UiScale { get => PlayerPrefs.GetFloat("rb.ui", Application.isMobilePlatform ? 1.25f : 1f); set => PlayerPrefs.SetFloat("rb.ui", value); }
@@ -25,7 +27,27 @@ namespace RealmBound.Game.App
             public int Fps; public float RenderRadius; public int MaxAdventurers; public int MaxMonsters; public float ShadowDistance; public bool Shadows; public float LodBias; public float SimBudgetMs;
         }
 
+        /// <summary>
+        /// The frame rate a profile really runs at. Phones only show whole fractions of the screen's refresh rate
+        /// (120 Hz: 120, 60, 40, 30), so a 45 fps target on a 120 Hz phone used to land on 40 with uneven pacing.
+        /// On phones this picks the smallest such fraction at or above the profile's target; -1 means uncapped (vsync).
+        /// </summary>
+        public static int PacedFps(int fps)
+        {
+            if (fps < 0 || !Application.isMobilePlatform) return fps;
+            float hz = (float)Screen.currentResolution.refreshRateRatio.value;
+            if (hz < 30f) return fps;
+            int best = Mathf.RoundToInt(hz);
+            for (int n = 2; n <= 8; n++) { float f = hz / n; if (f + 0.5f < fps) break; best = Mathf.RoundToInt(f); }
+            return best;
+        }
+
         public static ProfileValues Values(PerfProfile p)
+        {
+            var v = Raw(p); v.Fps = PacedFps(v.Fps); return v;
+        }
+
+        static ProfileValues Raw(PerfProfile p)
         {
             switch (p)
             {

@@ -481,7 +481,7 @@ namespace RealmBound.Core.AI
             }
             if (FindUpgrade(a, out var upItem, out _) != null) Add(new Goal { Kind = GoalKind.UpgradeGear }, 0.9f + a.P.Spending * 0.8f + Like(a, "combat") * 0.5f, "can afford better gear: " + Db.ItemName(upItem));
             Add(new Goal { Kind = GoalKind.Socialize, Target = 1 + _s.Rng.Range(0, 2) }, 0.3f + a.P.Sociability * 1.3f + Like(a, "social") * 1.0f + _s.Director.SocialNeed(a) * 0.9f, "feels like chatting");
-            if (!a.Ironman && a.Coins > 300 && a.KnownLocations.Contains(Db.ExchangeLocation ?? ""))
+            if (!a.Ironman && a.Coins > 300 && Db.ExchangeLocations.Any(a.KnownLocations.Contains))
                 Add(new Goal { Kind = GoalKind.Merchanting, Target = 3 + _s.Rng.Range(0, 6) }, 0.05f + Like(a, "merchant") * 1.8f + _s.Director.TradeNeed() * 0.8f, "sees margins at the Tradehall");
             var unknown = Db.LocationList.Where(l => !a.KnownLocations.Contains(l.Id) && GameRules.LocationAccessible(Db, a, l.Id) && l.DangerLevel <= a.CombatLevel + 10).ToList();
             if (unknown.Count > 0)
@@ -607,7 +607,7 @@ namespace RealmBound.Core.AI
                 if (a.Inv.Has(d.Id) || a.Bank.Has(d.Id)) { if (gain > bestGain) { bestGain = gain; item = d.Id; bestSrc = "owned"; cost = 0; } continue; }
                 int price; string src;
                 var shop = _s.Shops.CheapestSelling(d.Id, out int sp);
-                int ex = !a.Ironman && a.KnownLocations.Contains(Db.ExchangeLocation ?? "") && _s.Exchange.BestAsk(d.Id) != null ? _s.Exchange.BestAsk(d.Id).Price : int.MaxValue;
+                int ex = !a.Ironman && Db.ExchangeLocations.Any(a.KnownLocations.Contains) && _s.Exchange.BestAsk(d.Id) != null ? _s.Exchange.BestAsk(d.Id).Price : int.MaxValue;
                 if (shop != null && sp <= ex) { price = sp; src = "shop"; } else if (ex < int.MaxValue) { price = ex; src = "exchange"; } else continue;
                 if (price > budget) continue;
                 float value = gain / (float)Math.Max(1, Math.Sqrt(price));
