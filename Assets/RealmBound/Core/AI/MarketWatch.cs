@@ -227,7 +227,7 @@ namespace RealmBound.Core.AI
             var ex = _s.Exchange;
             long all = Math.Max(1, ex.TradedUnder + ex.TradedNear + ex.TradedOver);
             yield return $"  Trades vs guide price: average {ex.PriceVsGuide / Math.Max(1, ex.PriceVsGuideQty):0.00}x; {100 * ex.TradedUnder / all}% under (<0.95x), {100 * ex.TradedNear / all}% near, {100 * ex.TradedOver / all}% over (>1.05x)";
-            yield return $"  AI listings: {ex.ListedAlone:N0} only seller, {ex.ListedPatient:N0} patient, {ex.ListedHurried:N0} hurried, {ex.ListedUrgent:N0} needing coins, {ex.ListedCareless:N0} careless; under-guide trades: {ex.UnderFromAsks:N0} from cheap listings, {ex.UnderFromBids:N0} from sellers hitting low bids";
+            yield return $"  AI listings: {ex.ListedAlone:N0} only seller, {ex.ListedPatient:N0} patient, {ex.ListedHurried:N0} hurried, {ex.ListedUrgent:N0} needing coins, {ex.ListedCareless:N0} careless, {ex.ListedAtFloor:N0} held at their lowest price; under-guide trades: {ex.UnderFromAsks:N0} from cheap listings, {ex.UnderFromBids:N0} from sellers hitting low bids";
             var book = _s.State.Orders.Where(o => o.Remaining > 0).ToList();
             double AskVs(bool buy) => book.Where(o => o.Buy == buy).Select(o => o.Price / Math.Max(1.0, ex.Market(o.Item).Guide)).DefaultIfEmpty(0).Average();
             yield return $"  Open book: {book.Count(o => !o.Buy):N0} sell offers averaging {AskVs(false):0.00}x guide, {book.Count(o => o.Buy):N0} buy offers averaging {AskVs(true):0.00}x guide";

@@ -379,7 +379,7 @@ namespace RealmBound.Game.App
                 UiKit.Label(list, "<color=#a09080>Your own character never trains or spends money while you're away.</color>", 14).Size(26);
                 UiKit.Label(list, "<b>While you play</b>", 18, UiKit.Gold).Size(28);
                 var r7 = UiKit.Row(list, 36);
-                foreach (var (crowd, label) in new[] { (0, "Own schedules only"), (60, "Lively"), (100, "Busy"), (150, "Packed") })
+                foreach (var (crowd, label) in new[] { (0, "Own schedules only"), (100, "Lively"), (200, "Busy"), (300, "Packed") })
                 {
                     int cr = crowd;
                     UiKit.Button(r7.transform, crowd <= 0 ? label : $"{label} (~{crowd} in your world)", () => { s.PrimeTimeCrowd = cr; Rebuild(); }, s.PrimeTimeCrowd == cr ? UiKit.PlayCol : (Color?)null, 13);

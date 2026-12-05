@@ -302,6 +302,14 @@ namespace RealmBound.Headless
                 var m = sim.Exchange.Market(id); long v = m.History.Count > 0 ? m.History[m.History.Count - 1].Volume : 0;
                 return $"{id} {sim.Exchange.Guide(id)}/{db.Item(id).Value} ({v:N0})";
             })));
+            var ex = sim.Exchange;
+            sb.AppendLine($"  AI listings: {ex.ListedAlone:N0} only seller, {ex.ListedPatient:N0} patient, {ex.ListedHurried:N0} hurried, {ex.ListedUrgent:N0} needing coins, {ex.ListedCareless:N0} careless; {ex.ListedAtFloor:N0} held at the seller's lowest price"
+                + $" | trades vs guide: {ex.TradedUnder:N0} under, {ex.TradedNear:N0} near, {ex.TradedOver:N0} over");
+            var arts = sim.State.Adventurers.Where(x => !x.IsHuman && x.Archetype == Archetype.Artisan).ToList();
+            if (arts.Count > 0)
+                sb.AppendLine($"  artisans {arts.Count}: median coins {arts.Select(x => x.Coins).OrderBy(c => c).ElementAt(arts.Count / 2):N0}, median total level {arts.Select(x => x.Skills.Total(db.Skills.Keys)).OrderBy(t => t).ElementAt(arts.Count / 2)}"
+                    + $" | Tradehall items bought by type: " + string.Join(", ", L.BoughtByArchetype.OrderByDescending(kv => kv.Value).Take(8).Select(kv => $"{kv.Key} {kv.Value:N0}"))
+                    + $" | coins spent by type: " + string.Join(", ", L.SpentByArchetype.OrderByDescending(kv => kv.Value).Take(8).Select(kv => $"{kv.Key} {kv.Value:N0}")));
             long spent = L.SpentBySkill.Values.Sum();
             sb.AppendLine($"  AI spending {spent:N0} coins by goal: " + string.Join(", ", L.SpentBySkill.OrderByDescending(kv => kv.Value).Take(16).Select(kv => $"{kv.Key} {kv.Value:N0}")));
             // inflation: coins in circulation, and a price index over the 40 most traded goods (guide / base value)

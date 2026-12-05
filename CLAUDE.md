@@ -10,7 +10,7 @@ Master brief: the "MASTER PROJECT DIRECTIVE" (living offline MMORPG). Honest sta
 - `Assets/RealmBound/Tests/Editor` — NUnit EditMode tests (keep green).
 - `Tools/HeadlessSim` — `dotnet run -c Release -- --pop 500 --days 14 --prof --stuck` for accelerated validation (`--deaths` lists deaths by monster; `--prices id1,id2` shows guide, volume, listed/wanted and the biggest waiting buyers; `--raid-diag` counts why raid parties fail to gather).
   `--pacing` prints hours to 50/70/99 per skill vs RuneScape-like targets; tune `XpRates` in `core.json` with it whenever training content changes.
-  `--econ-days 7,30,90` prints an economy report at each checkpoint (ore/bar/bone/equipment made vs used up, Tradehall orders and waits, watched prices, AI spending by goal, price index, realm XP by skill); compare against a build without the change to judge it.
+  `--econ-days 7,30,90` prints an economy report at each checkpoint (ore/bar/bone/equipment made vs used up, Tradehall orders and waits, watched prices, AI spending by goal, price index, realm XP by skill, AI listings held at the seller's lowest price, what artisans and each archetype bought); compare against a build without the change to judge it, over two or more seeds (one seed is noisy).
 - Scene: `Assets/Scenes/RealmBound.unity` (GameApp also self-boots in any scene).
 
 ## Rules of the road

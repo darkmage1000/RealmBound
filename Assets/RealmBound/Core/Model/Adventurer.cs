@@ -7,7 +7,8 @@ namespace RealmBound.Core.Model
     public enum Archetype
     {
         Beginner, Casual, Grinder, SkillSpecialist, CombatSpecialist, Merchant, QuestCompletionist,
-        Social, AchievementHunter, Ironman, Explorer, Fashionista, Competitor, Veteran, Hopper
+        Social, AchievementHunter, Ironman, Explorer, Fashionista, Competitor, Veteran, Hopper,
+        Artisan   // trains production skills on bought materials, and earns the coins some other way
     }
 
     public class Appearance

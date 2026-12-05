@@ -137,13 +137,51 @@ namespace RealmBound.Tests
             Assert.GreaterOrEqual(hastyAsk, (int)(guide * 0.96f), "an impatient seller still sells at about the going rate");
             Assert.Greater(sim.Exchange.AiAskPrice(patient, ore), guide, "most sellers ask a bit over the going rate");
 
-            // some rivals dump far below the going rate (no price floor stops them)
+            // some rivals dump far below the going rate (the Tradehall itself has no price floor)
             int dump = guide / 3;
             for (int i = 2; i < 5; i++) Assert.IsNotNull(sim.Exchange.Place(sim.State.Adventurers.Where(x => !x.IsHuman && !x.Ironman).ElementAt(i), ore, false, 10, dump, out var m), m);
             Assert.GreaterOrEqual(sim.Exchange.AiAskPrice(patient, ore), guide, "a seller who can wait doesn't chase the dumpers");
             int urgentAsk = sim.Exchange.AiAskPrice(hasty, ore, urgent: true);
             Assert.Less(urgentAsk, guide * 0.97f, "a seller who needs coins now sells under the going rate");
             Assert.Greater(urgentAsk, dump, "but isn't as reckless as the dumpers");
+        }
+
+        // A glut sinks the going rate, but sellers who know what ore is worth stop undercutting at their own lowest price
+        // (never under what the general store pays), and merchants buy up the dumped stock to sell on at its worth.
+        [Test]
+        public void SellersStopUndercuttingAndMerchantsBuyTheDumps()
+        {
+            var sim = WorldFactory.Create(Db(), 47, 20, 0);
+            const string ore = "iron_ore";
+            int value = sim.Db.Item(ore).Value;
+            sim.Exchange.Market(ore).Guide = value / 6.0;   // a long glut has dragged the going rate down
+            var dumper = Trader(sim, 0, 0.1f, 0.1f);
+            dumper.Bank.Add(sim.Db, ore, 20);
+            Assert.IsNotNull(sim.Exchange.Place(dumper, ore, false, 20, 3, out var m0), m0);
+
+            var greedy = Trader(sim, 1, 0.1f, 1f);
+            greedy.P.Competitiveness = 1f; greedy.P.Generosity = 0f;
+            int ask = sim.Exchange.AiAskPrice(greedy, ore);
+            Assert.GreaterOrEqual(ask, (int)(value * 0.85f), "a greedy seller who knows ore keeps close to its worth");
+            Assert.GreaterOrEqual(sim.Exchange.AiAskPrice(greedy, ore, urgent: true), (int)(value * 0.65f), "even when short of coins");
+
+            var meek = Trader(sim, 2, 0.1f, 0.3f);
+            meek.P.Competitiveness = 0f; meek.P.Generosity = 1f;
+            int meekAsk = sim.Exchange.AiAskPrice(meek, ore);
+            Assert.Less(meekAsk, ask, "a generous seller lets it go cheaper");
+            Assert.GreaterOrEqual(meekAsk, sim.Exchange.Reservation(meek, ore), "but not under their own lowest price");
+            Assert.Greater(sim.Exchange.Reservation(meek, ore), (int)(value * sim.Shops.GeneralStore().BuyMultiplier), "and never under what the store pays");
+
+            var merchant = Trader(sim, 3, 0.7f, 1f);
+            merchant.Bank.Add(sim.Db, "coins", 100000);
+            merchant.P.RiskTolerance = 1f; merchant.Current = null;
+            Merchant.Act(sim, merchant);
+            Assert.AreEqual(20, merchant.Bank.Count(ore), "the merchant bought the dumped ore");
+            Merchant.Act(sim, merchant);
+            var relist = sim.Exchange.OrdersOf(merchant.Id).FirstOrDefault(o => !o.Buy && o.Item == ore);
+            Assert.IsNotNull(relist, "and lists it again");
+            Assert.Greater(relist.Price, 3, "for more than they paid");
+            Assert.GreaterOrEqual(relist.Price, sim.Exchange.FairValue(ore), "at about what it's worth");
         }
 
         [Test]

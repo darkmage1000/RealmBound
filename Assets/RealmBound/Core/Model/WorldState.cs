@@ -118,7 +118,11 @@ namespace RealmBound.Core.Model
         public int DecisionIntervalTicks = 100;  // how often a busy agent reconsiders (min)
         public int DirectorIntervalTicks = 50;
         /// <summary>While the human plays, offline adventurers drop in until about this many are online in the human's world (0 = schedules only).</summary>
-        public int PrimeTimeCrowd = 100;
+        public int PrimeTimeCrowd = DefaultCrowd;
+        /// <summary>The crowd a new realm starts with. Raised from 100 to 200; a realm still on the old default moves up on load.</summary>
+        public const int DefaultCrowd = 200;
+        /// <summary>Which crowd default this realm has seen (0 = saved when the default was 100).</summary>
+        public int CrowdRev;
     }
 
     /// <summary>Everything that persists. One file = one complete living world, portable between PC and Android.</summary>
@@ -156,6 +160,8 @@ namespace RealmBound.Core.Model
         public List<PartyInvite> PartyInvites = new List<PartyInvite>();
         public List<Clan> Clans = new List<Clan>();
         public int NextPartyId = 1, NextClanId = 1;
+        /// <summary>Set once the realm has its share of artisans (older saves get them on first load).</summary>
+        public bool ArtisansChecked;
     }
 
     public static class SaveFormat

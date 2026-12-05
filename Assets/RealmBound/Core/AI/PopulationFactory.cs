@@ -62,7 +62,7 @@ namespace RealmBound.Core.AI
         static readonly (Archetype a, int w)[] Mix = {
             (Archetype.Beginner,16),(Archetype.Casual,17),(Archetype.Grinder,8),(Archetype.SkillSpecialist,10),(Archetype.CombatSpecialist,10),
             (Archetype.Merchant,6),(Archetype.QuestCompletionist,6),(Archetype.Social,7),(Archetype.AchievementHunter,4),(Archetype.Ironman,3),
-            (Archetype.Explorer,3),(Archetype.Fashionista,2),(Archetype.Competitor,3),(Archetype.Veteran,3),(Archetype.Hopper,2)};
+            (Archetype.Explorer,3),(Archetype.Fashionista,2),(Archetype.Competitor,3),(Archetype.Veteran,3),(Archetype.Hopper,2),(Archetype.Artisan,10)};
 
         float R(float lo = 0, float hi = 1) => _r.Range(lo, hi);
         float Bias(float b) => Math.Max(0, Math.Min(1, (float)_r.Gaussian(b, 0.18)));
@@ -101,7 +101,8 @@ namespace RealmBound.Core.AI
                 case Archetype.Veteran: amb.Kind = _r.Chance(0.5) ? AmbitionKind.Wealth : AmbitionKind.TotalLevel; a.Knowledge = R(0.8f, 1f); p.Efficiency = Bias(0.75f); break;
                 case Archetype.Hopper: amb.Kind = AmbitionKind.Explorer; p.Persistence = Bias(0.2f); p.Patience = Bias(0.25f); break;
             }
-            if (amb.Kind == AmbitionKind.MasterSkill && amb.Skill == null) amb.Skill = fav;
+            if (arche == Archetype.Artisan) { a.Ambition = amb; Artisans.Shape(a, _r, id => _s.Db.Skills.ContainsKey(id)); }
+            if (amb.Kind == AmbitionKind.MasterSkill && amb.Skill == null) amb.Skill = fav;   // (an artisan's is already one of their crafts)
             amb.Text = AmbitionText(amb);
             a.Ambition = amb;
             a.PreferredStyle = _r.Chance(0.7) ? CombatStyle.Melee : _r.Chance(0.5) ? CombatStyle.Ranged : CombatStyle.Magic;

@@ -96,6 +96,9 @@ namespace RealmBound.Core.Sim
                     NodeUsers[NodeKey(a.World, a.Action.Location, a.Action.Target, a.Action.NodeIndex)] = a.Id;
             Shops.EnsureStock();
             Director.Refresh();
+            if (!state.ArtisansChecked) { Artisans.EnsureShare(this); state.ArtisansChecked = true; }   // a realm from before artisans existed
+            // the default crowd while you play went from 100 to 200: a realm left on the old default gets the new one
+            if (state.Settings.CrowdRev < 1) { if (state.Settings.PrimeTimeCrowd == 100) state.Settings.PrimeTimeCrowd = SimSettings.DefaultCrowd; state.Settings.CrowdRev = 1; }
         }
 
         public void Publish(SimEvent e)

@@ -42,7 +42,7 @@ namespace RealmBound.Core.Economy
         /// <summary>Diagnostics (not saved): trades by where they settled against the guide price, weighted by quantity.</summary>
         public long TradedUnder, TradedNear, TradedOver;
         public double PriceVsGuide, PriceVsGuideQty;
-        public long ListedCareless, ListedUrgent, ListedHurried, ListedPatient, ListedAlone, UnderFromBids, UnderFromAsks;
+        public long ListedAtFloor, ListedCareless, ListedUrgent, ListedHurried, ListedPatient, ListedAlone, UnderFromBids, UnderFromAsks;
 
         public const int MinPrice = 1;
         public const long MaxOfferTotal = int.MaxValue;   // the biggest coin stack
@@ -163,7 +163,7 @@ namespace RealmBound.Core.Economy
             m.VolumeToday += qty; m.ValueToday += gross; m.TotalVolume += qty; m.LastTradeTick = _s.Tick;
             m.LowToday = Math.Min(m.LowToday, price); m.HighToday = Math.Max(m.HighToday, price);
             _s.State.EconomyToday.ExchangeVolume += qty; _s.State.EconomyToday.ExchangeValue += gross;
-            _s.Ledger.Filled(_s.Tick - buy.Tick, _s.Tick - sell.Tick, qty); _s.Ledger.Spent(buyer, gross);
+            _s.Ledger.Filled(_s.Tick - buy.Tick, _s.Tick - sell.Tick, qty); _s.Ledger.Spent(buyer, gross); _s.Ledger.BoughtOnTradehall(buyer, qty);
             _s.State.RecentTrades.Add(new TradeRecord { Tick = _s.Tick, Item = buy.Item, Qty = qty, Price = price, Buyer = buyer.Id, Seller = seller.Id });
             if (_s.State.RecentTrades.Count > 600) _s.State.RecentTrades.RemoveRange(0, 100);
             _s.Publish(new SimEvent { Type = SimEventType.TradeCompleted, Actor = buyer.Id, Other = seller.Id, Item = buy.Item, Qty = qty, Value = price, World = buyer.World });
@@ -210,6 +210,30 @@ namespace RealmBound.Core.Economy
 
         // ---------------- AI exchange behaviour ----------------
         /// <summary>
+        /// What goods are worth to someone who knows them: the going rate, or most of the item's base value when the
+        /// market has sunk under it. Merchants and buyers who need the goods judge a listing against this, not just the
+        /// last trades, so a glut doesn't drag the price down for ever.
+        /// </summary>
+        public int FairValue(string item) => Math.Max(Guide(item), (int)Math.Round((_s.Db.Item(item)?.Value ?? 1) * 0.85f));
+
+        /// <summary>
+        /// The least an AI seller will take. Nobody sells for less than the general store pays, and a seller who knows what
+        /// things are worth won't let them go far under their base value: the greedier and better informed, the closer to it
+        /// (about 55–90%). Someone who needs the coins right now (<paramref name="urgent"/>) bends a little further. Below
+        /// that they keep the goods in the bank and wait for a buyer, so a seller can be undercut, but not without end.
+        /// </summary>
+        public int Reservation(Adventurer a, string item, bool urgent = false)
+        {
+            var d = _s.Db.Item(item);
+            if (d == null || a == null) return MinPrice;
+            var store = _s.Shops.GeneralStore();
+            int shop = store != null && _s.Shops.WillBuy(store, item) ? (int)Math.Floor(d.Value * store.BuyMultiplier) : 0;
+            float greed = Math.Max(0f, Math.Min(1f, 0.45f * a.P.Competitiveness + 0.3f * (1 - a.P.Generosity) + 0.25f * a.Knowledge));
+            float keep = (0.55f + 0.35f * greed) * (urgent ? 0.8f : 1f);
+            return Math.Max(MinPrice, Math.Max(shop + 1, (int)Math.Round(d.Value * keep)));
+        }
+
+        /// <summary>
         /// What an AI seller asks, read from the book as it stands. There is no floor: supply sets the price, and how far a
         /// seller bends to it depends on who they are. The only seller names a price above the guide. Most sellers can wait
         /// and ask a bit over the going rate; impatient sellers undercut the cheapest rival down to the going rate; anyone who
@@ -221,7 +245,12 @@ namespace RealmBound.Core.Economy
             int guide = Guide(item);
             // a careless seller who doesn't check the market: dumps it well under what it's worth
             if (_s.Rng.Chance((1 - a.Knowledge) * (1 - a.P.Patience) * 0.08f))
-            { ListedCareless++; return Math.Max(MinPrice, (int)Math.Round(guide * _s.Rng.Range(0.3f, 0.75f))); }
+            {
+                ListedCareless++;
+                var store = _s.Shops.GeneralStore();
+                int shop = store != null && _s.Shops.WillBuy(store, item) ? (int)Math.Floor((_s.Db.Item(item)?.Value ?? 0) * store.BuyMultiplier) : 0;
+                return Math.Max(MinPrice, Math.Max(shop + 1, (int)Math.Round(guide * _s.Rng.Range(0.3f, 0.75f))));
+            }
             float hurry = Math.Min(1f, (1 - a.P.Patience) + (urgent ? 0.45f : 0f));    // 0 = can wait, 1 = wants it gone now
             float jitter = _s.Rng.Range(-0.03f, 0.03f);
             // alone on the market: name your price
@@ -257,9 +286,11 @@ namespace RealmBound.Core.Economy
                     price = Math.Min(price, Math.Max(under, least));
                 }
             }
+            int floor = Reservation(a, item, urgent);
+            if (price < floor) { price = floor; ListedAtFloor++; }   // undercut down to what it's worth to them, and no further
             var bid = OrdersFor(item, true).Where(o => o.Owner != a.Id).OrderByDescending(o => o.Price).FirstOrDefault();
             // a buyer close enough to the asking price gets the goods now (sellers in a hurry take a worse bid)
-            if (bid != null && bid.Price >= price * (urgent ? 0.8f : 0.98f - 0.15f * Math.Max(0f, hurry - 0.4f))) price = bid.Price;
+            if (bid != null && bid.Price >= floor && bid.Price >= price * (urgent ? 0.8f : 0.98f - 0.15f * Math.Max(0f, hurry - 0.4f))) price = bid.Price;
             return Math.Max(MinPrice, price);
         }
 
@@ -271,9 +302,11 @@ namespace RealmBound.Core.Economy
             {
                 var rival = OrdersFor(o.Item, false).Where(x => x.Owner != a.Id).Select(x => x.Price).DefaultIfEmpty(int.MaxValue).Min();
                 if (rival >= o.Price) continue;
+                int np = AiAskPrice(a, o.Item);
+                if (np >= o.Price) continue;   // already as low as they'll go: wait for a buyer
                 int qty = o.Remaining;
                 Cancel(o);
-                Place(a, o.Item, false, qty, AiAskPrice(a, o.Item), out _);
+                Place(a, o.Item, false, qty, np, out _);
             }
         }
 

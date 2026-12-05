@@ -595,10 +595,15 @@ namespace RealmBound.Core.AI
                 keep.Add("coins");
                 return BankTrip(a, withdraw, keep, "materials for " + Db.Pretty(rc), trace);
             }
+            int batches = BulkBatches(a, rc, batch);
             foreach (var i in rc.Inputs)
             {
-                int need = i.Qty * batch - (a.Inv.Count(i.Item) + a.Bank.Count(i.Item));
+                int own = a.Inv.Count(i.Item) + a.Bank.Count(i.Item);
+                int need = i.Qty * batch - own;
                 if (need <= 0) continue;
+                // an artisan buys several batches at once when the Tradehall has them, and banks the rest
+                int bulk = i.Qty * batch * batches - own;
+                if (bulk > need && _s.Exchange.AskQtyAtOrBelow(i.Item, (int)Math.Ceiling(Math.Max(1, _s.Exchange.Guide(i.Item)) * 1.3), a.Id) >= bulk) need = bulk;
                 trace.Add("need " + need + "x " + Db.ItemName(i.Item));
                 var act = Obtain(a, i.Item, need, depth + 1, trace, out impossible);
                 if (impossible) return null;
@@ -606,6 +611,14 @@ namespace RealmBound.Core.AI
             }
             impossible = true;
             return null;
+        }
+
+        /// <summary>How many working batches of a recipe's inputs an artisan buys at once: as many as 60% of their coins cover, up to six.</summary>
+        int BulkBatches(Adventurer a, RecipeDef rc, int batch)
+        {
+            if (!Artisans.Is(a) || a.Ironman) return 1;
+            float perBatch = (rc.Inputs.Sum(i => Math.Max(1, _s.Exchange.Guide(i.Item)) * (float)i.Qty) + rc.CoinCost) * Math.Max(1, batch);
+            return Math.Max(1, Math.Min(Artisans.MaxBatches, (int)(a.Coins * 0.6f / Math.Max(1f, perBatch))));
         }
 
         bool NoMoreInputsAnywhere(Adventurer a, RecipeDef rc, int carried) =>
@@ -1072,7 +1085,8 @@ namespace RealmBound.Core.AI
                         {
                             int price = ExchangeBuyPrice(a, item, qty);
                             int maxQty = (int)Math.Min(qty, a.Coins / Math.Max(1, price));
-                            if (maxQty <= 0) { needCoins = Math.Max(needCoins, (long)price * qty); break; }
+                            int minLot = Artisans.Is(a) ? Math.Min(qty, 14) : 1;   // an artisan earns enough for a proper lot first
+                            if (maxQty < minLot) { needCoins = Math.Max(needCoins, (long)price * qty); break; }
                             var hall = ExchangeFor(a);
                             var go = GoTo(a, hall, "buying " + d.Name);
                             if (go != null) { trace.Add("go to Tradehall"); return go; }
@@ -1134,7 +1148,9 @@ namespace RealmBound.Core.AI
 
         int ExchangeBuyPrice(Adventurer a, string item, int qty)
         {
-            int guide = _s.Exchange.Guide(item);
+            // what the goods are worth: the going rate, or most of their base value when a glut has sunk the market under it
+            // (sellers who know better won't let them go for less, so bidding the sunken rate would only wait for ever)
+            int guide = _s.Exchange.FairValue(item);
             // walk the ask book to find a price covering qty, capped by willingness to pay
             int acc = 0, price = 0;
             foreach (var o in _s.Exchange.OrdersFor(item, false).Where(o => o.Owner != a.Id).OrderBy(o => o.Price))
@@ -1204,6 +1220,7 @@ namespace RealmBound.Core.AI
                     float p = GameRules.GatherChance(n, a.Skills.Level(n.Skill), tool?.ToolTier ?? 1);
                     if (n.Products.Count == 0) continue;
                     rate = p / n.AttemptTicks * SaleValue(a, n.Products[0]) * (n.ProductQty.Count > 0 ? Math.Max(1, n.ProductQty[0]) : 1) - (n.Bait != null ? p / n.AttemptTicks * _s.Exchange.Guide(n.Bait) : 0);
+                    if (Artisans.Is(a) && Artisans.IsGatherSkill(n.Skill)) rate *= 0.15f;   // they'd rather pick pockets, fight or trade than mine for money
                 }
                 else if (act.Kind == ActivityKind.Combat)
                 {

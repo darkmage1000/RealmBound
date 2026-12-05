@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased — artisans, sellers who hold out, merchants who flip, busier worlds
+**Artisans: AI who buy their materials**
+- A new kind of adventurer, about one in eleven: **artisans** level a production skill (smithing, prayer, cooking, crafting, fletching, firemaking, herblore, runebinding or construction) on ore, bars, bones, logs and raw food bought in bulk on the Tradehall. They earn their coins some other way: thieving, loot, quests and contracts, and turning cheap goods into dearer ones. They don't care for gathering.
+- They buy several working batches at once (up to six, with no more than 60% of their coins) and bank the rest, instead of an inventory at a time.
+- Existing realms get their artisans when they load: some casual and beginner adventurers, plus gatherers who only meant to master a gathering skill, take up a craft. It happens once, and their adventure log says so.
+- In 7-day runs at 1,000 adventurers, artisans were the first or second biggest buyers on the Tradehall, ahead of every other type except grinders. AI spending rose 8–18% and the share of mined ore that gets used went up (39%→41% and 42%→48% over two seeds).
+
+**Sellers who know what things are worth**
+- AI sellers no longer follow a glut down for ever. Each has a lowest price, between about 55% and 90% of the item's base value: the greedier and better informed, the higher. It is never below what the general store pays. Someone short of coins bends a little further. Below their price they keep the goods in the bank and wait for a buyer, so they can be undercut sometimes, but not without end.
+- A seller whose listing has been undercut only relists when they can actually go lower, instead of pulling and relisting at the same price.
+- Careless sellers still list too cheap now and then, but never under the store's price.
+- The Tradehall itself still has no price floor: you can list at any price from 1 coin.
+
+**Merchants flip underpriced goods**
+- Merchants judge a listing against what the goods are worth (the going rate, or 85% of base value when a glut has sunk the market), not just the last trades. They buy stock dumped under that and list it again at about its worth, buying no more than about a day's trade of each item. Their standing bids hold the price up.
+- Buyers who need goods bid against the same worth, so they no longer wait for ever with a 1-coin bid that no sensible seller will take.
+- Over 7 days: iron ore now trades at about 11 (base 25), up from 3–6; copper and tin at 3–4 (base 5), up from 1–2. 10–15% more items changed hands. Unsold stock waits longer on the book (sellers 18–20 h, up from 14 h) instead of being dumped.
+
+**Busier worlds while you play**
+- The default crowd in your world while you play goes from about 100 to about **200**. The choices are now Lively (100), Busy (200) and Packed (300). A realm still on the old default moves up when it loads; a crowd you picked yourself stays.
+
 ## Unreleased — the Rimefell and Rimehold, raid groups that hold together
 **The Rimefell and Rimehold, the third city**
 - A snowy upland in the north-east, past the **Rimegate** above Kettlewick. A second way in runs from Hammerdeep along the cairn road past **Greycairn**. Foreman Dagny in Kettlewick starts the climb (combat 12).

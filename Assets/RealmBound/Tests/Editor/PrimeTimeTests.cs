@@ -2,6 +2,7 @@ using System.Linq;
 using NUnit.Framework;
 using RealmBound.Core.Content;
 using RealmBound.Core.Model;
+using RealmBound.Core.Persistence;
 using RealmBound.Core.Sim;
 using UnityEngine;
 
@@ -30,6 +31,21 @@ namespace RealmBound.Tests
             var on = Run(100, humanOn: true);
             Assert.GreaterOrEqual(on.inWorld, 95, $"in the human's world with them on {on.inWorld}, without {off.inWorld}");
             Assert.Greater(on.online, off.online);
+        }
+
+        // The default crowd is now 200; a realm still on the old default of 100 moves up when it loads, a custom choice stays.
+        [Test]
+        public void OldDefaultCrowdMovesUpOnLoad()
+        {
+            var db = Db();
+            var sim = WorldFactory.Create(db, 79, 50, 0);
+            Assert.AreEqual(SimSettings.DefaultCrowd, sim.State.Settings.PrimeTimeCrowd);
+            foreach (var (saved, expect) in new[] { (100, SimSettings.DefaultCrowd), (60, 60), (0, 0) })
+            {
+                sim.State.Settings.PrimeTimeCrowd = saved; sim.State.Settings.CrowdRev = 0;
+                var back = new Simulation(db, SaveSystem.Deserialize(SaveSystem.Serialize(sim.State, "test", "Old")));
+                Assert.AreEqual(expect, back.State.Settings.PrimeTimeCrowd, "saved with " + saved);
+            }
         }
 
         [Test]
