@@ -20,7 +20,7 @@ namespace RealmBound.Game.UI
         void OpenCombat()
         {
             CloseContextMenu();
-            _tab = "combat";
+            _tab = "combat"; ShowHudPart("side");
             RefreshSide(_builtTab != _tab);
         }
 

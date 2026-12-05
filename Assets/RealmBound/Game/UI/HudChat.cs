@@ -23,6 +23,7 @@ namespace RealmBound.Game.UI
         void BuildChat()
         {
             var box = UiKit.Panel(_canvas, "chat", new Color(0.06f, 0.05f, 0.04f, 0.82f)).rectTransform;
+            _chatGo = box.gameObject;
             box.Place(new Vector2(0, 0), new Vector2(0, 0), new Vector2(10, 10), new Vector2(560, 270));
             var tabs = UiKit.Rect("tabs", box).Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(4, -30), new Vector2(-4, -3));
             var hl = tabs.gameObject.AddComponent<HorizontalLayoutGroup>(); hl.spacing = 2; hl.childControlWidth = true; hl.childForceExpandWidth = true; hl.childControlHeight = true;
@@ -65,6 +66,7 @@ namespace RealmBound.Game.UI
             if (m.Channel == ChatChannel.Private && m.To == H.Id) Sfx.Play("pm");
             if (_chatLog.Count > 300) _chatLog.RemoveRange(0, 60);
             _chatDirty = true;
+            NoteHiddenChat();
         }
 
         /// <summary>A line of game feedback (only you see it).</summary>
@@ -197,6 +199,7 @@ namespace RealmBound.Game.UI
         public void StartPrivate(int id)
         {
             _pmTarget = id; _chatTab = "Private"; RebuildChat();
+            ShowHudPart("chat");
             _chatInput.Select(); _chatInput.ActivateInputField();
         }
 

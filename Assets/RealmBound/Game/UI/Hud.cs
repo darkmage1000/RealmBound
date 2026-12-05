@@ -42,6 +42,7 @@ namespace RealmBound.Game.UI
             BuildSide();
             BuildChat();
             BuildMobileControls();
+            BuildHudToggles();
             _banner = UiKit.Label(_canvas, "", 40, UiKit.Gold, TextAnchor.MiddleCenter, FontStyle.Bold);
             _banner.rectTransform.Place(new Vector2(0.5f, 0.78f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1200, 80));
             _xpDrops = UiKit.Rect("xpdrops", _canvas).Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-300, -40), new Vector2(160, 300));
@@ -80,6 +81,7 @@ namespace RealmBound.Game.UI
         void BuildStatus()
         {
             var p = UiKit.Panel(_canvas, "status").rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(10, -10), new Vector2(380, 118));
+            _statusGo = p.gameObject;
             _status = UiKit.Label(p, "", 18, UiKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold); _status.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(10, -32), new Vector2(-10, -6));
             var bar = UiKit.Bar(p, new Color(0.75f, 0.15f, 0.15f), out _hpFill); bar.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(10, -56), new Vector2(-10, -36));
             _hpText = UiKit.Label(bar.transform, "", 14, Color.white, TextAnchor.MiddleCenter); _hpText.rectTransform.Fill();
@@ -127,11 +129,13 @@ namespace RealmBound.Game.UI
             hover.OnLeft = MinimapClick;
             BuildMinimapIcons(mask);
             var dot = UiKit.Panel(mask, "you", Color.white, false); dot.sprite = UiKit.Circle; dot.raycastTarget = false; dot.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10, 10));
+            _miniGo = frame.gameObject;
             var row = UiKit.Rect("mapbtns", _canvas).Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-10, -266), new Vector2(250, 34));
             var hl = row.gameObject.AddComponent<HorizontalLayoutGroup>(); hl.spacing = 4; hl.childForceExpandWidth = true; hl.childControlWidth = true; hl.childControlHeight = true;
             UiKit.Button(row, "Map", () => OpenMap(), null, 14);
             UiKit.Button(row, "Inspector", () => OpenInspector(), null, 14);
             UiKit.Button(row, "Population", () => OpenDashboard(), null, 14);
+            _miniBtnsGo = row.gameObject;
         }
 
         // location icons on the minimap: tap one to walk there
@@ -189,10 +193,11 @@ namespace RealmBound.Game.UI
             _side = UiKit.Panel(_canvas, "side").rectTransform.Place(new Vector2(1, 0), new Vector2(1, 0), new Vector2(-10, 10), new Vector2(330, 470));
             var tabs = UiKit.Rect("tabs", _side).Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(4, -40), new Vector2(-4, -6));
             var hl = tabs.gameObject.AddComponent<HorizontalLayoutGroup>(); hl.spacing = 1; hl.childControlWidth = true; hl.childForceExpandWidth = true; hl.childControlHeight = true;
-            foreach (var (id, label) in new[] { ("inventory", "Pack"), ("equipment", "Gear"), ("skills", "Skills"), ("quests", "Quests"), ("friends", "Friends"), ("group", "Group"), ("settings", "Opts") })
+            foreach (var (id, label) in new[] { ("inventory", "Pack"), ("equipment", "Gear"), ("skills", "Skills"), ("quests", "Quests"), ("friends", "Friends"), ("group", "Group"), ("settings", "Settings") })
             {
                 var b = UiKit.Button(tabs, label, () => { _tab = id; RefreshSide(true); }, null, 12);
                 var bt = b.GetComponentInChildren<Text>(); bt.rectTransform.Fill(0); bt.horizontalOverflow = HorizontalWrapMode.Overflow;   // seven tabs: let the label use the whole button
+                b.gameObject.AddComponent<LayoutElement>().flexibleWidth = id == "settings" ? 1.4f : 1f;   // "Settings" is the longest word
             }
             _sideBody = UiKit.Rect("body", _side).Anchor(Vector2.zero, Vector2.one, new Vector2(8, 8), new Vector2(-8, -46));
             RefreshSide(true);
@@ -541,20 +546,23 @@ namespace RealmBound.Game.UI
         {
             var list = UiKit.ScrollList(_sideBody, out _);
             list.parent.GetComponent<RectTransform>().Fill();
-            UiKit.Label(list, "Performance profile", 15, UiKit.Gold).Size(22);
-            var row = UiKit.Row(list, 34);
+            HudSettings(list);
+            UiKit.Label(list, "Performance", 15, UiKit.Gold).Size(22);
+            HorizontalLayoutGroup row = null; int n = 0;
             foreach (PerfProfile p in Enum.GetValues(typeof(PerfProfile)))
             {
+                if (n++ % 2 == 0) row = UiKit.Row(list, 34);   // two to a row so the names fit
                 var pp = p;
-                var b = UiKit.Button(row.transform, p.ToString(), () => { GameSettings.Profile = pp; GameApp.I.ApplyProfile(); RefreshSide(true); }, GameSettings.Profile == p ? UiKit.PlayCol : (Color?)null, 13);
+                var b = UiKit.Button(row.transform, GameSettings.ProfileName(p), () => { GameSettings.Profile = pp; GameApp.I.ApplyProfile(); RefreshSide(true); }, GameSettings.Profile == p ? UiKit.PlayCol : (Color?)null, 14);
+                b.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             }
-            UiKit.Label(list, PerfInfo?.Invoke() ?? "", 13, UiKit.Dim).Size(60);
+            UiKit.Label(list, PerfInfo?.Invoke() ?? "", 13, UiKit.Dim).Size(66);
             Slider(list, "Music", GameSettings.Music, v => { GameSettings.Music = v; Sfx.MusicVolume = v; });
             Slider(list, "Sound effects", GameSettings.Sound, v => { GameSettings.Sound = v; Sfx.SfxVolume = v; });
             Slider(list, "Interface scale", (GameSettings.UiScale - 0.7f) / 1.1f, v => { GameSettings.UiScale = 0.7f + v * 1.1f; GameApp.I.ApplyUiScale(); });
             var off = _sim.State.Settings;
-            UiKit.Button(list, $"Offline progression: {(off.OfflineProgression ? "ON" : "OFF")} (max {off.MaxCatchUpHours}h)", () => { off.OfflineProgression = !off.OfflineProgression; RefreshSide(true); }, null, 14).Size(32);
-            UiKit.Button(list, $"Touch joystick: {(GameSettings.ShowJoystick ? "ON" : "OFF")}", () => { GameSettings.ShowJoystick = !GameSettings.ShowJoystick; _joy?.gameObject.SetActive(GameSettings.ShowJoystick); RefreshSide(true); }, null, 14).Size(32);
+            UiKit.Button(list, $"Realm carries on while you're away: {(off.OfflineProgression ? "on" : "off")} (up to {off.MaxCatchUpHours} hours)", () => { off.OfflineProgression = !off.OfflineProgression; RefreshSide(true); }, null, 14).Size(32);
+            UiKit.Button(list, $"Touch joystick: {(GameSettings.ShowJoystick ? "shown" : "hidden")}", () => { GameSettings.ShowJoystick = !GameSettings.ShowJoystick; _joy?.gameObject.SetActive(GameSettings.ShowJoystick); RefreshSide(true); }, null, 14).Size(32);
             UiKit.Button(list, "Save now", () => { GameApp.I.SaveWorld(); Game("World saved."); }, null, 14).Size(32);
             UiKit.Button(list, "Log out to launcher", () => OnLogout?.Invoke(), new Color(0.45f, 0.15f, 0.12f), 15).Size(36);
         }
@@ -623,7 +631,7 @@ namespace RealmBound.Game.UI
             if (_hover) _hover.text = _player.HoverText;
             _banner.gameObject.SetActive(Time.time < _bannerUntil);
             if (_marker && Time.time > _markerUntil) _marker.SetActive(false);
-            if (_miniCam && _player)
+            if (_miniCam && _player && _miniGo && _miniGo.activeSelf)
             {
                 var cam = Camera.main;
                 float yaw = cam ? cam.transform.eulerAngles.y : 0;
@@ -707,18 +715,19 @@ namespace RealmBound.Game.UI
             var selected = events != null ? events.currentSelectedGameObject : null;
             // A menu or shop refresh can destroy the currently selected button.
             bool typing = selected != null && selected.TryGetComponent<InputField>(out _);
-            if (kb.enterKey.wasPressedThisFrame && !typing) { _chatInput.Select(); _chatInput.ActivateInputField(); }
+            if (kb.enterKey.wasPressedThisFrame && !typing) { ShowHudPart("chat"); _chatInput.Select(); _chatInput.ActivateInputField(); }
             if (typing) return;
             if (kb.escapeKey.wasPressedThisFrame) { CloseContextMenu(); CloseAllWindows(); }
-            if (kb.iKey.wasPressedThisFrame || kb.bKey.wasPressedThisFrame) { _tab = "inventory"; RefreshSide(true); }
-            if (kb.kKey.wasPressedThisFrame) { _tab = "skills"; RefreshSide(true); }
-            if (kb.jKey.wasPressedThisFrame) { _tab = "quests"; RefreshSide(true); }
-            if (kb.gKey.wasPressedThisFrame) { _tab = "equipment"; RefreshSide(true); }
+            if (kb.iKey.wasPressedThisFrame || kb.bKey.wasPressedThisFrame) OpenTab("inventory");
+            if (kb.kKey.wasPressedThisFrame) OpenTab("skills");
+            if (kb.jKey.wasPressedThisFrame) OpenTab("quests");
+            if (kb.gKey.wasPressedThisFrame) OpenTab("equipment");
             if (kb.cKey.wasPressedThisFrame) OpenCombat();
             if (kb.pKey.wasPressedThisFrame) OpenPrayer();
-            if (kb.fKey.wasPressedThisFrame) { _tab = "friends"; RefreshSide(true); }
-            if (kb.lKey.wasPressedThisFrame) { _tab = "group"; RefreshSide(true); }
+            if (kb.fKey.wasPressedThisFrame) OpenTab("friends");
+            if (kb.lKey.wasPressedThisFrame) OpenTab("group");
             if (kb.mKey.wasPressedThisFrame) OpenMap();
+            if (kb.hKey.wasPressedThisFrame) ToggleAllHud();
             if (kb.f9Key.wasPressedThisFrame) OpenInspector();
             if (kb.f10Key.wasPressedThisFrame) OpenDashboard();
         }

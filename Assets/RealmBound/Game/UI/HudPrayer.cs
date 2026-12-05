@@ -29,7 +29,7 @@ namespace RealmBound.Game.UI
         void OpenPrayer()
         {
             CloseContextMenu();
-            _tab = "prayer";
+            _tab = "prayer"; ShowHudPart("side");
             RefreshSide(_builtTab != _tab);
         }
 

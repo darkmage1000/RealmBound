@@ -22,6 +22,15 @@ namespace RealmBound.Game.App
         public static string LastWorldFile { get => PlayerPrefs.GetString("rb.lastworld", ""); set => PlayerPrefs.SetString("rb.lastworld", value); }
         public static int LastServer { get => PlayerPrefs.GetInt("rb.lastserver", 1); set => PlayerPrefs.SetInt("rb.lastserver", value); }
 
+        /// <summary>A profile's name in plain words (for buttons).</summary>
+        public static string ProfileName(PerfProfile p) => p switch
+        {
+            PerfProfile.BatterySaver => "Battery saver",
+            PerfProfile.Balanced => "Balanced",
+            PerfProfile.Performance => "Smooth",
+            _ => "Best looking",
+        };
+
         public struct ProfileValues
         {
             public int Fps; public float RenderRadius; public int MaxAdventurers; public int MaxMonsters; public float ShadowDistance; public bool Shadows; public float LodBias; public float SimBudgetMs;

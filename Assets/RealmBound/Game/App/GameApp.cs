@@ -138,7 +138,7 @@ namespace RealmBound.Game.App
         public string PerfSummary()
         {
             var v = GameSettings.Values(GameSettings.Profile);
-            return $"{(1f / Mathf.Max(0.001f, _fpsAvg) * 1000):0.0} ms/frame (~{_fpsAvg:0} fps) · target {(v.Fps < 0 ? "uncapped" : v.Fps + " fps")} · rendering up to {v.MaxAdventurers} adventurers within {v.RenderRadius:0} m · {(Sim != null ? Sim.State.Adventurers.Count : 0)} simulated";
+            return $"Running at about {_fpsAvg:0} frames a second (aiming for {(v.Fps < 0 ? "as many as the screen shows" : v.Fps.ToString())}). Draws up to {v.MaxAdventurers} adventurers within {v.RenderRadius:0} metres of you; all {(Sim != null ? Sim.State.Adventurers.Count : 0):N0} adventurers keep living their lives either way.";
         }
 
         // ===================== realm files =====================
