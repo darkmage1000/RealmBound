@@ -25,7 +25,7 @@ namespace RealmBound.Game.App
         Text _busy; Image _busyFill; RectTransform _busyPanel;
         // character creation state
         Appearance _look = new Appearance { BodyType = 0, SkinTone = 1, HairStyle = 1, HairColor = 2, ShirtColor = 1, PantsColor = 0 };
-        string _newName = ""; bool _ironman;
+        string _newName = ""; bool _ironman, _creating;
         int _pop = Application.isMobilePlatform ? 600 : 1000; float _history = Application.isMobilePlatform ? 3 : 7;
         CharacterRig _preview; Camera _previewCam; RenderTexture _previewRt;
         string _status = "";
@@ -97,6 +97,7 @@ namespace RealmBound.Game.App
             {
                 if (App.Sim == null) { _tab = "saves"; Rebuild(); }
                 else if (App.Sim.Human == null) { _tab = "character"; Rebuild(); }
+                else if (!WorldRules.CanEnter(App.Sim, WorldRules.Def(App.Db, GameSettings.LastServer), App.Sim.Human, out var why)) { App.LastError = why + " Pick another world."; _tab = "worlds"; Rebuild(); }
                 else App.EnterWorld(GameSettings.LastServer);
             }, UiKit.PlayCol, 26);
             play.GetComponentInChildren<Text>().color = new Color(0.75f, 0.95f, 0.6f);
@@ -139,12 +140,16 @@ namespace RealmBound.Game.App
                 int online = sim.OnlineCount(w.Id);
                 var top = sim.OnlineIn(w.Id).GroupBy(a => a.Location).OrderByDescending(g => g.Count()).FirstOrDefault();
                 var row = UiKit.Row(list, 64, 10);
-                var info = UiKit.Label(row.transform, $"<b>{w.Name} — {w.Type}</b>{(w.Id == GameSettings.LastServer ? "  <color=#60d060>(selected)</color>" : "")}\n<color=#a09080>{w.Activity}{(top != null ? $" · busiest spot: {sim.Db.LocName(top.Key)} ({top.Count()})" : "")}</color>", 17);
+                string rules = WorldRules.Describe(w);
+                string lockWhy = null;
+                bool open = sim.Human == null || WorldRules.CanEnter(sim, w, sim.Human, out lockWhy);
+                var info = UiKit.Label(row.transform, $"<b>{w.Name} — {(w.Pvp ? "<color=#ff6050>" + w.Type + "</color>" : w.Type)}</b>{(w.Id == GameSettings.LastServer ? "  <color=#60d060>(selected)</color>" : "")}\n<color=#a09080>{w.Activity}{(rules.Length > 0 ? " · " + rules : "")}{(top != null ? $" · busiest spot: {sim.Db.LocName(top.Key)} ({top.Count()})" : "")}</color>{(open ? "" : "\n<color=#d06050>" + lockWhy + "</color>")}", 15);
                 info.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
                 var cnt = UiKit.Label(row.transform, $"<color=#60d060>{online} players</color>\n<color=#a09080>Simulated</color>", 17, UiKit.TextCol, TextAnchor.MiddleRight); cnt.Size(64, 180);
-                UiKit.Button(row.transform, "Select", () => { GameSettings.LastServer = ww.Id; Rebuild(); }, ww.Id == GameSettings.LastServer ? UiKit.PlayCol : (Color?)null, 16).Size(64, 130);
+                if (open) UiKit.Button(row.transform, "Select", () => { GameSettings.LastServer = ww.Id; App.LastError = null; Rebuild(); }, ww.Id == GameSettings.LastServer ? UiKit.PlayCol : (Color?)null, 16).Size(64, 130);
+                else UiKit.Label(row.transform, "Locked", 16, UiKit.Dim, TextAnchor.MiddleCenter).Size(64, 130);
             }
-            UiKit.Label(list, "<color=#a09080>Planned world types (not yet implemented): PvP, Roleplaying, Ironman, High-population, Fresh-start, Skill-training and Minigame worlds. Today's worlds share one economy, as standard worlds do.</color>", 14).Size(50);
+            UiKit.Label(list, "<color=#a09080>All worlds share one realm and one economy: the Tradehall, prices and news are the same everywhere. A world's type decides who may log in and where adventurers may fight each other, and draws the adventurers who like that kind of play.</color>", 14).Size(50);
         }
 
         // ===================== character =====================
@@ -157,16 +162,36 @@ namespace RealmBound.Game.App
             EnsurePreview(); img.texture = _previewRt;
             var right = UiKit.ScrollList(_content, out _);
             ((RectTransform)right.parent).Anchor(new Vector2(0.4f, 0), Vector2.one);
-            if (sim.Human != null)
+            if (sim.Human != null && !_creating)
             {
                 var h = sim.Human;
                 _look = h.Look; RefreshPreview();
+                // every character in this realm: play one at a time, the others stay logged out
+                var chars = sim.Characters;
+                UiKit.Label(right, $"<b>Your characters</b>  <color=#a09080>({chars.Count}/{Simulation.MaxCharacters} in this realm)</color>", 20, UiKit.Gold).Size(30);
+                foreach (var c in chars)
+                {
+                    var cc = c;
+                    var row = UiKit.Row(right, 40, 8);
+                    var lbl = UiKit.Label(row.transform, $"<b>{c.Name}</b>{(c.Ironman ? " <color=#bbbbbb>Ironman</color>" : "")}  <color=#a09080>combat {c.CombatLevel} · total {c.Skills.Total(sim.Db.Skills.Keys)}</color>", 16);
+                    lbl.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                    if (c == h) UiKit.Label(row.transform, "<color=#60d060>Playing</color>", 16, UiKit.TextCol, TextAnchor.MiddleCenter).Size(40, 120);
+                    else UiKit.Button(row.transform, "Play as", () =>
+                    {
+                        if (App.SelectCharacter(cc.Id, out var why)) { _status = ""; Rebuild(); }
+                        else { _status = why; Rebuild(); }
+                    }, null, 15).Size(40, 120);
+                }
+                if (chars.Count < Simulation.MaxCharacters)
+                    UiKit.Button(right, "Create another character", () => { _creating = true; _newName = ""; _look = new Appearance(); _ironman = false; _status = ""; RefreshPreview(); Rebuild(); }, null, 16).Size(38);
+                if (!string.IsNullOrEmpty(_status)) UiKit.Label(right, _status, 15, UiKit.Red).Size(26);
                 UiKit.Label(right, $"<b>{h.Name}</b>{(h.Ironman ? "  <color=#bbbbbb>Ironman</color>" : "")}\nCombat {h.CombatLevel} · Total level {h.Skills.Total(sim.Db.Skills.Keys)} · {h.Coins:N0} coins · quests {sim.Quests.QuestPoints(h)}/{sim.Db.QuestList.Count}\nCreated on realm day {h.CreatedTick / Simulation.TicksPerDay + 1}.\n\n" +
                     string.Join("\n", sim.Db.SkillList.Select(s => $"{s.Name}: {h.Skills.Level(s.Id)}")), 17, UiKit.TextCol, TextAnchor.UpperLeft).Size(420);
-                UiKit.Label(right, "<color=#a09080>Each realm file holds one human character alongside its whole AI population. To play another character, create another realm in 'Realm & saves'.</color>", 14).Size(50);
+                UiKit.Label(right, "<color=#a09080>Your characters share this realm and its AI population, but not their banks, coins or progress. The AI remember each of them separately.</color>", 14).Size(40);
                 return;
             }
-            UiKit.Label(right, "<b>Create your adventurer</b>", 22, UiKit.Gold).Size(34);
+            UiKit.Label(right, sim.Human == null ? "<b>Create your adventurer</b>" : "<b>Create another adventurer</b>", 22, UiKit.Gold).Size(34);
+            if (sim.Human != null) UiKit.Button(right, "Back to your characters", () => { _creating = false; _status = ""; Rebuild(); }, null, 15).Size(32);
             var name = UiKit.Input(right, "Character name (1-12 letters/numbers)", null, 18); name.Size(40); name.text = _newName; name.characterLimit = 12;
             name.onValueChanged.AddListener(s => _newName = s);
             Option(right, "Body", new[] { "Broad", "Slender", "Stocky" }, _look.BodyType, v => _look.BodyType = v);
@@ -181,7 +206,7 @@ namespace RealmBound.Game.App
             {
                 var n = (_newName ?? "").Trim();
                 if (n.Length < 1 || n.Length > 12 || !n.All(char.IsLetterOrDigit)) { _status = "Names are 1-12 letters or numbers."; Rebuild(); return; }
-                try { App.CreateCharacter(n, _look, _ironman); _status = ""; _tab = "play"; Rebuild(); }
+                try { App.CreateCharacter(n, _look, _ironman); _status = ""; _creating = false; _tab = "play"; Rebuild(); }
                 catch (Exception e) { _status = e.Message; Rebuild(); }
             }, UiKit.PlayCol, 20).Size(52);
         }

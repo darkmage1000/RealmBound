@@ -173,7 +173,7 @@ namespace RealmBound.Core.AI
                 var a = all[_s.Rng.Range(0, all.Count)];
                 if (a.IsHuman || a.Online || _s.Tick < a.BreakUntilTick) continue;
                 if (a.LastLogoutTick > 0 && _s.Tick - a.LastLogoutTick < Simulation.TicksPerHour) continue;   // just logged off
-                if (a.Ironman != h.Ironman && Db.Worlds.Any(w => w.Type == "Ironman")) continue;
+                if (!WorldRules.CanEnter(_s, h.World, a)) continue;   // the same entry rules as everyone
                 // longer for those who play long sessions anyway
                 float len = a.Schedule.Count > 0 ? (float)a.Schedule.Average(s => s.LengthMinutes) : 90f;
                 long end = _s.Tick + (long)(len * (0.5f + 0.6f * (float)_s.Rng.NextDouble())) * Simulation.TicksPerMinute;
@@ -225,26 +225,51 @@ namespace RealmBound.Core.AI
             var w = new List<float>();
             foreach (var wd in worlds)
             {
-                float score = wd.PreferenceWeight;
+                if (!WorldRules.CanEnter(_s, wd, a, out _)) { w.Add(0); continue; }
+                float score = wd.PreferenceWeight * WorldAppeal(a, wd);
                 if (wd.Id == a.LastWorld) score *= 2.5f;
                 int friendsThere = a.Relations.Values.Count(r => r.Friend && _s.ById.TryGetValue(r.Other, out var f) && f.Online && f.World == wd.Id);
                 score *= 1f + friendsThere * (0.6f + a.P.Sociability);
                 int pop = _s.OnlineCount(wd.Id);
                 score *= wd.Type == "Quiet" ? (1.2f - a.P.Sociability) : (0.7f + a.P.Sociability * 0.6f);
-                score /= 1f + pop / 150f;
+                if (wd.Focus == "busy") score *= 1f + Math.Min(pop, 300) / 300f;   // a crowd draws a crowd
+                else score /= 1f + pop / 150f;
                 // the human's world is where the action is: most newcomers join it (busy-world crowding still applies)
                 var h = _s.Human;
-                if (h != null && h.Online && h.World == wd.Id && wd.Type != "Ironman" && !a.Ironman) score *= 2f + 2f * a.P.Sociability;
+                bool humanWorld = h != null && h.Online && h.World == wd.Id;
+                if (humanWorld && !wd.IronmanOnly && !a.Ironman) score *= 2f + 2f * a.P.Sociability;
+                // the director's world balance: below its fair share of who's online draws, above it repels (the human's world
+                // is left to prime time, which tops it up to its crowd)
+                if (!humanWorld) score *= _s.Director.Demand.WorldBalance(wd.Id);
                 w.Add(score);
             }
+            if (w.Sum() <= 0) return worlds.FirstOrDefault(x => WorldRules.CanEnter(_s, x, a, out _))?.Id ?? worlds[0].Id;
             return worlds[_s.Rng.WeightedIndex(w)].Id;
+        }
+
+        /// <summary>How much this adventurer likes the kind of world it is (PvP, Ironman, roleplay, skilling, minigames).</summary>
+        float WorldAppeal(Adventurer a, WorldDef wd)
+        {
+            float s = 1f;
+            if (wd.Pvp) s *= a.CombatLevel < 20 ? 0.05f : 0.1f + a.P.RiskTolerance * 1.2f + a.P.Competitiveness * 0.8f;   // most keep away; the bold seek it out
+            if (wd.IronmanOnly) s *= 4f;                                   // Ironmen like their own kind
+            if (wd.MinTotalLevel > 0) s *= 1.5f;                           // the select few enjoy a world of their peers
+            if (wd.FreshStartDays > 0) s *= 2.5f;                          // newcomers flock to a fresh start
+            switch (wd.Focus)
+            {
+                case "busy": s *= 0.6f + a.P.Sociability * 1.4f; break;
+                case "roleplay": s *= 0.3f + a.P.Sociability * 1.2f + a.P.Curiosity * 0.4f; break;
+                case "skilling": { var cat = a.Current != null ? GoalCategory(a.Current) : null; s *= cat != null && cat != "combat" && cat != "merchant" && cat != "social" && cat != "quest" ? 2.2f : 0.6f; break; }
+                case "minigames": s *= a.Current != null && (a.Current.Kind == GoalKind.Minigame || a.Current.Kind == GoalKind.Raid) ? 3f : 0.4f + a.P.Competitiveness * 0.6f; break;
+            }
+            return s;
         }
 
         public void TryHop(Adventurer a, string why)
         {
             if (Db.Worlds.Count < 2 || a.IsHuman) return;
             int from = a.World;
-            var options = Db.Worlds.Where(w => w.Id != from && w.Type != "Ironman").ToList();
+            var options = Db.Worlds.Where(w => w.Id != from && !w.Pvp && w.FreshStartDays == 0 && WorldRules.CanEnter(_s, w, a, out _)).ToList();
             if (options.Count == 0) return;
             var to = options.OrderBy(w => _s.OnlineCount(w.Id) + _s.Rng.Range(0, 30)).First();
             a.World = to.Id; a.LastWorld = to.Id;
@@ -399,6 +424,7 @@ namespace RealmBound.Core.AI
                 string cat = GoalCategory(g);
                 score *= 1f - Math.Min(0.9f, Bored(a, cat) * 0.8f);
                 if (a.Frustration > 0.4f && cat == "combat") score *= 0.4f;
+                score *= _s.Director.Demand.Appeal(g, a.World);   // demand feedback: crowded or failing niches lose appeal, empty ones gain it
                 score *= 0.75f + 0.5f * _s.Rng.Value() * (1.3f - a.P.Efficiency);
                 cands.Add((g, score, why));
             }
@@ -479,6 +505,7 @@ namespace RealmBound.Core.AI
             foreach (var c in cands.OrderByDescending(c => c.score).Take(10)) a.LastUtility[c.g.Describe(Db)] = (float)Math.Round(c.score, 2);
             a.Current = chosen.g;
             if (chosen.g.Kind == GoalKind.AcquireItem && chosen.g.Method == "buy") _s.Director.Market.Nudged++;
+            _s.Director.Demand.Chosen(chosen.g);
             if (!a.Goals.Contains(chosen.g)) { a.Goals.Add(chosen.g); if (a.Goals.Count > 8) a.Goals.RemoveAt(0); }
             chosen.g.CreatedTick = chosen.g.CreatedTick == 0 ? _s.Tick : chosen.g.CreatedTick;
             chosen.g.Reason = chosen.why;

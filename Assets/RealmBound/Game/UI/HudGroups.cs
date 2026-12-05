@@ -136,7 +136,7 @@ namespace RealmBound.Game.UI
         {
             var o = new List<(string, Action)>();
             if (a == null || a.IsHuman) return o;
-            if (Pvp.IsLawless(Db, H.Location) && a.Online && a.Location == H.Location && a.World == H.World)
+            if (Pvp.IsLawless(Db, H.World, H.Location) && a.Online && a.Location == H.Location && a.World == H.World)
                 o.Add(($"<color=#ff6050>Attack</color> {lbl}", () => { if (_sim.Player.AttackPlayer(a.Id)) Sfx.Play("hit", 0.6f); Game(_sim.Player.Message); }));
             if (H.PartyId == 0 || (H.PartyId != a.PartyId && _sim.Player.Party?.Leader == H.Id))
                 o.Add(($"Invite {lbl} to your party", () => { _sim.Player.InviteToParty(a.Id); Game(_sim.Player.Message); }));
@@ -151,13 +151,13 @@ namespace RealmBound.Game.UI
             if (H.Location == _lastLoc) return;
             string prev = _lastLoc; _lastLoc = H.Location;
             if (prev == null) return;
-            if (Pvp.IsLawless(Db, H.Location) && !Pvp.IsLawless(Db, prev))
+            if (Pvp.IsLawless(Db, H.World, H.Location) && !Pvp.IsLawless(Db, H.World, prev))
             {
                 Banner("Lawless land: other adventurers can attack you here!", UiKit.Red);
                 Game($"<color=#ff6050>You enter {Db.LocName(H.Location)}. Adventurers within {Pvp.LevelRange} combat levels of you may attack, and whoever wins takes the loser's pack (worn gear is kept).</color>");
                 Sfx.Play("hit", 0.4f);
             }
-            else if (!Pvp.IsLawless(Db, H.Location) && Pvp.IsLawless(Db, prev)) Game("You leave the lawless lands. You're safe from other adventurers again.");
+            else if (!Pvp.IsLawless(Db, H.World, H.Location) && Pvp.IsLawless(Db, H.World, prev)) Game("You leave the lawless lands. You're safe from other adventurers again.");
             if (Raids.IsLair(Db, H.Location))
             {
                 var lair = Db.Locations[H.Location];

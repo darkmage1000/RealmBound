@@ -296,6 +296,12 @@ namespace RealmBound.Core.Content
         public string Type = "Standard";
         public string Activity = "";
         public float PreferenceWeight = 1f;
+        public bool Pvp;                      // lawless everywhere outside towns, buildings, lairs and arenas
+        public bool IronmanOnly;
+        public int MinTotalLevel;             // skill-total worlds
+        public int FreshStartDays;            // fresh-start: characters younger than this many days...
+        public int FreshStartTotal;           // ...or under this total level
+        public string Focus = "";             // roleplay / skilling / minigames: who the world draws (rules unchanged)
     }
 
     /// <summary>One JSON file. Packs are merged; any array may be omitted.</summary>
@@ -308,6 +314,9 @@ namespace RealmBound.Core.Content
         public int Waves = 5;
         public int PointsPerWave = 10;
         public int FinishBonus = 25;
+        public int MinCombat;                 // combat level needed to step in
+        public float Difficulty = 1f;         // waves are picked for combat level × this
+        public string Keeper = "the Pitmaster";   // who trades the points for rewards
         public string Description = "";
         public List<MinigameReward> Rewards = new List<MinigameReward>();
     }

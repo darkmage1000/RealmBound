@@ -1,5 +1,62 @@
 # Changelog
 
+## Unreleased — world types, more characters, a second lair, zone and arena
+**World types**
+- Ten worlds of nine types. Entry rules apply to the AI exactly as to you, and the Worlds tab shows each world's rules. A world you can't enter is marked Locked, with the reason.
+  - **PvP (World 4):** everywhere is lawless except towns, banks, shops, stations, buildings, raid lairs, arenas and the tutorial isle. Most AI avoid it; the bold go there and hunt where adventurers in their range gather.
+  - **Roleplaying (World 5):** AI speak in character, with no slang or emotes.
+  - **Ironman (World 6):** Ironman characters only.
+  - **High-population (World 7):** crowds draw crowds, especially the sociable.
+  - **Fresh-start (World 8):** characters in their first 30 days, or under total level 400.
+  - **Skill-training (World 9):** total level 500+. It draws adventurers who are training a skill.
+  - **Minigames (World 10):** draws AI heading for a raid or an arena, and raids and arenas appeal more to those who play there.
+- All worlds still share one realm and one economy.
+
+**Several characters per realm**
+- A realm holds up to eight human characters. The Character tab lists them, with **Play as** and **Create another character**.
+- You play one at a time; the others stay logged out. Switching leaves your party; your clan stays.
+- Each character has its own bank, coins and progress, and the AI remember each separately. Names stay unique across the realm.
+- The realm list shows the character you played last ("Name +2" when there are others).
+
+**Raid: Hollowcrown Barrow**
+- An old king's barrow north of Thornwatch. **The Hollow King** (700 life points) needs a party of three. Recommended combat: 38.
+- Always drops big bones and 150–500 coins per helper. Uniques, about 1 in 60 each: the Barrow king's crown, the Gravewight blade and the Hollow longbow.
+- AI still consider one lair at a time, so two lairs don't double how often they raid. The population director now picks which one (see below).
+
+**PvP: the Cinderwastes**
+- Scorched flats beyond the Cinderpeak caldera (danger 60), with emberite, brimstone and deep gem rocks and Ashen marauders. AI hunt there from combat 45.
+
+**Minigame: the Ironhall Gauntlet**
+- A hall above Hammerdeep for combat 40+: eight waves of monsters a step tougher than you (15% above your level). Later waves pay more, and the last pays a 60-point bonus.
+- Marshal Hedda trades points for swordfish, greater potions, the untradeable **Ironhall helm** (350) and the **Ironhall gauntlets** (600).
+- Minigames can now set an entry level, a difficulty and their own reward keeper in JSON.
+
+**Population director: demand feedback**
+- The director now steers AI activity both ways. It still raises incentives for activities nobody is doing. Now it also damps crowded or failing goals and balances worlds. It only changes how appealing things are; it never assigns anyone, and it creates nothing.
+- **Group niches** (each raid lair, lawless zone and arena, plus the PvP world's wilds; generated from content): it tracks how many AI try each one, how many fail (a raid party that never gathered, or a group nobody joined) and how many succeed (raid clears, PvP kills, arena runs). A failing niche loses up to 80% of its appeal. A niche nobody has managed in half a day gains up to 50% for AI who would want it anyway. A lair with more AI on it in one world than its bosses can serve is damped too.
+- **Raids:** of the lairs an AI is ready for and could find a group for, it considers the one the director rates highest. Before, the strongest AI only ever considered the Drowned Bastion, and usually found nobody to go with. AI now give up on a raid after waiting at the lair twice for a party that never came, instead of waiting again and again.
+- **Contested spots:** repeated "all nodes taken" and "no free monsters" failures make that spot count as crowded in that world for a few hours, so AI choose other spots.
+- **Worlds:** each world's fair share of the online AI is its preference weight times how many AI may enter it. Worlds below their share draw more AI and worlds above it draw fewer, within ×0.25–×3, on top of each AI's own taste. Your world is left to prime time, which still fills it to its crowd.
+- In a 14-day, 1,000-adventurer headless run: raid goals 128 → 51; "raid party never gathered" ~370 → ~150 a day; PvP kills 1 → 33; arena players 76 → 127; online by world W7/W8/W1/W2 37/27/23/11 → 27/19/21/22; no stuck loops. Raid kills fell from 1,317 to 609.
+- `HeadlessSim` and the world report print "Director demand" (each niche's appeal, active AI, wins and failures) and "Director world balance" lines.
+- New `Core/AI/DemandWatch.cs`; 5 new EditMode tests (134 in all).
+
+**Fixes**
+- Two AI raid leaders in a quiet world no longer post LFG at each other forever. Someone already looking for the same raid now says yes to the other's group.
+
+**Under the hood**
+- New `WorldRules` (entry rules, lawless places, world descriptions) and new `WorldDef` fields (`Pvp`, `IronmanOnly`, `MinTotalLevel`, `FreshStartDays`, `FreshStartTotal`, `Focus`).
+- `Pvp.IsLawless` now takes the world.
+- New content pack: `frontiers.json`.
+- 7 new EditMode tests (`WorldTypeTests`); 129 in all, passing.
+- Headless run, 14 days, 1,000 adventurers:
+  - every world in use except Skill-training (nobody reaches total 500 in two weeks);
+  - 80 arena players;
+  - 1,120 raid kills by 297 AI (almost all at the Hollow King);
+  - 36 deaths to the Hollow King;
+  - 0 PvP kills;
+  - "the raid party never gathered" at about 310 a day.
+
 ## Unreleased — parties, clans, raids, PvP and the Proving Pit
 **Parties**
 - Up to five adventurers. Right-click an adventurer (or their name in chat) and choose **Invite to your party**. AI say yes or no by their personality, friendship and clan.

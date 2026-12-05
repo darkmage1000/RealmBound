@@ -99,6 +99,7 @@ namespace RealmBound.Core.Social
             float want = ai.P.Cooperation * 0.5f + ai.P.Sociability * 0.35f + rel.Affinity * 0.6f + (rel.Friend ? 0.35f : 0f)
                        + (ai.ClanId > 0 && ai.ClanId == from.ClanId ? 0.3f : 0f) + (purpose != null && purpose.StartsWith("raid:") ? ai.P.RiskTolerance * 0.2f + ai.P.Competitiveness * 0.15f : 0f);
             if (ai.Current != null && ai.Current.Kind == GoalKind.CompleteQuest) want -= 0.1f;   // in the middle of something
+            if (ai.Current != null && ai.Current.Kind == GoalKind.Raid && purpose == "raid:" + ai.Current.Item) want += 0.6f;   // looking for exactly this group
             if (want + (float)_s.Rng.NextDouble() * 0.35f < 0.55f) { why = "busy"; return false; }
             return true;
         }

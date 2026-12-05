@@ -52,6 +52,23 @@ namespace RealmBound.Core.Sim
         public long Tick => State.Tick;
         public Adventurer Human => State.HumanId >= 0 && ById.TryGetValue(State.HumanId, out var h) ? h : null;
 
+        /// <summary>A realm holds up to this many human characters; you play one at a time (the others stay logged out).</summary>
+        public const int MaxCharacters = 8;
+        public List<Adventurer> Characters => State.Adventurers.Where(a => a.IsHuman).OrderBy(a => a.Id).ToList();
+
+        /// <summary>Switch which of your characters you'll play. Only while logged out; the old one leaves any party.</summary>
+        public bool SelectCharacter(int id, out string why)
+        {
+            why = null;
+            if (!ById.TryGetValue(id, out var a) || !a.IsHuman) { why = "That isn't one of your characters."; return false; }
+            var cur = Human;
+            if (cur == a) return true;
+            if (cur != null && cur.Online) { why = "Log out first."; return false; }
+            if (cur != null && cur.PartyId > 0) Groups.Leave(cur, "switched character");
+            State.HumanId = a.Id;
+            return true;
+        }
+
         public Simulation(ContentDb db, WorldState state)
         {
             Db = db; State = state;
@@ -85,6 +102,7 @@ namespace RealmBound.Core.Sim
         {
             e.Tick = e.Tick == 0 ? Tick : e.Tick;
             OnEvent?.Invoke(e);
+            Director?.Demand.OnEvent(e);
             Social.OnEvent(e);
             News.OnEvent(e);
             Chat.OnEvent(e);

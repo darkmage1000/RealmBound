@@ -15,7 +15,7 @@ namespace RealmBound.Core.Sim
         public const int LevelRange = 12;
         public const long SkullTicks = 20 * Simulation.TicksPerMinute;
 
-        public static bool IsLawless(ContentDb db, string loc) => loc != null && db.Locations.TryGetValue(loc, out var l) && l.Pvp;
+        public static bool IsLawless(ContentDb db, int world, string loc) => WorldRules.Lawless(db, world, loc);
 
         public static int Opponent(ActionState act) => act != null && act.Kind == ActionKind.Duel && int.TryParse(act.Target, out var id) ? id : -1;
 
@@ -23,7 +23,7 @@ namespace RealmBound.Core.Sim
         {
             why = null;
             if (b == null || a == b) { why = "Attack who?"; return false; }
-            if (!IsLawless(s.Db, a.Location)) { why = "You can only attack other adventurers in lawless places like the Reaving Grounds."; return false; }
+            if (!IsLawless(s.Db, a.World, a.Location)) { why = WorldRules.Def(s.Db, a.World)?.Pvp == true ? "You can't fight other adventurers in towns, buildings, lairs or arenas." : "You can only attack other adventurers in lawless places like the Reaving Grounds, or on a PvP world."; return false; }
             if (!b.Online || b.World != a.World || b.Location != a.Location) { why = $"{b.Name} isn't here."; return false; }
             if (b.Delve != null || b.Voyage != null) { why = $"{b.Name} is out of reach."; return false; }
             if (Math.Abs(a.CombatLevel - b.CombatLevel) > LevelRange) { why = $"{b.Name} is outside your combat range (±{LevelRange} levels)."; return false; }
@@ -78,7 +78,7 @@ namespace RealmBound.Core.Sim
         /// <summary>Run out of the lawless zone to the nearest linked place that isn't.</summary>
         public static void Flee(Simulation s, Adventurer b, Adventurer from)
         {
-            var safe = s.Db.Locations[b.Location].Links.FirstOrDefault(l => !IsLawless(s.Db, l));
+            var safe = s.Db.Locations[b.Location].Links.FirstOrDefault(l => !IsLawless(s.Db, b.World, l)) ?? s.Db.Locations[b.Location].Links.FirstOrDefault();   // on a PvP world, any road out will do
             b.Log(s.Tick, $"Ran from {from.Name}");
             s.Actions.ReleaseNode(b);
             b.Action = new ActionState();

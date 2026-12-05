@@ -31,7 +31,8 @@ namespace RealmBound.Core.Social
             var msg = new ChatMessage
             {
                 Channel = ch, World = from?.World ?? 0, From = from?.Id ?? -1, FromName = from?.Name ?? "System",
-                Text = from != null && styled && !from.IsHuman ? ChatStyler.Apply(text, from.Chat, _s.Rng) : text,
+                Text = from == null || !styled || from.IsHuman ? text
+                     : WorldRules.Def(_s.Db, from.World)?.Focus == "roleplay" ? ChatStyler.InCharacter(text, _s.Rng) : ChatStyler.Apply(text, from.Chat, _s.Rng),
                 To = to, Location = from?.Location, OfferId = offerId,
                 Clan = ch == ChatChannel.Clan ? from?.ClanId ?? 0 : 0, Party = ch == ChatChannel.Party ? from?.PartyId ?? 0 : 0
             };

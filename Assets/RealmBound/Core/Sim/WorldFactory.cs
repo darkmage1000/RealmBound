@@ -54,6 +54,10 @@ namespace RealmBound.Core.Sim
         {
             var f = new PopulationFactory(sim);
             if (f.NameTaken(name)) throw new InvalidOperationException("That name is taken by another adventurer.");
+            if (sim.Characters.Count >= Simulation.MaxCharacters) throw new InvalidOperationException($"A realm holds up to {Simulation.MaxCharacters} characters.");
+            var cur = sim.Human;
+            if (cur != null && cur.Online) throw new InvalidOperationException("Log out first.");
+            if (cur != null && cur.PartyId > 0) sim.Groups.Leave(cur, "switched character");
             var a = new Adventurer { Name = name, IsHuman = true, Look = look ?? new Appearance(), Ironman = ironman, Archetype = Archetype.Beginner, Knowledge = 0 };
             a.Chat.Talkativeness = 0;
             PopulationFactory.StarterKit(sim, a);

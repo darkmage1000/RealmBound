@@ -1,0 +1,67 @@
+{
+  "Items": [
+    { "Id": "barrow_crown", "Name": "Barrow king's crown", "Value": 4200, "Category": "armour", "Slot": "Head", "StrengthBonus": 3,
+      "DefMelee": 22, "DefRanged": 20, "DefMagic": 10, "Color": "#8a8a6a", "Model": "helm",
+      "EquipReqs": [ { "Skill": "defense", "Level": 40 } ],
+      "Examine": "Tarnished, dented, and still heavy with the old king's pride." },
+    { "Id": "gravewight_blade", "Name": "Gravewight blade", "Value": 5000, "Category": "weapon", "Slot": "Weapon", "WeaponStyle": "Melee",
+      "AttackBonus": 44, "StrengthBonus": 40, "AttackSpeed": 4, "Color": "#6a7a6a", "Model": "sword",
+      "EquipReqs": [ { "Skill": "attack", "Level": 40 } ],
+      "Examine": "Cold to hold, as if it has only just come up out of the ground." },
+    { "Id": "hollow_longbow", "Name": "Hollow longbow", "Value": 4800, "Category": "weapon", "Slot": "Weapon", "WeaponStyle": "Ranged",
+      "RangedBonus": 38, "AmmoClass": "arrow", "AmmoTier": 4, "AttackSpeed": 5, "TwoHanded": true, "Color": "#5a4a3a", "Model": "bow",
+      "EquipReqs": [ { "Skill": "ranged", "Level": 40 } ],
+      "Examine": "Grown from barrow-yew. Its string never seems to slacken." },
+    { "Id": "ironhall_gauntlets", "Name": "Ironhall gauntlets", "Value": 0, "Tradeable": false, "Category": "armour", "Slot": "Hands",
+      "AttackBonus": 6, "StrengthBonus": 6, "RangedBonus": 6, "MagicBonus": 6, "DefMelee": 8, "DefRanged": 8, "DefMagic": 8, "Color": "#7a8a9a", "Model": "gloves",
+      "Examine": "Given only to those who walked the whole Gauntlet. They fit every hand." },
+    { "Id": "ironhall_helm", "Name": "Ironhall helm", "Value": 0, "Tradeable": false, "Category": "armour", "Slot": "Head",
+      "DefMelee": 26, "DefRanged": 24, "DefMagic": 12, "Color": "#7a8a9a", "Model": "helm",
+      "EquipReqs": [ { "Skill": "defense", "Level": 45 } ],
+      "Examine": "The Gauntlet's own colours, stamped into the brow." }
+  ],
+  "Nodes": [
+    { "Id": "ironhall_gate", "Name": "Ironhall Gauntlet gate", "Skill": "delving", "Level": 1, "Products": [], "AttemptTicks": 4,
+      "Color": "#7a8a9a", "Model": "course", "Minigame": "ironhall_gauntlet" }
+  ],
+  "Monsters": [
+    { "Id": "hollow_king", "Name": "The Hollow King", "Hitpoints": 700, "Attack": 36, "Strength": 38, "Defense": 36, "Magic": 30,
+      "MaxHit": 8, "AttackSpeed": 5, "DefMelee": 34, "DefRanged": 36, "DefMagic": 28, "RespawnTicks": 3000,
+      "Color": "#5a6a4a", "Model": "humanoid", "Scale": 1.9,
+      "Always": [ { "Item": "big_bones" }, { "Item": "coins", "Min": 150, "Max": 500 } ],
+      "Drops": [ { "Item": "mind_rune", "Weight": 5, "Min": 40, "Max": 120 }, { "Item": "chaos_rune", "Weight": 4, "Min": 10, "Max": 40 },
+                 { "Item": "big_bones", "Weight": 4, "Min": 2, "Max": 5 }, { "Item": "sapphire", "Weight": 3, "Min": 1, "Max": 2 },
+                 { "Item": "coins", "Weight": 5, "Min": 300, "Max": 900 } ],
+      "DropRolls": 2, "NothingWeight": 2,
+      "Rare": [ { "Item": "barrow_crown" }, { "Item": "gravewight_blade" }, { "Item": "hollow_longbow" } ], "RareChance": 60 }
+  ],
+  "Locations": [
+    { "Id": "hollowcrown_barrow", "Name": "Hollowcrown Barrow", "Kind": "Dungeon", "Region": "thornvale", "X": -70, "Z": 215, "Radius": 14, "Ground": "cave",
+      "MinParty": 3, "DangerLevel": 38, "Links": [ "thornwatch" ],
+      "Monsters": [ { "Monster": "hollow_king", "Count": 1 } ],
+      "Description": "An old king's barrow under the northern hills. He still holds court down there, and no one faces him alone: bring a party of three or more." },
+    { "Id": "cinderwastes", "Name": "The Cinderwastes", "Kind": "Hunting", "Region": "emberreach", "X": 380, "Z": -8, "Radius": 20, "Ground": "ash",
+      "Pvp": true, "DangerLevel": 60, "Links": [ "cinderpeak_caldera" ],
+      "Nodes": [ { "Node": "emberite_rock", "Count": 3 }, { "Node": "brimstone_rock", "Count": 3 }, { "Node": "deep_gem_rock", "Count": 2 } ],
+      "Monsters": [ { "Monster": "ashen_marauder", "Count": 3 } ],
+      "Description": "Scorched flats beyond the caldera. The best emberite and deep gems in the realm, and no law: adventurers may attack each other here." },
+    { "Id": "ironhall_gauntlet", "Name": "The Ironhall Gauntlet", "Kind": "Landmark", "Region": "northreach", "X": 45, "Z": 405, "Radius": 10, "Ground": "rock",
+      "Links": [ "hammerdeep" ],
+      "Nodes": [ { "Node": "ironhall_gate", "Count": 1 } ],
+      "Npcs": [ { "Id": "marshal_hedda", "Name": "Marshal Hedda", "Role": "Pitmaster", "Greeting": "Eight waves, and each one hits harder than you'd like. Combat 40 or don't bother." } ],
+      "Description": "A long iron hall cut into the mountain above Hammerdeep. Eight waves of monsters a step tougher than you; the Marshal trades the points for Ironhall gear." }
+  ],
+  "Minigames": [
+    { "Id": "ironhall_gauntlet", "Name": "The Ironhall Gauntlet", "Node": "ironhall_gate", "Waves": 8, "PointsPerWave": 6, "FinishBonus": 60,
+      "MinCombat": 40, "Difficulty": 1.15, "Keeper": "Marshal Hedda",
+      "Description": "Eight waves of monsters a step above your strength, for fighters of combat 40 and up. Points for every wave, a big bonus for the last.",
+      "Rewards": [
+        { "Item": "cooked_swordfish", "Qty": 10, "Cost": 40 },
+        { "Item": "greater_attack_potion", "Qty": 3, "Cost": 50 },
+        { "Item": "greater_strength_potion", "Qty": 3, "Cost": 50 },
+        { "Item": "greater_defense_potion", "Qty": 3, "Cost": 50 },
+        { "Item": "ironhall_helm", "Qty": 1, "Cost": 350 },
+        { "Item": "ironhall_gauntlets", "Qty": 1, "Cost": 600 }
+      ] }
+  ]
+}

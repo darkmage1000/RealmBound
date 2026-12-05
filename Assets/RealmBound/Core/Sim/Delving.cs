@@ -34,7 +34,8 @@ namespace RealmBound.Core.Sim
 
         public static List<MonsterDef> Candidates(ContentDb db, Adventurer a, ResourceNodeDef n)
         {
-            int lvl = n.Minigame != null ? Math.Max(3, a.CombatLevel) : n.Level;   // a minigame arena matches the fighter, not a dungeon tier
+            var arena = n.Minigame != null && db.Minigames.TryGetValue(n.Minigame, out var mgd) ? mgd : null;
+            int lvl = n.Minigame != null ? Math.Max(3, (int)(a.CombatLevel * (arena?.Difficulty ?? 1f))) : n.Level;   // a minigame arena matches the fighter, not a dungeon tier
             int lo = (int)(lvl * 0.6f), hi = 10 + (int)(lvl * 1.3f);
             var world = db.Activities.Where(x => x.Kind == ActivityKind.Combat).Select(x => db.Monsters[x.Target]).Distinct()
                 .Where(m => m.Dungeon == null && GameRules.CanFight(db, a, m)).ToList();
@@ -87,6 +88,8 @@ namespace RealmBound.Core.Sim
             why = null;
             if (!IsDungeon(n)) { why = "That isn't a dungeon."; return false; }
             if (a.Skills.Level(Skill) < n.Level) { why = $"You need level {n.Level} Delving."; return false; }
+            var mg = n.Minigame != null && db.Minigames.TryGetValue(n.Minigame, out var m) ? m : null;
+            if (mg != null && a.CombatLevel < mg.MinCombat) { why = $"{mg.Name} takes fighters of combat {mg.MinCombat} and up."; return false; }
             if (!GameRules.CombatReady(db, a, out _, out _, out why)) return false;
             if (Candidates(db, a, n).Count == 0) { why = "You're not strong enough for anything down there yet."; return false; }
             return true;

@@ -37,10 +37,14 @@ namespace RealmBound.Core.AI
         /// <summary>Economic participation: watches the Tradehall and nudges adventurers with a real use for unsold goods.</summary>
         public readonly MarketWatch Market;
 
+        /// <summary>Demand feedback: damps crowded or failing niches, boosts empty ones and balances worlds (preferences only).</summary>
+        public readonly DemandWatch Demand;
+
         public PopulationDirector(Simulation s)
         {
             _s = s;
             Market = new MarketWatch(s);
+            Demand = new DemandWatch(s);
             foreach (var a in s.Db.Activities) Coverage[a.Id] = new ActivityCoverage { Activity = a };
         }
 
@@ -80,6 +84,7 @@ namespace RealmBound.Core.AI
             // eligibility (every ~30 min, sampled for large populations)
             int stride = Math.Max(1, _s.State.Adventurers.Count / 400);
             if (eligibility) { _lastEligibility = _s.Tick; Market.Refresh(); }
+            Demand.Refresh(eligibility);
             for (int i = 0; eligibility && i < _s.State.Adventurers.Count; i += stride)
             {
                 var a = _s.State.Adventurers[i];
@@ -161,7 +166,9 @@ namespace RealmBound.Core.AI
             int capacity = 3;
             if (c.Activity.Kind == ActivityKind.Gather) capacity = Math.Max(1, _s.NodeCount(c.Activity.Location, c.Activity.Target));
             if (c.Activity.Kind == ActivityKind.Combat) capacity = Math.Max(1, _s.MonsterCount(c.Activity.Location, c.Activity.Target));
-            return Math.Max(0, here - capacity * 0.6f) / capacity;
+            // demand feedback: a spot where adventurers keep finding every node or monster taken is crowded, however few are there this minute
+            float contested = c.Activity.Kind == ActivityKind.Gather || c.Activity.Kind == ActivityKind.Combat ? Demand.Contested(activityId, world) / capacity : 0f;
+            return Math.Max(0, here - capacity * 0.6f) / capacity + contested;
         }
 
         public float SkillNeed(string skill, Adventurer a)

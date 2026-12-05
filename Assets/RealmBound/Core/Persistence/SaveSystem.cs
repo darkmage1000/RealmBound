@@ -75,6 +75,15 @@ namespace RealmBound.Core.Persistence
             },
         };
 
+        /// <summary>"Name" for one character, "Name +2" when the realm holds others too (the one played last comes first).</summary>
+        static string HumanLabel(WorldState state)
+        {
+            var humans = state.Adventurers.Where(a => a.IsHuman).ToList();
+            if (humans.Count == 0) return null;
+            var main = humans.FirstOrDefault(a => a.Id == state.HumanId) ?? humans[0];
+            return humans.Count > 1 ? $"{main.Name} +{humans.Count - 1}" : main.Name;
+        }
+
         public static byte[] Serialize(WorldState state, string platform, string worldName)
         {
             state.LastSavedUtc = DateTime.UtcNow;
@@ -84,7 +93,7 @@ namespace RealmBound.Core.Persistence
             {
                 Version = SaveFormat.CurrentVersion, Platform = platform, SavedUtc = state.LastSavedUtc, WorldName = worldName,
                 Population = state.Adventurers.Count, Tick = state.Tick,
-                HumanName = state.Adventurers.FirstOrDefault(a => a.IsHuman)?.Name, Checksum = Sha(json), Json = json
+                HumanName = HumanLabel(state), Checksum = Sha(json), Json = json
             };
             var envJson = JsonConvert.SerializeObject(env);
             using (var ms = new MemoryStream())

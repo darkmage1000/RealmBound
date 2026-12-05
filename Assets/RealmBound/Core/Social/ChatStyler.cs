@@ -37,6 +37,31 @@ namespace RealmBound.Core.Social
             return s;
         }
 
+        // roleplaying worlds: game slang becomes speech, and the speaker stays in character
+        static readonly (string from, string to)[] Speech =
+        {
+            ("lf", "seeking"), ("lfg", "seeking companions for"), ("lvl", "level"), ("xp", "experience"), ("gz", "well done"), ("ty", "my thanks"),
+            ("pls", "please"), ("u", "you"), ("r", "are"), ("any1", "anyone"), ("rn", "now"), ("omw", "I am on my way"), ("idk", "I know not"),
+            ("tbh", "truly"), ("cuz", "because"), ("gonna", "going to"), ("wanna", "wish to"), ("ppl", "folk"), ("prob", "likely"), ("tho", "though"),
+            ("wts", "I am selling"), ("wtb", "I am buying"), ("gp", "coins"), ("noob", "greenhorn"), ("lol", ""), ("im", "I am"), ("ok", "very well"),
+            ("hi", "well met"), ("hey", "well met"), ("yo", "hail"), ("thx", "my thanks"), ("np", "it was nothing"), ("brb", "I shall return shortly")
+        };
+        static readonly string[] Flourish = { "Hail, friends. ", "By the old roads, ", "Hear me! ", "", "", "", "" };
+
+        /// <summary>The same message, spoken in character (roleplaying worlds): no slang or emotes, proper sentences.</summary>
+        public static string InCharacter(string text, Rng rng)
+        {
+            var s = (text ?? "").Replace(" :)", "").Replace(" :D", "").Replace(" xD", "").Replace(" ^^", "").Replace(" :P", "").Replace("o/", "").Trim();
+            foreach (var (from, to) in Speech) s = ReplaceWord(s, from, to);
+            s = s.Replace("  ", " ").Trim();
+            if (s.Length == 0) return "Well met.";
+            s = char.ToUpperInvariant(s[0]) + s.Substring(1);
+            if (!s.EndsWith(".") && !s.EndsWith("!") && !s.EndsWith("?")) s += ".";
+            var f = Flourish[rng.Range(0, Flourish.Length)];
+            if (f.Length > 0 && s.Length < 60) s = f + (f.EndsWith(", ") && !s.StartsWith("I ") ? char.ToLowerInvariant(s[0]) + s.Substring(1) : s);
+            return s;
+        }
+
         static string ReplaceWord(string s, string from, string to)
         {
             int idx = 0;

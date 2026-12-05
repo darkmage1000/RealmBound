@@ -13,26 +13,43 @@ namespace RealmBound.Core.AI
         /// <summary>Goal candidates for raids, lawless hunting and minigames (added to the usual list in ChooseGoal).</summary>
         void GroupGoals(Adventurer a, Action<Goal, float, string> add)
         {
-            foreach (var lair in Db.LocationList.Where(l => l.MinParty > 0 && l.Monsters.Count > 0))
+            var world = WorldRules.Def(Db, a.World);
+            float arenaWorld = world?.Focus == "minigames" ? 0.6f : 0f;
+            // one raid on the cards at a time: of the lairs this adventurer is ready for and could find a group for, the one
+            // the director finds least crowded and most rewarding lately (the toughest when they're even)
+            var lairs = Db.LocationList.Where(l => l.MinParty > 0 && l.Monsters.Count > 0 && a.CombatLevel >= Raids.RecommendedCombat(Db, l) - 5)
+                .OrderByDescending(l => _s.Director.Demand.Appeal(new Goal { Kind = GoalKind.Raid, Item = l.Id }, a.World) + Raids.RecommendedCombat(Db, l) / 1000f);
+            foreach (var lair in lairs)
             {
                 int rec = Raids.RecommendedCombat(Db, lair);
-                if (a.CombatLevel < rec - 5 || !GameRules.LocationAccessible(Db, a, lair.Id) || !Raids.Rested(_s, a)) continue;
+                if (!GameRules.LocationAccessible(Db, a, lair.Id) || !Raids.Rested(_s, a)) continue;
                 // nobody strong enough around to raid with in this world: not now
                 if (a.PartyId == 0 && !_s.OnlineIn(a.World).Any(o => o != a && o.PartyId == 0 && o.CombatLevel >= rec - 8 && o.Delve == null && Raids.Rested(_s, o))) continue;
                 // an outing for those strong enough, now and then: regulars come back, but the novelty wears off after many kills
-                float s = 0.8f + Like(a, "combat") * 1.0f + a.P.Cooperation * 0.5f + a.P.Competitiveness * 0.4f + (a.ClanId > 0 ? 0.2f : 0f)
-                        + (a.RaidKills > 0 ? 0.3f : 0f) - Math.Min(1f, a.RaidKills * 0.03f);
+                float s = 0.6f + Like(a, "combat") * 1.0f + a.P.Cooperation * 0.5f + a.P.Competitiveness * 0.4f + (a.ClanId > 0 ? 0.2f : 0f)
+                        + (a.RaidKills > 0 ? 0.3f : 0f) - Math.Min(1f, a.RaidKills * 0.03f) + arenaWorld;
                 add(new Goal { Kind = GoalKind.Raid, Item = lair.Id, Monster = lair.Monsters[0].Monster, Target = 1 }, s, "wants to raid " + lair.Name);
+                break;
             }
             // a small share of the population enjoys fighting other adventurers
-            if (a.CombatLevel >= 20 && Noise(a.Id, "pker", 0) < 0.18f + a.P.Competitiveness * 0.25f + a.P.RiskTolerance * 0.2f - a.P.Generosity * 0.15f)
-                foreach (var z in Db.LocationList.Where(l => l.Pvp && GameRules.LocationAccessible(Db, a, l.Id)))
+            float pker = Noise(a.Id, "pker", 0);
+            if (a.CombatLevel >= 20 && pker < 0.18f + a.P.Competitiveness * 0.25f + a.P.RiskTolerance * 0.2f - a.P.Generosity * 0.15f)
+                foreach (var z in Db.LocationList.Where(l => l.Pvp && a.CombatLevel >= l.DangerLevel - 15 && GameRules.LocationAccessible(Db, a, l.Id)))
                     add(new Goal { Kind = GoalKind.HuntPlayers, Item = z.Id, Target = 6 }, 1.5f + a.P.Competitiveness * 1.2f + a.P.RiskTolerance * 0.8f + (a.PvpKills > 0 ? 0.5f : 0f), "looking for a fight in " + z.Name);
+            // on a PvP world the whole wilderness is lawless: the bolder go where other adventurers in their range are
+            if (world != null && world.Pvp && a.CombatLevel >= 20 && pker < 0.35f + a.P.Competitiveness * 0.3f + a.P.RiskTolerance * 0.3f - a.P.Generosity * 0.15f)
+            {
+                var spot = _s.OnlineIn(a.World).Where(o => o != a && Math.Abs(o.CombatLevel - a.CombatLevel) <= Pvp.LevelRange && o.Location != null
+                        && WorldRules.Lawless(Db, a.World, o.Location) && !Db.Locations[o.Location].Pvp && GameRules.LocationAccessible(Db, a, o.Location))
+                    .GroupBy(o => o.Location).OrderByDescending(gr => gr.Count()).FirstOrDefault();
+                if (spot != null)
+                    add(new Goal { Kind = GoalKind.HuntPlayers, Item = spot.Key, Target = 4 }, 1.8f + a.P.Competitiveness * 1.2f + a.P.RiskTolerance * 0.8f + (a.PvpKills > 0 ? 0.5f : 0f), "hunting adventurers in " + Db.LocName(spot.Key));
+            }
             foreach (var mg in Db.Minigames.Values)
             {
-                if (a.CombatLevel < 5 || MinigameLocation(mg) == null) continue;
+                if (a.CombatLevel < Math.Max(5, mg.MinCombat) || MinigameLocation(mg) == null) continue;
                 add(new Goal { Kind = GoalKind.Minigame, Item = mg.Id, Target = 1 }, 0.9f + Like(a, "combat") * 0.9f + a.P.Competitiveness * 0.5f + a.P.Curiosity * 0.2f
-                    + (Minigames.Points(a, mg.Id) > 0 ? 0.2f : 0f), "fancies a go at " + mg.Name);
+                    + (Minigames.Points(a, mg.Id) > 0 ? 0.2f : 0f) + arenaWorld, "fancies a go at " + mg.Name);
             }
         }
 
@@ -44,13 +61,22 @@ namespace RealmBound.Core.AI
             if (!Db.Locations.TryGetValue(g.Item ?? "", out var lair)) return null;
             int rec = Raids.RecommendedCombat(Db, lair);
             var party = _s.Groups.PartyOf(a);
+            // waited at the lair twice for a party that never came: call it off rather than wait a third time
+            if (a.Failures.Count(f => f.Tick >= g.CreatedTick && f.Text.EndsWith("the raid party never gathered")) >= 2)
+            {
+                if (party != null) _s.Groups.Leave(a, "the raid never got going");
+                g.Method = "gave-up";
+                a.Log(_s.Tick, $"Gave up on raiding {lair.Name} for now: the party never gathered");
+                trace.Add("the raid never got going");
+                return new ActionState { Kind = ActionKind.Idle, Location = a.Location, EndTick = _s.Tick + _s.Rng.Range(50, 200), Reason = "giving up on the raid" };
+            }
             if (party == null || party.Members.Count < lair.MinParty)
             {
                 if (party != null && party.Leader != a.Id)
                 {
                     // the leader is still putting the group together: wait a while, then drift off (a normal outcome, not a failure)
                     g.Failures++;
-                    if (g.Failures >= 4) { _s.Groups.Leave(a, "the raid never got going"); g.Method = "gave-up"; }
+                    if (g.Failures >= 4) { _s.Groups.Leave(a, "the raid never got going"); g.Method = "gave-up"; _s.Director.Demand.Failed(g); }
                     trace.Add("waiting on the party leader");
                     return new ActionState { Kind = ActionKind.Idle, Location = a.Location, EndTick = _s.Tick + _s.Rng.Range(300, 700), Reason = "waiting for the raid leader" };
                 }
@@ -59,7 +85,7 @@ namespace RealmBound.Core.AI
                     // nobody free to raid with right now: ask around for a while, and give up after a few tries (a normal outcome, not a failure)
                     g.Failures++;
                     string the = lair.Name.StartsWith("The ") ? "the " + lair.Name.Substring(4) : lair.Name;
-                    if (g.Failures >= 3) { g.Method = "gave-up"; a.Log(_s.Tick, $"Gave up on raiding {the} for now: couldn't get a group together"); }
+                    if (g.Failures >= 3) { g.Method = "gave-up"; _s.Director.Demand.Failed(g); a.Log(_s.Tick, $"Gave up on raiding {the} for now: couldn't get a group together"); }
                     else if (a.Chat.Talkativeness > 0.15f)
                         _s.Chat.Post(a, ChatChannel.World, _s.Rng.Pick(new[] { $"lf {lair.MinParty - 1} for {the}", $"anyone up for {the}? need {lair.MinParty - 1}", $"lfg {the} raid, combat {rec - 8}+" }), 10);
                     trace.Add("looking for a raid group");
@@ -96,6 +122,7 @@ namespace RealmBound.Core.AI
                 _s.Actions.ReleaseNode(o);
                 o.Action = new ActionState();
                 o.Current = g; o.Goals.Add(g); o.GoalStartedTick = _s.Tick;
+                _s.Director.Demand.Chosen(g);
                 o.Log(_s.Tick, $"Joined {a.Name}'s raid on {lair.Name}");
                 _s.Schedule(o, _s.Tick + _s.Rng.Range(2, 20));
             }

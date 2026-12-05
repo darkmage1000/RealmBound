@@ -2,9 +2,7 @@
 
 ## Not yet built
 - No standalone Windows launcher **executable** and no installer. The game builds for Windows and Android; both were launched and reached the world. Android performance has not been measured yet.
-- Only one raid lair (the Drowned Bastion), one lawless zone (the Reaving Grounds) and one minigame (the Proving Pit) so far.
-- World types other than Standard/Quiet are listed in the Worlds tab as planned.
-- One human character per realm file (create another realm for another character).
+- Two raid lairs, two lawless zones and two minigames so far; no team minigame or clan halls yet.
 - Optional local LLM chat is not implemented (chat is fully procedural/offline).
 
 ## Simulation / AI
@@ -27,9 +25,13 @@
 - In very small worlds (the 40-adventurer test worlds), an AI that runs out of food can spend hours bidding at the Tradehall because nobody sells food. It now tries another way after an unfilled bid, but food remains the weak point for high-level AI far from Highcrown.
 - Camp bosses (brigand captain, raider warchief) respawn slowly but the XP-pacing tool doesn't model respawn, so their armour was raised to keep them from topping the training tables.
 - Haverley Fields has a single gate (west side, facing Brackenford). Coming from Saltmarsh, Greenhollow or Mudtooth Camp you walk round to it automatically, which takes a few extra seconds.
-- PvP among AI is rare: only a small share of AI like hunting, and few AI mine in the Reaving Grounds, so a 14-day run sees 0–7 AI-versus-AI kills. Hunters there will attack you when you're in range.
-- In a mature world (45 days), about 200 raid attempts a day still end with "the raid party never gathered" (a member didn't make it to the lair in time).
-- A fresh world sees few raids in its first two weeks: the Drowned Bastion needs combat ~47+ to join and ~50+ to lead.
+- World types change entry rules, PvP and who each world draws; all worlds still share one economy. Fresh-start worlds get no stream of new AI joiners, so in a mature realm only low-level AI and new characters can use them. Roleplaying-world chat rewrites the usual procedural lines in character (no slang or emotes); it isn't new dialogue.
+- You play one character at a time. Your other characters stay logged out (no AI plays them), and switching is only possible from the launcher.
+- PvP among AI is still uncommon. With the director boosting empty hunting grounds and the PvP world, a 14-day, 1,000-adventurer run saw 33 AI-versus-AI kills by 22 AI (1 before). Most come from the Reaving Grounds and the PvP world's wilds. The Cinderwastes (combat 45+ hunters) still saw none, because few AI are high enough yet. Hunters will attack you when you're in range.
+- About 150 raid attempts a day still end with "the raid party never gathered", down from ~370. Recruits sometimes log out, or detour to the Tradehall for supplies, before the party meets. Members now give up after waiting at the lair twice, and the director damps a lair whose parties keep failing (Hollowcrown Barrow sat at about ×0.5). Raids fell from ~13% to ~5% of AI goals. Raid kills over 14 days fell too, from 1,317 to 609 (fewer raids, but a larger share of them succeed). The Drowned Bastion (combat ~47+) still saw no clears.
+- World balance is a nudge, not an even split. In the same run the busiest worlds went from W7 37 / W8 27 / W1 23 online to W7 27 / W8 19 / W1 21, and W2 went from 11 to 22. The high-population world is still the busiest; Ironman (W6) and skill-total (W9) worlds stay near empty because few AI may enter them.
+- The director's demand feedback (what was tried, failed or won, and contested spots) isn't saved. After loading a realm it rebuilds from what it sees, over a few game hours.
+- "All nodes taken or depleted" is still the top AI failure (about 320 a day at 1,000 adventurers, from ~440). Contested spots now count as crowded, so AI pick other spots, but a skill with one good spot (gem rocks, for instance) still has a queue there. These numbers vary a lot between runs (230–480 across five runs).
 - An occasional "Stuck repeating Equip" loop (an AI re-equipping a bow it owns) predates this release. It shows in a few long runs and is broken automatically.
 - The Umbral Eidolon (Sealed Sanctum) is a level-70-ish boss. In a 14-day, 1,000-adventurer run, 77 AI finished The Spire Divided and fought in the Spire Halls, but none was strong enough to take on the Eidolon yet.
 - Prime time (more AI in your world while you play) runs extra AI sessions in your world: about 100 online at the default **Busy** setting. That costs a little more CPU, which hasn't been measured on phones yet; pick **Lively** or **Own schedules only** if a phone struggles.

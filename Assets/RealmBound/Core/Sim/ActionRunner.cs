@@ -466,7 +466,7 @@ namespace RealmBound.Core.Sim
                 // keep waiting (up to 40 minutes more) while enough of the party is still on its way
                 if (_s.Tick > act.EndTick && act.Fails < 4 && _s.Groups.PresentAt(_s.Groups.PartyOf(a), a.World, act.Location) + Raids.OnTheirWay(_s, a, act.Location) >= Db.Locations[act.Location].MinParty)
                 { act.EndTick = _s.Tick + 10 * Simulation.TicksPerMinute; act.Fails++; }
-                if (_s.Tick > act.EndTick) { r = StepResult.Failed; Fail(a, "the raid party never gathered"); return 1; }
+                if (_s.Tick > act.EndTick) { r = StepResult.Failed; Fail(a, "the raid party never gathered"); if (a.Current?.Kind == GoalKind.Raid) _s.Director.Demand.Failed(a.Current); return 1; }
                 act.Reason = "waiting for the raid party";
                 return 30;
             }
@@ -481,7 +481,7 @@ namespace RealmBound.Core.Sim
                     if (idx < 0)
                     {
                         act.Fails++;
-                        if (!a.IsHuman && act.Fails > 8) { r = StepResult.Failed; Fail(a, "no free monsters"); return 1; }
+                        if (!a.IsHuman && act.Fails > 8) { r = StepResult.Failed; Fail(a, "no free monsters"); _s.Director.Demand.NoteContested($"combat:{act.Target}@{act.Location}", a.World); return 1; }
                         act.NodeIndex = -1;
                         return 5;
                     }
@@ -662,7 +662,7 @@ namespace RealmBound.Core.Sim
             r = StepResult.Continue;
             int oid = Pvp.Opponent(act);
             if (!_s.ById.TryGetValue(oid, out var b) || !b.Online || b.World != a.World || b.Location != a.Location || a.Location != act.Location
-                || !Pvp.IsLawless(Db, a.Location) || b.Hitpoints <= 0 || (b.Action.Kind == ActionKind.Travel && !b.IsHuman))
+                || !Pvp.IsLawless(Db, a.World, a.Location) || b.Hitpoints <= 0 || (b.Action.Kind == ActionKind.Travel && !b.IsHuman))
             {
                 if (a.IsHuman && b != null) LastMessage = $"{b.Name} got away.";
                 else if (b != null) a.Log(_s.Tick, $"{b.Name} got away");

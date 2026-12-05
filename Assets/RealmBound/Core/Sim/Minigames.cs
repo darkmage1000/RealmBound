@@ -24,7 +24,7 @@ namespace RealmBound.Core.Sim
             a.Milestone(s.Tick, $"Survived all {mg.Waves} waves of {mg.Name}");
             if (a.Current != null && a.Current.Kind == GoalKind.Minigame && a.Current.Item == mg.Id) a.Current.Cycles++;
             s.Publish(new SimEvent { Type = SimEventType.MinigameWon, Actor = a.Id, Item = mg.Id, Value = pts, World = a.World, Location = run.Location });
-            return $"You survived every wave! +{pts} points ({Points(a, mg.Id)} in all). Spend them with the Pitmaster.";
+            return $"You survived every wave! +{pts} points ({Points(a, mg.Id)} in all). Spend them with {mg.Keeper}.";
         }
 
         public static bool Buy(Simulation s, Adventurer a, MinigameDef mg, int rewardIndex, out string msg)

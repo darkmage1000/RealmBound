@@ -23,7 +23,14 @@
   "Worlds": [
     { "Id": 1, "Name": "World 1", "Type": "Standard", "Activity": "Standard · Free access", "PreferenceWeight": 1.2 },
     { "Id": 2, "Name": "World 2", "Type": "Standard", "Activity": "Standard · Free access", "PreferenceWeight": 1.0 },
-    { "Id": 3, "Name": "World 3", "Type": "Quiet", "Activity": "Low population · Free access", "PreferenceWeight": 0.5 }
+    { "Id": 3, "Name": "World 3", "Type": "Quiet", "Activity": "Low population · Free access", "PreferenceWeight": 0.5 },
+    { "Id": 4, "Name": "World 4", "Type": "PvP", "Activity": "Free access", "PreferenceWeight": 0.6, "Pvp": true },
+    { "Id": 5, "Name": "World 5", "Type": "Roleplaying", "Activity": "Free access", "PreferenceWeight": 0.6, "Focus": "roleplay" },
+    { "Id": 6, "Name": "World 6", "Type": "Ironman", "Activity": "Free access", "PreferenceWeight": 0.5, "IronmanOnly": true },
+    { "Id": 7, "Name": "World 7", "Type": "High-population", "Activity": "Busy · Free access", "PreferenceWeight": 1.0, "Focus": "busy" },
+    { "Id": 8, "Name": "World 8", "Type": "Fresh-start", "Activity": "Free access", "PreferenceWeight": 0.6, "FreshStartDays": 30, "FreshStartTotal": 400 },
+    { "Id": 9, "Name": "World 9", "Type": "Skill-training", "Activity": "Free access", "PreferenceWeight": 0.6, "MinTotalLevel": 500, "Focus": "skilling" },
+    { "Id": 10, "Name": "World 10", "Type": "Minigames", "Activity": "Free access", "PreferenceWeight": 0.6, "Focus": "minigames" }
   ],
   "Spells": [
     { "Id": "wind_bolt", "Name": "Wind Bolt", "Level": 1, "MaxHit": 2, "Xp": 6, "Color": "#d6f5ff", "Runes": [ { "Item": "air_rune", "Qty": 1 }, { "Item": "mind_rune", "Qty": 1 } ] },

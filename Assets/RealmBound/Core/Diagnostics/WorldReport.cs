@@ -73,6 +73,7 @@ namespace RealmBound.Core.Diagnostics
                 + (clans.Count > 0 ? $" (biggest: {string.Join(", ", clans.Take(3).Select(c => $"{c.Name} {c.Members.Count}"))})" : "")
                 + $" | raid kills {ai.Sum(a => a.RaidKills)} by {ai.Count(a => a.RaidKills > 0)} | PvP kills {ai.Sum(a => a.PvpKills)} by {ai.Count(a => a.PvpKills > 0)}"
                 + $" | minigame points held {ai.Sum(a => a.Points.Values.Sum())}, players {ai.Count(a => a.Points.Count > 0)}");
+            sb.AppendLine(d.Demand.Report());
             var chatTexts = st.Chat.Where(m => m.From >= 0).Select(m => m.Text).ToList();
             if (chatTexts.Count > 0) sb.AppendLine($"Chat diversity: {chatTexts.Distinct().Count()} unique of last {chatTexts.Count} messages");
             return sb.ToString();

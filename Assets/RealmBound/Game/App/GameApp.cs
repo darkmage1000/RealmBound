@@ -210,11 +210,23 @@ namespace RealmBound.Game.App
             SaveWorld();
         }
 
+        /// <summary>Play as another of this realm's characters (only from the launcher, while logged out).</summary>
+        public bool SelectCharacter(int id, out string why)
+        {
+            why = null;
+            if (Sim == null || InWorld) { why = "Log out first."; return false; }
+            if (!Sim.SelectCharacter(id, out why)) return false;
+            SaveWorld();
+            return true;
+        }
+
         // ===================== entering the world =====================
         public void EnterWorld(int world)
         {
             if (Sim?.Human == null || InWorld) return;
             var h = Sim.Human;
+            if (!WorldRules.CanEnter(Sim, WorldRules.Def(Db, world), h, out var why)) { LastError = why; return; }
+            LastError = null;
             h.World = world; GameSettings.LastServer = world;
             h.Online = true; h.OnlineSinceTick = Sim.Tick;
             if (h.Location == null) h.Location = Db.SpawnLocation;
