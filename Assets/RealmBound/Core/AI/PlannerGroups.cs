@@ -1,0 +1,177 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using RealmBound.Core.Content;
+using RealmBound.Core.Model;
+using RealmBound.Core.Sim;
+
+namespace RealmBound.Core.AI
+{
+    /// <summary>Group play for the AI: raiding with a party, hunting in lawless zones, minigames, and following a human party leader.</summary>
+    public partial class Brain
+    {
+        /// <summary>Goal candidates for raids, lawless hunting and minigames (added to the usual list in ChooseGoal).</summary>
+        void GroupGoals(Adventurer a, Action<Goal, float, string> add)
+        {
+            foreach (var lair in Db.LocationList.Where(l => l.MinParty > 0 && l.Monsters.Count > 0))
+            {
+                int rec = Raids.RecommendedCombat(Db, lair);
+                if (a.CombatLevel < rec - 5 || !GameRules.LocationAccessible(Db, a, lair.Id) || !Raids.Rested(_s, a)) continue;
+                // nobody strong enough around to raid with in this world: not now
+                if (a.PartyId == 0 && !_s.OnlineIn(a.World).Any(o => o != a && o.PartyId == 0 && o.CombatLevel >= rec - 8 && o.Delve == null && Raids.Rested(_s, o))) continue;
+                // an outing for those strong enough, now and then: regulars come back, but the novelty wears off after many kills
+                float s = 0.8f + Like(a, "combat") * 1.0f + a.P.Cooperation * 0.5f + a.P.Competitiveness * 0.4f + (a.ClanId > 0 ? 0.2f : 0f)
+                        + (a.RaidKills > 0 ? 0.3f : 0f) - Math.Min(1f, a.RaidKills * 0.03f);
+                add(new Goal { Kind = GoalKind.Raid, Item = lair.Id, Monster = lair.Monsters[0].Monster, Target = 1 }, s, "wants to raid " + lair.Name);
+            }
+            // a small share of the population enjoys fighting other adventurers
+            if (a.CombatLevel >= 20 && Noise(a.Id, "pker", 0) < 0.18f + a.P.Competitiveness * 0.25f + a.P.RiskTolerance * 0.2f - a.P.Generosity * 0.15f)
+                foreach (var z in Db.LocationList.Where(l => l.Pvp && GameRules.LocationAccessible(Db, a, l.Id)))
+                    add(new Goal { Kind = GoalKind.HuntPlayers, Item = z.Id, Target = 6 }, 1.5f + a.P.Competitiveness * 1.2f + a.P.RiskTolerance * 0.8f + (a.PvpKills > 0 ? 0.5f : 0f), "looking for a fight in " + z.Name);
+            foreach (var mg in Db.Minigames.Values)
+            {
+                if (a.CombatLevel < 5 || MinigameLocation(mg) == null) continue;
+                add(new Goal { Kind = GoalKind.Minigame, Item = mg.Id, Target = 1 }, 0.9f + Like(a, "combat") * 0.9f + a.P.Competitiveness * 0.5f + a.P.Curiosity * 0.2f
+                    + (Minigames.Points(a, mg.Id) > 0 ? 0.2f : 0f), "fancies a go at " + mg.Name);
+            }
+        }
+
+        string MinigameLocation(MinigameDef mg) => Db.LocationList.FirstOrDefault(l => l.Nodes.Any(n => n.Node == mg.Node))?.Id;
+
+        // ===================== raids =====================
+        ActionState PlanRaid(Adventurer a, Goal g, List<string> trace)
+        {
+            if (!Db.Locations.TryGetValue(g.Item ?? "", out var lair)) return null;
+            int rec = Raids.RecommendedCombat(Db, lair);
+            var party = _s.Groups.PartyOf(a);
+            if (party == null || party.Members.Count < lair.MinParty)
+            {
+                if (party != null && party.Leader != a.Id)
+                {
+                    // the leader is still putting the group together: wait a while, then drift off (a normal outcome, not a failure)
+                    g.Failures++;
+                    if (g.Failures >= 4) { _s.Groups.Leave(a, "the raid never got going"); g.Method = "gave-up"; }
+                    trace.Add("waiting on the party leader");
+                    return new ActionState { Kind = ActionKind.Idle, Location = a.Location, EndTick = _s.Tick + _s.Rng.Range(300, 700), Reason = "waiting for the raid leader" };
+                }
+                if (!GatherRaidParty(a, lair, trace))
+                {
+                    // nobody free to raid with right now: ask around for a while, and give up after a few tries (a normal outcome, not a failure)
+                    g.Failures++;
+                    string the = lair.Name.StartsWith("The ") ? "the " + lair.Name.Substring(4) : lair.Name;
+                    if (g.Failures >= 3) { g.Method = "gave-up"; a.Log(_s.Tick, $"Gave up on raiding {the} for now: couldn't get a group together"); }
+                    else if (a.Chat.Talkativeness > 0.15f)
+                        _s.Chat.Post(a, ChatChannel.World, _s.Rng.Pick(new[] { $"lf {lair.MinParty - 1} for {the}", $"anyone up for {the}? need {lair.MinParty - 1}", $"lfg {the} raid, combat {rec - 8}+" }), 10);
+                    trace.Add("looking for a raid group");
+                    return new ActionState { Kind = ActionKind.Idle, Location = a.Location, EndTick = _s.Tick + _s.Rng.Range(400, 900), Reason = "looking for a raid group" };
+                }
+                party = _s.Groups.PartyOf(a);
+            }
+            trace.Add($"raid with a party of {party.Members.Count}");
+            var act = PlanCombat(a, g.Monster, lair.Id, 0, trace);
+            if (act != null && act.Kind == ActionKind.Fight && act.Location == lair.Id) act.Reason = "raiding the " + lair.Name;
+            return act;
+        }
+
+        /// <summary>
+        /// Leaders put a raid group together from online friends, clanmates and the merely willing (the human too, if
+        /// they're friends or clanmates). Those who say yes drop what they're doing and head for the lair.
+        /// </summary>
+        bool GatherRaidParty(Adventurer a, LocationDef lair, List<string> trace)
+        {
+            int rec = Raids.RecommendedCombat(Db, lair);
+            var party = _s.Groups.PartyOf(a) ?? _s.Groups.CreateParty(a, "raid:" + lair.Id);
+            party.Purpose = "raid:" + lair.Id;
+            var pool = _s.OnlineIn(a.World).Where(o => o != a && o.PartyId == 0 && o.CombatLevel >= rec - 8 && o.Delve == null && o.Action.Kind != ActionKind.Duel && Raids.Rested(_s, o)
+                                                    && GameRules.LocationAccessible(Db, o, lair.Id))
+                .OrderByDescending(o => (a.Rel(o.Id).Friend ? 2f : 0f) + (o.ClanId > 0 && o.ClanId == a.ClanId ? 1.5f : 0f) + a.Rel(o.Id).Affinity + o.P.Cooperation + _s.Rng.Value())
+                .Take(12).ToList();
+            foreach (var o in pool)
+            {
+                if (party.Members.Count >= Math.Min(Party.MaxSize, lair.MinParty + 1)) break;
+                if (o.IsHuman && !(a.Rel(o.Id).Friend || (a.ClanId > 0 && a.ClanId == o.ClanId))) continue;
+                if (!_s.Groups.Invite(a, o, party.Purpose, out _) || o.IsHuman) continue;
+                // a new member drops what they were doing and comes along
+                var g = new Goal { Kind = GoalKind.Raid, Item = lair.Id, Monster = lair.Monsters[0].Monster, Target = 1, CreatedTick = _s.Tick, Reason = "joined " + a.Name + "'s raid" };
+                _s.Actions.ReleaseNode(o);
+                o.Action = new ActionState();
+                o.Current = g; o.Goals.Add(g); o.GoalStartedTick = _s.Tick;
+                o.Log(_s.Tick, $"Joined {a.Name}'s raid on {lair.Name}");
+                _s.Schedule(o, _s.Tick + _s.Rng.Range(2, 20));
+            }
+            if (party.Members.Count < lair.MinParty)
+            {
+                trace.Add($"couldn't find a raid group ({party.Members.Count}/{lair.MinParty})");
+                // a human who was invited may still say yes: keep the party a little while; otherwise give up on it
+                if (!_s.State.PartyInvites.Any(i => i.Party == party.Id)) _s.Groups.Disband(party);
+                return false;
+            }
+            a.Log(_s.Tick, $"Put together a raid group for {lair.Name}: {string.Join(", ", _s.Groups.Members(party).Select(m => m.Name))}");
+            if (a.Chat.Talkativeness > 0.2f) _s.Chat.Post(a, ChatChannel.Party, _s.Rng.Pick(new[] { "meet at the bastion", "ok lets do this", "everyone got food?", "gl all" }), 20);
+            return true;
+        }
+
+        // ===================== lawless hunting =====================
+        ActionState PlanHunt(Adventurer a, Goal g, List<string> trace)
+        {
+            string zone = g.Item;
+            if (!Db.Locations.TryGetValue(zone ?? "", out var z)) return null;
+            // gear up like for any fight there (food, supplies), against the zone's own monsters
+            var mon = z.Monsters.FirstOrDefault()?.Monster;
+            if (mon != null)
+            {
+                var prep = PlanCombat(a, mon, zone, 0, trace);
+                if (prep == null) return null;
+                if (prep.Kind != ActionKind.Fight || prep.Location != zone) return prep;
+            }
+            else { var go = GoTo(a, zone, "looking for a fight"); if (go != null) return go; }
+            var targets = _s.OnlineIn(a.World).Where(b => b.Location == zone && Pvp.CanAttack(_s, a, b, out _)).ToList();
+            g.Cycles++;
+            if (targets.Count > 0)
+            {
+                // the best-loaded, least dangerous-looking target
+                var t = targets.OrderByDescending(b => b.Inv.Slots.Sum(sl => (long)(Db.Item(sl.Id)?.Value ?? 1) * sl.Qty) / 2000f + (a.CombatLevel - b.CombatLevel) * 0.3f + _s.Rng.Value() * 2).First();
+                trace.Add("attack " + t.Name);
+                if (Pvp.Attack(_s, a, t, out _)) return a.Action;
+            }
+            trace.Add("nobody to fight yet");
+            return new ActionState { Kind = ActionKind.Idle, Location = zone, EndTick = _s.Tick + _s.Rng.Range(600, 1500), Reason = "lurking in " + z.Name };   // 6-15 minutes at a time
+        }
+
+        // ===================== minigames =====================
+        ActionState PlanMinigame(Adventurer a, Goal g, List<string> trace)
+        {
+            if (!Db.Minigames.TryGetValue(g.Item ?? "", out var mg) || !Db.Nodes.TryGetValue(mg.Node, out var n)) return null;
+            var loc = MinigameLocation(mg);
+            if (loc == null) return null;
+            var act = PlanDelve(a, n, loc, $"gather:{n.Id}@{loc}", trace);
+            if (act != null && act.Kind == ActionKind.Fight && act.DelveNode == n.Id) act.Reason = "playing " + mg.Name;
+            return act;
+        }
+
+        // ===================== following a human leader =====================
+        /// <summary>AI in the human's party go where the human goes and fight what the human fights.</summary>
+        bool FollowLeader(Adventurer a)
+        {
+            var p = _s.Groups.PartyOf(a);
+            if (p == null || p.Leader == a.Id || !_s.ById.TryGetValue(p.Leader, out var lead) || !lead.IsHuman || !lead.Online || lead.World != a.World) return false;
+            string loc = lead.Delve != null ? lead.Delve.Location : lead.Location;
+            if (loc == null || !Db.Locations.ContainsKey(loc)) return false;
+            var trace = new List<string> { "following " + lead.Name };
+            if (lead.Action.Kind == ActionKind.Fight && !Delving.IsDelve(lead.Action) && Db.Monsters.ContainsKey(lead.Action.Target ?? ""))
+            {
+                var act = PlanCombat(a, lead.Action.Target, lead.Action.Location, Raids.IsLair(Db, lead.Action.Location) ? 0 : 3, trace);
+                if (act != null)
+                {
+                    if (act.Kind == ActionKind.Fight) act.Reason = "fighting alongside " + lead.Name;
+                    a.Action = act; a.PlanText = string.Join(" → ", trace);
+                    return true;
+                }
+            }
+            if (a.Location != loc) { _s.Actions.BeginTravel(a, loc, "following " + lead.Name); a.PlanText = string.Join(" → ", trace); return true; }
+            a.Action = new ActionState { Kind = ActionKind.Socialize, Location = loc, EndTick = _s.Tick + 100, Reason = "waiting for " + lead.Name, ActivityId = "social@" + loc };
+            a.PlanText = string.Join(" → ", trace);
+            return true;
+        }
+    }
+}

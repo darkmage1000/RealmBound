@@ -201,6 +201,39 @@ namespace RealmBound.Tests
             Assert.AreEqual("water_bolt", reloaded.Human.AutoSpell);
         }
 
+        [TestCase("cow")]
+        [TestCase("chicken")]
+        public void FarmAnimalsRespawnAtFullHealthAndAwardDamageXp(string monster)
+        {
+            const string field = "haverley_fields";
+            var db = Db();
+            db.XpRates[SkillIds.Attack] = 1f;   // four XP per damage, with no per-hit rounding
+            var sim = new Simulation(db, new WorldState { Seed = 45 });
+            var human = WorldFactory.CreateHuman(sim, "Farmer", new Appearance());
+            human.Online = true;
+            sim.Player.SelectMeleeTraining(SkillIds.Attack);
+            var animal = sim.Monster(human.World, field, monster, 0);
+            int fullHp = db.Monsters[monster].Hitpoints;
+            Assert.AreEqual(fullHp, animal.Hp);
+
+            animal.Hp = 0;
+            animal.RespawnTick = sim.Tick + db.Monsters[monster].RespawnTicks;
+            sim.AdvanceTicks(animal.RespawnTick - sim.Tick - 1);
+            Assert.IsFalse(sim.Player.StartFight(field, monster, 0));
+            sim = new Simulation(db, SaveSystem.Deserialize(SaveSystem.Serialize(sim.State, "test", "Farm")));
+            human = sim.Human;
+            sim.StepTick();
+
+            Assert.IsTrue(sim.Player.StartFight(field, monster, 0), sim.Player.Message);
+            animal = sim.Monster(human.World, field, monster, 0);
+            Assert.AreEqual(fullHp, animal.Hp);
+            Assert.AreEqual(0, animal.RespawnTick);
+            long startingXp = human.Skills.GetXp(SkillIds.Attack);
+            for (int i = 0; i < 500 && sim.Player.Busy; i++) sim.StepTick();
+            Assert.Greater(animal.RespawnTick, sim.Tick, "The respawned animal should be dead again.");
+            Assert.AreEqual(4 * fullHp, human.Skills.GetXp(SkillIds.Attack) - startingXp);
+        }
+
         [TestCase(SkillIds.Attack)]
         [TestCase(SkillIds.Strength)]
         [TestCase(SkillIds.Defense)]

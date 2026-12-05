@@ -180,7 +180,10 @@ namespace RealmBound.Core.Social
         List<Adventurer> PickResponders(Adventurer h, ChatChannel ch, int toId, Intent intent)
         {
             if (toId >= 0) return _s.ById.TryGetValue(toId, out var t) && t.Online ? new List<Adventurer> { t } : new List<Adventurer>();
-            IEnumerable<Adventurer> pool = ch == ChatChannel.Local ? OnlineNear(h.World, h.Location) : OnlineIn(h.World);
+            IEnumerable<Adventurer> pool = ch == ChatChannel.Local ? OnlineNear(h.World, h.Location)
+                : ch == ChatChannel.Clan ? _s.State.Adventurers.Where(o => o.Online && !o.IsHuman && h.ClanId > 0 && o.ClanId == h.ClanId)
+                : ch == ChatChannel.Party ? _s.State.Adventurers.Where(o => o.Online && !o.IsHuman && h.PartyId > 0 && o.PartyId == h.PartyId)
+                : OnlineIn(h.World);
             var list = pool.ToList();
             Func<Adventurer, float> score = o => o.Chat.Helpfulness * 0.6f + o.Chat.Talkativeness * 0.4f + o.Rel(h.Id).Affinity + _s.Rng.Value() * 0.6f;
             if (intent.Kind == IntentKind.Buy && intent.Item != null)

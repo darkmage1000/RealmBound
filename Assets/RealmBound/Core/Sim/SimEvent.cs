@@ -5,7 +5,7 @@ namespace RealmBound.Core.Sim
         LevelUp, ItemGathered, ItemCrafted, MonsterKilled, RareDrop, Died, QuestStarted, QuestCompleted,
         TradeCompleted, OrderPlaced, LoggedIn, LoggedOut, WorldHopped, GoalChosen, GoalCompleted, GoalAbandoned,
         Arrived, EquipmentUpgraded, NeedHelp, PriceSpike, PriceCrash, NodeContested, FirstEver, ChatPosted, Frustrated,
-        BoughtFromShop, SoldToShop, HouseBuilt, DungeonCleared
+        BoughtFromShop, SoldToShop, HouseBuilt, DungeonCleared, MinigameWon, PlayerKilled, RaidCleared
     }
 
     /// <summary>Everything noteworthy that happens is published here. Chat, news, relationships and stats react to it.</summary>

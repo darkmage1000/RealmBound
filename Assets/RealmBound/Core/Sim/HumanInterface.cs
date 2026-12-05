@@ -99,7 +99,9 @@ namespace RealmBound.Core.Sim
             H.Delve = null;
             var run = Delving.Enter(_s, H, n, loc, out Message);
             if (run == null) return false;
-            Message = $"You descend into the {n.Name.ToLower()}: {run.Rooms - 1} rooms and a boss. Clear each room to open the next door.";
+            var mg = Minigames.Of(Db, n);
+            Message = mg != null ? $"You step into {mg.Name}: {run.Rooms} waves. Beat every monster in a wave to bring on the next."
+                                 : $"You descend into the {n.Name.ToLower()}: {run.Rooms - 1} rooms and a boss. Clear each room to open the next door.";
             return true;
         }
 
@@ -171,11 +173,13 @@ namespace RealmBound.Core.Sim
             H.Location = loc;
             var mi = _s.Monster(H.World, loc, monster, idx);
             if (mi.RespawnTick > _s.Tick) { Message = "It's already dead."; return false; }
-            if (mi.EngagedBy >= 0 && mi.EngagedBy != H.Id && _s.ById.TryGetValue(mi.EngagedBy, out var other) && other.Online && other.World == H.World && other.Action.Kind == ActionKind.Fight && other.Action.NodeIndex == idx && other.Action.Target == monster)
+            if (Raids.IsLair(Db, loc) && !Raids.PartyReady(_s, H, loc, out var notReady)) { Message = notReady; return false; }
+            if (mi.EngagedBy >= 0 && mi.EngagedBy != H.Id && _s.ById.TryGetValue(mi.EngagedBy, out var other) && other.Online && other.World == H.World && other.Action.Kind == ActionKind.Fight && other.Action.NodeIndex == idx && other.Action.Target == monster
+                && !(Raids.IsLair(Db, loc) && other.PartyId > 0 && other.PartyId == H.PartyId))
             { Message = $"{other.Name} is already fighting that."; return false; }
             if (Db.Monsters.TryGetValue(monster, out var md) && !GameRules.CanFight(Db, H, md)) { Message = $"You need Slaying {md.SlayLevel} to fight {md.Name}."; return false; }
             if (!GameRules.CombatReady(Db, H, out _, out _, out Message)) return false;
-            mi.EngagedBy = H.Id;
+            if (mi.EngagedBy < 0 || !Raids.IsLair(Db, loc)) mi.EngagedBy = H.Id;
             Begin(new ActionState { Kind = ActionKind.Fight, Location = loc, Target = monster, NodeIndex = idx, Count = 1, NextAttackTick = _s.Tick + 1, MonsterNextAttackTick = _s.Tick + 2, ActivityId = $"combat:{monster}@{loc}" });
             return true;
         }
@@ -343,5 +347,33 @@ namespace RealmBound.Core.Sim
         }
 
         public void Say(Model.ChatChannel ch, string text, int to = -1) => _s.Chat.HumanSays(ch, text, to);
+
+        // ---------------- parties, clans, PvP, minigames ----------------
+        Adventurer ById(int id) => _s.ById.TryGetValue(id, out var a) ? a : null;
+        public Party Party => _s.Groups.PartyOf(H);
+        public Clan Clan => _s.Groups.ClanOf(H);
+        public bool InviteToParty(int who) { bool ok = _s.Groups.Invite(H, ById(who), "", out var m); Message = m; return ok; }
+        public bool AcceptPartyInvite(int party) { bool ok = _s.Groups.AcceptInvite(H, party, out var m); Message = m; return ok; }
+        public void DeclineInvites() { _s.Groups.DeclineInvites(H); Message = "Invitations declined."; }
+        public void LeaveParty() { if (H.PartyId == 0) { Message = "You aren't in a party."; return; } _s.Groups.Leave(H, "left"); Message = "You left the party."; }
+        public bool KickFromParty(int who) { bool ok = _s.Groups.Kick(H, ById(who), out var m); Message = m; return ok; }
+        public bool FoundClan(string name) { bool ok = _s.Groups.FoundClan(H, name, out _, out var m); Message = m; return ok; }
+        public bool JoinClan(int clan) { bool ok = _s.Groups.RequestJoin(H, _s.Groups.ClanById(clan), out var m); Message = m; return ok; }
+        public bool AcceptClanInvite(int clan) { bool ok = _s.Groups.AcceptClanInvite(H, clan, out var m); Message = m; return ok; }
+        public void LeaveClan() { if (H.ClanId == 0) { Message = "You aren't in a clan."; return; } var c = Clan; _s.Groups.LeaveClan(H, "left"); Message = $"You left {c?.Name}."; }
+        public bool InviteToClan(int who) { bool ok = _s.Groups.InviteToClan(H, ById(who), out var m); Message = m; return ok; }
+        public bool SetClanRank(int who, ClanRank rank) { bool ok = _s.Groups.SetRank(H, ById(who), rank, out var m); Message = m; return ok; }
+
+        /// <summary>Attack another adventurer (lawless zones only).</summary>
+        public bool AttackPlayer(int who)
+        {
+            if (Busy) Stop();
+            bool ok = Pvp.Attack(_s, H, ById(who), out var m);
+            Message = ok ? $"You attack {ById(who)?.Name}!" : m;
+            return ok;
+        }
+
+        public int MinigamePoints(string id) => Minigames.Points(H, id);
+        public bool BuyMinigameReward(string id, int index) { bool ok = Minigames.Buy(_s, H, Db.Minigames.TryGetValue(id ?? "", out var mg) ? mg : null, index, out var m); Message = m; return ok; }
     }
 }

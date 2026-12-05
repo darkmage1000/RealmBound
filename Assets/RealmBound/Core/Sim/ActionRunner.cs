@@ -64,6 +64,7 @@ namespace RealmBound.Core.Sim
                 case ActionKind.Gather: return Gather(a, fine, out result);
                 case ActionKind.Craft: return Craft(a, fine, out result);
                 case ActionKind.Fight: return Fight(a, fine, out result);
+                case ActionKind.Duel: return Duel(a, fine, out result);
                 case ActionKind.Bank: result = DoBank(a); return 2;
                 case ActionKind.ShopBuy:
                     result = _s.Shops.Buy(a, act.Target, act.Item, act.Count, out var msg) > 0 ? StepResult.Completed : StepResult.Failed;
@@ -456,11 +457,27 @@ namespace RealmBound.Core.Sim
                 return 1;
             }
 
+            // ---- a raid lair: only a party with enough members here can take the boss on ----
+            bool lair = !delve && Raids.IsLair(Db, act.Location);
+            if (lair && !Raids.PartyReady(_s, a, act.Location, out var notReady))
+            {
+                if (a.IsHuman) { r = StepResult.Failed; Fail(a, notReady); return 1; }
+                if (act.EndTick == 0) act.EndTick = _s.Tick + 20 * Simulation.TicksPerMinute;
+                // keep waiting (up to 40 minutes more) while enough of the party is still on its way
+                if (_s.Tick > act.EndTick && act.Fails < 4 && _s.Groups.PresentAt(_s.Groups.PartyOf(a), a.World, act.Location) + Raids.OnTheirWay(_s, a, act.Location) >= Db.Locations[act.Location].MinParty)
+                { act.EndTick = _s.Tick + 10 * Simulation.TicksPerMinute; act.Fails++; }
+                if (_s.Tick > act.EndTick) { r = StepResult.Failed; Fail(a, "the raid party never gathered"); return 1; }
+                act.Reason = "waiting for the raid party";
+                return 30;
+            }
+            int spread = lair ? Raids.Fighters(_s, a, act.Location, act.Target) : 1;   // the boss splits its attacks between everyone on it
+
             if (delve ? fresh : act.NodeIndex < 0 || _s.Monster(a.World, act.Location, act.Target, act.NodeIndex).RespawnTick > _s.Tick)
             {
                 if (!delve)
                 {
                     int idx = _s.FindMonster(a.World, act.Location, act.Target, a.Id);
+                    if (idx < 0 && lair) { r = StepResult.Completed; return 1; }   // the boss is down (or not back yet): the raid is over for now
                     if (idx < 0)
                     {
                         act.Fails++;
@@ -555,6 +572,7 @@ namespace RealmBound.Core.Sim
                     int dmg = _s.Rng.Chance(ph) ? _s.Rng.Range(0, GameRules.MaxHit(Db, a, style, spell) + 1) : 0;
                     dmg = Math.Min(dmg, mi.Hp);
                     mi.Hp -= dmg;
+                    if (lair) Raids.RecordHit(mi, a, dmg);
                     act.Price = dmg; // last hit, read by the client for hitsplats
                     act.LastAttackTick = t;
                     if (dmg > 0) GiveCombatXp(a, style, dmg);
@@ -568,6 +586,7 @@ namespace RealmBound.Core.Sim
                     var cd = Db.Item(c.Item);
                     int cdmg = Math.Min(GameRules.CompanionHit(_s, cd, md), mi.Hp);
                     mi.Hp -= cdmg;
+                    if (lair) Raids.RecordHit(mi, a, cdmg);
                     c.LastHit = cdmg; c.LastHitTick = t;
                     c.NextHit = t + Math.Max(1, cd.CompanionSpeed);
                 }
@@ -581,13 +600,14 @@ namespace RealmBound.Core.Sim
                     a.Hitpoints -= dmg;
                     act.MonsterHp = dmg; // last monster hit (client hitsplat)
                     act.LastMonsterAttackTick = t;
-                    act.MonsterNextAttackTick = t + md.AttackSpeed;
+                    act.MonsterNextAttackTick = t + md.AttackSpeed * spread;
                     if (a.Hitpoints <= 0) { Die(a, md); r = StepResult.Failed; return 3; }
                 }
                 long next = Math.Min(act.NextAttackTick, act.MonsterNextAttackTick);
                 foreach (var c in GameRules.Companions(a, t)) next = Math.Min(next, Math.Max(t + 1, c.NextHit));
                 if (fine) return Math.Max(1, next - _s.Tick);
                 t = Math.Max(t + 1, next);
+                if (lair && t - start >= Raids.SliceTicks) return Math.Max(1, t - start);   // let the rest of the party take their turns
             }
             return Math.Max(1, t - start);
         }
@@ -631,6 +651,98 @@ namespace RealmBound.Core.Sim
             return Math.Max(1, spent + (fine ? 2 : 3) + extra);
         }
 
+        // ---------------- duels (lawless zones) ----------------
+        /// <summary>
+        /// A fight between two adventurers. With the human involved each side swings on its own timer, tick by tick;
+        /// between two AI the whole fight is played out at once with the same rules.
+        /// </summary>
+        long Duel(Adventurer a, bool fine, out StepResult r)
+        {
+            var act = a.Action;
+            r = StepResult.Continue;
+            int oid = Pvp.Opponent(act);
+            if (!_s.ById.TryGetValue(oid, out var b) || !b.Online || b.World != a.World || b.Location != a.Location || a.Location != act.Location
+                || !Pvp.IsLawless(Db, a.Location) || b.Hitpoints <= 0 || (b.Action.Kind == ActionKind.Travel && !b.IsHuman))
+            {
+                if (a.IsHuman && b != null) LastMessage = $"{b.Name} got away.";
+                else if (b != null) a.Log(_s.Tick, $"{b.Name} got away");
+                r = StepResult.Completed; return 1;
+            }
+            bool live = a.IsHuman || b.IsHuman;
+            var bAct = b.Action.Kind == ActionKind.Duel && Pvp.Opponent(b.Action) == a.Id ? b.Action : null;
+            long start = _s.Tick, t = _s.Tick;
+            for (int guard = 0; guard < 3000; guard++)
+            {
+                if (DuelTurn(a, b, act, t, out bool aDone))
+                {
+                    if (a.Action != act && a.Action.Kind == ActionKind.Travel) { r = StepResult.Continue; return 1; }   // ran for it: keep travelling
+                    r = aDone ? StepResult.Completed : StepResult.Failed; return Math.Max(1, t - start + 2);
+                }
+                if (live) return Math.Max(1, act.NextAttackTick - _s.Tick);
+                if (bAct != null && DuelTurn(b, a, bAct, t, out bool bDone)) { r = bDone ? StepResult.Failed : StepResult.Completed; return Math.Max(1, t - start + 2); }
+                if (b.Action.Kind == ActionKind.Travel) { r = StepResult.Completed; return Math.Max(1, t - start + 1); }   // they ran
+                if (a.Action != act) { r = StepResult.Completed; return Math.Max(1, t - start + 1); }                      // we ran
+                long next = act.NextAttackTick;
+                if (bAct != null) next = Math.Min(next, bAct.NextAttackTick);
+                t = Math.Max(t + 1, next);
+            }
+            r = StepResult.Completed;
+            return Math.Max(1, t - start);
+        }
+
+        /// <summary>One side's moment in a duel: eat if hurt, run if beaten, swing if ready. True when the duel is over (won = this side won).</summary>
+        bool DuelTurn(Adventurer att, Adventurer def, ActionState aAct, long t, out bool won)
+        {
+            won = false;
+            if (att.Hitpoints < att.MaxHp * EatThreshold(att))
+            {
+                var food = GameRules.BestFood(Db, att.Inv);
+                if (food != null)
+                {
+                    att.Inv.Remove(food, 1);
+                    _s.State.EconomyToday.ItemsConsumed++; _s.Ledger.Used(food, 1);
+                    att.Hitpoints = Math.Min(att.MaxHp, att.Hitpoints + Db.Item(food).Heal);
+                    aAct.NextAttackTick = Math.Max(aAct.NextAttackTick, t + 2);
+                }
+                else if (!att.IsHuman && att.Hitpoints < att.MaxHp * 0.3f && _s.Rng.Chance(0.5 - att.P.RiskTolerance * 0.3))
+                {
+                    Pvp.Flee(_s, att, def);
+                    return true;
+                }
+            }
+            if (t < aAct.NextAttackTick) return false;
+            if (!GameRules.CombatReady(Db, att, out var style, out var spell, out var why))
+            {
+                if (att.IsHuman) { LastMessage = why; return true; }
+                Pvp.Flee(_s, att, def); return true;
+            }
+            if (style == CombatStyle.Ranged && !_s.Rng.Chance(GameRules.AmmoRecoverChance(Db, att)))
+            {
+                if (att.Gear.Worn.TryGetValue(EquipSlot.Ammo, out var ammoId)) _s.Ledger.Used(ammoId, 1);
+                att.Gear.AmmoQty--; _s.State.EconomyToday.ItemsConsumed++;
+                if (att.Gear.AmmoQty <= 0) att.Gear.Worn.Remove(EquipSlot.Ammo);
+            }
+            if (style == CombatStyle.Magic)
+            {
+                GameRules.ConsumeRunes(Db, att, spell); _s.State.EconomyToday.ItemsConsumed += spell.Runes.Count;
+                foreach (var rq in spell.Runes) _s.Ledger.Used(rq.Item, rq.Qty);
+                _s.AddXp(att, SkillIds.Magic, spell.Xp);
+            }
+            float ph = GameRules.HitChance(GameRules.AttackRoll(Db, att, style), GameRules.DefenseRoll(Db, def, style));
+            int dmg = _s.Rng.Chance(ph) ? _s.Rng.Range(0, GameRules.MaxHit(Db, att, style, spell) + 1) : 0;
+            if (dmg > 0 && GameRules.Protected(Db, def, style)) dmg = (int)(dmg * 0.6f);   // wards do less against a person than a beast
+            dmg = Math.Min(dmg, Math.Max(0, def.Hitpoints));
+            def.Hitpoints -= dmg;
+            aAct.Price = dmg; aAct.LastAttackTick = t;
+            def.Action.MonsterHp = dmg; def.Action.LastMonsterAttackTick = t;   // the hit the defender takes (client hitsplat)
+            if (dmg > 0) GiveCombatXp(att, style, dmg);
+            int speed = style == CombatStyle.Magic ? 5 : att.Gear.Def(Db, EquipSlot.Weapon)?.AttackSpeed ?? 4;
+            aAct.NextAttackTick = t + speed;
+            if (def.Hitpoints <= 0) { Pvp.Kill(_s, att, def); won = true; return true; }
+            if (!def.IsHuman && Pvp.Opponent(def.Action) != att.Id && def.Action.Kind != ActionKind.Travel) Pvp.Defend(_s, def, att);
+            return false;
+        }
+
         void GiveCombatXp(Adventurer a, CombatStyle style, int dmg)
         {
             string skill = GameRules.CombatXpSkill(a, style);
@@ -642,6 +754,34 @@ namespace RealmBound.Core.Sim
         {
             mi.RespawnTick = _s.Tick + md.RespawnTicks;
             mi.EngagedBy = -1;
+            string loc = a.Action.Location;
+            if (Raids.IsLair(Db, loc) && !Delving.IsDelve(a.Action))
+            {
+                // a raid boss: everyone who did a real share of the work rolls the drop table for themselves
+                var helpers = Raids.Helpers(_s, a, md, mi, loc);
+                foreach (var h in helpers) { KillCredit(h, md, loc); h.RaidKills++; if (h.IsHuman) LastMessage = $"The {md.Name} falls! Your share of the loot is in your pack."; }
+                a.RaidKills++;
+                var party = _s.Groups.PartyOf(a);
+                var names = new[] { a }.Concat(helpers).Select(x => x.Name).ToList();
+                foreach (var x in new[] { a }.Concat(helpers))
+                {
+                    var c = _s.Groups.ClanOf(x); if (c != null) c.RaidKills++;
+                    x.LastRaidTick = _s.Tick;
+                    if (x.Current != null && x.Current.Kind == GoalKind.Raid && x.Current.Item == loc) x.Current.Cycles++;
+                }
+                _s.Publish(new SimEvent { Type = SimEventType.RaidCleared, Actor = a.Id, Monster = md.Id, Location = loc, World = a.World, Value = names.Count, Text = string.Join(", ", names) });
+                mi.Hits = null;
+                KillCredit(a, md, loc);
+                // an AI-led raid group breaks up once the boss is down (a human's party stays together)
+                if (party != null && party.Purpose.StartsWith("raid:") && _s.ById.TryGetValue(party.Leader, out var lead) && !lead.IsHuman) _s.Groups.Disband(party);
+                return;
+            }
+            KillCredit(a, md, loc);
+        }
+
+        /// <summary>One adventurer's credit for a kill: kill count, their own roll on the drop table, quests and Slaying.</summary>
+        void KillCredit(Adventurer a, MonsterDef md, string loc)
+        {
             a.KillCounts[md.Id] = (a.KillCounts.TryGetValue(md.Id, out var k) ? k : 0) + 1;
             var drops = new List<ItemQty>();
             foreach (var l in md.Always) drops.Add(new ItemQty(l.Item, _s.Rng.Range(l.Min, l.Max + 1)));
@@ -670,7 +810,7 @@ namespace RealmBound.Core.Sim
                 if (d.Item == "coins") { _s.CoinsCreated(got, "monster drops"); a.CoinsEarned += got; }
                 else { a.CollectionLog.Add(d.Item); _s.State.EconomyToday.ItemsGathered += got; _s.Ledger.Made(d.Item, got); }
             }
-            _s.Publish(new SimEvent { Type = SimEventType.MonsterKilled, Actor = a.Id, Monster = md.Id, Location = a.Action.Location, World = a.World, Value = a.KillCounts[md.Id] });
+            _s.Publish(new SimEvent { Type = SimEventType.MonsterKilled, Actor = a.Id, Monster = md.Id, Location = loc, World = a.World, Value = a.KillCounts[md.Id] });
             if (rare)
             {
                 var item = drops[drops.Count - 1].Item;

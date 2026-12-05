@@ -48,7 +48,7 @@ namespace RealmBound.Core.Model
         public int LengthMinutes = 90;
     }
 
-    public enum ActionKind { None, Idle, Travel, Gather, Craft, Fight, Bank, ShopBuy, ShopSell, Exchange, QuestTalk, Socialize, Equip, Pray, Teleport, TakeTask, BuyHouse }
+    public enum ActionKind { None, Idle, Travel, Gather, Craft, Fight, Bank, ShopBuy, ShopSell, Exchange, QuestTalk, Socialize, Equip, Pray, Teleport, TakeTask, BuyHouse, Duel }
 
     /// <summary>Serializable action state. Execution lives in Sim.ActionRunner so saves never contain code.</summary>
     public class ActionState
@@ -76,7 +76,7 @@ namespace RealmBound.Core.Model
     public enum GoalKind
     {
         ReachLevel, AcquireItem, CompleteQuest, EarnCoins, CombatLevel, UpgradeGear, Merchanting, Socialize,
-        Explore, KillMonster, TotalLevel, CollectItems, Restock, BuyHouse
+        Explore, KillMonster, TotalLevel, CollectItems, Restock, BuyHouse, Raid, HuntPlayers, Minigame
     }
 
     public class Goal
@@ -112,6 +112,9 @@ namespace RealmBound.Core.Model
                 case GoalKind.TotalLevel: return $"Reach total level {Target}";
                 case GoalKind.CollectItems: return $"Collect {Target} unique items";
                 case GoalKind.Restock: return "Restock supplies";
+                case GoalKind.Raid: return $"Raid {db.LocName(Item)}";
+                case GoalKind.HuntPlayers: return "Hunt adventurers in " + db.LocName(Item);
+                case GoalKind.Minigame: return "Play " + (db.Minigames.TryGetValue(Item ?? "", out var mg) ? mg.Name : Item);
             }
             return Kind.ToString();
         }
@@ -271,6 +274,11 @@ namespace RealmBound.Core.Model
 
         public Dictionary<int, Relation> Relations = new Dictionary<int, Relation>();
         public int ClanId;
+        public int PartyId;                       // 0 = not in a party
+        public Dictionary<string, int> Points = new Dictionary<string, int>();   // minigame reward points, by minigame id
+        public int PvpKills, PvpDeaths, RaidKills;
+        public long LastRaidTick;      // when they last helped bring a raid boss down
+        public long SkullUntilTick;               // attacked someone in a lawless zone recently (they may fight back freely)
         public List<LogEntry> Decisions = new List<LogEntry>();
         public List<LogEntry> History = new List<LogEntry>();
         public List<LogEntry> Failures = new List<LogEntry>();

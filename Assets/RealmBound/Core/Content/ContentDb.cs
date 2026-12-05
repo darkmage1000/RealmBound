@@ -26,6 +26,7 @@ namespace RealmBound.Core.Content
         public readonly List<LocationDef> LocationList = new List<LocationDef>();
         public readonly Dictionary<string, ShopDef> Shops = new Dictionary<string, ShopDef>();
         public readonly Dictionary<string, QuestDef> Quests = new Dictionary<string, QuestDef>();
+        public readonly Dictionary<string, MinigameDef> Minigames = new Dictionary<string, MinigameDef>();
         public readonly List<QuestDef> QuestList = new List<QuestDef>();
         public readonly List<WorldDef> Worlds = new List<WorldDef>();
         public readonly Dictionary<string, float> XpRates = new Dictionary<string, float>();
@@ -90,6 +91,7 @@ namespace RealmBound.Core.Content
             foreach (var x in p.Locations) Locations[x.Id] = x;
             foreach (var x in p.Shops) Shops[x.Id] = x;
             foreach (var x in p.Quests) { if (Quests.ContainsKey(x.Id)) Warnings.Add($"Quest {x.Id} is defined twice"); Quests[x.Id] = x; }
+            foreach (var x in p.Minigames) Minigames[x.Id] = x;
             foreach (var x in p.Worlds) if (!Worlds.Any(w => w.Id == x.Id)) Worlds.Add(x);
             foreach (var kv in p.XpRates) XpRates[kv.Key] = kv.Value;
         }
@@ -383,12 +385,13 @@ namespace RealmBound.Core.Content
                 foreach (var np in loc.Nodes)
                 {
                     if (!Nodes.TryGetValue(np.Node, out var nd)) { Warnings.Add($"{loc.Id}: unknown node {np.Node}"); continue; }
+                    if (nd.Minigame != null) continue;   // a minigame's gate isn't skill training (AI go there for the minigame itself)
                     Add(new ActivityDef { Id = $"gather:{nd.Id}@{loc.Id}", Kind = ActivityKind.Gather, Skill = nd.Skill, Location = loc.Id, Target = nd.Id, Level = nd.Level, Name = $"{nd.Name} ({loc.Name})", MinParticipants = 1 });
                 }
                 foreach (var mp in loc.Monsters)
                 {
                     if (!Monsters.TryGetValue(mp.Monster, out var md)) { Warnings.Add($"{loc.Id}: unknown monster {mp.Monster}"); continue; }
-                    Add(new ActivityDef { Id = $"combat:{md.Id}@{loc.Id}", Kind = ActivityKind.Combat, Skill = "attack", Location = loc.Id, Target = md.Id, Level = CombatLevelOf(md), Name = $"Fighting {md.Name} ({loc.Name})", MinParticipants = 1 });
+                    Add(new ActivityDef { Id = $"combat:{md.Id}@{loc.Id}", Kind = ActivityKind.Combat, Skill = "attack", Location = loc.Id, Target = md.Id, Level = loc.MinParty > 0 && loc.DangerLevel > 0 ? loc.DangerLevel : CombatLevelOf(md), Name = $"Fighting {md.Name} ({loc.Name})", MinParticipants = 1 });   // a raid boss: the lair's recommended level, since a party shares the fight
                 }
                 if (loc.Exchange) Add(new ActivityDef { Id = $"trade@{loc.Id}", Kind = ActivityKind.Trade, Location = loc.Id, Name = $"Trading at {loc.Name}", MinParticipants = 3 });
                 if (loc.Social) Add(new ActivityDef { Id = $"social@{loc.Id}", Kind = ActivityKind.Social, Location = loc.Id, Name = $"Socialising at {loc.Name}", MinParticipants = 2 });

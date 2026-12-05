@@ -104,7 +104,7 @@ namespace RealmBound.Core.Social
         public NewsSystem(Simulation s) { _s = s; }
         readonly HashSet<string> _firsts = new HashSet<string>();
 
-        void Add(string cat, string text, int who, int importance)
+        public void Add(string cat, string text, int who, int importance)
         {
             _s.State.News.Add(new NewsItem { Tick = _s.Tick, Category = cat, Text = text, Adventurer = who, Importance = importance });
             if (_s.State.News.Count > 250) _s.State.News.RemoveRange(0, 50);

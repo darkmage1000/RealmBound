@@ -31,7 +31,7 @@ _Last updated: 2026-12-04 (after 0.6: the Azure Spire, walk-in buildings, new ch
 | Basic world chat | Functional |
 
 ## Phase 3 — Autonomous population (started early, partially done)
-Hierarchical goals, dynamic planning, personalities, knowledge, schedules, login/logout, friends, rivals, social memory, PMs, world hopping, director, inspector, dashboard — **Functional**. Group recruitment (parties) — **Planned**.
+Hierarchical goals, dynamic planning, personalities, knowledge, schedules, login/logout, friends, rivals, social memory, PMs, world hopping, director, inspector, dashboard — **Functional**. Parties, clans, raid groups, lawless-zone hunting and minigames — **Functional + tested** (AI form, join and leave them by the same rules as the player).
 
 ## Phase 4 — Living economy (started early)
 Tradehall with escrow/matching/tax/history, no price floor (supply, patience and urgency set prices), merchants who profit from careless traders, AI browsing and standing bids, latest-trades view, sinks, wealth rankings — **Functional**, balance **in progress** (see KNOWN_ISSUES).
@@ -40,10 +40,10 @@ Tradehall with escrow/matching/tax/history, no price floor (supply, patience and
 21 skills, prayer book, potions and interlocking production chains — **Functional + tested** (28 EditMode tests; 7-day 500-adventurer run). A second region, the Emberreach, adds level 60–99 content for every skill, two metal tiers, a quest-locked dungeon and the first boss. 0.4.0 completed the 30-skill roster (Slaying, Construction, Summoning, Divination, Invention, Archaeology, Necromancy, Delving, Sailing). Since then they have proper versions: player houses with furniture perks, familiars and thralls that fight, generated Delving dungeons with bosses, and steerable Sailing — **Functional + tested**. The 0.6 map adds a tutorial isle (Dawnmere) with free-supply tutors, the Westmarch (Millbrook, Goldfurrow Farmstead, Gullhaven, Blackfen and the walled city of Highcrown with its thieves' guild) and the Northreach (the Azure Spire wizards' tower, Silverpine Wood, Hammerdeep and the goblin town of Gnarlwick), with roads, bridges and a ferry; 1,000 AI adventurers by default — **Functional + tested**. Workshop parts (wire, rivets, chain) feed eight new Construction builds and the boats, headless arrows give feathers a use, and bone broth and Divination charms use bones and energy — **Functional + tested**. The ore and bone expansion gives every metal and bone more uses (reinforced armour, remembrance plate, bloomery, altars, ossuary, pyre) — **Functional + tested**. Banks, forges, inns, shops and the Tradehall are walk-in buildings, and the Azure Spire is a three-floor tower with a quest-sealed boss — **Functional + tested**. While you play, extra AI join your world until it has the crowd you picked — **Functional + tested**. Characters have new models, and townsfolk dress for their trade — **Functional**. Still planned: more regions (east and far north).
 
 ## Phases 5–10
-All **Planned**: more regions beyond the 0.6 map, clans, parties, raids, PvP/wilderness, minigames, pets, collection-log UI, achievement diaries, specialised world types, large-scale optimisation, art/animation polish, Windows installer, APK packaging.
+All **Planned**: more regions beyond the 0.6 map, more raid lairs, lawless zones and minigames, pets, collection-log UI, achievement diaries, specialised world types, large-scale optimisation, art/animation polish, Windows installer, APK packaging.
 
 ## Next recommended steps
 1. Measure frame rate, memory and heat on the phone per performance profile; play-test touch controls by hand.
 2. Economy balancing pass (raw-material prices below base; coin inflation ~+400k/week at 500 pop).
-3. Parties + first group boss (makes "join an AI group" real).
-4. Group mechanics for the Ashen Warden (parties), then 2–3 new skills and clans.
+3. More group content: a second raid lair, a team minigame, clan halls.
+4. Party mechanics for the Ashen Warden, then 2–3 new skills.

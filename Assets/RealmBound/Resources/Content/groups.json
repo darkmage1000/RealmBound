@@ -1,0 +1,70 @@
+{
+  "Items": [
+    { "Id": "tyrant_greataxe", "Name": "Tyrant's greataxe", "Value": 9000, "Category": "weapon", "Slot": "Weapon", "WeaponStyle": "Melee", "TwoHanded": true,
+      "AttackBonus": 64, "StrengthBonus": 70, "AttackSpeed": 6, "Color": "#3a6a7a", "Model": "battleaxe",
+      "EquipReqs": [ { "Skill": "attack", "Level": 55 }, { "Skill": "strength", "Level": 55 } ],
+      "Examine": "Barnacled and still dripping. It hits like the tide coming in." },
+    { "Id": "drowned_aegis", "Name": "Drowned aegis", "Value": 8000, "Category": "armour", "Slot": "Shield",
+      "DefMelee": 58, "DefRanged": 60, "DefMagic": 20, "Color": "#2a5a6a", "Model": "shield",
+      "EquipReqs": [ { "Skill": "defense", "Level": 55 } ],
+      "Examine": "A bastion's shield, pulled up from the drowned halls." },
+    { "Id": "brinecaller_staff", "Name": "Brinecaller staff", "Value": 8500, "Category": "weapon", "Slot": "Weapon", "WeaponStyle": "Magic",
+      "MagicBonus": 20, "AttackBonus": 6, "DefMagic": 8, "AttackSpeed": 5, "ProvidesRune": "water_rune", "Color": "#3a8aa0", "Model": "staff",
+      "EquipReqs": [ { "Skill": "magic", "Level": 55 } ],
+      "Examine": "Salt crusts its head. You never run short of water runes holding it." },
+    { "Id": "pit_champion_cape", "Name": "Pit champion's cape", "Value": 0, "Tradeable": false, "Category": "armour", "Slot": "Cape",
+      "AttackBonus": 4, "StrengthBonus": 4, "RangedBonus": 4, "MagicBonus": 4, "DefMelee": 6, "DefRanged": 6, "DefMagic": 6, "Color": "#b03a2a", "Model": "cape",
+      "Examine": "Earned in the Proving Pit, wave after wave." },
+    { "Id": "pit_token", "Name": "Pit trophy", "Value": 400, "Category": "misc", "Color": "#d0a040", "Model": "amulet",
+      "Examine": "A bronze trophy from the Proving Pit. A crafter can set three of them in gold." },
+    { "Id": "pit_medallion", "Name": "Pit champion's medallion", "Value": 3200, "Category": "armour", "Slot": "Neck", "AttackBonus": 8, "StrengthBonus": 8, "DefMelee": 4, "DefRanged": 4,
+      "Color": "#d0a040", "Model": "amulet",
+      "Examine": "Three Pit trophies set in gold. Worn by those who keep coming back." }
+  ],
+  "Recipes": [
+    { "Id": "craft_pit_medallion", "Name": "Pit champion's medallion", "Skill": "crafting", "Level": 35, "Station": "furnace",
+      "Inputs": [ { "Item": "pit_token", "Qty": 3 }, { "Item": "gold_bar", "Qty": 1 } ], "Outputs": [ { "Item": "pit_medallion", "Qty": 1 } ], "Xp": 140, "Ticks": 4 }
+  ],
+  "Nodes": [
+    { "Id": "proving_pit_gate", "Name": "Proving Pit gate", "Skill": "delving", "Level": 1, "Products": [], "AttemptTicks": 4,
+      "Color": "#8a5a3a", "Model": "course", "Minigame": "proving_pit" }
+  ],
+  "Monsters": [
+    { "Id": "bastion_tyrant", "Name": "The Drowned Tyrant", "Hitpoints": 1200, "Attack": 58, "Strength": 60, "Defense": 52, "Magic": 50,
+      "MaxHit": 14, "AttackSpeed": 5, "DefMelee": 48, "DefRanged": 52, "DefMagic": 40, "RespawnTicks": 3000,
+      "Color": "#2a4a5a", "Model": "humanoid", "Scale": 2.1,
+      "Always": [ { "Item": "ancient_bones" }, { "Item": "coins", "Min": 300, "Max": 900 } ],
+      "Drops": [ { "Item": "water_rune", "Weight": 5, "Min": 60, "Max": 160 }, { "Item": "chaos_rune", "Weight": 4, "Min": 20, "Max": 60 },
+                 { "Item": "big_bones", "Weight": 4, "Min": 3, "Max": 8 }, { "Item": "sapphire", "Weight": 3, "Min": 1, "Max": 3 },
+                 { "Item": "coins", "Weight": 5, "Min": 500, "Max": 1500 } ],
+      "DropRolls": 2, "NothingWeight": 2,
+      "Rare": [ { "Item": "tyrant_greataxe" }, { "Item": "drowned_aegis" }, { "Item": "brinecaller_staff" } ], "RareChance": 60 }
+  ],
+  "Locations": [
+    { "Id": "reaving_grounds", "Name": "The Reaving Grounds", "Kind": "Hunting", "Region": "gnarl", "X": 300, "Z": 330, "Radius": 26, "Ground": "dirt",
+      "Pvp": true, "DangerLevel": 35, "Links": [ "gnarlwick" ],
+      "Nodes": [ { "Node": "gem_rock", "Count": 4 }, { "Node": "verdite_rock", "Count": 4 }, { "Node": "gold_rock", "Count": 3 } ],
+      "Monsters": [ { "Monster": "goblin_brute", "Count": 3 } ],
+      "Description": "Lawless badlands past Gnarlwick. Rich seams of gold, gems and verdite, and no law at all: adventurers may attack each other here." },
+    { "Id": "drowned_bastion", "Name": "The Drowned Bastion", "Kind": "Dungeon", "Region": "thornvale", "X": -250, "Z": 200, "Radius": 14, "Ground": "cave",
+      "MinParty": 3, "DangerLevel": 55, "Links": [ "mirrowmere_shore" ],
+      "Monsters": [ { "Monster": "bastion_tyrant", "Count": 1 } ],
+      "Description": "A sunken keep, half under the water. Its tyrant is too much for anyone alone: come with a party of three or more." },
+    { "Id": "proving_pit", "Name": "The Proving Pit", "Kind": "Landmark", "Region": "westmarch", "X": -350, "Z": 55, "Radius": 10, "Ground": "dirt",
+      "Links": [ "kings_road" ],
+      "Nodes": [ { "Node": "proving_pit_gate", "Count": 1 } ],
+      "Npcs": [ { "Id": "pitmaster_orla", "Name": "Pitmaster Orla", "Role": "Pitmaster", "Greeting": "Five waves, one fighter. Survive them and the Pit pays in points." } ],
+      "Description": "An arena dug into the hillside. Step through the gate to fight five waves; spend the points you earn with the Pitmaster." }
+  ],
+  "Minigames": [
+    { "Id": "proving_pit", "Name": "The Proving Pit", "Node": "proving_pit_gate", "Waves": 5, "PointsPerWave": 8, "FinishBonus": 30,
+      "Description": "Survive five waves of monsters picked for your strength. Points for every wave, a bonus for the last.",
+      "Rewards": [
+        { "Item": "pit_token", "Qty": 1, "Cost": 40 },
+        { "Item": "greater_attack_potion", "Qty": 2, "Cost": 30 },
+        { "Item": "greater_strength_potion", "Qty": 2, "Cost": 30 },
+        { "Item": "greater_defense_potion", "Qty": 2, "Cost": 30 },
+        { "Item": "pit_champion_cape", "Qty": 1, "Cost": 400 }
+      ] }
+  ]
+}

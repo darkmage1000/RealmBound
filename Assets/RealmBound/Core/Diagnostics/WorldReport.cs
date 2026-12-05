@@ -68,6 +68,11 @@ namespace RealmBound.Core.Diagnostics
             var goals = ai.Where(a => a.Current != null).GroupBy(a => a.Current.Kind).Select(g => $"{g.Key} {g.Count()}");
             sb.AppendLine("Current goals: " + string.Join(", ", goals));
             sb.AppendLine($"Friendships {ai.Sum(a => a.Relations.Values.Count(r => r.Friend)) / 2} | rivalries {ai.Sum(a => a.Relations.Values.Count(r => r.Rival)) / 2} | deaths {ai.Sum(a => a.Deaths)} | rare drops {st.News.Count(n => n.Category == "loot")}");
+            var clans = st.Clans.OrderByDescending(c => c.Members.Count).ToList();
+            sb.AppendLine($"Groups: {st.Parties.Count} parties now ({st.Parties.Sum(p => p.Members.Count)} in them) | {clans.Count} clans, {ai.Count(a => a.ClanId > 0)} members"
+                + (clans.Count > 0 ? $" (biggest: {string.Join(", ", clans.Take(3).Select(c => $"{c.Name} {c.Members.Count}"))})" : "")
+                + $" | raid kills {ai.Sum(a => a.RaidKills)} by {ai.Count(a => a.RaidKills > 0)} | PvP kills {ai.Sum(a => a.PvpKills)} by {ai.Count(a => a.PvpKills > 0)}"
+                + $" | minigame points held {ai.Sum(a => a.Points.Values.Sum())}, players {ai.Count(a => a.Points.Count > 0)}");
             var chatTexts = st.Chat.Where(m => m.From >= 0).Select(m => m.Text).ToList();
             if (chatTexts.Count > 0) sb.AppendLine($"Chat diversity: {chatTexts.Distinct().Count()} unique of last {chatTexts.Count} messages");
             return sb.ToString();

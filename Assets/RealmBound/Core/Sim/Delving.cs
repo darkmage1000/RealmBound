@@ -34,7 +34,8 @@ namespace RealmBound.Core.Sim
 
         public static List<MonsterDef> Candidates(ContentDb db, Adventurer a, ResourceNodeDef n)
         {
-            int lo = (int)(n.Level * 0.6f), hi = 10 + (int)(n.Level * 1.3f);
+            int lvl = n.Minigame != null ? Math.Max(3, a.CombatLevel) : n.Level;   // a minigame arena matches the fighter, not a dungeon tier
+            int lo = (int)(lvl * 0.6f), hi = 10 + (int)(lvl * 1.3f);
             var world = db.Activities.Where(x => x.Kind == ActivityKind.Combat).Select(x => db.Monsters[x.Target]).Distinct()
                 .Where(m => m.Dungeon == null && GameRules.CanFight(db, a, m)).ToList();
             // the dungeon's own residents always belong on its floors, whatever their level
@@ -61,7 +62,8 @@ namespace RealmBound.Core.Sim
             if (c.Count == 0) return null;
             var rng = new Rng((ulong)(uint)seed * 2654435761UL + 1);
             int tier = Math.Max(0, Tier(db, n));
-            var run = new DelveRun { Node = n.Id, Location = loc, Seed = seed, Rooms = 3 + tier + 1, StartTick = tick, RoomStartTick = tick };
+            var mg = n.Minigame != null && db.Minigames.TryGetValue(n.Minigame, out var mgd) ? mgd : null;
+            var run = new DelveRun { Node = n.Id, Location = loc, Seed = seed, Rooms = mg != null ? mg.Waves : 3 + tier + 1, StartTick = tick, RoomStartTick = tick };
             for (int room = 0; room < run.Rooms - 1; room++)
             {
                 int count = rng.Range(1, 3 + (tier >= 2 ? 1 : 0) + 1);
@@ -117,6 +119,17 @@ namespace RealmBound.Core.Sim
             run.Kills++;
             if (run.Foes.Any(f => f.Room == run.Room && !f.Dead)) return 0;
             var n = s.Db.Nodes[run.Node];
+            var mg = Minigames.Of(s.Db, n);
+            if (mg != null)
+            {
+                // a minigame wave: points instead of Delving XP, a short breather before the next wave
+                run.Room++;
+                bool last = run.Room >= run.Rooms;
+                run.RoomStartTick = s.Tick + (a.IsHuman ? 0 : RoomWalkTicks);
+                msg = Minigames.OnWave(s, a, mg, run, last);
+                if (last) { finished = true; run.Complete = true; if (!a.IsHuman) Minigames.AiSpend(s, a, mg); }
+                return a.IsHuman || last ? 0 : RoomWalkTicks;
+            }
             long spent = Math.Min(RoomXpCapTicks, Math.Max(10, s.Tick - run.RoomStartTick));
             double xp = XpPerTick(s.Db, a, n) * spent;
             s.AddXp(a, Skill, xp);

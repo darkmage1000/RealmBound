@@ -16,7 +16,7 @@ namespace RealmBound.Game.UI
         string _chatTab = "All";
         int _pmTarget = -1;
         readonly List<(ChatMessage msg, bool game)> _chatLog = new List<(ChatMessage, bool)>();
-        static readonly string[] ChatTabs = { "All", "World", "Local", "Trade", "Help", "Private", "System" };
+        static readonly string[] ChatTabs = { "All", "World", "Local", "Trade", "Help", "Clan", "Party", "Private", "System" };
         readonly Dictionary<string, Button> _tabButtons = new Dictionary<string, Button>();
         bool _chatDirty;
 
@@ -42,16 +42,25 @@ namespace RealmBound.Game.UI
             send.GetComponent<RectTransform>().Anchor(new Vector2(1, 0), new Vector2(1, 0), new Vector2(-68, 4), new Vector2(-4, 32));
             BuildTypingBar();
             _sim.Chat.OnMessage += OnChatMessage;
-            foreach (var m in _sim.State.Chat.Where(m => m.World == 0 || m.World == H.World || m.To == H.Id).Skip(Math.Max(0, _sim.State.Chat.Count - 40))) _chatLog.Add((m, false));
+            foreach (var m in _sim.State.Chat.Skip(Math.Max(0, _sim.State.Chat.Count - 60)).Where(ForMe)) _chatLog.Add((m, false));
             RebuildChat();
+        }
+
+        /// <summary>Whether a message reaches you: PMs to you, your world's chat, your clan (any world) and your party.</summary>
+        bool ForMe(ChatMessage m)
+        {
+            bool mine = m.From == H.Id || m.To == H.Id;
+            if (m.Channel == ChatChannel.Private) return mine;                  // other people's PMs are private
+            if (m.Channel == ChatChannel.Clan) return mine || (H.ClanId > 0 && m.Clan == H.ClanId);
+            if (m.Channel == ChatChannel.Party) return mine || (H.PartyId > 0 && m.Party == H.PartyId);
+            if (m.World != 0 && m.World != H.World && m.Channel != ChatChannel.Global && !mine) return false;
+            if (m.Channel == ChatChannel.Local && m.Location != H.Location && !mine) return false;
+            return true;
         }
 
         void OnChatMessage(ChatMessage m)
         {
-            bool mine = m.From == H.Id || m.To == H.Id;
-            if (m.Channel == ChatChannel.Private && !mine) return;              // other people's PMs are private
-            if (m.World != 0 && m.World != H.World && m.Channel != ChatChannel.Global && !mine) return;
-            if (m.Channel == ChatChannel.Local && m.Location != H.Location && !mine) return;
+            if (!ForMe(m)) return;
             _chatLog.Add((m, false));
             if (m.Channel == ChatChannel.Private && m.To == H.Id) Sfx.Play("pm");
             if (_chatLog.Count > 300) _chatLog.RemoveRange(0, 60);
@@ -84,6 +93,8 @@ namespace RealmBound.Game.UI
                 case "Trade": return m.Channel == ChatChannel.Trade;
                 case "Help": return m.Channel == ChatChannel.Help;
                 case "Private": return m.Channel == ChatChannel.Private;
+                case "Clan": return m.Channel == ChatChannel.Clan;
+                case "Party": return m.Channel == ChatChannel.Party;
             }
             return true;
         }
@@ -98,6 +109,7 @@ namespace RealmBound.Game.UI
                 case ChatChannel.Private: return "#ff9aff";
                 case ChatChannel.System: return "#ffb050";
                 case ChatChannel.Clan: return "#70c0ff";
+                case ChatChannel.Party: return "#60e0c0";
                 default: return "#ffffff";
             }
         }
@@ -176,8 +188,9 @@ namespace RealmBound.Game.UI
                 ($"Message {a.Name}", () => StartPrivate(id)),
                 ($"Inspect {a.Name}", () => OpenInspect(id)),
                 ($"Add friend {a.Name}", () => { _sim.Social.AddFriend(H, a); Game($"{a.Name} added to your friends list."); }),
-                ("Cancel", () => { })
             };
+            if (a.Online) opts.AddRange(GroupOptions(a, a.Name).Where(o => !o.label.Contains("Attack")));
+            opts.Add(("Cancel", () => { }));
             ShowContextMenu(UnityEngine.InputSystem.Pointer.current.position.ReadValue(), a.Name, opts);
         }
 
@@ -205,7 +218,7 @@ namespace RealmBound.Game.UI
         string ChatDestination()
         {
             if (_pmTarget >= 0) return _sim.ById.TryGetValue(_pmTarget, out var t) ? "To " + t.Name : "Private";
-            return _chatTab == "Local" || _chatTab == "Trade" || _chatTab == "Help" ? _chatTab : "World";
+            return _chatTab == "Local" || _chatTab == "Trade" || _chatTab == "Help" || _chatTab == "Clan" || _chatTab == "Party" ? _chatTab : "World";
         }
 
         void UpdateTypingBar()
@@ -235,7 +248,10 @@ namespace RealmBound.Game.UI
             if (_pmTarget >= 0) _sim.Player.Say(ChatChannel.Private, text, _pmTarget);
             else
             {
-                var ch = _chatTab == "Local" ? ChatChannel.Local : _chatTab == "Trade" ? ChatChannel.Trade : _chatTab == "Help" ? ChatChannel.Help : ChatChannel.World;
+                var ch = _chatTab == "Local" ? ChatChannel.Local : _chatTab == "Trade" ? ChatChannel.Trade : _chatTab == "Help" ? ChatChannel.Help
+                       : _chatTab == "Clan" ? ChatChannel.Clan : _chatTab == "Party" ? ChatChannel.Party : ChatChannel.World;
+                if (ch == ChatChannel.Clan && H.ClanId == 0) { Game("You aren't in a clan. Join one from the Group tab."); return; }
+                if (ch == ChatChannel.Party && H.PartyId == 0) { Game("You aren't in a party."); return; }
                 _sim.Player.Say(ch, text);
             }
             if (Application.isMobilePlatform) { _chatInput.DeactivateInputField(); UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null); }

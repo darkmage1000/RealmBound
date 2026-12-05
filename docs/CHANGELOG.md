@@ -1,5 +1,54 @@
 # Changelog
 
+## Unreleased — parties, clans, raids, PvP and the Proving Pit
+**Parties**
+- Up to five adventurers. Right-click an adventurer (or their name in chat) and choose **Invite to your party**. AI say yes or no by their personality, friendship and clan.
+- AI can invite you too: the invitation appears in the new **Group** tab (hotkey L) with Accept and Decline.
+- The Group tab lists your party: life points, where each member is, Kick (if you lead) and Leave.
+- AI in your party follow you, and they fight what you fight.
+- Party chat has its own chat tab.
+
+**Clans**
+- Found a clan from the Group tab for a 10,000-coin charter. The coins are destroyed, not paid to anyone.
+- You can also join an existing clan, invite people, and promote members: Recruit → Member → Officer → Leader. If the leader leaves, someone takes over.
+- Clan XP is the XP members earn while they belong. Clans also count raid kills and PvP kills.
+- Clan chat works across worlds. Clanmates congratulate level-ups and greet members who log in.
+- AI found clans when they're sociable and can afford a charter, join where their friends are, and sometimes leave.
+
+**Raids: the Drowned Bastion**
+- A sunken keep west of Mirrowmere. Its boss, **the Drowned Tyrant** (1,200 life points), can only be fought by a party with three or more members at the lair. Recommended combat level: 55.
+- The boss splits its attacks between everyone fighting it.
+- Everyone who does at least 4% of the damage rolls the drop table for themselves. Kill counts and quests work as for a solo kill.
+- It always drops ancient bones and 300–900 coins (for each helper). Uniques, about 1 in 60 per helper: the Tyrant's greataxe, the Drowned aegis, and the Brinecaller staff (provides water runes).
+- AI raid leaders gather groups from friends, clanmates and willing players. They invite you only if you're a friend or clanmate. Members who say yes head for the lair, and the group waits for anyone still on the way.
+- A leader who can't fill a group asks in world chat ("lf 2 for The Drowned Bastion") for a while, then gives up for now. AI rest about 8 realm hours after a raid kill before they lead or join another, and the novelty wears off after many kills. You can raid as often as you like.
+
+**PvP: the Reaving Grounds**
+- Lawless badlands past Gnarlwick, with gold, gem and verdite rocks.
+- There you can attack, or be attacked by, anyone within 12 combat levels who isn't in your party or clan.
+- Duels use the normal accuracy, damage, food and supplies. The attacker is skulled for 20 minutes.
+- The loser keeps worn gear. The winner takes their pack; what doesn't fit is lost. Nothing is created.
+- A warning shows when you enter, and the action bar shows your opponent's life points. Walking out of the zone is how you escape.
+- A small share of AI enjoy hunting there. AI who are attacked fight back or run, depending on nerve and strength.
+
+**Minigame: the Proving Pit**
+- An arena west of the King's Road: five waves of monsters picked for your strength.
+- Points for every wave, more for later waves, plus a finishing bonus. No Delving XP.
+- Spend points with **Pitmaster Orla** (right-click › Rewards):
+  - Pit trophies;
+  - greater attack, strength and defence potions;
+  - the untradeable **Pit champion's cape** (400 points).
+- Three trophies and a gold bar craft the **Pit champion's medallion** (Crafting 35).
+- AI play the Pit and spend their points too.
+
+**Under the hood**
+- AI raid, Pit and hunting goals now finish only on a real outcome (a boss kill, a finished run, rounds of hunting), not on every step along the way.
+- The raid boss shows its lair's recommended level on the coverage dashboard instead of a level computed for a solo fight.
+- 7 new EditMode tests (`GroupTests`); 120 in all, passing.
+- Headless runs:
+  - 14 days, 1,000 adventurers: 4–6 clans formed, 80–90 AI played the Pit, about 12 raid kills (few AI reach the raid level in two weeks), and 0–7 PvP kills. No raid or Pit failures in the top-failure list.
+  - 45 days, 600 adventurers: 9 clans with 540 members, about 2,100 raid kills by 184 AI (roughly one each every two to three days), and 96 Pit players.
+
 ## Unreleased — the Azure Spire, busier worlds, walk-in buildings and new character models
 **The Azure Spire (a three-floor wizards' tower)**
 - The tower on the Azure Spire islet is now a real three-floor building you walk into and climb by ramps:

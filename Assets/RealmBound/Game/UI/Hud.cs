@@ -57,6 +57,7 @@ namespace RealmBound.Game.UI
 
         void OnSimEvent(SimEvent e)
         {
+            GroupEvent(e);
             if (e.Actor != H.Id) return;
             switch (e.Type)
             {
@@ -186,10 +187,13 @@ namespace RealmBound.Game.UI
         void BuildSide()
         {
             _side = UiKit.Panel(_canvas, "side").rectTransform.Place(new Vector2(1, 0), new Vector2(1, 0), new Vector2(-10, 10), new Vector2(330, 470));
-            var tabs = UiKit.Rect("tabs", _side).Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(6, -40), new Vector2(-6, -6));
-            var hl = tabs.gameObject.AddComponent<HorizontalLayoutGroup>(); hl.spacing = 3; hl.childControlWidth = true; hl.childForceExpandWidth = true; hl.childControlHeight = true;
-            foreach (var (id, label) in new[] { ("inventory", "Pack"), ("equipment", "Gear"), ("skills", "Skills"), ("quests", "Quests"), ("friends", "Friends"), ("settings", "Opts") })
-                UiKit.Button(tabs, label, () => { _tab = id; RefreshSide(true); }, null, 14);
+            var tabs = UiKit.Rect("tabs", _side).Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(4, -40), new Vector2(-4, -6));
+            var hl = tabs.gameObject.AddComponent<HorizontalLayoutGroup>(); hl.spacing = 1; hl.childControlWidth = true; hl.childForceExpandWidth = true; hl.childControlHeight = true;
+            foreach (var (id, label) in new[] { ("inventory", "Pack"), ("equipment", "Gear"), ("skills", "Skills"), ("quests", "Quests"), ("friends", "Friends"), ("group", "Group"), ("settings", "Opts") })
+            {
+                var b = UiKit.Button(tabs, label, () => { _tab = id; RefreshSide(true); }, null, 12);
+                var bt = b.GetComponentInChildren<Text>(); bt.rectTransform.Fill(0); bt.horizontalOverflow = HorizontalWrapMode.Overflow;   // seven tabs: let the label use the whole button
+            }
             _sideBody = UiKit.Rect("body", _side).Anchor(Vector2.zero, Vector2.one, new Vector2(8, 8), new Vector2(-8, -46));
             RefreshSide(true);
         }
@@ -211,6 +215,7 @@ namespace RealmBound.Game.UI
                 case "skills": if (rebuild || _sideBody.childCount == 0) SkillsTab(); else UpdateSkills(); break;
                 case "quests": if (rebuild || _sideBody.childCount == 0) QuestsTab(); break;
                 case "friends": if (rebuild || _sideBody.childCount == 0 || Time.frameCount % 120 == 0) { UiKit.Clear(_sideBody); FriendsTab(); } break;
+                case "group": if (rebuild || _sideBody.childCount == 0 || (Time.frameCount % 120 == 0 && !GroupTabBusy)) { UiKit.Clear(_sideBody); GroupTab(); } break;
                 case "settings": if (rebuild || _sideBody.childCount == 0) SettingsTab(); break;
             }
         }
@@ -630,6 +635,7 @@ namespace RealmBound.Game.UI
             }
             Hotkeys();
             UpdateTypingBar();
+            GroupFrame();
             if (Time.time >= _nextRefresh)
             {
                 _nextRefresh = Time.time + 0.25f;
@@ -662,6 +668,8 @@ namespace RealmBound.Game.UI
                 int left = run.Foes.Count(f => f.Room == run.Room && !f.Dead);
                 string where = run.Complete ? "floor cleared — take the portal" : run.Room == run.Rooms - 1 ? $"boss room, {left} left" : $"room {run.Room + 1}/{run.Rooms - 1}, {left} monster{(left == 1 ? "" : "s")} left";
                 var fight = H.Action.Kind == ActionKind.Fight ? $" · fighting {Db.Monsters[H.Action.Target].Name}" : "";
+                var mg = Minigames.Of(Db, run.Node);
+                if (mg != null) return $"<color=#ffb060>{mg.Name}: {(run.Complete ? "all waves survived — climb out" : $"wave {run.Room + 1}/{run.Rooms}, {left} left")}{fight} · {_sim.Player.MinigamePoints(mg.Id)} points</color>";
                 return $"<color=#c890ff>{Db.Nodes[run.Node].Name}: {where}{fight}</color>";
             }
             var a = H.Action;
@@ -670,6 +678,7 @@ namespace RealmBound.Game.UI
                 case ActionKind.Gather: return $"<color=#ffd060>{Db.Nodes[a.Target].Name}: {a.Done} gathered</color>";
                 case ActionKind.Craft: return $"<color=#ffd060>{Db.Pretty(Db.Recipes[a.Target])} ({a.Done}{(a.Count > 0 ? "/" + a.Count : "")})</color>";
                 case ActionKind.Fight: return $"<color=#ff8060>Fighting {Db.Monsters[a.Target].Name}</color>";
+                case ActionKind.Duel: return DuelLine() ?? "";
             }
             return "";
         }
@@ -708,6 +717,7 @@ namespace RealmBound.Game.UI
             if (kb.cKey.wasPressedThisFrame) OpenCombat();
             if (kb.pKey.wasPressedThisFrame) OpenPrayer();
             if (kb.fKey.wasPressedThisFrame) { _tab = "friends"; RefreshSide(true); }
+            if (kb.lKey.wasPressedThisFrame) { _tab = "group"; RefreshSide(true); }
             if (kb.mKey.wasPressedThisFrame) OpenMap();
             if (kb.f9Key.wasPressedThisFrame) OpenInspector();
             if (kb.f10Key.wasPressedThisFrame) OpenDashboard();

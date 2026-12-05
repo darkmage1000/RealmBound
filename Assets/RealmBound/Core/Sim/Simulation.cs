@@ -37,6 +37,7 @@ namespace RealmBound.Core.Sim
         public readonly RelationshipSystem Social;
         public readonly NewsSystem News;
         public readonly HumanInterface Player;
+        public readonly GroupSystem Groups;
 
         public event Action<SimEvent> OnEvent;
         public readonly Dictionary<int, Adventurer> ById = new Dictionary<int, Adventurer>();
@@ -66,6 +67,7 @@ namespace RealmBound.Core.Sim
             Social = new RelationshipSystem(this);
             News = new NewsSystem(this);
             Player = new HumanInterface(this);
+            Groups = new GroupSystem(this);
             foreach (var a in state.Adventurers)
             {
                 if (a.IsHuman) continue;
@@ -86,6 +88,7 @@ namespace RealmBound.Core.Sim
             Social.OnEvent(e);
             News.OnEvent(e);
             Chat.OnEvent(e);
+            Groups.OnEvent(e);
         }
 
         // ---------------- time ----------------
@@ -128,8 +131,9 @@ namespace RealmBound.Core.Sim
             long p = Diagnostics.Prof.Begin();
             if (t % State.Settings.DirectorIntervalTicks == 0) { Director.Refresh(); Diagnostics.Prof.End("director", p); p = Diagnostics.Prof.Begin(); }
             if (t % TicksPerMinute == 0) Brain.PrimeTime();
-            if (t % 100 == 0) { Shops.Restock(); Exchange.Housekeeping(); RespawnMonsters(); Social.Decay(); Diagnostics.Prof.End("periodic100", p); p = Diagnostics.Prof.Begin(); }
+            if (t % 100 == 0) { Shops.Restock(); Exchange.Housekeeping(); Social.Decay(); Diagnostics.Prof.End("periodic100", p); p = Diagnostics.Prof.Begin(); }
             if (t % 500 == 0) { Chat.Ambient(); Diagnostics.Prof.End("chatAmbient", p); }
+            if (t % TicksPerHour == 0) Groups.Hourly();
             if (t % TicksPerDay == 0) RollDay();
         }
 
@@ -217,6 +221,7 @@ namespace RealmBound.Core.Sim
         public void AddXp(Adventurer a, string skill, double amount)
         {
             int gained = a.Skills.AddXp(skill, (long)Math.Round(amount));
+            Groups.OnXp(a, Math.Round(amount));
             if (gained > 0)
             {
                 int lvl = a.Skills.Level(skill);
@@ -279,6 +284,13 @@ namespace RealmBound.Core.Sim
             var key = MonsterKey(world, loc, mon, idx);
             if (!State.MonsterStates.TryGetValue(key, out var m))
                 State.MonsterStates[key] = m = new MonsterInstance { Hp = Db.Monsters[mon].Hitpoints };
+            else if (m.RespawnTick > 0 && m.RespawnTick <= Tick)
+            {
+                m.Hp = Db.Monsters[mon].Hitpoints;
+                m.EngagedBy = -1;
+                m.Hits = null;
+                m.RespawnTick = 0;
+            }
             return m;
         }
 
@@ -292,24 +304,11 @@ namespace RealmBound.Core.Sim
                 var m = Monster(world, loc, mon, i);
                 if (m.RespawnTick > Tick) continue;
                 if (m.EngagedBy >= 0 && m.EngagedBy != self && ById.TryGetValue(m.EngagedBy, out var o) && o.Online
-                    && o.Action.Kind == ActionKind.Fight && o.Action.NodeIndex == i && o.Action.Target == mon && o.World == world) continue;
+                    && o.Action.Kind == ActionKind.Fight && o.Action.NodeIndex == i && o.Action.Target == mon && o.World == world
+                    && !(Db.Locations[loc].MinParty > 0 && o.PartyId > 0 && ById.TryGetValue(self, out var me) && me.PartyId == o.PartyId)) continue;   // a raid boss is fought together
                 return i;
             }
             return -1;
-        }
-
-        void RespawnMonsters()
-        {
-            foreach (var kv in State.MonsterStates)
-            {
-                var m = kv.Value;
-                if (m.RespawnTick > 0 && m.RespawnTick <= Tick)
-                {
-                    var mon = kv.Key.Split('|')[2];
-                    m.RespawnTick = 0; m.EngagedBy = -1;
-                    if (Db.Monsters.TryGetValue(mon, out var md)) m.Hp = md.Hitpoints;
-                }
-            }
         }
 
         // ---------------- population ----------------

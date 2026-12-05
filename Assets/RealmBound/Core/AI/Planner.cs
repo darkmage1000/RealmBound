@@ -44,6 +44,9 @@ namespace RealmBound.Core.AI
                 case GoalKind.CompleteQuest: return PlanQuest(a, g.Quest, trace, 0);
                 case GoalKind.EarnCoins: return PlanEarn(a, g, trace);
                 case GoalKind.BuyHouse: return PlanBuyHouse(a, trace);
+                case GoalKind.Raid: return PlanRaid(a, g, trace);
+                case GoalKind.HuntPlayers: return PlanHunt(a, g, trace);
+                case GoalKind.Minigame: return PlanMinigame(a, g, trace);
                 case GoalKind.AcquireItem:
                     {
                         if (g.Method == "buy") return BuyListed(a, g, trace);

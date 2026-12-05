@@ -16,6 +16,8 @@ namespace RealmBound.Core.Model
         public string Text = "";
         public string Location;        // local chat
         public int OfferId;            // optional trade offer attached
+        public int Clan;               // clan chat: the clan it was said in
+        public int Party;              // party chat: the party it was said in
     }
 
     public class NewsItem
@@ -75,6 +77,8 @@ namespace RealmBound.Core.Model
         public int Hp;
         public long RespawnTick;       // >0 while dead
         public int EngagedBy = -1;
+        /// <summary>Raid bosses: damage dealt by each adventurer since it last respawned (everyone who helped gets a share of the loot).</summary>
+        public Dictionary<int, int> Hits;
     }
 
     public class EconomyDay
@@ -148,6 +152,10 @@ namespace RealmBound.Core.Model
         public EconomyDay EconomyToday = new EconomyDay();
         public List<TradeOffer> Offers = new List<TradeOffer>();
         public Dictionary<string, int> FirstCompletions = new Dictionary<string, int>();
+        public List<Party> Parties = new List<Party>();
+        public List<PartyInvite> PartyInvites = new List<PartyInvite>();
+        public List<Clan> Clans = new List<Clan>();
+        public int NextPartyId = 1, NextClanId = 1;
     }
 
     public static class SaveFormat

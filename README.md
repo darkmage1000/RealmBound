@@ -37,9 +37,15 @@
   - Generated Delving dungeons with bosses.
   - Steerable boats.
   - Walk-in banks, forges, inns and shops.
+- **Playing together.**
+  - Parties of up to five, with AI who accept your invites (or send you theirs) and follow your lead.
+  - Clans with ranks, clan chat across worlds and clan XP.
+  - A raid boss, the Drowned Tyrant, that needs a party of three.
+  - The Reaving Grounds, a lawless zone where adventurers can attack each other and the winner takes the loser's pack.
+  - The Proving Pit, a five-wave arena whose points buy potions, trophies and a champion's cape.
 - **Content is data.** Items, monsters, locations, quests and recipes all live in JSON under `Assets/RealmBound/Resources/Content`. The AI can plan with anything added there automatically.
 
-Current content: 431 items, 452 recipes, 75 resource nodes, 48 monsters, 84 locations, 41 quests and 670 activities the AI can choose from.
+Current content: 437 items, 453 recipes, 76 resource nodes, 49 monsters, 87 locations, 41 quests and 676 activities the AI can choose from.
 
 ![Clearing a Delving dungeon](docs/images/delving.jpg)
 
@@ -60,7 +66,7 @@ Builds target **Windows x64** and **Android** (IL2CPP ARM64, API 26+). Saves go 
 | Zoom | Mouse wheel | Pinch |
 | Combat style and spells | C, or click **Combat** under your life points | Tap **Combat** |
 | Chat | Enter | Chat box |
-| Pack, Gear, Skills, Quests, Friends | I, G, K, J, F | Tabs |
+| Pack, Gear, Skills, Quests, Friends, Group | I, G, K, J, F, L | Tabs |
 | Map, AI inspector, population dashboard | M, F9, F10 | Buttons |
 
 ## Project layout
@@ -69,7 +75,7 @@ Builds target **Windows x64** and **Android** (IL2CPP ARM64, API 26+). Saves go 
 | `Assets/RealmBound/Core` | The whole simulation in pure C# with no UnityEngine dependency. Every rule lives here, and the player and the AI use the same code paths. |
 | `Assets/RealmBound/Game` | The Unity client: procedural world, characters, UI and launcher. It changes game state only through `Simulation.Player`. |
 | `Assets/RealmBound/Resources/Content` | All game content as JSON (see `docs/CONTENT_PIPELINE.md`). |
-| `Assets/RealmBound/Tests/Editor` | NUnit EditMode tests (113, all passing). |
+| `Assets/RealmBound/Tests/Editor` | NUnit EditMode tests (120, all passing). |
 | `Tools/HeadlessSim` | Runs the Core simulation without Unity, for fast multi-day checks. |
 | `docs/` | Design, architecture, roadmap, changelog and known issues. |
 
@@ -85,9 +91,7 @@ Useful flags:
 - `--quests`: checks that a seasoned AI can finish every quest.
 
 ## Status
-RealmBound is in active development and plays end to end on PC and Android. Not built yet:
-- parties, clans, raids, PvP and minigames;
-- a standalone launcher executable and an installer.
+RealmBound is in active development and plays end to end on PC and Android. Parties, clans, a raid boss, a PvP zone and the first minigame are in. Not built yet: a standalone launcher executable and an installer.
 
 Phone performance hasn't been measured yet. For the honest details, see:
 - [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md): what's done and what's next;

@@ -32,7 +32,8 @@ namespace RealmBound.Core.Social
             {
                 Channel = ch, World = from?.World ?? 0, From = from?.Id ?? -1, FromName = from?.Name ?? "System",
                 Text = from != null && styled && !from.IsHuman ? ChatStyler.Apply(text, from.Chat, _s.Rng) : text,
-                To = to, Location = from?.Location, OfferId = offerId
+                To = to, Location = from?.Location, OfferId = offerId,
+                Clan = ch == ChatChannel.Clan ? from?.ClanId ?? 0 : 0, Party = ch == ChatChannel.Party ? from?.PartyId ?? 0 : 0
             };
             if (from != null) from.LastChatTick = _s.Tick + delay;
             _pending.Add((_s.Tick + Math.Max(0, delay), msg));

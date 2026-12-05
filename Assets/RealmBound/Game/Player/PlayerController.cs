@@ -235,6 +235,9 @@ namespace RealmBound.Game.Player
                     o.Add(($"Talk-to <color=#ffff40>{npc.Name}</color>", () => GoAndDo(it, () => _hud.OpenDialogue(it.Id, it.Location))));
                     var shop = db.Shops.Values.FirstOrDefault(s => s.Location == it.Location);
                     if (shop != null) o.Add(($"Trade <color=#ffff40>{npc.Name}</color>", () => GoAndDo(it, () => _hud.OpenShop(shop.Id))));
+                    // a minigame's keeper trades its points for rewards
+                    var mgHere = db.Minigames.Values.FirstOrDefault(m => db.Locations[it.Location].Nodes.Any(n => n.Node == m.Node));
+                    if (mgHere != null && npc.Role == "Pitmaster") o.Add(($"Rewards <color=#ffff40>{npc.Name}</color> ({_sim.Player.MinigamePoints(mgHere.Id)} points)", () => GoAndDo(it, () => _hud.OpenMinigameRewards(mgHere.Id))));
                     break;
                 case InteractKind.Shop:
                     o.Add(($"Trade <color=#ffff40>{it.Label}</color>", () => GoAndDo(it, () => _hud.OpenShop(it.Id))));
@@ -314,6 +317,13 @@ namespace RealmBound.Game.Player
                         o.Add(($"Message {lbl}", () => _hud.StartPrivate(a.Id)));
                         o.Add(($"Add friend {lbl}", () => { _sim.Social.AddFriend(H, a); _hud.Game($"{a.Name} added to your friends list."); }));
                         o.Add(($"Follow {lbl}", () => _follow = a.Id));
+                        foreach (var g in _hud.GroupOptions(a, lbl))
+                        {
+                            var gg = g;
+                            // attacking means closing in first, like any fight
+                            if (gg.label.Contains("Attack")) o.Insert(0, (gg.label, () => GoAndDo(it, gg.act)));
+                            else o.Add(gg);
+                        }
                     }
                     break;
             }

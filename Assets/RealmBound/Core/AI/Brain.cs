@@ -25,7 +25,7 @@ namespace RealmBound.Core.AI
                 if (ShouldBeOnline(a, _s.Tick)) Login(a);
                 else return NextLoginTick(a);
             }
-            if (_s.Tick >= a.SessionEndTick && a.Action.Kind != ActionKind.Fight)
+            if (_s.Tick >= a.SessionEndTick && a.Action.Kind != ActionKind.Fight && a.Action.Kind != ActionKind.Duel)
             {
                 Logout(a, "session over");
                 return NextLoginTick(a);
@@ -67,7 +67,8 @@ namespace RealmBound.Core.AI
             if (a.Current != null)
             {
                 if (r == StepResult.Failed) { a.Current.Failures++; if (act.ActivityId != null && act.ActivityId == a.Current.Method) a.Current.Method = null; }
-                else a.Current.Cycles++;
+                // raids, Pit runs and hunts count their own progress (a boss kill, a finished run, a round of hunting), not every step on the way
+                else if (a.Current.Kind != GoalKind.Raid && a.Current.Kind != GoalKind.Minigame && a.Current.Kind != GoalKind.HuntPlayers) a.Current.Cycles++;
             }
             if (r == StepResult.Failed && act.Kind == ActionKind.Gather && act.Fails > 6) TryHop(a, "resource competition");
             if (act.Kind == ActionKind.Fight && a.ActivePrayers.Count > 0) { GameRules.DrainPrayer(_s.Db, a, _s.Tick); a.ActivePrayers.Clear(); }   // conserve points between fights
@@ -202,6 +203,7 @@ namespace RealmBound.Core.AI
         public void Logout(Adventurer a, string why)
         {
             _s.Actions.ReleaseNode(a);
+            if (a.PartyId > 0) _s.Groups.Leave(a, "logged out");
             a.Online = false;
             a.LastLogoutTick = _s.Tick;
             a.Action = new ActionState();
@@ -269,6 +271,7 @@ namespace RealmBound.Core.AI
                 if (offerPending) { a.Action = new ActionState { Kind = ActionKind.Idle, Location = a.Location, EndTick = _s.Tick + 20, Reason = "waiting to trade" }; return; }
                 a.PendingMeetWith = 0; a.PendingMeetLocation = null;
             }
+            if (FollowLeader(a)) return;   // in the human's party: go where they go
             if (NeedsReconsider(a)) ChooseGoal(a);
             for (int attempt = 0; attempt < 4; attempt++)
             {
@@ -355,6 +358,7 @@ namespace RealmBound.Core.AI
                 case GoalKind.Socialize: return g.Cycles >= g.Target;
                 case GoalKind.Restock: return g.Cycles > 0;
                 case GoalKind.BuyHouse: return a.House != null;
+                case GoalKind.Raid: case GoalKind.Minigame: case GoalKind.HuntPlayers: return g.Cycles >= g.Target || g.Method == "gave-up";
             }
             return false;
         }
@@ -364,7 +368,7 @@ namespace RealmBound.Core.AI
             switch (g.Kind)
             {
                 case GoalKind.ReachLevel: return Db.Skills[g.Skill].Category == SkillCategory.Combat ? "combat" : g.Skill;
-                case GoalKind.CombatLevel: case GoalKind.KillMonster: return "combat";
+                case GoalKind.CombatLevel: case GoalKind.KillMonster: case GoalKind.Raid: case GoalKind.HuntPlayers: case GoalKind.Minigame: return "combat";
                 case GoalKind.Merchanting: return "merchant";
                 case GoalKind.BuyHouse: return "construction";
                 case GoalKind.Socialize: return "social";
@@ -399,6 +403,7 @@ namespace RealmBound.Core.AI
                 cands.Add((g, score, why));
             }
             AmbitionGoals(a, Add);
+            GroupGoals(a, Add);
 
             // ---- the market: goods other players are waiting to sell that we have a real use for (our own coins only) ----
             foreach (var (item, use, want) in _s.Director.Market.OffersFor(a).OrderByDescending(o => o.score).Take(2))

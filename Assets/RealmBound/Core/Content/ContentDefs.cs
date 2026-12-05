@@ -92,6 +92,7 @@ namespace RealmBound.Core.Content
         public int RespawnTicks = 10;
         public string Color = "#888888";
         public string Model = "rock";
+        public string Minigame;               // a delve entrance that runs this minigame (waves for points) instead of a Delving floor
     }
 
     public class RecipeDef
@@ -216,6 +217,10 @@ namespace RealmBound.Core.Content
         /// <summary>An upper floor of this landmark's building (the client stacks it there); Floor counts from 0 at the ground.</summary>
         public string Inside;
         public int Floor;
+        /// <summary>Lawless ground: adventurers here may attack each other (within a combat-level range). Losers drop their pack to the winner.</summary>
+        public bool Pvp;
+        /// <summary>A raid lair: its monsters can only be fought by a party with at least this many members here; everyone who helps shares the loot.</summary>
+        public int MinParty;
         public int DangerLevel;
         public string Description = "";
         public string Ground = "grass";
@@ -294,6 +299,26 @@ namespace RealmBound.Core.Content
     }
 
     /// <summary>One JSON file. Packs are merged; any array may be omitted.</summary>
+    /// <summary>A minigame: waves of real monsters in an arena (a delve entrance with this id), paying points spent on rewards.</summary>
+    public class MinigameDef
+    {
+        public string Id;
+        public string Name;
+        public string Node;                   // the arena's entrance node
+        public int Waves = 5;
+        public int PointsPerWave = 10;
+        public int FinishBonus = 25;
+        public string Description = "";
+        public List<MinigameReward> Rewards = new List<MinigameReward>();
+    }
+
+    public class MinigameReward
+    {
+        public string Item;
+        public int Qty = 1;
+        public int Cost;
+    }
+
     public class ContentPack
     {
         public List<SkillDef> Skills = new List<SkillDef>();
@@ -307,6 +332,7 @@ namespace RealmBound.Core.Content
         public List<ShopDef> Shops = new List<ShopDef>();
         public List<QuestDef> Quests = new List<QuestDef>();
         public List<WorldDef> Worlds = new List<WorldDef>();
+        public List<MinigameDef> Minigames = new List<MinigameDef>();
         public List<ItemFamily> Families = new List<ItemFamily>();
         /// <summary>Balance knob: multiplies every xp source of a skill (nodes, recipes, spells, combat damage).</summary>
         public Dictionary<string, float> XpRates = new Dictionary<string, float>();

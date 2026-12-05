@@ -2,7 +2,7 @@
 
 ## Not yet built
 - No standalone Windows launcher **executable** and no installer. The game builds for Windows and Android; both were launched and reached the world. Android performance has not been measured yet.
-- Parties, clans, raids, PvP/wilderness and minigames are not implemented.
+- Only one raid lair (the Drowned Bastion), one lawless zone (the Reaving Grounds) and one minigame (the Proving Pit) so far.
 - World types other than Standard/Quiet are listed in the Worlds tab as planned.
 - One human character per realm file (create another realm for another character).
 - Optional local LLM chat is not implemented (chat is fully procedural/offline).
@@ -27,6 +27,10 @@
 - In very small worlds (the 40-adventurer test worlds), an AI that runs out of food can spend hours bidding at the Tradehall because nobody sells food. It now tries another way after an unfilled bid, but food remains the weak point for high-level AI far from Highcrown.
 - Camp bosses (brigand captain, raider warchief) respawn slowly but the XP-pacing tool doesn't model respawn, so their armour was raised to keep them from topping the training tables.
 - Haverley Fields has a single gate (west side, facing Brackenford). Coming from Saltmarsh, Greenhollow or Mudtooth Camp you walk round to it automatically, which takes a few extra seconds.
+- PvP among AI is rare: only a small share of AI like hunting, and few AI mine in the Reaving Grounds, so a 14-day run sees 0–7 AI-versus-AI kills. Hunters there will attack you when you're in range.
+- In a mature world (45 days), about 200 raid attempts a day still end with "the raid party never gathered" (a member didn't make it to the lair in time).
+- A fresh world sees few raids in its first two weeks: the Drowned Bastion needs combat ~47+ to join and ~50+ to lead.
+- An occasional "Stuck repeating Equip" loop (an AI re-equipping a bow it owns) predates this release. It shows in a few long runs and is broken automatically.
 - The Umbral Eidolon (Sealed Sanctum) is a level-70-ish boss. In a 14-day, 1,000-adventurer run, 77 AI finished The Spire Divided and fought in the Spire Halls, but none was strong enough to take on the Eidolon yet.
 - Prime time (more AI in your world while you play) runs extra AI sessions in your world: about 100 online at the default **Busy** setting. That costs a little more CPU, which hasn't been measured on phones yet; pick **Lively** or **Own schedules only** if a phone struggles.
 - At 1,000 adventurers, Tradehall volume is about 30–40% lower at day 30 than before the ore-and-bone update, because AI now make more of their own inputs. At 600 adventurers the price index climbs to about 2 by day 90.
