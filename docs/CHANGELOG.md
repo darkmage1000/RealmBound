@@ -44,7 +44,7 @@
 **Under the hood**
 - AI raid, Pit and hunting goals now finish only on a real outcome (a boss kill, a finished run, rounds of hunting), not on every step along the way.
 - The raid boss shows its lair's recommended level on the coverage dashboard instead of a level computed for a solo fight.
-- 7 new EditMode tests (`GroupTests`); 120 in all, passing.
+- 7 new EditMode tests (`GroupTests`); 122 in all, passing.
 - Headless runs:
   - 14 days, 1,000 adventurers: 4–6 clans formed, 80–90 AI played the Pit, about 12 raid kills (few AI reach the raid level in two weeks), and 0–7 PvP kills. No raid or Pit failures in the top-failure list.
   - 45 days, 600 adventurers: 9 clans with 540 members, about 2,100 raid kills by 184 AI (roughly one each every two to three days), and 96 Pit players.
