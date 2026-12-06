@@ -8,12 +8,13 @@ using RealmBound.Core.Sim;
 
 namespace RealmBound.Core.Social
 {
-    public enum IntentKind { None, Greeting, Directions, Advice, Price, Buy, Sell, Quest, Activity, Recruit, Duel, Clan, Thanks, Casual }
+    public enum IntentKind { None, Greeting, Directions, Advice, Price, Buy, Sell, Quest, Activity, Recruit, Duel, Clan, Thanks, Casual, ItemUse, Make, Story, KillCount }
 
     public class Intent
     {
         public IntentKind Kind;
-        public string Item, Skill, Location, Quest, Monster;
+        public string Item, Skill, Location, Quest, Monster, Station;
+        public int PreferredSpeaker = -1;
         public int Qty, Price;
         public string Raw;
     }
@@ -58,6 +59,13 @@ namespace RealmBound.Core.Social
                 }
             }
             if (!Cooldown("st" + b.Id, Simulation.TicksPerHour * 2) || !Cooldown("st" + a.Id, Simulation.TicksPerHour / 2)) return;
+            if (b.History.Count > 0 && _s.Rng.Chance(0.3))
+            {
+                Post(a, ChatChannel.Local, $"{b.Name}, anything worth writing home about?", 2);
+                Post(b, ChatChannel.Local, Story(b, out var monster), Delay(b, 5, 14), styled: false, subjectMonster: monster);
+                _s.Social.Interact(a, b, 0.04f, "swapped stories at " + loc);
+                return;
+            }
             if (b.Current != null && b.Online)
             {
                 var g = b.Current;
@@ -108,7 +116,9 @@ namespace RealmBound.Core.Social
                     if (a.Ambition != null && _s.Rng.Chance(0.5)) line = AmbitionLine(a);
                     break;
             }
-            if (line != null) Post(a, ChatChannel.World, line, Delay(a));
+            if (line != null && a.History.Count > 0 && _s.Rng.Chance(0.2) && Cooldown("story" + a.Id, Simulation.TicksPerHour))
+                Post(a, ChatChannel.World, Story(a, out var monster), Delay(a), styled: false, subjectMonster: monster);
+            else if (line != null) Post(a, ChatChannel.World, line, Delay(a));
         }
 
         string AmbitionLine(Adventurer a)
@@ -163,12 +173,42 @@ namespace RealmBound.Core.Social
             if (h == null || string.IsNullOrWhiteSpace(text)) return;
             Post(h, ch, text.Trim(), 0, toId, styled: false);
             var intent = Parse(text);
+            if (intent.Kind == IntentKind.Directions && intent.Location == null && intent.Item == null && intent.Monster == null && intent.Skill == null &&
+                (intent.Station == null || intent.Station == "altar"))
+            {
+                var last = RecentTopic(h, ch, toId, false);
+                if (last != null && Db.Locations.ContainsKey(last.MapLocation) &&
+                    (intent.Station == null || Db.Locations[last.MapLocation].Stations.Any(s => s == "altar" || s.EndsWith("_altar"))))
+                    intent.Location = last.MapLocation;
+            }
+            if (intent.Kind == IntentKind.KillCount && intent.Monster == null)
+            {
+                var last = RecentTopic(h, ch, toId, true);
+                if (last != null) { intent.Monster = last.SubjectMonster; intent.PreferredSpeaker = last.From; }
+            }
             var responders = PickResponders(h, ch, toId, intent);
+            if (TryGuideAnswer(intent, h, out var answer, out var mapLocation))
+            {
+                var helper = responders.FirstOrDefault(r => mapLocation == null || r.KnownLocations.Contains(mapLocation));
+                bool guideChannel = ch == ChatChannel.Help || ch == ChatChannel.Local || ch == ChatChannel.World;
+                if (helper == null && !guideChannel) helper = responders.FirstOrDefault();
+                if (helper != null || guideChannel)
+                {
+                    Post(helper, ch, answer, helper == null ? 1 : _s.Rng.Range(2, 6), ch == ChatChannel.Private ? h.Id : -1, mapLocation: mapLocation, replyTo: h.Id);
+                    if (helper != null) _s.Social.Interact(helper, h, 0.05f, "");
+                    return;
+                }
+            }
+            if (ch == ChatChannel.Help && (intent.Kind == IntentKind.Casual || intent.Kind == IntentKind.Directions || intent.Kind == IntentKind.Advice))
+            {
+                Post(null, ch, "Try asking where to mine an item, what you can make with it, or where to train a skill. You can tap a destination in the reply.", 1, replyTo: h.Id);
+                return;
+            }
             int answered = 0;
             foreach (var r in responders)
             {
                 if (answered >= (intent.Kind == IntentKind.Buy || intent.Kind == IntentKind.Sell ? 2 : 1)) break;
-                if (Respond(r, h, intent, ch == ChatChannel.Private ? ChatChannel.Private : (ch == ChatChannel.Local ? ChatChannel.Local : ch), answered)) answered++;
+                if (Respond(r, h, intent, ch, answered)) answered++;
             }
             if (answered == 0 && toId >= 0 && _s.ById.TryGetValue(toId, out var target))
             {
@@ -192,14 +232,14 @@ namespace RealmBound.Core.Social
                 score = o => (o.Likes.Get0("merchant") + (o.PlanText.Contains(Db.ItemName(intent.Item)) ? 2f : 0f)) + _s.Rng.Value() * 0.5f;
             if (intent.Kind == IntentKind.Advice || intent.Kind == IntentKind.Directions || intent.Kind == IntentKind.Quest)
                 score = o => o.Knowledge + o.Chat.Helpfulness + _s.Rng.Value() * 0.4f;
-            return list.OrderByDescending(score).Take(6).ToList();
+            return list.OrderByDescending(o => o.Id == intent.PreferredSpeaker).ThenByDescending(score).Take(6).ToList();
         }
 
         bool Respond(Adventurer r, Adventurer h, Intent it, ChatChannel ch, int nth)
         {
             int to = ch == ChatChannel.Private ? h.Id : -1;
-            long delay = Delay(r, 15, 60) + nth * 30;
-            void Say(string s) { Post(r, ch, s, delay, to); _s.Social.Interact(r, h, 0.05f, ""); }
+            long delay = _s.Rng.Range(2, 7) + nth * 3;
+            void Say(string s, string pin = null, string monster = null) { Post(r, ch, s, delay, to, mapLocation: pin, subjectMonster: monster, replyTo: h.Id); _s.Social.Interact(r, h, 0.05f, ""); }
             switch (it.Kind)
             {
                 case IntentKind.Greeting:
@@ -210,30 +250,13 @@ namespace RealmBound.Core.Social
                     Say(ChatStyler.Pick(_s.Rng, new[] { "np", "anytime", "no problem!", "gl!" })); return true;
                 case IntentKind.Activity:
                     Say(r.Current != null ? $"{DescribeAction(r)}. {r.Current.Describe(Db).ToLower()} is the plan" : DescribeAction(r)); return true;
-                case IntentKind.Directions:
-                    {
-                        string loc = it.Location, how = null;
-                        if (loc == null && it.Item != null) loc = WhereToGet(it.Item, out how);
-                        if (loc == null && it.Monster != null && Db.MonsterLocations.TryGetValue(it.Monster, out var ml)) loc = ml[0].Id;
-                        if (loc == null && it.Skill != null)
-                        {
-                            loc = BestSpotFor(it.Skill, h, r.Knowledge, out how);
-                            if (loc == null && how != null) { Say($"{how}, you can do that anywhere"); return true; }
-                        }
-                        if (loc == null) return false;
-                        if (!r.KnownLocations.Contains(loc)) { Say("no idea sorry"); return true; }
-                        Say((how != null ? how + ", " : "") + $"{Db.LocName(loc)}, {Directions(loc)}");
-                        return true;
-                    }
-                case IntentKind.Advice:
-                    {
-                        if (it.Skill == null) return false;
-                        var spot = BestSpotFor(it.Skill, h, r.Knowledge, out var how);
-                        if (spot == null && how != null) { Say($"at {h.Skills.Level(it.Skill)} {Skill(it.Skill).ToLower()}? {how}, you can do that anywhere"); return true; }
-                        if (spot == null) { Say($"not sure about {Skill(it.Skill)} tbh"); return true; }
-                        Say($"at {h.Skills.Level(it.Skill)} {Skill(it.Skill).ToLower()}? {how} at {Db.LocName(spot)}");
-                        return true;
-                    }
+                case IntentKind.Story:
+                    Say(Story(r, out var subject), monster: subject); return true;
+                case IntentKind.KillCount:
+                    var target = it.Monster ?? r.KillCounts.OrderByDescending(k => k.Value).FirstOrDefault().Key;
+                    if (target == null || !Db.Monsters.TryGetValue(target, out var mob)) { Say("Which monster? My kill log is empty."); return true; }
+                    r.KillCounts.TryGetValue(target, out int kills);
+                    Say($"{mob.Name}? {kills:N0} kills in my log.", monster: target); return true;
                 case IntentKind.Price:
                     {
                         if (it.Item == null) return false;
@@ -260,7 +283,7 @@ namespace RealmBound.Core.Social
                         var npc = Db.Npcs.TryGetValue(q.StartNpc ?? "", out var nd) ? nd.Name : "the quest giver";
                         var reqs = string.Join(", ", q.Requirements.Select(x => $"{x.Level} {Skill(x.Skill)}").Concat(q.RequiredQuests.Select(x => Db.Quests[x].Name)));
                         string unlock = it.Location != null ? $"you need {q.Name} for that. " : "";
-                        Say($"{unlock}talk to {npc} at {Db.LocName(q.StartLocation)}" + (reqs.Length > 0 ? $", needs {reqs}" : ""));
+                        Say($"{unlock}talk to {npc} at {Db.LocName(q.StartLocation)}" + (reqs.Length > 0 ? $", needs {reqs}" : ""), q.StartLocation);
                         return true;
                     }
                 case IntentKind.Recruit:
@@ -289,14 +312,18 @@ namespace RealmBound.Core.Social
                         return false;
                     }
                 case IntentKind.Duel:
-                    Say(ChatStyler.Pick(_s.Rng, new[] { "no duel arena around here yet", "nah, there's nowhere to duel in Thornvale", "fight you where? no arena lol" }));
+                    Say($"You can fight other adventurers in lawless areas. Opponents must be within {Pvp.LevelRange} combat levels. Losing costs you the items in your pack.");
                     return true;
                 case IntentKind.Clan:
-                    Say("nobody's started a clan in this world yet");
+                    var clan = _s.Groups.ClanOf(r);
+                    Say(clan != null ? $"I'm with {clan.Name}. We've got {clan.Members.Count} members. Look us up in Group." :
+                        _s.State.Clans.Count > 0 ? $"I'm independent. Look up {_s.State.Clans[0].Name} in Group." : "No clans yet. You can found one from Group.");
                     return true;
                 case IntentKind.Casual:
-                    if (!_s.Rng.Chance(0.25 * r.Chat.Talkativeness + (to >= 0 ? 0.6 : 0))) return false;
-                    Say(ChatStyler.Pick(_s.Rng, new[] { "lol", "true", "haha", "fair", "yeah", DescribeAction(r).ToLower() }));
+                    if (to < 0 && !_s.Rng.Chance(0.25 * r.Chat.Talkativeness)) return false;
+                    if (r.Current != null && r.P.Ambition > 0.5f) Say($"I'm working on {r.Current.Describe(Db)}. What are you chasing?");
+                    else if (r.History.Count > 0) Say(Story(r, out var topic), monster: topic);
+                    else Say($"I'm around {Db.LocName(r.Location ?? Db.SpawnLocation)}. Looking for directions or just keeping me company?");
                     return true;
             }
             return false;
@@ -474,7 +501,8 @@ namespace RealmBound.Core.Social
 
         public Intent Parse(string raw)
         {
-            var t = " " + raw.ToLowerInvariant().Replace("?", " ?").Replace("!", " ").Replace(",", " ") + " ";
+            var t = " " + Regex.Replace((raw ?? "").ToLowerInvariant().Replace('’', '\''), @"[^\w']+", " ").Trim() + " ";
+            t = t.Replace(" essense ", " essence ").Replace(" alters ", " altar ").Replace(" alter ", " altar ").Replace(" altars ", " altar ");
             var it = new Intent { Raw = raw };
             // entities (longest names first)
             foreach (var d in Db.Items.Values.OrderByDescending(x => x.Name.Length))
@@ -527,12 +555,32 @@ namespace RealmBound.Core.Social
             else if (nums.Count == 1) { if (each) it.Price = nums[0]; else it.Qty = nums[0]; }
 
             bool Has(params string[] keys) => keys.Any(k => t.Contains(k));
-            if (Has(" wtb ", " buying ", " looking for ", " anyone selling ", " selling any", " want to buy ", " i need ", " need some ")) it.Kind = IntentKind.Buy;
+            it.Station = Db.StationLocations.Keys.Where(s => t.Contains(" " + s.Replace('_', ' ') + " ")).OrderByDescending(s => s.Length).FirstOrDefault();
+            if (it.Item == null && Has(" essence ") && Db.Items.ContainsKey("rune_essence")) it.Item = "rune_essence";
+            if (Has("how many kills", "kill count", " killcount", " kc ")) it.Kind = IntentKind.KillCount;
+            else if (Has(" story ", " stories ", " gossip ", "any news", "what happened", "what's new", "whats new", "anything interesting")) it.Kind = IntentKind.Story;
+            else if (Has("use my ", "use this ", "use rune essence", "what can i do with", "what do i do with", "what do i use", "what can i make with", "what is it for", "what now", " used for", "good for", " convert ", " bind ", " turn my ", " turn this ", " turn rune ", " turn essence ") && it.Item != null)
+            {
+                it.Kind = it.Item != "rune_essence" && Db.RecipesProducing.ContainsKey(it.Item) && Has(" into ", " bind ", " convert ") ? IntentKind.Make : IntentKind.ItemUse;
+                if (Db.RecipesUsing.TryGetValue("rune_essence", out var bindings))
+                {
+                    var rune = bindings.Where(r => r.Skill == "runebinding").SelectMany(r => r.Outputs).FirstOrDefault(o =>
+                        Has(" " + Item(o.Item).ToLowerInvariant() + " ", " " + Item(o.Item).ToLowerInvariant() + "s "));
+                    if (rune != null) { it.Kind = IntentKind.Make; it.Item = rune.Item; }
+                }
+            }
+            else if (it.Item != null && Has("how do i make", "how to make", "how do i craft", "how to craft", "where can i make", "where do i make", "how do i bind")) it.Kind = IntentKind.Make;
+            else if (Has(" rune altar ") || it.Station == "altar" && it.Item == "rune_essence")
+            {
+                it.Kind = IntentKind.ItemUse; it.Item = "rune_essence"; it.Station = null;
+            }
+            else if (it.Station != null && Has(" where", " find ", " nearest ", " closest ")) it.Kind = IntentKind.Directions;
+            else if (Has(" wtb ", " buying ", " looking for ", " anyone selling ", " selling any", " want to buy ", " i need ", " need some ")) it.Kind = IntentKind.Buy;
             else if (Has(" wts ", " selling ", " want to sell ", " anyone buying ")) it.Kind = IntentKind.Sell;
             else if (Has(" price", " how much", " worth ", " cost ")) it.Kind = IntentKind.Price;
             else if (Has(" quest", " unlock", " how do i start", " how do i get into ", " access ")) it.Kind = IntentKind.Quest;
             else if (Has(" how do i train", " how to train", " best way", " fastest", " how do i level", " how to level", " good xp", " where should i train", " what should i train", " tips ")) it.Kind = it.Skill != null ? IntentKind.Advice : IntentKind.Casual;
-            else if (Has(" where ", " how do i get to", " how to get to", " how do i find", " where's ", " wheres ")) it.Kind = IntentKind.Directions;
+            else if (Has(" where ", " how do i get", " how to get", " how do i find", " where's ", " wheres ", "how do i get there", "show me on the map")) it.Kind = IntentKind.Directions;
             else if (Has(" wanna ", " want to ", " join me", " come ", " with me", " anyone up for", " party ", " together")) it.Kind = IntentKind.Recruit;
             else if (Has(" duel", " pvp ", " fight me")) it.Kind = IntentKind.Duel;
             else if (Has(" clan")) it.Kind = IntentKind.Clan;

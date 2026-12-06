@@ -3,6 +3,7 @@
     "rootNamespace": "RealmBound.Tests",
     "references": [
         "RealmBound.Core",
+        "RealmBound.Game",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

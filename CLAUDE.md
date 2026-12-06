@@ -3,6 +3,8 @@
 Offline single-player MMORPG (original IP) with a persistent autonomous AI population. Unity 6000.0.62f1, URP, Windows + Android.
 Master brief: the "MASTER PROJECT DIRECTIVE" (living offline MMORPG). Honest status: `docs/DEVELOPMENT_ROADMAP.md`, `docs/KNOWN_ISSUES.md`.
 
+The [Android build 11 handoff](docs/ANDROID_BUILD_11_HANDOFF.md) covers the rune map and offline chat changes installed on the owner's Galaxy, their tests, and the remaining phone playtest.
+
 ## Layout
 - `Assets/RealmBound/Core` — pure C# simulation (no UnityEngine). All rules live here. Human and AI use the same code paths.
 - `Assets/RealmBound/Game` — Unity client (procedural world, characters, UI, launcher). Changes state only via `Simulation.Player` (HumanInterface).

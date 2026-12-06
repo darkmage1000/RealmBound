@@ -239,6 +239,7 @@ namespace RealmBound.Core.Content
         public float SellMultiplier = 1.0f;   // price the shop charges = value * this
         public float BuyMultiplier = 0.4f;    // price the shop pays = value * this
         public bool BuysAnything;
+        public string Icon;                   // map symbol override (armoury, bowyer, magicshop, tackle, inn, tailor, seeds, apothecary, shop); otherwise worked out from the stock
         public int RestockTicks = 100;        // one unit restocked per item per this many ticks
     }
 

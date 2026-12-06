@@ -1,0 +1,31 @@
+{
+  "Items": [
+    { "Id": "compost", "Name": "Compost", "Value": 4, "Stackable": true, "Category": "misc", "Color": "#4a3a22", "Model": "ore",
+      "Examine": "Burnt food, rotted down. Herb seeds love it: plant one in a pot of this anywhere." },
+    { "Id": "salamander_boots", "Name": "Salamander boots", "Value": 700, "Category": "armour", "Slot": "Feet", "Color": "#d04a2a", "Model": "boots",
+      "RangedBonus": 4, "DefRanged": 5, "DefMelee": 3, "DefMagic": 2, "EquipReqs": [ { "Skill": "ranged", "Level": 55 } ],
+      "Examine": "Scaled boots that never get cold." }
+  ],
+  "Recipes": [
+    { "Id": "compost_burnt_food", "Name": "Compost", "Skill": "farming", "Level": 1,
+      "Inputs": [ { "Item": "burnt_food", "Qty": 3 } ], "Outputs": [ { "Item": "compost", "Qty": 1 } ], "Xp": 3, "Ticks": 3 },
+    { "Id": "pot_brightleaf", "Name": "Potted brightleaf", "Skill": "farming", "Level": 12,
+      "Inputs": [ { "Item": "brightleaf_seed", "Qty": 1 }, { "Item": "compost", "Qty": 1 } ], "Outputs": [ { "Item": "brightleaf", "Qty": 2 } ], "Xp": 12, "Ticks": 10 },
+    { "Id": "pot_marshwort", "Name": "Potted marshwort", "Skill": "farming", "Level": 25,
+      "Inputs": [ { "Item": "marshwort_seed", "Qty": 1 }, { "Item": "compost", "Qty": 1 } ], "Outputs": [ { "Item": "marshwort", "Qty": 2 } ], "Xp": 22, "Ticks": 10 },
+    { "Id": "pot_emberroot", "Name": "Potted emberroot", "Skill": "farming", "Level": 38,
+      "Inputs": [ { "Item": "emberroot_seed", "Qty": 1 }, { "Item": "compost", "Qty": 2 } ], "Outputs": [ { "Item": "emberroot", "Qty": 2 } ], "Xp": 36, "Ticks": 10 },
+    { "Id": "spin_flax_thread", "Name": "Thread", "Skill": "crafting", "Level": 1, "Station": "spinning_wheel",
+      "Inputs": [ { "Item": "flax", "Qty": 1 } ], "Outputs": [ { "Item": "thread", "Qty": 4 } ], "Xp": 4, "Ticks": 3 },
+    { "Id": "infuse_wolf_pouch_fangs", "Name": "Wolf pouch (fangs)", "Skill": "summoning", "Level": 1, "Station": "obelisk",
+      "Inputs": [ { "Item": "verdant_charm", "Qty": 1 }, { "Item": "spirit_shard", "Qty": 7 }, { "Item": "wolf_fang", "Qty": 2 } ], "Outputs": [ { "Item": "wolf_pouch", "Qty": 1 } ], "Xp": 5, "Ticks": 3 },
+    { "Id": "bake_herb_fish_pie", "Name": "Herb fish pie", "Skill": "cooking", "Level": 34, "Station": "range",
+      "Inputs": [ { "Item": "flour", "Qty": 1 }, { "Item": "raw_salmon", "Qty": 1 }, { "Item": "brightleaf", "Qty": 1 } ], "Outputs": [ { "Item": "fish_pie", "Qty": 2 } ], "Xp": 70, "Ticks": 4 },
+    { "Id": "smelt_iron_flux", "Name": "Iron bar (limestone flux)", "Skill": "smithing", "Level": 15, "Station": "furnace",
+      "Inputs": [ { "Item": "iron_ore", "Qty": 1 }, { "Item": "limestone", "Qty": 1 } ], "Outputs": [ { "Item": "iron_bar", "Qty": 1 } ], "Xp": 15, "Ticks": 4 },
+    { "Id": "craft_salamander_boots", "Name": "Salamander boots", "Skill": "crafting", "Level": 68, "Tool": "needle",
+      "Inputs": [ { "Item": "salamander_hide", "Qty": 1 }, { "Item": "thread", "Qty": 2 } ], "Outputs": [ { "Item": "salamander_boots", "Qty": 1 } ], "Xp": 120, "Ticks": 4 },
+    { "Id": "grind_glimmer_essence", "Name": "Glimmer essence", "Skill": "runebinding", "Level": 1,
+      "Inputs": [ { "Item": "glimmer_shard", "Qty": 1 } ], "Outputs": [ { "Item": "rune_essence", "Qty": 6 } ], "Xp": 6, "Ticks": 3 }
+  ]
+}

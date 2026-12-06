@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using RealmBound.Core.Content;
@@ -392,6 +393,30 @@ namespace RealmBound.Core.Sim
         public bool GiveClanHallMaterials() { bool ok = _s.Groups.DonateMaterials(H, fromBank: true, out var m) > 0; Message = m; return ok; }
         /// <summary>Rest by your clan hall's fire (you must be at the Banner Halls).</summary>
         public bool RestInClanHall() { bool ok = _s.Groups.RestInHall(H, out var m); Message = m; return ok; }
+        // ---- friends ----
+        /// <summary>Add an adventurer to your friends list by typing their name (any case). Only real adventurers of this realm.</summary>
+        public bool AddFriendByName(string name)
+        {
+            name = (name ?? "").Trim();
+            if (name.Length == 0) { Message = "Type the name of the adventurer you want to add."; return false; }
+            var a = _s.State.Adventurers.FirstOrDefault(x => !x.IsHuman && string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase));
+            if (a == null) { Message = $"Nobody in this realm is called {name}."; return false; }
+            if (H.Rel(a.Id).Friend) { Message = $"{a.Name} is already on your friends list."; return false; }
+            _s.Social.AddFriend(H, a);
+            Message = $"{a.Name} added to your friends list.";
+            return true;
+        }
+
+        /// <summary>Adventurers whose names start with (or contain) what you've typed so far, for the friends box.</summary>
+        public List<Adventurer> FindByName(string part, int max = 6)
+        {
+            part = (part ?? "").Trim();
+            if (part.Length < 2) return new List<Adventurer>();
+            return _s.State.Adventurers.Where(x => !x.IsHuman && x.Name.IndexOf(part, StringComparison.OrdinalIgnoreCase) >= 0)
+                .OrderBy(x => x.Name.StartsWith(part, StringComparison.OrdinalIgnoreCase) ? 0 : 1).ThenByDescending(x => x.Online).ThenBy(x => x.Name)
+                .Take(max).ToList();
+        }
+
         // ---- Banner Clash ----
         /// <summary>Queue for Banner Clash (you must be at the field).</summary>
         public bool JoinClash() { bool ok = _s.Clash.Join(H, out var m); Message = m; return ok; }

@@ -116,7 +116,7 @@
       "MagicBonus": 15,
       "ProvidesRune": "fire_rune",
       "AttackSpeed": 5,
-      "Color": "#ff5722",
+      "Color": "#e8180c",
       "Model": "staff",
       "EquipReqs": [
         {
@@ -194,7 +194,7 @@
       "MagicBonus": 5,
       "DefMagic": 5,
       "ProvidesRune": "fire_rune",
-      "Color": "#ff7043",
+      "Color": "#ff3a1a",
       "Model": "shield",
       "EquipReqs": [
         {

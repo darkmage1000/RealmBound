@@ -34,7 +34,7 @@ namespace RealmBound.Game.Characters
             if (wizard || outlaw) { skin = Palette.Skin[(m.Id.Length + m.Name.Length) % 4]; shirt = col; pants = col * 0.6f; look.HairStyle = 1 + m.Id.Length % 5; look.HairColor = m.Id.Length % 6; }
             if (outlaw && m.Scale >= 1.15f) look.BodyType = 2;
             var rig = CharacterRig.Build(parent, look, m.Name, skin, shirt, pants, m.Scale);
-            if (wizard) { rig.SetRobe(col); rig.SetHelm("wizardhat", col * 0.85f); rig.SetWeapon("staff", MeshKit.Hex(m.Hitpoints >= 60 ? "#ff7043" : m.Hitpoints >= 30 ? "#b080ff" : "#9ad0ff")); }
+            if (wizard) { rig.SetRobe(col); rig.SetHelm("wizardhat", col * 0.85f); rig.SetWeapon("staff", MeshKit.Hex(m.Hitpoints >= 60 ? "#ff2a14" : m.Hitpoints >= 30 ? "#b080ff" : "#9ad0ff")); }
             if (outlaw)
             {
                 if (m.AttackStyle == CombatStyle.Ranged) rig.SetWeapon("bow", MeshKit.Hex("#6b4a2f"));

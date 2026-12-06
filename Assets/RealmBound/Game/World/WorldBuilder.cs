@@ -503,7 +503,13 @@ namespace RealmBound.Game.World
                         it.Kind = InteractKind.Node; it.Location = l.Id; it.Id = nd.Id; it.Index = i; it.Label = nd.Name;
                         it.Reach = nd.Model == "fishspot" ? 3.2f : nd.Model == "rock" ? 1.9f : 2.2f;
                         if (nd.Model == "fishspot") { var sc = go.AddComponent<SphereCollider>(); sc.radius = 1.6f; sc.isTrigger = false; }
-                        else if (nd.Model == "rock") { var bc = go.AddComponent<BoxCollider>(); bc.center = new Vector3(0, 0.5f, 0); bc.size = new Vector3(2.2f, 1.2f, 2f); }
+                        else if (nd.Model == "rock")
+                        {
+                            float height = nd.Products.Contains("rune_essence") ? 2.25f : 1.2f;
+                            var bc = go.AddComponent<BoxCollider>();
+                            bc.center = new Vector3(0, height * 0.5f - 0.1f, 0);
+                            bc.size = new Vector3(2.2f, height, 2f);
+                        }
                         else { var cc = go.AddComponent<CapsuleCollider>(); cc.center = new Vector3(0, 2f, 0); cc.radius = 0.8f; cc.height = 5f; }
                     }
                 }

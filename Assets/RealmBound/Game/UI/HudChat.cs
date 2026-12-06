@@ -79,7 +79,7 @@ namespace RealmBound.Game.UI
 
         void LateUpdate()
         {
-            if (_chatDirty) { _chatDirty = false; RebuildChat(); }
+            if (_chatDirty) { _chatDirty = false; RebuildChat(keepScroll: true); }
             foreach (var kv in _tabButtons) kv.Value.GetComponent<Image>().color = kv.Key == _chatTab ? UiKit.PlayCol : UiKit.ButtonCol;
             _chatTarget.text = _pmTarget >= 0 && _sim.ById.TryGetValue(_pmTarget, out var t) ? $"To {t.Name}:" : _chatTab == "All" || _chatTab == "Private" || _chatTab == "System" ? "World:" : _chatTab + ":";
         }
@@ -116,39 +116,47 @@ namespace RealmBound.Game.UI
             }
         }
 
-        void RebuildChat()
+        void RebuildChat(bool keepScroll = false)
         {
+            bool reading = keepScroll && _chatScroll.verticalNormalizedPosition > 0.02f && _chatContent.rect.height > _chatScroll.viewport.rect.height;
+            var previousOffset = _chatContent.anchoredPosition;
+            foreach (Transform child in _chatContent) child.gameObject.SetActive(false);
             UiKit.Clear(_chatContent);
             var lines = _chatLog.Where(x => Visible(x.msg, x.game)).Skip(Math.Max(0, _chatLog.Count(x => Visible(x.msg, x.game)) - 45)).ToList();
             foreach (var (m, game) in lines)
             {
                 var row = UiKit.Row(_chatContent, 20, 2);
+                var rowSize = row.GetComponent<LayoutElement>();
+                rowSize.preferredHeight = -1; rowSize.minHeight = 22;
                 row.childForceExpandWidth = false;
                 if (game)
                 {
                     var t = UiKit.Label(row.transform, m.Text, 14, new Color(0.85f, 0.82f, 0.75f));
                     t.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-                    t.horizontalOverflow = HorizontalWrapMode.Overflow;
                     continue;
                 }
                 string tag = m.Channel == ChatChannel.World ? "" : $"<color={ChannelColor(m.Channel)}>[{m.Channel}]</color> ";
                 if (m.From < 0)
                 {
-                    var t = UiKit.Label(row.transform, $"{tag}<color=#ffb050>{m.Text}</color>", 14);
-                    t.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1; t.horizontalOverflow = HorizontalWrapMode.Overflow;
+                    string source = m.FromName == "Field guide" ? "Field guide · " : "";
+                    var t = UiKit.Label(row.transform, $"{tag}<color=#ffb050>{source}{Escape(m.Text)}</color>", 14);
+                    t.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                    AddChatMapButton(row.transform, m);
                     continue;
                 }
                 string prefix = m.Channel == ChatChannel.Private ? (m.From == H.Id ? $"To {(_sim.ById.TryGetValue(m.To, out var to) ? to.Name : "?")}" : $"From {m.FromName}") : m.FromName;
                 var nameBtn = UiKit.Label(row.transform, $"{tag}<color=#8fd0ff>{prefix}</color>:", 14);
                 nameBtn.raycastTarget = true;
                 nameBtn.horizontalOverflow = HorizontalWrapMode.Overflow;
-                nameBtn.gameObject.AddComponent<LayoutElement>().preferredWidth = Mathf.Min(260, 9 * (prefix.Length + (tag.Length > 0 ? m.Channel.ToString().Length + 3 : 0)) + 6);
+                nameBtn.gameObject.AddComponent<LayoutElement>().preferredWidth = Mathf.Min(200, nameBtn.preferredWidth + 3);
                 int fromId = m.From;
                 var h = nameBtn.gameObject.AddComponent<UiHover>();
                 h.OnLeft = () => { if (fromId != H.Id) StartPrivate(fromId); };
                 h.OnRight = () => NameMenu(fromId);
                 var txt = UiKit.Label(row.transform, $"<color={ChannelColor(m.Channel)}>{Escape(m.Text)}</color>", 14);
-                txt.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1; txt.horizontalOverflow = HorizontalWrapMode.Overflow;
+                var messageSize = txt.gameObject.AddComponent<LayoutElement>();
+                messageSize.flexibleWidth = 1; messageSize.preferredWidth = 0;
+                AddChatMapButton(row.transform, m);
                 if (m.OfferId > 0 && m.From != H.Id)
                 {
                     var offer = _sim.State.Offers.FirstOrDefault(o => o.Id == m.OfferId);
@@ -159,12 +167,18 @@ namespace RealmBound.Game.UI
                         var b = UiKit.Button(row.transform, lbl, () => OfferClick(oid), UiKit.PlayCol, 12);
                         b.GetComponentInChildren<Text>().rectTransform.Fill(0);
                         b.Size(20, 90);
-                        row.GetComponent<LayoutElement>().preferredHeight = 22;
                     }
                 }
             }
             Canvas.ForceUpdateCanvases();
-            _chatScroll.verticalNormalizedPosition = 0;
+            if (reading) _chatContent.anchoredPosition = previousOffset;
+            else _chatScroll.verticalNormalizedPosition = 0;
+        }
+
+        void AddChatMapButton(Transform row, ChatMessage m)
+        {
+            if (string.IsNullOrEmpty(m.MapLocation) || !Db.Locations.ContainsKey(m.MapLocation)) return;
+            UiKit.Button(row, "Show on map", () => OpenMap(m.MapLocation), UiKit.PlayCol, 13).Size(32, 94);
         }
 
         static string Escape(string s) => s.Replace("<", "‹").Replace(">", "›");

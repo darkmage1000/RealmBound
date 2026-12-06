@@ -18,13 +18,13 @@ namespace RealmBound.Core.Social
 
         static readonly string[] Emotes = { " :)", " :D", " lol", " xD", " haha", " ^^", " :P", " o/" };
 
-        public static string Apply(string text, ChatStyle st, Rng rng)
+        public static string Apply(string text, ChatStyle st, Rng rng, bool keepDetails = false)
         {
             var s = text;
             if (st.Abbreviations)
                 foreach (var (from, to) in Abbrev)
                     s = ReplaceWord(s, from, to);
-            if (st.ShortMessages && s.Length > 60)
+            if (!keepDetails && st.ShortMessages && s.Length > 60)
             {
                 int cut = s.IndexOfAny(new[] { '.', ',', '!', '?' }, 25);
                 if (cut > 0) s = s.Substring(0, cut);
@@ -32,7 +32,7 @@ namespace RealmBound.Core.Social
             if (st.NoPunctuation) s = s.TrimEnd('.', '!').Replace(", ", " ").Replace("'", "");
             if (st.Lowercase) s = s.ToLowerInvariant();
             else if (st.Formal && s.Length > 0 && !s.EndsWith(".") && !s.EndsWith("!") && !s.EndsWith("?")) s += ".";
-            if (st.TypoRate > 0 && rng.Chance(st.TypoRate)) s = Typo(s, rng);
+            if (!keepDetails && st.TypoRate > 0 && rng.Chance(st.TypoRate)) s = Typo(s, rng);
             if (st.Emotes && rng.Chance(0.3)) s += Emotes[rng.Range(0, Emotes.Length)];
             return s;
         }

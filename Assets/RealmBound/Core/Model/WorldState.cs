@@ -15,6 +15,9 @@ namespace RealmBound.Core.Model
         public string FromName = "";
         public string Text = "";
         public string Location;        // local chat
+        public string MapLocation;     // destination linked in the message
+        public string SubjectMonster;  // for follow-up questions about a hunt
+        public int ReplyTo = -1;
         public int OfferId;            // optional trade offer attached
         public int Clan;               // clan chat: the clan it was said in
         public int Party;              // party chat: the party it was said in

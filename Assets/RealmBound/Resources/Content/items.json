@@ -4,7 +4,7 @@
     { "Id": "bones", "Name": "Bones", "Value": 3, "Category": "misc", "Color": "#e8e2d0", "Model": "bones", "Examine": "Someone's leftovers." },
     { "Id": "feather", "Name": "Feather", "Value": 2, "Stackable": true, "Category": "misc", "Color": "#ffffff", "Model": "feather", "Examine": "Fly-fishing bait and fletching material." },
     { "Id": "bread", "Name": "Bread", "Value": 8, "Heal": 3, "Category": "food", "Color": "#d9a066", "Model": "bread", "Examine": "Baked this morning at the Tipsy Trout." },
-    { "Id": "burnt_food", "Name": "Burnt food", "Value": 0, "Tradeable": false, "Category": "misc", "Color": "#2b1d14", "Model": "fish", "Examine": "Ruined. Not even the general store wants it." },
+    { "Id": "burnt_food", "Name": "Burnt food", "Value": 0, "Tradeable": false, "Category": "misc", "Color": "#2b1d14", "Model": "fish", "Examine": "Ruined. Not even the general store wants it, but three of these rot down into compost for growing herbs." },
     { "Id": "cowhide", "Name": "Cowhide", "Value": 15, "Category": "hide", "Color": "#d8d0c0", "Model": "hide", "Examine": "Needs tanning." },
     { "Id": "leather", "Name": "Leather", "Value": 30, "Category": "hide", "Color": "#8b5a2b", "Model": "hide", "Examine": "Tanned and ready to sew." },
     { "Id": "wolf_pelt", "Name": "Wolf pelt", "Value": 60, "Category": "hide", "Color": "#9e9e9e", "Model": "hide", "Examine": "Thick grey fur." },
@@ -56,12 +56,12 @@
     { "Id": "mind_rune", "Name": "Mind rune", "Value": 3, "Stackable": true, "Category": "rune", "Color": "#ffb74d", "Model": "rune" },
     { "Id": "water_rune", "Name": "Water rune", "Value": 4, "Stackable": true, "Category": "rune", "Color": "#42a5f5", "Model": "rune" },
     { "Id": "earth_rune", "Name": "Earth rune", "Value": 4, "Stackable": true, "Category": "rune", "Color": "#8d6e63", "Model": "rune" },
-    { "Id": "fire_rune", "Name": "Fire rune", "Value": 4, "Stackable": true, "Category": "rune", "Color": "#ff7043", "Model": "rune" },
+    { "Id": "fire_rune", "Name": "Fire rune", "Value": 4, "Stackable": true, "Category": "rune", "Color": "#ff3a1a", "Model": "rune" },
     { "Id": "chaos_rune", "Name": "Chaos rune", "Value": 60, "Stackable": true, "Category": "rune", "Color": "#d4e157", "Model": "rune" },
 
     { "Id": "staff", "Name": "Staff", "Value": 15, "Category": "weapon", "Slot": "Weapon", "WeaponStyle": "Magic", "MagicBonus": 4, "AttackBonus": 2, "StrengthBonus": 3, "AttackSpeed": 5, "Color": "#8d6e63", "Model": "staff", "EquipReqs": [ { "Skill": "magic", "Level": 1 } ] },
     { "Id": "staff_of_air", "Name": "Staff of air", "Value": 260, "Category": "weapon", "Slot": "Weapon", "WeaponStyle": "Magic", "MagicBonus": 10, "ProvidesRune": "air_rune", "AttackSpeed": 5, "Color": "#d6f5ff", "Model": "staff", "EquipReqs": [ { "Skill": "magic", "Level": 1 } ] },
-    { "Id": "staff_of_fire", "Name": "Staff of fire", "Value": 260, "Category": "weapon", "Slot": "Weapon", "WeaponStyle": "Magic", "MagicBonus": 10, "ProvidesRune": "fire_rune", "AttackSpeed": 5, "Color": "#ff7043", "Model": "staff", "EquipReqs": [ { "Skill": "magic", "Level": 10 } ] },
+    { "Id": "staff_of_fire", "Name": "Staff of fire", "Value": 260, "Category": "weapon", "Slot": "Weapon", "WeaponStyle": "Magic", "MagicBonus": 10, "ProvidesRune": "fire_rune", "AttackSpeed": 5, "Color": "#ff2a14", "Model": "staff", "EquipReqs": [ { "Skill": "magic", "Level": 10 } ] },
     { "Id": "wizard_hat", "Name": "Wizard hat", "Value": 20, "Category": "armour", "Slot": "Head", "MagicBonus": 2, "DefMagic": 2, "Color": "#3949ab", "Model": "wizardhat" },
     { "Id": "wizard_robe", "Name": "Wizard robe", "Value": 30, "Category": "armour", "Slot": "Body", "MagicBonus": 3, "DefMagic": 3, "Color": "#3949ab", "Model": "robe" },
 

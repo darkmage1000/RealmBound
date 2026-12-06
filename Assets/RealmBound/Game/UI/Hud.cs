@@ -122,7 +122,7 @@ namespace RealmBound.Game.UI
             _miniRt = new RenderTexture(Application.isMobilePlatform ? 192 : 320, Application.isMobilePlatform ? 192 : 320, 16);
             var camGo = new GameObject("MinimapCamera");
             _miniCam = camGo.AddComponent<Camera>();
-            _miniCam.orthographic = true; _miniCam.orthographicSize = 38; _miniCam.targetTexture = _miniRt; _miniCam.clearFlags = CameraClearFlags.SolidColor;
+            _miniCam.orthographic = true; _miniCam.orthographicSize = Mathf.Clamp(PlayerPrefs.GetFloat(MiniZoomKey, 38f), MiniMin, MiniMax); _miniCam.targetTexture = _miniRt; _miniCam.clearFlags = CameraClearFlags.SolidColor;
             _miniCam.backgroundColor = MeshKit.Hex("#2a4a6a"); _miniCam.farClipPlane = 200; _miniCam.depth = -10;
             _minimap.texture = _miniRt;
             var hover = _minimap.gameObject.AddComponent<UiHover>();
@@ -131,6 +131,12 @@ namespace RealmBound.Game.UI
             _miniMarkLayer = UiKit.Rect("marks", mask).Fill();
             var dot = UiKit.Panel(mask, "you", Color.white, false); dot.sprite = UiKit.Circle; dot.raycastTarget = false; dot.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10, 10));
             _miniGo = frame.gameObject;
+            // zoom: the mouse wheel over the minimap, or the - and + in its lower corners
+            mask.gameObject.AddComponent<ScrollAction>().Scrolled = d => MiniZoom(d > 0 ? 1 / 1.25f : 1.25f);
+            var zOut = UiKit.Button(frame, "−", () => MiniZoom(1.3f), null, 22);
+            zOut.GetComponent<RectTransform>().Place(new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 0), new Vector2(36, 36));
+            var zIn = UiKit.Button(frame, "+", () => MiniZoom(1 / 1.3f), null, 22);
+            zIn.GetComponent<RectTransform>().Place(new Vector2(1, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(36, 36));
             var row = UiKit.Rect("mapbtns", _canvas).Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-10, -266), new Vector2(250, 34));
             var hl = row.gameObject.AddComponent<HorizontalLayoutGroup>(); hl.spacing = 4; hl.childForceExpandWidth = true; hl.childControlWidth = true; hl.childControlHeight = true;
             UiKit.Button(row, "Map", () => OpenMap(), null, 14);
@@ -175,8 +181,20 @@ namespace RealmBound.Game.UI
             }
         }
 
+        const string MiniZoomKey = "minimap_zoom";
+        const float MiniMin = 16f, MiniMax = 95f;
+
+        /// <summary>Show more (factor above 1) or less of the land around you on the minimap; remembered between sessions.</summary>
+        void MiniZoom(float factor)
+        {
+            if (!_miniCam) return;
+            _miniCam.orthographicSize = Mathf.Clamp(_miniCam.orthographicSize * factor, MiniMin, MiniMax);
+            PlayerPrefs.SetFloat(MiniZoomKey, _miniCam.orthographicSize);
+        }
+
         // location icons on the minimap: tap one to walk there
         readonly List<(LocationDef loc, RectTransform icon)> _miniIcons = new List<(LocationDef, RectTransform)>();
+        readonly List<Vector2> _miniPlaced = new List<Vector2>();
 
         void BuildMinimapIcons(RectTransform mask)
         {
@@ -186,7 +204,7 @@ namespace RealmBound.Game.UI
             {
                 var loc = l;
                 var img = UiKit.Panel(layer, l.Id, Color.white, false);
-                img.sprite = MapIcons.Get(MapIcons.KindFor(Db, l)); img.preserveAspect = true;
+                MapIcons.SetLocationIcon(img, Db, l, MapIcons.KindFor(Db, l));
                 img.rectTransform.anchorMin = img.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
                 img.rectTransform.sizeDelta = new Vector2(24, 24);
                 var hv = img.gameObject.AddComponent<UiHover>();
@@ -195,6 +213,10 @@ namespace RealmBound.Game.UI
                 img.gameObject.SetActive(false);
                 _miniIcons.Add((l, img.rectTransform));
             }
+            // most important first, so where two would overlap the town or bank is the one you see
+            int Pri(LocationDef l) { var k = MapIcons.KindFor(Db, l); return l.City ? 6 : l.Town == l.Id || l.Kind == LocationKind.Town ? 5 : k == "bank" || k == "exchange" ? 4 : k == "dungeon" ? 3 : MapIcons.IsShop(k) ? 2 : 1; }
+            _miniIcons.Sort((a, b) => Pri(b.loc).CompareTo(Pri(a.loc)));
+            for (int i = 0; i < _miniIcons.Count; i++) _miniIcons[i].icon.SetSiblingIndex(_miniIcons.Count - 1 - i);   // and it's drawn on top
         }
 
         void UpdateMinimapIcons()
@@ -204,13 +226,17 @@ namespace RealmBound.Game.UI
             float half = r.width * 0.5f, span = _miniCam.orthographicSize * 2;
             var c = _miniCam.transform.position;
             Vector3 right = _miniCam.transform.right, up = _miniCam.transform.up;
+            // icons shrink a little as you zoom out, and one that would sit on top of a more important one waits until you zoom in
+            float size = Mathf.Clamp(24f * Mathf.Sqrt(38f / _miniCam.orthographicSize), 15f, 30f), gap = size * 0.8f;
+            _miniPlaced.Clear();
             foreach (var (loc, icon) in _miniIcons)
             {
                 var d = new Vector3(loc.X - c.x, 0, loc.Z - c.z);
                 var local = new Vector2(Vector3.Dot(d, right), Vector3.Dot(d, up)) / span * r.width;
                 bool show = local.magnitude < half - 12;
+                if (show) foreach (var q in _miniPlaced) if ((q - local).sqrMagnitude < gap * gap) { show = false; break; }
                 if (icon.gameObject.activeSelf != show) icon.gameObject.SetActive(show);
-                if (show) icon.anchoredPosition = local;
+                if (show) { icon.anchoredPosition = local; icon.sizeDelta = new Vector2(size, size); _miniPlaced.Add(local); }
             }
         }
 
@@ -256,7 +282,7 @@ namespace RealmBound.Game.UI
                 case "prayer": if (rebuild) BuildPrayerTab(); RefreshPrayerTab(); break;
                 case "skills": if (rebuild || _sideBody.childCount == 0) SkillsTab(); else UpdateSkills(); break;
                 case "quests": if (rebuild || _sideBody.childCount == 0) QuestsTab(); break;
-                case "friends": if (rebuild || _sideBody.childCount == 0 || Time.frameCount % 120 == 0) { UiKit.Clear(_sideBody); FriendsTab(); } break;
+                case "friends": if (rebuild || _sideBody.childCount == 0 || (Time.frameCount % 120 == 0 && !(_friendInput != null && _friendInput.isFocused))) { UiKit.Clear(_sideBody); FriendsTab(); } break;
                 case "group": if (rebuild || _sideBody.childCount == 0 || (Time.frameCount % 120 == 0 && !GroupTabBusy)) { UiKit.Clear(_sideBody); GroupTab(); } break;
                 case "settings": if (rebuild || _sideBody.childCount == 0) SettingsTab(); break;
             }
@@ -559,8 +585,34 @@ namespace RealmBound.Game.UI
             var list = UiKit.ScrollList(_sideBody, out _);
             list.parent.GetComponent<RectTransform>().Fill();
             var friends = H.Relations.Values.Where(r => r.Friend).Select(r => _sim.ById[r.Other]).OrderByDescending(f => f.Online).ThenBy(f => f.Name).ToList();
+            // add anyone by name: type it (any case), press Enter or Add, or pick from the names that match
+            var addRow = UiKit.Row(list, 36);
+            _friendInput = UiKit.Input(addRow.transform, "Add a friend by name...", n => AddFriendNamed(n), 14);
+            _friendInput.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            _friendInput.text = _friendQuery;
+            var addBtn = UiKit.Button(addRow.transform, "Add", () => AddFriendNamed(_friendInput.text), UiKit.PlayCol, 14);
+            addBtn.gameObject.AddComponent<LayoutElement>().preferredWidth = 64;
+            var suggest = UiKit.Rect("suggest", list);
+            var sv = suggest.gameObject.AddComponent<VerticalLayoutGroup>(); sv.spacing = 2; sv.childControlWidth = sv.childControlHeight = true; sv.childForceExpandHeight = false;
+            suggest.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            void Suggest(string q)
+            {
+                _friendQuery = q;
+                UiKit.Clear(suggest);
+                foreach (var a in _sim.Player.FindByName(q))
+                {
+                    var aa = a;
+                    bool already = H.Rel(a.Id).Friend;
+                    string state = already ? "<color=#bbbbbb>friend</color>" : a.Online ? $"<color=#60d060>World {a.World}</color>" : "<color=#d06050>offline</color>";
+                    var sb = UiKit.Button(suggest, $"{(already ? "" : "+ ")}{a.Name}  {state}  <color=#bba987><size=11>combat {a.CombatLevel}</size></color>", () => { if (!already) AddFriendNamed(aa.Name); }, new Color(0.16f, 0.14f, 0.1f, 0.95f), 13);
+                    sb.GetComponentInChildren<Text>().alignment = TextAnchor.MiddleLeft;
+                    sb.Size(28);
+                }
+            }
+            _friendInput.onValueChanged.AddListener(Suggest);
+            Suggest(_friendQuery);
             UiKit.Label(list, $"Friends ({friends.Count(f => f.Online)}/{friends.Count} online)", 15, UiKit.Gold).Size(24);
-            if (friends.Count == 0) UiKit.Label(list, "Right-click an adventurer or their name in chat to add them as a friend. People you spend time with may add you too.", 14, UiKit.Dim).Size(70);
+            if (friends.Count == 0) UiKit.Label(list, "Type a name above, or right-click an adventurer or their name in chat, to add them as a friend. People you spend time with may add you too.", 14, UiKit.Dim).Size(70);
             foreach (var f in friends)
             {
                 var ff = f;
@@ -576,6 +628,16 @@ namespace RealmBound.Game.UI
                 UiKit.Label(list, "Recently met", 15, UiKit.Gold).Size(24);
                 foreach (var a in recent) { var aa = a; UiKit.Button(list, a.Name, () => OpenInspect(aa.Id), new Color(0.13f, 0.11f, 0.09f, 0.9f), 14).Size(28); }
             }
+        }
+
+        InputField _friendInput;
+        string _friendQuery = "";
+
+        void AddFriendNamed(string name)
+        {
+            bool ok = _sim.Player.AddFriendByName(name);
+            Game(_sim.Player.Message);
+            if (ok) { _friendQuery = ""; RefreshSide(true); }
         }
 
         // ---- settings ----
@@ -778,6 +840,13 @@ namespace RealmBound.Game.UI
                 if (!_xpSeen.TryGetValue(sk.Id, out var prev)) prev = xp;
                 if (xp > prev)
                 {
+                    // make room: drops still on screen move up so two skills' xp never print on top of each other
+                    float floor = 24f;
+                    foreach (var r in _xpDrops.Cast<RectTransform>().OrderBy(r => r.anchoredPosition.y))
+                    {
+                        if (r.anchoredPosition.y < floor) r.anchoredPosition = new Vector2(r.anchoredPosition.x, floor);
+                        floor = r.anchoredPosition.y + 24f;
+                    }
                     var t = UiKit.Label(_xpDrops, $"+{xp - prev} {sk.Name} xp", 16, MeshKit.Hex(sk.Color), TextAnchor.MiddleRight, FontStyle.Bold);
                     t.rectTransform.Anchor(new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(0, 24));
                     t.gameObject.AddComponent<FloatUp>();

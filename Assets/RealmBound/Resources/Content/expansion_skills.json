@@ -120,7 +120,7 @@
     { "Id": "ridge_course", "Name": "Ridgeway course", "Skill": "agility", "Level": 30, "ProductXp": [90], "BaseChance": 0.8, "AttemptTicks": 38, "DepleteChance": 0, "RespawnTicks": 1, "Color": "#6a6a6a", "Model": "course" },
     { "Id": "cliff_course", "Name": "Thornwatch cliff run", "Skill": "agility", "Level": 55, "ProductXp": [175], "BaseChance": 0.75, "AttemptTicks": 52, "DepleteChance": 0, "RespawnTicks": 1, "Color": "#5a5a6a", "Model": "course" },
 
-    { "Id": "essence_rock", "Name": "Runestone", "Skill": "mining", "Level": 1, "ToolType": "pickaxe", "Products": ["rune_essence"], "ProductXp": [6], "BaseChance": 0.7, "LevelScaling": 0.005, "AttemptTicks": 3, "DepleteChance": 0, "RespawnTicks": 1, "Color": "#c8c8e0", "Model": "rock" },
+    { "Id": "essence_rock", "Name": "Rune essence rock", "Skill": "mining", "Level": 1, "ToolType": "pickaxe", "Products": ["rune_essence"], "ProductXp": [6], "BaseChance": 0.7, "LevelScaling": 0.005, "AttemptTicks": 3, "DepleteChance": 0, "RespawnTicks": 1, "Color": "#c8c8e0", "Model": "rock" },
     { "Id": "gold_rock", "Name": "Gold rock", "Skill": "mining", "Level": 40, "ToolType": "pickaxe", "Products": ["gold_ore"], "ProductXp": [65], "BaseChance": 0.22, "LevelScaling": 0.008, "ToolScaling": 0.05, "AttemptTicks": 4, "DepleteChance": 1, "RespawnTicks": 60, "Color": "#e8c040", "Model": "rock" },
     { "Id": "gem_rock", "Name": "Gem rock", "Skill": "mining", "Level": 45, "ToolType": "pickaxe", "Products": ["sapphire", "emerald", "ruby"], "ProductLevels": [45, 50, 58], "ProductXp": [65, 80, 100], "BaseChance": 0.15, "LevelScaling": 0.006, "ToolScaling": 0.05, "AttemptTicks": 4, "DepleteChance": 1, "RespawnTicks": 90, "Color": "#9a3ad0", "Model": "rock" }
   ],

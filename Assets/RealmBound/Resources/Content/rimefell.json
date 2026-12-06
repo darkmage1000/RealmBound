@@ -1828,6 +1828,7 @@
     {
       "Id": "rimehold_apothecary",
       "Name": "Snowberry Apothecary",
+      "Icon": "apothecary",
       "Location": "rimehold_apothecary",
       "Keeper": "Maelis",
       "SellMultiplier": 1.1,

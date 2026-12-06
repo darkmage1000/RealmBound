@@ -25,15 +25,18 @@ namespace RealmBound.Core.Social
         public ChatSystem(Simulation s) { _s = s; }
 
         // ===================== posting =====================
-        public void Post(Adventurer from, ChatChannel ch, string text, long delay = 0, int to = -1, int offerId = 0, bool styled = true)
+        public void Post(Adventurer from, ChatChannel ch, string text, long delay = 0, int to = -1, int offerId = 0, bool styled = true,
+            string mapLocation = null, string subjectMonster = null, int replyTo = -1)
         {
             if (from != null && !from.Online && !from.IsHuman) return;
             var msg = new ChatMessage
             {
-                Channel = ch, World = from?.World ?? 0, From = from?.Id ?? -1, FromName = from?.Name ?? "System",
+                Channel = ch, World = from?.World ?? (replyTo >= 0 ? _s.Human.World : 0), From = from?.Id ?? -1,
+                FromName = from?.Name ?? (replyTo >= 0 ? "Field guide" : "System"),
                 Text = from == null || !styled || from.IsHuman ? text
-                     : WorldRules.Def(_s.Db, from.World)?.Focus == "roleplay" ? ChatStyler.InCharacter(text, _s.Rng) : ChatStyler.Apply(text, from.Chat, _s.Rng),
-                To = to, Location = from?.Location, OfferId = offerId,
+                     : WorldRules.Def(_s.Db, from.World)?.Focus == "roleplay" ? ChatStyler.InCharacter(text, _s.Rng) : ChatStyler.Apply(text, from.Chat, _s.Rng, replyTo >= 0 || mapLocation != null || subjectMonster != null),
+                To = to, Location = from?.Location ?? (replyTo >= 0 ? _s.Human.Location : null), OfferId = offerId,
+                MapLocation = mapLocation, SubjectMonster = subjectMonster, ReplyTo = replyTo,
                 Clan = ch == ChatChannel.Clan ? from?.ClanId ?? 0 : 0, Party = ch == ChatChannel.Party ? from?.PartyId ?? 0 : 0
             };
             if (from != null) from.LastChatTick = _s.Tick + delay;
@@ -173,12 +176,12 @@ namespace RealmBound.Core.Social
             System($"{a.Name} received a rare drop: {Item(e.Item)} from {Db.Monsters[e.Monster].Name} (kill count {e.Value})!", a.World);
             if (!a.IsHuman && Speaks(a, 3f))
                 Post(a, ChatChannel.World, e.Value > 150 ? ChatStyler.Pick(_s.Rng, new[] { "FINALLY!!!", $"{e.Value} kills and it finally dropped", "omg finally" }) :
-                    ChatStyler.Pick(_s.Rng, new[] { "no way, lucky!", $"got {Item(e.Item)} at {e.Value} kc lol", "wasn't even trying for it" }), Delay(a, 3, 12));
+                    ChatStyler.Pick(_s.Rng, new[] { $"Look what {Db.Monsters[e.Monster].Name} dropped. {Item(e.Item)}!", $"got {Item(e.Item)} at {e.Value} kc lol", $"{Item(e.Item)} is going straight into my bank." }), Delay(a, 3, 12), subjectMonster: e.Monster);
             // a dry hunter on the same monster complains, with their real kill count
             var dry = OnlineIn(a.World).Where(o => o.Id != a.Id && o.KillCounts.TryGetValue(e.Monster, out var kc) && kc > 100 && !o.CollectionLog.Contains(e.Item))
                 .OrderByDescending(o => o.KillCounts[e.Monster]).FirstOrDefault();
             if (dry != null && Speaks(dry, 2f))
-                Post(dry, ChatChannel.World, $"I've got {dry.KillCounts[e.Monster]} kills and still nothing", Delay(dry, 15, 40));
+                Post(dry, ChatChannel.World, $"I've got {dry.KillCounts[e.Monster]} kills and still nothing", Delay(dry, 15, 40), subjectMonster: e.Monster);
             else Congratulate(a, 2);
         }
 
@@ -270,7 +273,7 @@ namespace RealmBound.Core.Social
             string locName = Db.LocName(answerLoc);
             string answer = string.IsNullOrEmpty(subject) ? $"{locName}, {dir}"
                 : subject.IndexOf(locName, StringComparison.OrdinalIgnoreCase) >= 0 ? $"{subject} — {dir}" : $"{subject}, at {locName} — {dir}";
-            Post(helper, ChatChannel.Help, answer, Delay(helper, 30, 80));
+            Post(helper, ChatChannel.Help, answer, Delay(helper, 30, 80), mapLocation: answerLoc);
             // the answer really teaches the asker
             a.KnownLocations.Add(answerLoc);
             a.Knowledge = Math.Min(1f, a.Knowledge + 0.01f);
