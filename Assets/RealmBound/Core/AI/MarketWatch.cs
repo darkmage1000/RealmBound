@@ -69,17 +69,19 @@ namespace RealmBound.Core.AI
                 p.Consumers = 0; p.ConsumerCoins = 0;
             }
             // match undersold items with adventurers who'd genuinely use them and can pay
-            var undersold = Items.Values.Where(p => p.Undersold && p.BestAsk > 0).ToList();
-            if (undersold.Count == 0 || Db.ExchangeLocations.Count == 0) return;
+            // A small recent fill does not clear a backlog. Buyers can notice well-stocked bargains too.
+            var bargains = Items.Values.Where(p => p.BestAsk > 0 && p.BestAsk <= RestockPrice(p.Item)
+                && (p.Undersold || (p.Sellers >= 2 && p.SellQty >= 28 && p.SellQty > p.BuyQty * 5))).ToList();
+            if (bargains.Count == 0 || Db.ExchangeLocations.Count == 0) return;
             foreach (var a in _s.State.Adventurers)
             {
                 if (a.IsHuman || a.Ironman || !Db.ExchangeLocations.Any(a.KnownLocations.Contains)) continue;
-                foreach (var p in undersold)
+                foreach (var p in bargains)
                 {
                     var use = UseFor(a, p.Item, out float want);
                     if (use == null) continue;
                     p.Consumers++; p.ConsumerCoins += a.Coins;
-                    if (a.Coins < p.BestAsk * 3L || p.BestAsk > a.Coins * 0.25f) continue;   // only what they can comfortably afford
+                    if (p.BestAsk > a.Coins / 4 || StockRoom(a, p.Item) <= 0) continue;   // only what they can comfortably afford
                     if (!_offers.TryGetValue(a.Id, out var l)) _offers[a.Id] = l = new List<(string, string, float)>();
                     l.Add((p.Item, use, want));
                 }
@@ -98,7 +100,7 @@ namespace RealmBound.Core.AI
             // materials for a recipe they can make (the most common reason players buy)
             if (Db.RecipesUsing.TryGetValue(item, out var uses))
             {
-                var r = uses.Where(x => a.Skills.Level(x.Skill) >= x.Level && a.Skills.Level(x.Skill) < 99)
+                var r = uses.Where(x => GameRules.MeetsRecipe(a, x) && a.Skills.Level(x.Skill) < 99)
                             .OrderByDescending(x => Like(a, x.Skill)).FirstOrDefault();
                 if (r != null)
                 {
@@ -150,31 +152,62 @@ namespace RealmBound.Core.AI
         /// <summary>How many to buy: a sensible batch, limited by what's listed and by a quarter of their own coins.</summary>
         public int BatchFor(Adventurer a, string item)
         {
+            return ListedRestock(a, item, StockRoom(a, item), out _);
+        }
+
+        int RestockPrice(string item) => Db.Item(item) is ItemDef d ? Math.Max(1, Math.Min(d.Value, _s.Exchange.FairValue(item))) : 0;
+
+        int StockRoom(Adventurer a, string item)
+        {
             var d = Db.Item(item);
-            int ask = Math.Max(1, _s.Exchange.BestAsk(item)?.Price ?? _s.Exchange.Guide(item));
-            int listed = (int)Math.Min(int.MaxValue, _s.Exchange.OrdersFor(item, false).Where(o => o.Owner != a.Id).Sum(o => (long)o.Remaining));
-            int batch = d.Slot != EquipSlot.None && d.Slot != EquipSlot.Ammo || d.ToolType != null ? 1 : d.Stackable ? 300 : 28;
-            int afford = (int)Math.Min(int.MaxValue, (long)(a.Coins * 0.25) / ask);
-            return Math.Max(0, Math.Min(batch, Math.Min(listed, afford)));
+            int cap = d.Slot != EquipSlot.None && d.Slot != EquipSlot.Ammo || d.ToolType != null ? 1 : d.Stackable ? 120 : 28;
+            return Math.Max(0, cap - a.Inv.Count(item) - a.Bank.Count(item));
+        }
+
+        // Only quote quantities actually posted within the shopper's price and escrow budget.
+        public int ListedRestock(Adventurer a, string item, int need, out int price)
+        {
+            price = 0;
+            if (need <= 0 || a.IsHuman || a.Ironman || _s.Exchange.OrdersOf(a.Id).Any(o => o.Item == item)) return 0;
+            int limit = RestockPrice(item), count = 0;
+            foreach (var ask in _s.Exchange.OrdersFor(item, false).Where(o => o.Owner != a.Id && o.Price <= limit).OrderBy(o => o.Price))
+            {
+                int affordable = (int)Math.Min(need, a.Coins / 4 / ask.Price);
+                if (affordable <= count) break;
+                count += Math.Min(affordable - count, ask.Remaining);
+                price = ask.Price;
+                if (count == need) break;
+            }
+            return count;
         }
 
         public int ShopperBuys, StandingBids;       // diagnostics: bargains bought / bids left by AI browsing the Tradehall
+
+        public void BrowseOnBankVisit(Adventurer a)
+        {
+            if (a.IsHuman || a.Ironman || !_s.Exchange.AtExchange(a) || _s.Tick < a.NextBankBrowseTick) return;
+            a.NextBankBrowseTick = _s.Tick + 6 * Simulation.TicksPerHour;
+            ShopAround(a, restocking: true);
+        }
 
         /// <summary>
         /// While an AI is at the Tradehall anyway, it browses like a player: buys goods it really uses when the asking price
         /// is a good deal for it, and leaves a standing bid under the market for supplies it goes through. Own coins only,
         /// a small share of them, and never more than it would keep in stock.
         /// </summary>
-        public void ShopAround(Adventurer a)
+        public void ShopAround(Adventurer a, bool restocking = false)
         {
             if (a.IsHuman || a.Ironman || Db.ExchangeLocations.Count == 0) return;
             var ex = _s.Exchange;
             long budget = (long)(a.Coins * (0.04 + 0.12 * a.P.Spending));
-            if (budget < 20) return;
-            var items = _s.State.Orders.Where(o => o.Remaining > 0 && o.Owner != a.Id).Select(o => o.Item).Distinct().ToList();
+            if (budget < (restocking ? 1 : 20)) return;
+            var items = _s.State.Orders.Where(o => o.Remaining > 0 && o.Owner != a.Id && (!restocking || !o.Buy)).Select(o => o.Item).Distinct().ToList();
             // supplies they work with but nobody happens to be selling right now are worth a standing bid too
-            foreach (var kv in _s.State.Market)
-                if (kv.Value.TotalVolume > 0 && !items.Contains(kv.Key) && _s.Rng.Chance(0.15)) items.Add(kv.Key);
+            if (!restocking)
+            {
+                foreach (var kv in _s.State.Market)
+                    if (kv.Value.TotalVolume > 0 && !items.Contains(kv.Key) && _s.Rng.Chance(0.15)) items.Add(kv.Key);
+            }
             _s.Rng.Shuffle(items);
             int bids = 0, looked = 0;
             foreach (var item in items)
@@ -193,6 +226,9 @@ namespace RealmBound.Core.AI
                 int guide = ex.Guide(item);
                 // what it's worth to them: the going rate, more if they really want it
                 int worth = Math.Max(1, (int)(guide * (0.85f + 0.3f * want)));
+                worth = Math.Min(worth, RestockPrice(item));
+                if (restocking) room = Math.Min(room, StockRoom(a, item));
+                if (room <= 0) continue;
                 var asks = ex.OrdersFor(item, false).Where(o => o.Owner != a.Id && o.Price <= worth).OrderBy(o => o.Price).ToList();
                 if (asks.Count > 0)
                 {
@@ -211,6 +247,7 @@ namespace RealmBound.Core.AI
                     // nothing cheap enough: leave a bid under the market and let a seller come to them
                     int low = ex.BestAsk(item)?.Price ?? guide;
                     int price = Math.Max(1, (int)Math.Min(guide * 0.97f, Math.Min(low, guide) * (0.8f + 0.1f * want + _s.Rng.Range(-0.04f, 0.04f))));
+                    price = Math.Min(price, RestockPrice(item));
                     int n = (int)Math.Min(room / 2, budget / 2 / price);
                     if (n < 5) continue;
                     if (ex.Place(a, item, true, n, price, out _) == null) continue;

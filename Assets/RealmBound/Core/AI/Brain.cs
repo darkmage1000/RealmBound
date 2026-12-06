@@ -442,7 +442,7 @@ namespace RealmBound.Core.AI
                 int batch = _s.Director.Market.BatchFor(a, item);
                 if (batch <= 0) continue;
                 int owned = a.Inv.Count(item) + a.Bank.Count(item);
-                Add(new Goal { Kind = GoalKind.AcquireItem, Item = item, Target = owned + batch, Method = "buy" }, 0.9f + want * 1.6f,
+                Add(new Goal { Kind = GoalKind.AcquireItem, Item = item, Target = owned + batch, Method = "buy" }, 1.4f + want * 2.0f,
                     $"{Db.ItemName(item)} is going cheap on the Tradehall (for {use})");
             }
 

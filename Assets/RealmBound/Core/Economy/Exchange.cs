@@ -194,7 +194,13 @@ namespace RealmBound.Core.Economy
             m.Guide = m.Guide * (1 - alpha) + seen * alpha;
             m.VolumeToday += qty; m.ValueToday += gross; m.TotalVolume += qty; m.LastTradeTick = _s.Tick;
             m.LowToday = Math.Min(m.LowToday, price); m.HighToday = Math.Max(m.HighToday, price);
-            _s.State.EconomyToday.ExchangeVolume += qty; _s.State.EconomyToday.ExchangeValue += gross;
+            var today = _s.State.EconomyToday;
+            today.ExchangeVolume += qty; today.ExchangeValue += gross;
+            if (!buyer.IsHuman && buyer.LastTradehallBuyDay != today.Day)
+            {
+                buyer.LastTradehallBuyDay = today.Day;
+                today.TradehallBuyers++;
+            }
             _s.Ledger.Filled(_s.Tick - buy.Tick, _s.Tick - sell.Tick, qty); _s.Ledger.Spent(buyer, gross); _s.Ledger.BoughtOnTradehall(buyer, qty);
             _s.State.RecentTrades.Add(new TradeRecord { Tick = _s.Tick, Item = buy.Item, Qty = qty, Price = price, Buyer = buyer.Id, Seller = seller.Id });
             if (_s.State.RecentTrades.Count > 600) _s.State.RecentTrades.RemoveRange(0, 100);
@@ -316,6 +322,15 @@ namespace RealmBound.Core.Economy
                     int under = (int)Math.Round(low * (1 - cut));
                     int least = urgent ? (int)Math.Round(market * (0.9f + 0.08f * a.P.Patience)) : market;
                     price = Math.Min(price, Math.Max(under, least));
+                }
+                // Several sellers with over a day's unsold stock compete for buyers who cannot
+                // afford the old guide. Scarce items and normal-priced stock keep their usual ask.
+                int baseValue = _s.Db.Item(item).Value;
+                if (sellers >= 2 && glut > 1f && guide > baseValue)
+                {
+                    float pressure = Math.Min(1f, glut - 1f) * (0.35f + 0.45f * hurry);
+                    int clearance = guide - (int)Math.Round((guide - baseValue) * pressure);
+                    price = Math.Min(price, clearance);
                 }
             }
             int floor = Reservation(a, item, urgent);

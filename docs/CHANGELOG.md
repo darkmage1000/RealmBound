@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Tradehall buyers
+
+Adventurers can shop for working supplies during bank visits in Tradehall towns. Buyers check the available quantity and price again when they arrive. Competing sellers discount overpriced surplus. Latest trades shows how many different AI bought something today and how many bidders currently have offers open.
+
+HeadlessSim comparisons used the same content and seeds (7 and 23) on both builds. At 1,000 adventurers, day-30 unique buyers rose from 554 to 561 and from 559 to 578. Average volume over the first 30 days rose from 2.21 million to 2.42 million items per realm. At 600 adventurers, day-90 buyers rose from 289 to 324 and from 300 to 320. The corresponding price indices fell from 6.65 to 6.16 and from 6.48 to 4.21.
+
 ## Unreleased: deeper AI friendships
 
 Companions stay their own people. Everything below comes from what really happened, and every yes or no comes from their own plans and personality (`Core/Social/Bonds.cs`).

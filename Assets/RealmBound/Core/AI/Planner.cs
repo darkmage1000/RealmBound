@@ -1069,7 +1069,14 @@ namespace RealmBound.Core.AI
                 // a bid for this that just went unfilled: nobody is selling, so don't stand at the Tradehall again for a while
                 string unsold = "Nobody sold " + d.Name + " at";
                 bool justFailed = asks < qty && a.Failures.Any(f => f.Tick > _s.Tick - 2 * Simulation.TicksPerHour && f.Text.StartsWith(unsold));
-                if (price > 0 && !justFailed) opts.Add(("exchange", null, (long)price * qty * thrift / cpt + Db.Distance(a.Location, knownHall) / 3f + (supply ? 50 : 900)));
+                if (price > 0 && !justFailed)
+                {
+                    // A full, affordable batch at a fair ask saves a sourcing trip during training.
+                    bool ready = asks >= qty && (long)price * qty <= a.Coins / 4 && price <= d.Value;
+                    float cost = (long)price * qty * thrift / cpt;
+                    if (ready) cost *= 1f - 0.45f * a.P.Efficiency;
+                    opts.Add(("exchange", null, cost + Db.Distance(a.Location, knownHall) / 3f + (ready ? 5 : supply ? 50 : 900)));
+                }
             }
             if (Db.NodesProducing.TryGetValue(item, out var nodes))
                 foreach (var n in nodes)
@@ -1191,12 +1198,8 @@ namespace RealmBound.Core.AI
             int need = (int)g.Target - a.Inv.Count(g.Item) - a.Bank.Count(g.Item);
             var bidHall = ExchangeFor(a);
             if (need <= 0 || a.Ironman || bidHall == null) { g.Cycles++; return null; }
-            // pay what the listed sellers ask (walk the book far enough to cover the batch)
-            int price = 0; long acc = 0;
-            foreach (var o in _s.Exchange.OrdersFor(g.Item, false).Where(o => o.Owner != a.Id).OrderBy(o => o.Price)) { acc += o.Remaining; price = o.Price; if (acc >= need) break; }
-            if (price <= 0) { g.Cycles++; return null; }
-            int qty = (int)Math.Min(need, Math.Min(acc, (long)(a.Coins * 0.3) / Math.Max(1, price)));
-            if (qty <= 0 || _s.Exchange.BestAsk(g.Item) == null) { g.Cycles++; return null; }
+            int qty = _s.Director.Market.ListedRestock(a, g.Item, need, out int price);
+            if (qty <= 0) { g.Cycles++; return null; }
             var go = GoTo(a, bidHall, "buying " + Db.ItemName(g.Item));
             if (go != null) { trace.Add("go to Tradehall"); return go; }
             trace.Add($"bid {qty}x {Db.ItemName(g.Item)} @ {price}");

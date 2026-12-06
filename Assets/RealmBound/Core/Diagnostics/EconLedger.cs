@@ -15,6 +15,7 @@ namespace RealmBound.Core.Diagnostics
         public readonly Dictionary<string, long> SpentBySkill = new Dictionary<string, long>(); // coins paid to the Tradehall, NPC shops and crafting fees
         public readonly Dictionary<string, long> SpentByArchetype = new Dictionary<string, long>();
         public readonly Dictionary<string, long> BoughtByArchetype = new Dictionary<string, long>();   // items bought on the Tradehall
+        public readonly HashSet<int> TradehallBuyers = new HashSet<int>();
         public long BuyQtyFilled, SellQtyFilled, Trades;
         public double BuyWaitTicks, SellWaitTicks;                                             // quantity-weighted
 
@@ -33,7 +34,12 @@ namespace RealmBound.Core.Diagnostics
             if (a != null && !a.IsHuman) Add(SpentByArchetype, a.Archetype.ToString(), coins);
         }
 
-        public void BoughtOnTradehall(Adventurer a, long qty) { if (a != null && !a.IsHuman) Add(BoughtByArchetype, a.Archetype.ToString(), qty); }
+        public void BoughtOnTradehall(Adventurer a, long qty)
+        {
+            if (a == null || a.IsHuman || qty <= 0) return;
+            TradehallBuyers.Add(a.Id);
+            Add(BoughtByArchetype, a.Archetype.ToString(), qty);
+        }
 
         public void Filled(long buyWait, long sellWait, int qty)
         {
@@ -44,7 +50,7 @@ namespace RealmBound.Core.Diagnostics
 
         public void Reset()
         {
-            Produced.Clear(); Consumed.Clear(); SoldToShops.Clear(); SpentBySkill.Clear(); SpentByArchetype.Clear(); BoughtByArchetype.Clear();
+            Produced.Clear(); Consumed.Clear(); SoldToShops.Clear(); SpentBySkill.Clear(); SpentByArchetype.Clear(); BoughtByArchetype.Clear(); TradehallBuyers.Clear();
             BuyQtyFilled = SellQtyFilled = Trades = 0; BuyWaitTicks = SellWaitTicks = 0;
         }
     }

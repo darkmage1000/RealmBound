@@ -193,12 +193,14 @@ namespace RealmBound.Game.UI
         {
             var trades = _sim.State.RecentTrades;
             var last = trades.LastOrDefault();
-            string signature = $"{trades.Count}:{last?.Tick}:{_sim.Tick / 600}";
+            string signature = $"{trades.Count}:{last?.Tick}:{_sim.State.NextOrderId}:{_sim.State.Orders.Count}:{_sim.Tick / 600}";
             if (_tradesSignature == signature) return;
             _tradesSignature = signature;
             var today = _sim.State.EconomyToday;
-            int buyers = _sim.State.Orders.Count(o => o.Buy && o.Remaining > 0), sellers = _sim.State.Orders.Count(o => !o.Buy && o.Remaining > 0);
-            _tradesSummary.text = $"Today: {today.ExchangeVolume:N0} items traded for {Coins(today.ExchangeValue)}\nOpen offers: {sellers:N0} to sell · {buyers:N0} to buy";
+            var bids = _sim.State.Orders.Where(o => o.Buy && o.Remaining > 0).ToList();
+            int bidders = bids.Select(o => o.Owner).Distinct().Count();
+            int asks = _sim.State.Orders.Count(o => !o.Buy && o.Remaining > 0);
+            _tradesSummary.text = $"Today: {today.TradehallBuyers:N0} AI buyers · {today.ExchangeVolume:N0} items · {Coins(today.ExchangeValue)}\nBook: {bidders:N0} bidders · {bids.Count:N0} buy offers · {asks:N0} sell offers";
             UiKit.Clear(_tradeList);
             if (trades.Count == 0) UiKit.Label(_tradeList, "No trades yet.", 15, UiKit.Dim).Size(34);
             for (int i = trades.Count - 1; i >= 0 && i >= trades.Count - 60; i--)

@@ -269,6 +269,8 @@ namespace RealmBound.Core.Model
         public long OnlineSinceTick, SessionEndTick, LastLogoutTick;
         public long NextWakeTick;
         public long LastRegenTick;
+        public long NextBankBrowseTick;
+        public int LastTradehallBuyDay = -1;
         public CompanionState Familiar, Thrall;
         public HouseState House;                  // Construction: a deed at Hearthfield Lots and the furniture built in it
         public DelveRun Delve;                    // Delving: inside a generated dungeon (null when not)

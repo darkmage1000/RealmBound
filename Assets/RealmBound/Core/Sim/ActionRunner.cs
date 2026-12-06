@@ -1038,6 +1038,7 @@ namespace RealmBound.Core.Sim
                 int took = a.Bank.Remove(id, Math.Min(canFit, a.Bank.Count(id)));
                 a.Inv.Add(Db, id, took);
             }
+            _s.Director?.Market.BrowseOnBankVisit(a);
             return StepResult.Completed;
         }
 

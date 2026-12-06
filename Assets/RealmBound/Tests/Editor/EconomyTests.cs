@@ -208,6 +208,77 @@ namespace RealmBound.Tests
         }
 
         [Test]
+        public void ExpensiveBackloggedStockComesWithinReachOfMoreBuyers()
+        {
+            var sim = WorldFactory.Create(Db(), 43, 20, 0);
+            const string item = "iron_ore";
+            var exchange = sim.Exchange;
+            int value = sim.Db.Item(item).Value;
+            exchange.Market(item).Guide = value * 4;
+            var seller = Trader(sim, 0, 0.2f, 1f);
+            Assert.Greater(exchange.AiAskPrice(seller, item), value * 4, "scarce stock can still command a premium");
+            for (int i = 1; i <= 2; i++)
+            {
+                var rival = Trader(sim, i, 0.5f, 1f); rival.Bank.Add(sim.Db, item, 100);
+                exchange.Place(rival, item, false, 100, value * 4, out _);
+            }
+            int quote = exchange.AiAskPrice(seller, item);
+            Assert.Less(quote, value * 4);
+            Assert.GreaterOrEqual(quote, exchange.Reservation(seller, item));
+        }
+
+        [Test]
+        public void RestockQuoteHonorsBudgetStockAndPriceDepth()
+        {
+            var sim = WorldFactory.Create(Db(), 44, 20, 0);
+            const string item = "iron_ore";
+            var seller = Trader(sim, 0, 0.5f, 0.5f);
+            var buyer = Trader(sim, 1, 0.5f, 0.5f);
+            buyer.Bank.Remove("coins", int.MaxValue); buyer.Inv.Remove("coins", int.MaxValue);
+            buyer.Bank.Add(sim.Db, "coins", 40);
+            seller.Bank.Add(sim.Db, item, 100);
+            sim.Exchange.Place(seller, item, false, 2, 3, out _);
+            sim.Exchange.Place(seller, item, false, 5, 4, out _);
+            sim.Exchange.Place(seller, item, false, 30, 500, out _);
+            var market = sim.Director.Market;
+            Assert.AreEqual(2, market.ListedRestock(buyer, item, 28, out int price));
+            Assert.AreEqual(3, price, "do not raise the bid for a tier that adds no affordable units");
+            buyer.Bank.Add(sim.Db, "coins", 10000);
+            Assert.AreEqual(7, market.ListedRestock(buyer, item, 28, out price));
+            Assert.AreEqual(4, price, "ignore the overpriced remainder of the book");
+            buyer.Bank.Add(sim.Db, item, 600);
+            Assert.Zero(market.BatchFor(buyer, item), "already stocked");
+        }
+
+        [Test]
+        public void BankVisitorsRestockOnceAndCountAsDistinctBuyers()
+        {
+            var sim = WorldFactory.Create(Db(), 44, 20, 0);
+            const string item = "iron_ore";
+            var seller = Trader(sim, 0, 0.5f, 0.5f); seller.Bank.Add(sim.Db, item, 1000);
+            sim.Exchange.Place(seller, item, false, 1000, 1, out _);
+            var buyer = Trader(sim, 1, 0.5f, 0.5f);
+            buyer.Skills.AddXp("smithing", 100000); buyer.Likes["smithing"] = 1;
+            buyer.Bank.Add(sim.Db, "coins", 10000);
+            var watch = sim.Director.Market;
+            buyer.Ironman = true; watch.BrowseOnBankVisit(buyer);
+            Assert.AreEqual(0, buyer.NextBankBrowseTick);
+            buyer.Ironman = false;
+            var hall = buyer.Location; buyer.Location = sim.Db.Locations.Values.First(l => !l.Exchange).Id;
+            watch.BrowseOnBankVisit(buyer); Assert.AreEqual(0, buyer.NextBankBrowseTick);
+            buyer.Location = hall; watch.BrowseOnBankVisit(buyer);
+            Assert.AreEqual(1, sim.State.EconomyToday.TradehallBuyers);
+            int held = buyer.Bank.Count(item);
+            Assert.Greater(held, 0);
+            buyer.Bank.Remove(item, held); watch.BrowseOnBankVisit(buyer);
+            Assert.AreEqual(0, buyer.Bank.Count(item), "a second visit cannot immediately spend again");
+            sim.Exchange.Place(buyer, item, true, 1, 1, out _);
+            Assert.AreEqual(1, sim.State.EconomyToday.TradehallBuyers, "two fills by one buyer");
+            sim.Exchange.Place(Trader(sim, 2, 0.5f, 0.5f), item, true, 1, 1, out _);
+            Assert.AreEqual(2, sim.State.EconomyToday.TradehallBuyers);
+        }
+
+        [Test]
         public void MerchantsSnapUpCarelessListings()
         {
             var sim = WorldFactory.Create(Db(), 45, 20, 0);

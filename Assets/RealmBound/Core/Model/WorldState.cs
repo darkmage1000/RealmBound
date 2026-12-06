@@ -95,6 +95,7 @@ namespace RealmBound.Core.Model
         public Dictionary<string, long> ShopSales = new Dictionary<string, long>();     // coins paid by NPC shops, by item
         public long ItemsGathered, ItemsCrafted, ItemsConsumed, ItemsDestroyed;
         public long ExchangeVolume, ExchangeValue;
+        public int TradehallBuyers;    // distinct AI adventurers with a filled purchase this day
     }
 
     /// <summary>

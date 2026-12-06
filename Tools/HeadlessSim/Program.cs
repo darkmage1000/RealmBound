@@ -317,7 +317,7 @@ namespace RealmBound.Headless
             sb.AppendLine($"  remembrance plate laid to rest {laid:N0} | equipment disassembled {L.Consumed.Where(kv => Cat(db, kv.Key) == "equipment").Sum(kv => kv.Value):N0}");
             sb.AppendLine("  top used up: " + string.Join(", ", L.Consumed.Where(kv => Cat(db, kv.Key) != "other").OrderByDescending(kv => kv.Value).Take(14).Select(kv => $"{kv.Key} {kv.Value:N0}")));
             var orders = sim.State.Orders.Where(o => o.Remaining > 0).ToList();
-            sb.AppendLine($"  Tradehall: {orders.Count(o => o.Buy):N0} buy orders ({orders.Where(o => o.Buy).Sum(o => (long)o.Remaining):N0} items) | {orders.Count(o => !o.Buy):N0} sell orders ({orders.Where(o => !o.Buy).Sum(o => (long)o.Remaining):N0} items) | trades {L.Trades:N0}, {L.BuyQtyFilled:N0} items");
+            sb.AppendLine($"  Tradehall: {orders.Count(o => o.Buy):N0} buy orders ({orders.Where(o => o.Buy).Sum(o => (long)o.Remaining):N0} items) | {orders.Count(o => !o.Buy):N0} sell orders ({orders.Where(o => !o.Buy).Sum(o => (long)o.Remaining):N0} items) | trades {L.Trades:N0}, {L.BuyQtyFilled:N0} items, {L.TradehallBuyers.Count:N0} distinct AI buyers");
             sb.AppendLine($"  order waits (item-weighted): buyers {(L.BuyQtyFilled > 0 ? L.BuyWaitTicks / L.BuyQtyFilled / Simulation.TicksPerHour : 0):0.0}h, sellers {(L.SellQtyFilled > 0 ? L.SellWaitTicks / L.SellQtyFilled / Simulation.TicksPerHour : 0):0.0}h");
             sb.AppendLine("  prices (guide/base, traded last day): " + string.Join("; ", Watch.Where(id => db.Item(id) != null).Select(id =>
             {
