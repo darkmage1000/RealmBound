@@ -102,8 +102,8 @@ namespace RealmBound.Core.Social
             Adventurer a = e.Actor >= 0 && _s.ById.TryGetValue(e.Actor, out var x) ? x : null;
             switch (e.Type)
             {
-                case SimEventType.LevelUp: OnLevel(a, e); break;
-                case SimEventType.RareDrop: OnRare(a, e); break;
+                case SimEventType.LevelUp: PartyCheer(a, e); OnLevel(a, e); break;
+                case SimEventType.RareDrop: PartyCheer(a, e); OnRare(a, e); break;
                 case SimEventType.Died: OnDeath(a, e); break;
                 case SimEventType.QuestCompleted:
                     if (a != null && !a.IsHuman && Speaks(a, 0.5f) && Budget(a.World))
@@ -134,6 +134,24 @@ namespace RealmBound.Core.Social
                         Post(a, ChatChannel.World, ChatStyler.Pick(_s.Rng, new[] { $"time to {e.Text.ToLower()}", $"new plan: {e.Text.ToLower()}", $"ok, {e.Text.ToLower()} next" }), Delay(a));
                     break;
             }
+        }
+
+        /// <summary>In the player's party, members cheer each other's level-ups and drops in party chat (real events only).</summary>
+        void PartyCheer(Adventurer a, SimEvent e)
+        {
+            var h = _s.Human;
+            if (a == null || h == null || !h.Online || a.PartyId == 0 || h.PartyId != a.PartyId) return;   // only the player's party: nobody else reads it
+            if (a.IsHuman)
+            {
+                var mate = _s.Groups.Members(_s.Groups.PartyOf(a)).Where(m => !m.IsHuman && m.Online && m.World == h.World).OrderBy(_ => _s.Rng.Value()).FirstOrDefault();
+                if (mate == null || !_s.Rng.Chance(0.75)) return;
+                string line = e.Type == SimEventType.LevelUp
+                    ? ChatStyler.Pick(_s.Rng, new[] { $"gz on {e.Level} {Skill(e.Skill)}!", $"nice, {e.Level} {Skill(e.Skill)}", "gz!!", "grats :)" })
+                    : ChatStyler.Pick(_s.Rng, new[] { "nice drop!", "ooh gz on the drop", "lucky!" });
+                Post(mate, ChatChannel.Party, line, Delay(mate, 4, 20));
+            }
+            else if (e.Type == SimEventType.LevelUp && _s.Rng.Chance(0.6))
+                Post(a, ChatChannel.Party, ChatStyler.Pick(_s.Rng, new[] { $"just hit {e.Level} {Skill(e.Skill)}", $"{e.Level} {Skill(e.Skill)} :)", $"yay, {e.Level} {Skill(e.Skill)}" }), Delay(a, 2, 10));
         }
 
         void Congratulate(Adventurer a, int max)

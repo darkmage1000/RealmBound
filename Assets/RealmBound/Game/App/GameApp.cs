@@ -67,6 +67,7 @@ namespace RealmBound.Game.App
 
         void Awake()
         {
+            ChatVoice.Ensure();   // optional on-device chat model (off unless switched on in Settings)
             if (I != null) { Destroy(gameObject); return; }
             I = this;
             DontDestroyOnLoad(gameObject);

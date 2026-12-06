@@ -275,28 +275,89 @@ namespace RealmBound.Core.AI
         }
 
         // ===================== following a human leader =====================
-        /// <summary>AI in the human's party go where the human goes and fight what the human fights.</summary>
+        /// <summary>
+        /// AI in the human's party go where the human goes and join in with what the human does: the same fight, the same
+        /// kind of gathering at the same spot, the same craft at the same station. Each uses their own levels, tools and
+        /// materials (a short bank or shop run nearby is fine); with nothing they can do there, they wait and keep you company.
+        /// </summary>
         bool FollowLeader(Adventurer a)
         {
             var p = _s.Groups.PartyOf(a);
-            if (p == null || p.Leader == a.Id || !_s.ById.TryGetValue(p.Leader, out var lead) || !lead.IsHuman || !lead.Online || lead.World != a.World) return false;
-            string loc = lead.Delve != null ? lead.Delve.Location : lead.Location;
+            if (p == null || p.Leader == a.Id || !_s.ById.TryGetValue(p.Leader, out var lead) || !lead.IsHuman || !lead.Online) return false;
+            if (lead.World != a.World)
+            {
+                // follow them to their world when they hop
+                if (!CanHopTo(a, lead.World)) return false;
+                int from = a.World;
+                a.World = lead.World; a.LastWorld = lead.World;
+                a.Log(_s.Tick, $"Hopped World {from} → {lead.World} (following {lead.Name})");
+                _s.Publish(new SimEvent { Type = SimEventType.WorldHopped, Actor = a.Id, World = lead.World, Value = from, Text = "following " + lead.Name });
+            }
+            var la = lead.Action;
+            string loc = lead.Delve != null ? lead.Delve.Location : la.Kind == ActionKind.Travel && la.Location != null ? la.Location : lead.Location;
             if (loc == null || !Db.Locations.ContainsKey(loc)) return false;
             var trace = new List<string> { "following " + lead.Name };
-            if (lead.Action.Kind == ActionKind.Fight && !Delving.IsDelve(lead.Action) && Db.Monsters.ContainsKey(lead.Action.Target ?? ""))
+            ActionState Use(ActionState act, string reason, string shared)
             {
-                var act = PlanCombat(a, lead.Action.Target, lead.Action.Location, Raids.IsLair(Db, lead.Action.Location) ? 0 : 3, trace);
-                if (act != null)
+                if (act.Kind == ActionKind.Fight || act.Kind == ActionKind.Gather || act.Kind == ActionKind.Craft) act.Reason = reason;
+                a.Action = act; a.PlanText = string.Join(" → ", trace);
+                if (shared != null && _s.Rng.Chance(0.08)) _s.Social.Interact(a, lead, 0.02f, shared);
+                return act;
+            }
+            if (la.Kind == ActionKind.Fight && !Delving.IsDelve(la) && Db.Monsters.ContainsKey(la.Target ?? ""))
+            {
+                var act = PlanCombat(a, la.Target, la.Location, Raids.IsLair(Db, la.Location) ? 0 : 3, trace);
+                if (act != null && Nearby(act, loc)) { Use(act, "fighting alongside " + lead.Name, $"fought {Db.Monsters[la.Target].Name.ToLower()}s together"); return true; }
+            }
+            if (la.Kind == ActionKind.Gather && la.Location == loc && lead.Location == loc && Db.Nodes.TryGetValue(la.Target ?? "", out var node))
+            {
+                // the same rocks if they can, else something else of the same skill here, else anything here
+                var options = Db.Locations[loc].Nodes.Select(n => Db.Nodes[n.Node]).Where(n => a.Skills.Level(n.Skill) >= n.Level)
+                    .OrderByDescending(n => n.Id == node.Id).ThenByDescending(n => n.Skill == node.Skill).ThenByDescending(n => n.Level).Select(n => n.Id).Distinct().Take(4);
+                foreach (var id in options)
                 {
-                    if (act.Kind == ActionKind.Fight) act.Reason = "fighting alongside " + lead.Name;
-                    a.Action = act; a.PlanText = string.Join(" → ", trace);
+                    var t = new List<string>(trace);
+                    var act = PlanGather(a, id, loc, 5, t, out bool impossible);
+                    if (impossible || act == null || !Nearby(act, loc)) continue;
+                    trace = t;
+                    Use(act, $"{Db.Nodes[id].Skill} with {lead.Name}", $"went {Db.Skills[node.Skill].Name.ToLower()} together");
                     return true;
                 }
             }
-            if (a.Location != loc) { _s.Actions.BeginTravel(a, loc, "following " + lead.Name); a.PlanText = string.Join(" → ", trace); return true; }
-            a.Action = new ActionState { Kind = ActionKind.Socialize, Location = loc, EndTick = _s.Tick + 100, Reason = "waiting for " + lead.Name, ActivityId = "social@" + loc };
-            a.PlanText = string.Join(" → ", trace);
+            if (la.Kind == ActionKind.Craft && la.Location == loc && lead.Location == loc && Db.Recipes.TryGetValue(la.Target ?? "", out var rc))
+            {
+                // the same recipe if they can, else the best one of that skill at the same station
+                var options = Db.Recipes.Values.Where(r => r.Skill == rc.Skill && r.Station == rc.Station && GameRules.MeetsRecipe(a, r))
+                    .OrderByDescending(r => r.Id == rc.Id).ThenByDescending(r => r.Level).Select(r => r.Id).Take(4);
+                foreach (var id in options)
+                {
+                    var t = new List<string>(trace);
+                    var act = PlanCraft(a, id, 5, t, out bool impossible, 0);
+                    if (impossible || act == null || !Nearby(act, loc)) continue;
+                    trace = t;
+                    Use(act, $"{Db.Skills[rc.Skill].Name.ToLower()} with {lead.Name}", $"did some {Db.Skills[rc.Skill].Name.ToLower()} together");
+                    return true;
+                }
+            }
+            if (a.Location != loc)
+            {
+                if (!GameRules.LocationAccessible(Db, a, loc)) { Wait(a, a.Location, $"waiting for {lead.Name} (can't get in there)", trace); return true; }
+                _s.Actions.BeginTravel(a, loc, "following " + lead.Name); a.PlanText = string.Join(" → ", trace);
+                return true;
+            }
+            Wait(a, loc, "keeping " + lead.Name + " company", trace);
+            if (_s.Rng.Chance(0.05)) _s.Social.Interact(a, lead, 0.01f, "hung out at " + Db.LocName(loc));
             return true;
         }
+
+        void Wait(Adventurer a, string loc, string reason, List<string> trace)
+        {
+            a.Action = new ActionState { Kind = ActionKind.Socialize, Location = loc, EndTick = _s.Tick + 25, Reason = reason, ActivityId = "social@" + loc };   // look again soon: the leader may start something
+            a.PlanText = string.Join(" → ", trace);
+        }
+
+        /// <summary>Whether a step keeps a follower close: at the leader's spot, or a quick bank or shop run near it.</summary>
+        bool Nearby(ActionState act, string loc) =>
+            act.Location == null || act.Location == loc || Db.Distance(loc, act.Location) <= ContentDb.BankReach;
     }
 }

@@ -8,7 +8,7 @@ using RealmBound.Core.Sim;
 
 namespace RealmBound.Core.Social
 {
-    public enum IntentKind { None, Greeting, Directions, Advice, Price, Buy, Sell, Quest, Activity, Recruit, Duel, Clan, Thanks, Casual, ItemUse, Make, Story, KillCount }
+    public enum IntentKind { None, Greeting, Directions, Advice, Price, Buy, Sell, Quest, Activity, Recruit, Duel, Clan, Thanks, Casual, ItemUse, Make, Story, KillCount, Dismiss }
 
     public class Intent
     {
@@ -207,7 +207,7 @@ namespace RealmBound.Core.Social
             int answered = 0;
             foreach (var r in responders)
             {
-                if (answered >= (intent.Kind == IntentKind.Buy || intent.Kind == IntentKind.Sell ? 2 : 1)) break;
+                if (answered >= (intent.Kind == IntentKind.Dismiss ? Party.MaxSize : intent.Kind == IntentKind.Buy || intent.Kind == IntentKind.Sell ? 2 : 1)) break;
                 if (Respond(r, h, intent, ch, answered)) answered++;
             }
             if (answered == 0 && toId >= 0 && _s.ById.TryGetValue(toId, out var target))
@@ -230,6 +230,10 @@ namespace RealmBound.Core.Social
                 score = o => (o.Inv.Count(intent.Item) + o.Bank.Count(intent.Item) > 0 && !_s.Brain.KeepList(o).Contains(intent.Item) ? 2f : 0f) + o.P.Spending * 0.2f + _s.Rng.Value();
             if (intent.Kind == IntentKind.Sell && intent.Item != null)
                 score = o => (o.Likes.Get0("merchant") + (o.PlanText.Contains(Db.ItemName(intent.Item)) ? 2f : 0f)) + _s.Rng.Value() * 0.5f;
+            if (intent.Kind == IntentKind.Recruit)   // friends first, then whoever likes company
+                score = o => (o.Rel(h.Id).Friend ? 1f : 0f) + o.Rel(h.Id).Affinity + o.P.Cooperation * 0.5f + o.P.Sociability * 0.3f + _s.Rng.Value() * 0.4f;
+            if (intent.Kind == IntentKind.Dismiss)
+                score = o => o.PartyId > 0 && o.PartyId == h.PartyId ? 1f : 0f;
             if (intent.Kind == IntentKind.Advice || intent.Kind == IntentKind.Directions || intent.Kind == IntentKind.Quest)
                 score = o => o.Knowledge + o.Chat.Helpfulness + _s.Rng.Value() * 0.4f;
             return list.OrderByDescending(o => o.Id == intent.PreferredSpeaker).ThenByDescending(score).Take(6).ToList();
@@ -288,6 +292,27 @@ namespace RealmBound.Core.Social
                     }
                 case IntentKind.Recruit:
                     {
+                        // asked along: join the human's party, then follow them and join in with what they do (Brain.FollowLeader)
+                        if (r.PartyId > 0 && r.PartyId == h.PartyId) { Say(ChatStyler.Pick(_s.Rng, new[] { "already with you!", "I'm right here lol", "already in your party" })); return true; }
+                        var hp = _s.Groups.PartyOf(h);
+                        if ((hp == null || hp.Leader == h.Id) && r.World == h.World)
+                        {
+                            if (hp != null && hp.Members.Count >= Party.MaxSize) { if (to < 0) return false; Say("your party's full"); return true; }
+                            if (!_s.Groups.AiAccepts(r, h, "", out var why))
+                            {
+                                if (to < 0) return false;   // in open chat, only someone who's up for it answers
+                                Say(why.Contains("party") ? "already got a group, sorry" : why.Contains("not with") ? "no thanks" : ChatStyler.Pick(_s.Rng, new[] { "busy rn, maybe later", "can't right now sorry", "nah, doing my own thing atm" }));
+                                return true;
+                            }
+                            Say(it.Skill != null && Db.Skills.ContainsKey(it.Skill) && Db.Skills[it.Skill].Category != SkillCategory.Combat
+                                ? ChatStyler.Pick(_s.Rng, new[] { "sure, I'm in", "ok, lead the way", "sounds good, coming" })
+                                : ChatStyler.Pick(_s.Rng, new[] { "sure, I'll tag along", "ok, lead the way", "I'm in, coming", "sure, omw" }));
+                            _s.Groups.Join(r, hp ?? _s.Groups.CreateParty(h));
+                            r.Log(_s.Tick, $"Went along with {h.Name}");
+                            _s.Social.Interact(r, h, 0.06f, "");
+                            return true;
+                        }
+                        // in someone else's party: just meet up or train the same thing nearby
                         if (!_s.Rng.Chance(0.25 + r.P.Sociability * 0.5 + r.Rel(h.Id).Affinity)) return false;
                         string skill = it.Skill;
                         if (skill != null && Db.Skills[skill].Category != SkillCategory.Combat && r.Skills.Level(skill) >= 1)
@@ -310,6 +335,13 @@ namespace RealmBound.Core.Social
                             return true;
                         }
                         return false;
+                    }
+                case IntentKind.Dismiss:
+                    {
+                        if (r.PartyId == 0 || r.PartyId != h.PartyId) return false;
+                        Say(ChatStyler.Pick(_s.Rng, new[] { "ok, cya! that was fun", "alright, gl out there", "np, see you around", "ok, catch you later" }));
+                        _s.Groups.Leave(r, "went their own way");
+                        return true;
                     }
                 case IntentKind.Duel:
                     Say($"You can fight other adventurers in lawless areas. Opponents must be within {Pvp.LevelRange} combat levels. Losing costs you the items in your pack.");
@@ -557,7 +589,11 @@ namespace RealmBound.Core.Social
             bool Has(params string[] keys) => keys.Any(k => t.Contains(k));
             it.Station = Db.StationLocations.Keys.Where(s => t.Contains(" " + s.Replace('_', ' ') + " ")).OrderByDescending(s => s.Length).FirstOrDefault();
             if (it.Item == null && Has(" essence ") && Db.Items.ContainsKey("rune_essence")) it.Item = "rune_essence";
-            if (Has("how many kills", "kill count", " killcount", " kc ")) it.Kind = IntentKind.KillCount;
+            if (Has(" stop following", " stop follow", " dont follow", " don't follow", " you can go", " go do your own", " do your own thing",
+                    " leave the party", " leave my party", " leave the group", " go solo", " dismissed ")) it.Kind = IntentKind.Dismiss;
+            else if (Has(" follow me", " party up", " group up", " join my party", " join my group", " join the party", " tag along", " come along",
+                         " come with me", " lets go together", " let's go together", " adventure together", " team up", " duo ")) it.Kind = IntentKind.Recruit;
+            else if (Has("how many kills", "kill count", " killcount", " kc ")) it.Kind = IntentKind.KillCount;
             else if (Has(" story ", " stories ", " gossip ", "any news", "what happened", "what's new", "whats new", "anything interesting")) it.Kind = IntentKind.Story;
             else if (Has("use my ", "use this ", "use rune essence", "what can i do with", "what do i do with", "what do i use", "what can i make with", "what is it for", "what now", " used for", "good for", " convert ", " bind ", " turn my ", " turn this ", " turn rune ", " turn essence ") && it.Item != null)
             {

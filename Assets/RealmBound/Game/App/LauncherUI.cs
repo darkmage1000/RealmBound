@@ -64,7 +64,9 @@ namespace RealmBound.Game.App
             if (App.Busy) { _busy.text = App.BusyText; UiKit.SetFill(_busyFill, App.BusyProgress); }
             if (Time.unscaledTime > _nextRefresh) { _nextRefresh = Time.unscaledTime + (App.Busy ? 0.5f : 3f); if (_tab != "character" && _tab != "saves" && _tab != "settings") Rebuild(); }
             if (_preview) _preview.transform.Rotate(0, 25 * Time.deltaTime, 0);
+            if (_tab == "settings" && Time.unscaledTime > _nextVoiceCheck) { _nextVoiceCheck = Time.unscaledTime + 1f; if (_voicePanel.Stale()) Rebuild(); }
         }
+        float _nextVoiceCheck;
 
         void Rebuild()
         {
@@ -354,6 +356,8 @@ namespace RealmBound.Game.App
         }
 
         // ===================== settings =====================
+        readonly RealmBound.Game.UI.ChatVoicePanel _voicePanel = new RealmBound.Game.UI.ChatVoicePanel();
+
         void SettingsTab()
         {
             var list = UiKit.ScrollList(_content, out _);
@@ -386,14 +390,25 @@ namespace RealmBound.Game.App
                 }
                 UiKit.Label(list, "<color=#a09080>Your play time is the realm's prime time: adventurers with time to spare log in to your world for extra sessions while you're on. They're the realm's real adventurers playing by the normal rules. More people online costs a little more CPU.</color>", 14).Size(44);
             }
+            _voicePanel.Build(list, Rebuild, 18);
             UiKit.Label(list, "<b>Audio</b>", 18, UiKit.Gold).Size(28);
             var r4 = UiKit.Row(list, 36);
-            foreach (var m in new[] { 0f, 0.2f, 0.35f, 0.6f }) { float mm = m; UiKit.Button(r4.transform, $"Music {(int)(m * 100)}%", () => { GameSettings.Music = mm; Audio.Sfx.MusicVolume = mm; Rebuild(); }, Math.Abs(GameSettings.Music - m) < 0.01f ? UiKit.PlayCol : (Color?)null, 13); }
+            foreach (var m in new[] { 0f, 0.2f, 0.35f, 0.6f }) { float mm = m; UiKit.Button(r4.transform, $"Music {Mathf.RoundToInt(m * 100)}%", () => { GameSettings.Music = mm; Audio.Sfx.MusicVolume = mm; Rebuild(); }, Math.Abs(GameSettings.Music - m) < 0.01f ? UiKit.PlayCol : (Color?)null, 13); }
             var r5 = UiKit.Row(list, 36);
-            foreach (var m in new[] { 0f, 0.4f, 0.7f, 1f }) { float mm = m; UiKit.Button(r5.transform, $"Effects {(int)(m * 100)}%", () => { GameSettings.Sound = mm; Audio.Sfx.SfxVolume = mm; Rebuild(); }, Math.Abs(GameSettings.Sound - m) < 0.01f ? UiKit.PlayCol : (Color?)null, 13); }
+            foreach (var m in new[] { 0f, 0.4f, 0.7f, 1f }) { float mm = m; UiKit.Button(r5.transform, $"Effects {Mathf.RoundToInt(m * 100)}%", () => { GameSettings.Sound = mm; Audio.Sfx.SfxVolume = mm; Rebuild(); }, Math.Abs(GameSettings.Sound - m) < 0.01f ? UiKit.PlayCol : (Color?)null, 13); }
             UiKit.Label(list, "<b>Interface</b>", 18, UiKit.Gold).Size(28);
             var r6 = UiKit.Row(list, 36);
             foreach (var u in new[] { 0.85f, 1f, 1.15f, 1.3f, 1.5f }) { float uu = u; UiKit.Button(r6.transform, $"UI {u * 100:0}%", () => { GameSettings.UiScale = uu; App.ApplyUiScale(); Rebuild(); }, Math.Abs(GameSettings.UiScale - u) < 0.01f ? UiKit.PlayCol : (Color?)null, 13); }
+            // buttons in a row share its width evenly, so their words fit (without this they shrink to a letter or two)
+            foreach (Transform child in list)
+            {
+                if (child.GetComponent<HorizontalLayoutGroup>() == null) continue;
+                foreach (Transform b in child)
+                {
+                    var le = b.GetComponent<LayoutElement>() ?? b.gameObject.AddComponent<LayoutElement>();
+                    le.flexibleWidth = 1; le.minWidth = 0;
+                }
+            }
         }
 
         void NotesTab()

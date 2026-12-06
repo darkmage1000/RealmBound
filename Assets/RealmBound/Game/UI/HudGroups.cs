@@ -46,7 +46,7 @@ namespace RealmBound.Game.UI
             var party = _sim.Player.Party;
             UiKit.Label(list, party == null ? "Party" : $"Party ({party.Members.Count}/{Party.MaxSize})", 15, UiKit.Gold).Size(24);
             if (party == null)
-                UiKit.Label(list, "You're not in a party. Right-click an adventurer to invite them. Raid lairs need a party of three or more.", 13, UiKit.Dim).Size(52);
+                UiKit.Label(list, "You're not in a party. Invite a friend from Friends, right-click an adventurer, or ask in chat (\"come with me\", \"wanna mine together?\"). Party members follow you and join in with what you do. Raid lairs need a party of three or more.", 13, UiKit.Dim).Size(70);
             else
             {
                 bool lead = party.Leader == H.Id;
@@ -61,6 +61,9 @@ namespace RealmBound.Game.UI
                     lbl.raycastTarget = true;
                     lbl.gameObject.AddComponent<UiHover>().Tip = () => mm.IsHuman ? "You" : $"{mm.Name}: {mm.Action.Reason ?? mm.Current?.Describe(Db) ?? "online"}";
                     if (lead && m.Id != H.Id) UiKit.Button(r.transform, "Kick", () => { _sim.Player.KickFromParty(mm.Id); Game(_sim.Player.Message); RefreshSide(true); }, new Color(0.4f, 0.15f, 0.12f), 12).Size(26, 52);
+                    // what they're up to, without needing a hover (phones have none)
+                    if (!m.IsHuman && m.Online && !string.IsNullOrEmpty(m.Action.Reason))
+                        UiKit.Label(list, "    " + m.Action.Reason, 12, UiKit.Dim).Size(18);
                 }
                 var lair = Db.LocationList.FirstOrDefault(l => l.MinParty > 0 && (party.Purpose == "raid:" + l.Id || l.Id == H.Location));
                 if (lair != null)

@@ -122,3 +122,13 @@ Tools/HeadlessSim/obj/
 *.rbworld
 *.rbworld.bak*
 !Tools/HeadlessSim/HeadlessSim.csproj
+
+# Local LLM (LLM for Unity): native libraries fetched by the editor and model files stay out of git
+/[Aa]ssets/[Ss]treaming[Aa]ssets/LlamaLib-*
+/[Aa]ssets/[Ss]treaming[Aa]ssets/LlamaLib-*.meta
+/[Aa]ssets/[Ss]treaming[Aa]ssets/*.gguf
+/[Aa]ssets/[Ss]treaming[Aa]ssets/*.gguf.meta
+# LLMUnity moves its Android libraries in here during a build and leaves an empty folder
+/[Aa]ssets/[Pp]lugins/[Aa]ndroid.meta
+/[Aa]ssets/[Pp]lugins/[Aa]ndroid/
+/[Aa]ssets/[Pp]lugins.meta

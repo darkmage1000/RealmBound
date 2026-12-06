@@ -23,5 +23,6 @@ The [Android build 11 handoff](docs/ANDROID_BUILD_11_HANDOFF.md) covers the rune
 - After Core changes: build HeadlessSim and run a multi-day sim; check "Top failure reasons", "Stuck repeating", coverage and market lines.
 - Editor play mode only advances while Unity has focus; via MCP use `EditorApplication.isPaused = true; EditorApplication.Step()` loops and `RealmBound.Game.App.DevCapture.Shot(path)` for screenshots including UI.
 - Owner's calls: a low population in a world the player isn't in is fine (don't fake crowds; matches/raids may simply not form there). The walk from Brackenford to a city (~15 s) is short enough; no need to shorten travel.
+- Smarter chat (`Game/App/ChatVoice.cs`, LLMUnity): optional on-device model that only rewords sim-written lines; `Core/Social/ChatRewriteCheck.cs` decides what may be shown. The model downloads from Settings to `persistentDataPath/models` (in the editor it reuses `%APPDATA%/LLMUnity/models`). `ChatVoice.I.Try(sim, style, text)` tests one line in play mode.
 - Banner Clash (`Core/Sim/BannerClash.cs`) keeps its own match life points; HeadlessSim prints a "Banner Clash:" line (matches, endings, herald calls, who left mid-match and why).
 - Save files: `%USERPROFILE%/AppData/LocalLow/RealmBound/RealmBound/Realms/*.rbworld`.

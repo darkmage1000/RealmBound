@@ -7,6 +7,7 @@ using RealmBound.Game.Render;
 using RealmBound.Game.World;
 using UnityEngine;
 using UnityEngine.AI;
+using RealmBound.Game.App;
 
 namespace RealmBound.Game.Characters
 {
@@ -36,12 +37,14 @@ namespace RealmBound.Game.Characters
             FarmGate = farmGate;
             _sim.Actions.InAttackReach = InAttackReach;
             _sim.Chat.OnMessage += OnChat;
+            if (ChatVoice.I != null) ChatVoice.I.Released += OnVoiceReleased;
         }
 
         void OnDestroy()
         {
             if (_sim == null) return;
             _sim.Chat.OnMessage -= OnChat;
+            if (ChatVoice.I != null) ChatVoice.I.Released -= OnVoiceReleased;
             if (_sim.Actions.InAttackReach == InAttackReach) _sim.Actions.InAttackReach = null;
         }
 
@@ -57,8 +60,17 @@ namespace RealmBound.Game.Characters
 
         void OnChat(ChatMessage m)
         {
+            // a line being reworded on the device pops up over their head once it's ready, in its final words
+            if (ChatVoice.Hold(m, _sim, _sim.Human)) return;
+            Bubble(m);
+        }
+
+        void OnVoiceReleased(ChatMessage m) => Bubble(m);
+
+        void Bubble(ChatMessage m)
+        {
             if (m.From >= 0 && _views.TryGetValue(m.From, out var v) && (m.Channel == ChatChannel.Local || m.Channel == ChatChannel.World))
-                v.Say(m.Text);
+                v.Say(ChatVoice.TextOf(m));
         }
 
         public AdventurerView ViewOf(int id) => _views.TryGetValue(id, out var v) ? v : null;

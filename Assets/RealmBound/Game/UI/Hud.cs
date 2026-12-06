@@ -54,6 +54,7 @@ namespace RealmBound.Game.UI
         void OnDestroy()
         {
             if (_sim != null) { _sim.OnEvent -= OnSimEvent; _sim.Chat.OnMessage -= OnChatMessage; }
+            if (ChatVoice.I != null) ChatVoice.I.Released -= OnVoiceReleased;
             if (_miniRt != null) _miniRt.Release();
         }
 
@@ -629,9 +630,17 @@ namespace RealmBound.Game.UI
             {
                 var ff = f;
                 string where = f.Online ? $"<color=#60d060>World {f.World}</color>" : "<color=#d06050>Offline</color>";
-                var b = UiKit.Button(list, $"{f.Name}  {where}", () => StartPrivate(ff.Id), new Color(0.13f, 0.11f, 0.09f, 0.9f), 14);
+                var fr = UiKit.Row(list, 30, 4);
+                var b = UiKit.Button(fr.transform, $"{f.Name}  {where}", () => StartPrivate(ff.Id), new Color(0.13f, 0.11f, 0.09f, 0.9f), 14);
                 b.GetComponentInChildren<Text>().alignment = TextAnchor.MiddleLeft;
-                b.Size(30);
+                b.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                if (f.Online && f.World == H.World)
+                {
+                    bool together = f.PartyId > 0 && f.PartyId == H.PartyId;
+                    var inv = UiKit.Button(fr.transform, together ? "With you" : "Invite", () => { if (!together) { _sim.Player.InviteToParty(ff.Id); Game(_sim.Player.Message); RefreshSide(true); } },
+                        together ? new Color(0.2f, 0.32f, 0.2f) : UiKit.PlayCol, 12);
+                    inv.gameObject.AddComponent<LayoutElement>().preferredWidth = 74;
+                }
                 b.gameObject.AddComponent<UiHover>().Tip = () => ff.Online ? $"{ff.Name}: {ff.Current?.Describe(Db) ?? "online"}\nat {Db.LocName(ff.Location)}" : $"{ff.Name} was last online {Simulation.Duration(_sim.Tick - ff.LastLogoutTick)} ago";
             }
             var recent = _sim.OnlineIn(H.World).Where(a => !a.IsHuman && H.Rel(a.Id).Interactions > 0 && !H.Rel(a.Id).Friend).Take(8).ToList();
@@ -673,10 +682,15 @@ namespace RealmBound.Game.UI
             Slider(list, "Interface scale", (GameSettings.UiScale - 0.7f) / 1.1f, v => { GameSettings.UiScale = 0.7f + v * 1.1f; GameApp.I.ApplyUiScale(); });
             var off = _sim.State.Settings;
             UiKit.Button(list, $"Realm carries on while you're away: {(off.OfflineProgression ? "on" : "off")} (up to {off.MaxCatchUpHours} hours)", () => { off.OfflineProgression = !off.OfflineProgression; RefreshSide(true); }, null, 14).Size(32);
+            ChatVoiceSettings(list);
             UiKit.Button(list, $"Touch joystick: {(GameSettings.ShowJoystick ? "shown" : "hidden")}", () => { GameSettings.ShowJoystick = !GameSettings.ShowJoystick; _joy?.gameObject.SetActive(GameSettings.ShowJoystick); RefreshSide(true); }, null, 14).Size(32);
             UiKit.Button(list, "Save now", () => { GameApp.I.SaveWorld(); Game("World saved."); }, null, 14).Size(32);
             UiKit.Button(list, "Log out to launcher", () => OnLogout?.Invoke(), new Color(0.45f, 0.15f, 0.12f), 15).Size(36);
         }
+
+        readonly ChatVoicePanel _voicePanel = new ChatVoicePanel();
+        void ChatVoiceSettings(Transform list) => _voicePanel.Build(list, () => RefreshSide(true));
+        void UpdateVoiceSettings() { if (_tab == "settings" && _voicePanel.Stale()) RefreshSide(true); }
 
         void Slider(Transform parent, string label, float value, Action<float> set)
         {
@@ -739,6 +753,7 @@ namespace RealmBound.Game.UI
         {
             if (_sim == null) return;
             Tooltip.Follow();
+            UpdateVoiceSettings();
             if (_hover) _hover.text = _player.HoverText;
             _banner.gameObject.SetActive(Time.time < _bannerUntil);
             if (_marker && Time.time > _markerUntil) _marker.SetActive(false);

@@ -3,6 +3,7 @@
     "rootNamespace": "RealmBound.Game",
     "references": [
         "RealmBound.Core",
+        "undream.llmunity.Runtime",
         "Unity.InputSystem",
         "UnityEngine.UI",
         "Unity.RenderPipelines.Universal.Runtime",

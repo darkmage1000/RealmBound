@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased: playing with AI friends
+
+- **Ask them along.** Say "come with me", "wanna mine together?", "party up" or "follow me" in chat (privately, or in open chat to whoever's up for it). An adventurer who agrees joins your party, and you lead it. Friends, cooperative and sociable people say yes more often; someone busy or already grouped says no. "You can go" or "stop following" sends them on their way. The Friends tab has an Invite button next to each friend in your world.
+- **They follow you and join in.** Party members go where you're going, even to another world, and do what you do with their own levels, tools and materials:
+  - the same fight;
+  - the same rocks, trees or fishing spot, or something else of that skill there they're able for;
+  - the same craft at the same station.
+  A short bank or shop run nearby is fine. If they can't join in (no pickaxe, level too low, a locked hold), they wait beside you. Nothing is handed to them.
+- **Friendship grows from it.** Time spent together raises how much you like each other, and can make you friends. Party members cheer your level-ups and drops in party chat, and mention their own. Every line is about something that really happened.
+- The Group tab shows what each party member is doing.
+
+## Unreleased: smarter chat (optional, on-device)
+
+- **Smarter chat.** Settings has a new "Smarter chat (on-device AI)" switch. Turning it on downloads a 1.2 GB language model once (Qwen3.5 2B, Apache-2.0, from Hugging Face; the first try used the 0.8B model, which wrote too clumsily, and its file is deleted). After that it works offline on phone and PC, and the APK stays the same size. Lines said to you, replies to you, and local chat where you stand are reworded in each speaker's chat style (casual, polite, terse, boastful, grumpy, jokey) before they show in the chat box and speech bubbles. About 1.3 s a line on PC.
+- **It can't make things up.** The model only rewords a line the simulation already wrote. `ChatRewriteCheck` rejects any wording that changes a number, adds or drops a name, turns a question into a claim, changes buying or selling, drifts off topic, adds more than a few words of its own (so a short "sure, omw" can't grow into a promise), or breaks character; the line then shows as written. The model sees only the line itself, never the message it answers, so it can't answer you in the speaker's place. A line waits at most 12 seconds for its rewording. Reworded text is display-only and never saved. When the model is off, still downloading, or fails to start, chat works exactly as before.
+- The Smarter chat switch is in both the launcher's Settings tab and the in-game Settings tab. Until the model is downloaded, the button reads "Download chat model".
+- **Fix:** the launcher's Audio and Interface buttons were squeezed to a letter or two; every button in a settings row now shares the row's width. Music 35% and Effects 70% no longer read 34% and 69%.
+- Built on LLMUnity 3.0.3 (`ai.undream.llm`). The llama.cpp libraries for Windows and Android sit in `Assets/StreamingAssets/LlamaLib-v2.0.5` and aren't in git; the editor fetches them when LLMUnity is installed.
+
 ## Unreleased: runes worth paying for, prayers for every style, Runestone Deep, work sites by the towns, giants' holds, a fight at every level, clearer quests
 
 - **Combat spell tiers.** Cantrips (one elemental rune, free with the right staff) now hit about half as hard as the spells that cost mind runes (bolts), chaos runes (blasts) or storm and void runes (surges). At every Magic level the best rune spell beats the best free cantrip by at least 40%. Each element plays differently: air casts quicker (`Speed` 4), water staggers the foe (`Slow`: its next attack comes later), earth rarely misses (`Accuracy`), and fire hits hardest. The Combat tab shows each spell's tier, max hit and perk. `BestSpell` now picks by damage over time (`GameRules.SpellPower`), not by level. AI mages with a free cantrip still stock mind or chaos runes once they can afford the stronger spell. Magic XP rate is 2.05 (73 h to 99 on rune spells).

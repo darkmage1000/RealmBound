@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using RealmBound.Core.Model;
 using RealmBound.Core.Sim;
+using RealmBound.Game.App;
 using RealmBound.Game.Audio;
 using UnityEngine;
 using UnityEngine.UI;
@@ -43,6 +44,7 @@ namespace RealmBound.Game.UI
             send.GetComponent<RectTransform>().Anchor(new Vector2(1, 0), new Vector2(1, 0), new Vector2(-68, 4), new Vector2(-4, 32));
             BuildTypingBar();
             _sim.Chat.OnMessage += OnChatMessage;
+            if (ChatVoice.I != null) ChatVoice.I.Released += OnVoiceReleased;
             foreach (var m in _sim.State.Chat.Skip(Math.Max(0, _sim.State.Chat.Count - 60)).Where(ForMe)) _chatLog.Add((m, false));
             RebuildChat();
         }
@@ -59,9 +61,12 @@ namespace RealmBound.Game.UI
             return true;
         }
 
+        void OnVoiceReleased(ChatMessage m) => _chatDirty = true;
+
         void OnChatMessage(ChatMessage m)
         {
             if (!ForMe(m)) return;
+            ChatVoice.Hold(m, _sim, H);   // optional on-device rewording: the line shows when it's ready (or after a few seconds)
             _chatLog.Add((m, false));
             if (m.Channel == ChatChannel.Private && m.To == H.Id) Sfx.Play("pm");
             if (_chatLog.Count > 300) _chatLog.RemoveRange(0, 60);
@@ -86,6 +91,7 @@ namespace RealmBound.Game.UI
 
         bool Visible(ChatMessage m, bool game)
         {
+            if (!game && ChatVoice.Holding(m)) return false;
             switch (_chatTab)
             {
                 case "All": return true;
@@ -139,7 +145,7 @@ namespace RealmBound.Game.UI
                 if (m.From < 0)
                 {
                     string source = m.FromName == "Field guide" ? "Field guide · " : "";
-                    var t = UiKit.Label(row.transform, $"{tag}<color=#ffb050>{source}{Escape(m.Text)}</color>", 14);
+                    var t = UiKit.Label(row.transform, $"{tag}<color=#ffb050>{source}{Escape(ChatVoice.TextOf(m))}</color>", 14);
                     t.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
                     AddChatMapButton(row.transform, m);
                     continue;
@@ -153,7 +159,7 @@ namespace RealmBound.Game.UI
                 var h = nameBtn.gameObject.AddComponent<UiHover>();
                 h.OnLeft = () => { if (fromId != H.Id) StartPrivate(fromId); };
                 h.OnRight = () => NameMenu(fromId);
-                var txt = UiKit.Label(row.transform, $"<color={ChannelColor(m.Channel)}>{Escape(m.Text)}</color>", 14);
+                var txt = UiKit.Label(row.transform, $"<color={ChannelColor(m.Channel)}>{Escape(ChatVoice.TextOf(m))}</color>", 14);
                 var messageSize = txt.gameObject.AddComponent<LayoutElement>();
                 messageSize.flexibleWidth = 1; messageSize.preferredWidth = 0;
                 AddChatMapButton(row.transform, m);

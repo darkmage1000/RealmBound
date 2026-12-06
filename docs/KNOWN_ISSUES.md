@@ -3,7 +3,7 @@
 ## Not yet built
 - No standalone Windows launcher **executable** and no installer. The game builds for Windows and Android; both were launched and reached the world. On a Galaxy S26+ the built-in benchmark (push `rbbench.txt`; see `PhoneBench.cs`) measured a steady 40 fps on Balanced at nine busy spots, sim under 0.2 ms a frame and 624 MB peak reserved memory. Heat over a long session, and the Performance and Ultra profiles, haven't been measured.
 - Three raid lairs, two lawless zones, two wave minigames and one team minigame (Banner Clash) so far.
-- Optional local LLM chat is not implemented (chat is fully procedural/offline).
+- Smarter chat (the optional on-device model) only rewords lines the simulation already wrote; it never makes up new conversation. A line it can't reword safely shows as written. Its speed and memory on lower-end phones haven't been measured.
 
 ## Simulation / AI
 - Banner Clash needs at least four players on one world. Without you, matches form mostly on the minigames world and the busiest world when the herald calls (about 10 a day at 1,000 adventurers); a quiet world may see none. In a week, AI earn a few hundred points each, not yet enough for the 500-point cape.
