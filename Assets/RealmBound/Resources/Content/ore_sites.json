@@ -1,0 +1,675 @@
+{
+  "Locations": [
+    {
+      "Id": "kingstone_quarry",
+      "Name": "Kingstone Quarry",
+      "Kind": "Mine",
+      "Region": "highcrown",
+      "X": -385,
+      "Z": 245,
+      "Radius": 20,
+      "Ground": "rock",
+      "Links": [
+        "highcrown_plaza"
+      ],
+      "Nodes": [
+        {
+          "Node": "copper_rock",
+          "Count": 6
+        },
+        {
+          "Node": "tin_rock",
+          "Count": 6
+        },
+        {
+          "Node": "iron_rock",
+          "Count": 6
+        },
+        {
+          "Node": "coal_rock",
+          "Count": 5
+        },
+        {
+          "Node": "clay_rock",
+          "Count": 3
+        },
+        {
+          "Node": "limestone_rock",
+          "Count": 3
+        },
+        {
+          "Node": "gold_rock",
+          "Count": 4
+        },
+        {
+          "Node": "gem_rock",
+          "Count": 3
+        }
+      ],
+      "Npcs": [
+        {
+          "Id": "quarrymaster_hobb",
+          "Name": "Quarrymaster Hobb",
+          "Role": "Quarrymaster",
+          "Greeting": "Room for everyone in the Kingstone. Mind the carts."
+        }
+      ],
+      "Description": "The great open pit that cut the stone for Highcrown's walls. Every common ore, and plenty of it, a short walk from the Tradehall."
+    },
+    {
+      "Id": "gullcliff_quarry",
+      "Name": "Gullcliff Quarry",
+      "Kind": "Mine",
+      "Region": "sunfall",
+      "X": 655,
+      "Z": 35,
+      "Radius": 18,
+      "Ground": "rock",
+      "Links": [
+        "corvane_plaza"
+      ],
+      "Nodes": [
+        {
+          "Node": "copper_rock",
+          "Count": 5
+        },
+        {
+          "Node": "tin_rock",
+          "Count": 5
+        },
+        {
+          "Node": "iron_rock",
+          "Count": 6
+        },
+        {
+          "Node": "coal_rock",
+          "Count": 5
+        },
+        {
+          "Node": "gold_rock",
+          "Count": 4
+        },
+        {
+          "Node": "gem_rock",
+          "Count": 4
+        },
+        {
+          "Node": "quartz_rock",
+          "Count": 2
+        }
+      ],
+      "Npcs": [
+        {
+          "Id": "foreman_brask",
+          "Name": "Foreman Brask",
+          "Role": "Quarry foreman",
+          "Greeting": "Iron for the yards, coal for the forges. Swing away."
+        }
+      ],
+      "Description": "Terraces cut into the sea cliffs east of Corvane. The shipwrights take all the iron and coal it gives, and still want more."
+    },
+    {
+      "Id": "rimehold_ironpits",
+      "Name": "Rimehold Ironpits",
+      "Kind": "Mine",
+      "Region": "rimefell",
+      "X": 630,
+      "Z": 365,
+      "Radius": 18,
+      "Ground": "rock",
+      "Links": [
+        "rimehold_plaza"
+      ],
+      "Nodes": [
+        {
+          "Node": "iron_rock",
+          "Count": 6
+        },
+        {
+          "Node": "coal_rock",
+          "Count": 6
+        },
+        {
+          "Node": "copper_rock",
+          "Count": 4
+        },
+        {
+          "Node": "tin_rock",
+          "Count": 4
+        },
+        {
+          "Node": "gold_rock",
+          "Count": 4
+        },
+        {
+          "Node": "gem_rock",
+          "Count": 3
+        }
+      ],
+      "Npcs": [
+        {
+          "Id": "pitwarden_sigga",
+          "Name": "Pitwarden Sigga",
+          "Role": "Pitwarden",
+          "Greeting": "Warm down here, at least. Dig."
+        }
+      ],
+      "Description": "Deep, steaming pits below Rimehold's eastern wall, kept from freezing by the forges they feed."
+    },
+    {
+      "Id": "hollowell_pits",
+      "Name": "Hollowell Pits",
+      "Kind": "Mine",
+      "Region": "westmarch",
+      "X": -255,
+      "Z": 10,
+      "Radius": 14,
+      "Ground": "rock",
+      "Links": [
+        "millbrook",
+        "crossroads_inn"
+      ],
+      "Nodes": [
+        {
+          "Node": "copper_rock",
+          "Count": 3
+        },
+        {
+          "Node": "tin_rock",
+          "Count": 3
+        },
+        {
+          "Node": "iron_rock",
+          "Count": 3
+        },
+        {
+          "Node": "coal_rock",
+          "Count": 2
+        },
+        {
+          "Node": "clay_rock",
+          "Count": 2
+        },
+        {
+          "Node": "gold_rock",
+          "Count": 1
+        },
+        {
+          "Node": "gem_rock",
+          "Count": 1
+        }
+      ],
+      "Description": "A village pit between Millbrook and the Crossroads Inn. Shallow, but it never seems to run dry."
+    },
+    {
+      "Id": "fordstone_diggings",
+      "Name": "Fordstone Diggings",
+      "Kind": "Mine",
+      "Region": "sunfall",
+      "X": 415,
+      "Z": 95,
+      "Radius": 14,
+      "Ground": "rock",
+      "Links": [
+        "orrins_ford"
+      ],
+      "Nodes": [
+        {
+          "Node": "iron_rock",
+          "Count": 3
+        },
+        {
+          "Node": "coal_rock",
+          "Count": 3
+        },
+        {
+          "Node": "copper_rock",
+          "Count": 2
+        },
+        {
+          "Node": "tin_rock",
+          "Count": 2
+        },
+        {
+          "Node": "gold_rock",
+          "Count": 2
+        },
+        {
+          "Node": "gem_rock",
+          "Count": 1
+        }
+      ],
+      "Description": "Old diggings in the hills above Orrin's Ford, worked by the drovers in the off season."
+    },
+    {
+      "Id": "pinehollow_diggings",
+      "Name": "Pinehollow Diggings",
+      "Kind": "Mine",
+      "Region": "rimefell",
+      "X": 465,
+      "Z": 430,
+      "Radius": 14,
+      "Ground": "rock",
+      "Links": [
+        "pinehollow"
+      ],
+      "Nodes": [
+        {
+          "Node": "iron_rock",
+          "Count": 3
+        },
+        {
+          "Node": "coal_rock",
+          "Count": 3
+        },
+        {
+          "Node": "copper_rock",
+          "Count": 2
+        },
+        {
+          "Node": "tin_rock",
+          "Count": 2
+        },
+        {
+          "Node": "gem_rock",
+          "Count": 2
+        },
+        {
+          "Node": "gold_rock",
+          "Count": 1
+        }
+      ],
+      "Description": "A cut in the hillside behind the sawpits, where the loggers dig iron for their own axes."
+    },
+    {
+      "Id": "gatecliff_seam",
+      "Name": "Gatecliff Seam",
+      "Kind": "Mine",
+      "Region": "rimefell",
+      "X": 625,
+      "Z": 320,
+      "Radius": 14,
+      "Ground": "rock",
+      "Links": [
+        "rimegate"
+      ],
+      "Nodes": [
+        {
+          "Node": "iron_rock",
+          "Count": 3
+        },
+        {
+          "Node": "coal_rock",
+          "Count": 3
+        },
+        {
+          "Node": "gold_rock",
+          "Count": 2
+        },
+        {
+          "Node": "limestone_rock",
+          "Count": 2
+        },
+        {
+          "Node": "gem_rock",
+          "Count": 1
+        }
+      ],
+      "Description": "A seam in the cliffs above the Rimegate. The garrison quarried its walls from here."
+    },
+    {
+      "Id": "cragmoor_diggings",
+      "Name": "Cragmoor Diggings",
+      "Kind": "Mine",
+      "Region": "emberreach",
+      "X": 175,
+      "Z": 75,
+      "Radius": 14,
+      "Ground": "rock",
+      "Links": [
+        "cragmoor_outpost"
+      ],
+      "Nodes": [
+        {
+          "Node": "iron_rock",
+          "Count": 3
+        },
+        {
+          "Node": "coal_rock",
+          "Count": 3
+        },
+        {
+          "Node": "copper_rock",
+          "Count": 2
+        },
+        {
+          "Node": "tin_rock",
+          "Count": 2
+        },
+        {
+          "Node": "brimstone_rock",
+          "Count": 1
+        },
+        {
+          "Node": "gold_rock",
+          "Count": 1
+        },
+        {
+          "Node": "gem_rock",
+          "Count": 1
+        }
+      ],
+      "Description": "Shallow pits west of the outpost, warm underfoot this close to the Emberreach."
+    },
+    {
+      "Id": "smugglers_seam",
+      "Name": "Smugglers' Seam",
+      "Kind": "Mine",
+      "Region": "thornvale",
+      "X": -275,
+      "Z": -88,
+      "Radius": 8,
+      "Ground": "rock",
+      "Links": [
+        "fernley"
+      ],
+      "DangerLevel": 14,
+      "Monsters": [
+        {
+          "Monster": "smuggler",
+          "Count": 2
+        }
+      ],
+      "Nodes": [
+        {
+          "Node": "iron_rock",
+          "Count": 2
+        },
+        {
+          "Node": "gold_rock",
+          "Count": 1
+        }
+      ],
+      "Description": "A gold-flecked seam in a gully above Smugglers' Cove. The smugglers keep a watch on it."
+    },
+    {
+      "Id": "brigand_seam",
+      "Name": "Brigands' Seam",
+      "Kind": "Mine",
+      "Region": "highcrown",
+      "X": -540,
+      "Z": 262,
+      "Radius": 8,
+      "Ground": "rock",
+      "Links": [
+        "highcrown_plaza"
+      ],
+      "DangerLevel": 26,
+      "Monsters": [
+        {
+          "Monster": "brigand",
+          "Count": 2
+        }
+      ],
+      "Nodes": [
+        {
+          "Node": "gold_rock",
+          "Count": 2
+        },
+        {
+          "Node": "gem_rock",
+          "Count": 1
+        }
+      ],
+      "Description": "Rich rock below the Brigand Fort. The brigands guard it as if they'd dug it themselves."
+    },
+    {
+      "Id": "umbral_seam",
+      "Name": "Shadowrock Seam",
+      "Kind": "Mine",
+      "Region": "northreach",
+      "X": -150,
+      "Z": 430,
+      "Radius": 8,
+      "Ground": "rock",
+      "Links": [
+        "silverpine"
+      ],
+      "DangerLevel": 36,
+      "Monsters": [
+        {
+          "Monster": "umbral_cultist",
+          "Count": 2
+        }
+      ],
+      "Nodes": [
+        {
+          "Node": "verdite_rock",
+          "Count": 2
+        },
+        {
+          "Node": "gem_rock",
+          "Count": 1
+        }
+      ],
+      "Description": "Verdite under the pines by the Umbral Encampment. The cultists say the rock whispers."
+    },
+    {
+      "Id": "wreckers_seam",
+      "Name": "Wreckers' Seam",
+      "Kind": "Mine",
+      "Region": "sunfall",
+      "X": 615,
+      "Z": -90,
+      "Radius": 8,
+      "Ground": "rock",
+      "Links": [
+        "brightwater"
+      ],
+      "DangerLevel": 24,
+      "Monsters": [
+        {
+          "Monster": "wrecker",
+          "Count": 2
+        }
+      ],
+      "Nodes": [
+        {
+          "Node": "gold_rock",
+          "Count": 2
+        },
+        {
+          "Node": "gem_rock",
+          "Count": 1
+        }
+      ],
+      "Description": "Gold in the cliff above Wreckers' Cove, where the wreckers keep their lookouts."
+    },
+    {
+      "Id": "sellsword_seam",
+      "Name": "Sellswords' Seam",
+      "Kind": "Mine",
+      "Region": "sunfall",
+      "X": 510,
+      "Z": 262,
+      "Radius": 8,
+      "Ground": "rock",
+      "Links": [
+        "kettlewick"
+      ],
+      "DangerLevel": 42,
+      "Monsters": [
+        {
+          "Monster": "sellsword",
+          "Count": 2
+        }
+      ],
+      "Nodes": [
+        {
+          "Node": "verdite_rock",
+          "Count": 2
+        },
+        {
+          "Node": "gold_rock",
+          "Count": 1
+        }
+      ],
+      "Description": "A verdite outcrop by the Sellsword Camp. The sellswords charge for it in blood."
+    },
+    {
+      "Id": "coldhearth_seam",
+      "Name": "Deserters' Seam",
+      "Kind": "Mine",
+      "Region": "rimefell",
+      "X": 500,
+      "Z": 300,
+      "Radius": 8,
+      "Ground": "rock",
+      "Links": [
+        "rimegate"
+      ],
+      "DangerLevel": 26,
+      "Monsters": [
+        {
+          "Monster": "coldhearth_deserter",
+          "Count": 2
+        }
+      ],
+      "Nodes": [
+        {
+          "Node": "gold_rock",
+          "Count": 2
+        },
+        {
+          "Node": "gem_rock",
+          "Count": 1
+        }
+      ],
+      "Description": "A frozen seam in the gully by Coldhearth Camp. The deserters mine it when they're sober."
+    },
+    {
+      "Id": "mirefolk_seam",
+      "Name": "Mirefolk Seam",
+      "Kind": "Mine",
+      "Region": "sunfall",
+      "X": 660,
+      "Z": 130,
+      "Radius": 8,
+      "Ground": "rock",
+      "Links": [
+        "sallow_fen"
+      ],
+      "DangerLevel": 32,
+      "Monsters": [
+        {
+          "Monster": "mirefolk_spearman",
+          "Count": 2
+        }
+      ],
+      "Nodes": [
+        {
+          "Node": "gem_rock",
+          "Count": 2
+        },
+        {
+          "Node": "gold_rock",
+          "Count": 1
+        }
+      ],
+      "Description": "Gem-bearing rock in a dry hummock near the Mirefolk Stilts."
+    },
+    {
+      "Id": "icebrand_seam",
+      "Name": "Icebrand Seam",
+      "Kind": "Mine",
+      "Region": "rimefell",
+      "X": 745,
+      "Z": 378,
+      "Radius": 8,
+      "Ground": "rock",
+      "Links": [
+        "tarnwick"
+      ],
+      "DangerLevel": 40,
+      "Monsters": [
+        {
+          "Monster": "icebrand_raider",
+          "Count": 2
+        }
+      ],
+      "Nodes": [
+        {
+          "Node": "verdite_rock",
+          "Count": 2
+        },
+        {
+          "Node": "gem_rock",
+          "Count": 1
+        }
+      ],
+      "Description": "A rich seam on the Icebrand clan's land. They don't share."
+    },
+    {
+      "Id": "gnarlwick_seam",
+      "Name": "Gnarlwick Seam",
+      "Kind": "Mine",
+      "Region": "gnarl",
+      "X": 142,
+      "Z": 376,
+      "Radius": 8,
+      "Ground": "rock",
+      "Links": [
+        "gnarl_pass"
+      ],
+      "DangerLevel": 28,
+      "Monsters": [
+        {
+          "Monster": "goblin_warrior",
+          "Count": 2
+        }
+      ],
+      "Nodes": [
+        {
+          "Node": "gold_rock",
+          "Count": 2
+        },
+        {
+          "Node": "gem_rock",
+          "Count": 1
+        }
+      ],
+      "Description": "Goblin diggings outside Gnarlwick, abandoned in a hurry and still guarded."
+    },
+    {
+      "Id": "poachers_seam",
+      "Name": "Poachers' Seam",
+      "Kind": "Mine",
+      "Region": "thornvale",
+      "X": 205,
+      "Z": -85,
+      "Radius": 8,
+      "Ground": "rock",
+      "Links": [
+        "foxglove_heath"
+      ],
+      "DangerLevel": 8,
+      "Monsters": [
+        {
+          "Monster": "poacher",
+          "Count": 2
+        }
+      ],
+      "Nodes": [
+        {
+          "Node": "iron_rock",
+          "Count": 2
+        },
+        {
+          "Node": "gold_rock",
+          "Count": 1
+        }
+      ],
+      "Description": "A little iron and gold in a bank near the poachers' camp. Their dogs don't like visitors."
+    }
+  ]
+}

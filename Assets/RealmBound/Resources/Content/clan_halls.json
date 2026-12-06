@@ -1,0 +1,18 @@
+{
+  "Locations": [
+    { "Id": "banner_halls", "Name": "The Banner Halls", "Kind": "Station", "Region": "thornvale", "X": 0, "Z": -62, "Radius": 15, "Ground": "grass", "Social": true,
+      "Links": ["hearthfield"], "Stations": [],
+      "Description": "Clan halls south of Brackenford. A clan raises its hall here from what its members give: coins and building materials. A hall lets members rest by its fire; a workshop adds a furnace, anvil, range and altar; a trophy hall adds to every bit of XP they earn." }
+  ],
+  "ClanHallTiers": [
+    { "Tier": 1, "Name": "Clan hall", "Coins": 20000, "Rest": true,
+      "Materials": [ { "Item": "oak_plank", "Qty": 80 }, { "Item": "iron_bar", "Qty": 40 }, { "Item": "limestone", "Qty": 60 } ],
+      "Description": "Members can rest by its fire: life points and prayer back to full." },
+    { "Tier": 2, "Name": "Workshop", "Coins": 60000, "Stations": [ "furnace", "anvil", "range", "altar" ],
+      "Materials": [ { "Item": "oak_plank", "Qty": 120 }, { "Item": "steel_bar", "Qty": 60 }, { "Item": "limestone", "Qty": 100 }, { "Item": "iron_nails", "Qty": 300 } ],
+      "Description": "A furnace, an anvil, a range and an altar for the clan's own use." },
+    { "Tier": 3, "Name": "Trophy hall", "Coins": 150000, "XpBonus": 0.03,
+      "Materials": [ { "Item": "maple_plank", "Qty": 120 }, { "Item": "gold_bar", "Qty": 30 }, { "Item": "silk", "Qty": 60 }, { "Item": "sapphire", "Qty": 6 } ],
+      "Description": "The clan's banners and trophies: members earn 3% more XP in everything." }
+  ]
+}

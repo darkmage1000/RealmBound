@@ -18,4 +18,6 @@ Master brief: the "MASTER PROJECT DIRECTIVE" (living offline MMORPG). Honest sta
 - New content must be plannable by the AI and registered by the director automatically (it is, if it goes through ContentDb). Check new quests with `--quests` (AI planning only follows quest prerequisite chains about three deep). Every new item needs a use (EveryItemHasAUse test).
 - After Core changes: build HeadlessSim and run a multi-day sim; check "Top failure reasons", "Stuck repeating", coverage and market lines.
 - Editor play mode only advances while Unity has focus; via MCP use `EditorApplication.isPaused = true; EditorApplication.Step()` loops and `RealmBound.Game.App.DevCapture.Shot(path)` for screenshots including UI.
+- Owner's calls: a low population in a world the player isn't in is fine (don't fake crowds; matches/raids may simply not form there). The walk from Brackenford to a city (~15 s) is short enough; no need to shorten travel.
+- Banner Clash (`Core/Sim/BannerClash.cs`) keeps its own match life points; HeadlessSim prints a "Banner Clash:" line (matches, endings, herald calls, who left mid-match and why).
 - Save files: `%USERPROFILE%/AppData/LocalLow/RealmBound/RealmBound/Realms/*.rbworld`.

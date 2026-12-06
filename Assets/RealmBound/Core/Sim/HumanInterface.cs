@@ -100,9 +100,31 @@ namespace RealmBound.Core.Sim
             var run = Delving.Enter(_s, H, n, loc, out Message);
             if (run == null) return false;
             var mg = Minigames.Of(Db, n);
+            var dd = Delving.Def(Db, run);
+            string first = Message;   // anything the first room said (a trap, its description)
             Message = mg != null ? $"You step into {mg.Name}: {run.Rooms} waves. Beat every monster in a wave to bring on the next."
-                                 : $"You descend into the {n.Name.ToLower()}: {run.Rooms - 1} rooms and a boss. Clear each room to open the next door.";
+                    : dd != null ? $"You descend into {dd.Name}. {dd.Intro}" + (string.IsNullOrEmpty(first) ? "" : " " + first)
+                                 : $"You descend into the {n.Name.ToLower()}: {run.Rooms - 1} rooms and a boss. Clear each room to open the next door."
+                                   + (Delving.Designed(Db, n) != null ? " (Only the outer passages: the deeper halls want a stronger fighter.)" : "");
             return true;
+        }
+
+        /// <summary>You walked into another room of a designed floor (the client reports it): traps spring, empty rooms clear.</summary>
+        public bool EnterDelveRoom(int room)
+        {
+            if (H.Delve == null || H.Delve.Dungeon == null || room == H.Delve.Current) return false;
+            bool ok = Delving.EnterRoom(_s, H, H.Delve, room, out var msg);
+            Message = msg;
+            return ok;
+        }
+
+        /// <summary>Pull a lever by a dungeon's lever door.</summary>
+        public bool PullLever(int room, int lever)
+        {
+            if (H.Delve == null) { Message = "There's no lever here."; return false; }
+            bool ok = Delving.PullLever(_s, H, H.Delve, room, lever, out var msg);
+            Message = msg;
+            return ok;
         }
 
         /// <summary>Climb back out (finished or not). Delving XP from cleared rooms is kept.</summary>
@@ -144,6 +166,14 @@ namespace RealmBound.Core.Sim
             return ok;
         }
 
+        /// <summary>The boat sailed over flotsam (the client spots it; the rules decide what it was).</summary>
+        public bool Salvage()
+        {
+            bool ok = Sailing.Salvage(_s, H, out var msg);
+            if (msg != null) Message = msg;
+            return ok;
+        }
+
         public bool Dock()
         {
             if (H.Voyage == null) return false;
@@ -161,7 +191,11 @@ namespace RealmBound.Core.Sim
                 var run = H.Delve;
                 var foe = run.Foes[idx];
                 if (foe.Dead) { Message = "It's already dead."; return false; }
-                if (foe.Room != run.Room) { Message = "Clear the room you're in first."; return false; }
+                if (run.Dungeon != null)
+                {
+                    if (foe.Room != run.Current && !Delving.EnterRoom(_s, H, run, foe.Room, out Message)) return false;   // walked in without the client noticing
+                }
+                else if (foe.Room != run.Room) { Message = "Clear the room you're in first."; return false; }
                 if (!GameRules.CombatReady(Db, H, out _, out _, out Message)) return false;
                 H.Location = loc;
                 Begin(new ActionState { Kind = ActionKind.Fight, Location = loc, Target = monster, NodeIndex = idx, Count = 1, NextAttackTick = _s.Tick + 1, MonsterNextAttackTick = _s.Tick + 2,
@@ -352,6 +386,22 @@ namespace RealmBound.Core.Sim
         Adventurer ById(int id) => _s.ById.TryGetValue(id, out var a) ? a : null;
         public Party Party => _s.Groups.PartyOf(H);
         public Clan Clan => _s.Groups.ClanOf(H);
+        /// <summary>Coins toward the next stage of your clan's hall (pack first, then bank).</summary>
+        public bool DonateToClanHall(long coins) { bool ok = _s.Groups.DonateCoins(H, coins, out var m); Message = m; return ok; }
+        /// <summary>Give the builders whatever they still need from your pack and bank.</summary>
+        public bool GiveClanHallMaterials() { bool ok = _s.Groups.DonateMaterials(H, fromBank: true, out var m) > 0; Message = m; return ok; }
+        /// <summary>Rest by your clan hall's fire (you must be at the Banner Halls).</summary>
+        public bool RestInClanHall() { bool ok = _s.Groups.RestInHall(H, out var m); Message = m; return ok; }
+        // ---- Banner Clash ----
+        /// <summary>Queue for Banner Clash (you must be at the field).</summary>
+        public bool JoinClash() { bool ok = _s.Clash.Join(H, out var m); Message = m; return ok; }
+        public bool LeaveClash() { bool ok = _s.Clash.Leave(H, out var m); Message = m; return ok; }
+        /// <summary>Where you stand in a match: 0 away from the banners, 1 at the enemy banner (raiding), 2 at your own (guarding).</summary>
+        public void ClashStance(int stance) => _s.Clash.SetStance(H, stance);
+        /// <summary>Go for one foe in a match (an adventurer id), or -1 to fight whoever is nearest (or hit the banner).</summary>
+        public bool ClashTarget(int foe) { bool ok = _s.Clash.SetTarget(H, foe, out var m); Message = m; return ok; }
+        public ClashMatch ClashMatch => _s.Clash.Recent(H);
+        public bool ClashQueued => _s.Clash.Queued(H);
         public bool InviteToParty(int who) { bool ok = _s.Groups.Invite(H, ById(who), "", out var m); Message = m; return ok; }
         public bool AcceptPartyInvite(int party) { bool ok = _s.Groups.AcceptInvite(H, party, out var m); Message = m; return ok; }
         public void DeclineInvites() { _s.Groups.DeclineInvites(H); Message = "Invitations declined."; }

@@ -1904,6 +1904,10 @@
         {
           "Item": "cooked_swordfish",
           "Qty": 10
+        },
+        {
+          "Item": "wolfking_mantle",
+          "Qty": 1
         }
       ]
     },

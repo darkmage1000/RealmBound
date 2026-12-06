@@ -93,7 +93,7 @@ namespace RealmBound.Game.UI
             BuildPrayerShortcut(p);
             _leaveBtn = UiKit.Button(_canvas, "Leave", () =>
             {
-                if (H.Voyage != null) _sim.Player.Dock(); else _sim.Player.LeaveDelve();
+                if (H.Voyage != null) _sim.Player.Dock(); else if (H.Delve != null) _sim.Player.LeaveDelve(); else _sim.Player.LeaveClash();
                 Game(_sim.Player.Message);
             }, new Color(0.18f, 0.3f, 0.42f), 18);
             _leaveBtn.GetComponent<RectTransform>().Place(new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -52), new Vector2(200, 44));
@@ -128,6 +128,7 @@ namespace RealmBound.Game.UI
             var hover = _minimap.gameObject.AddComponent<UiHover>();
             hover.OnLeft = MinimapClick;
             BuildMinimapIcons(mask);
+            _miniMarkLayer = UiKit.Rect("marks", mask).Fill();
             var dot = UiKit.Panel(mask, "you", Color.white, false); dot.sprite = UiKit.Circle; dot.raycastTarget = false; dot.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10, 10));
             _miniGo = frame.gameObject;
             var row = UiKit.Rect("mapbtns", _canvas).Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-10, -266), new Vector2(250, 34));
@@ -136,6 +137,42 @@ namespace RealmBound.Game.UI
             UiKit.Button(row, "Inspector", () => OpenInspector(), null, 14);
             UiKit.Button(row, "Population", () => OpenDashboard(), null, 14);
             _miniBtnsGo = row.gameObject;
+        }
+
+        /// <summary>Things to dot on the minimap this frame (a sailing course's buoys and rocks); whoever owns them refills it.</summary>
+        public readonly List<(Vector3 pos, Color col, float size)> MiniMarks = new List<(Vector3, Color, float)>();
+        readonly List<Image> _miniMarkDots = new List<Image>();
+        RectTransform _miniMarkLayer;
+
+        void UpdateMinimapMarks()
+        {
+            if (!_miniCam || _miniMarkLayer == null) return;
+            var r = _minimap.rectTransform.rect;
+            float half = r.width * 0.5f, span = _miniCam.orthographicSize * 2;
+            var c = _miniCam.transform.position;
+            Vector3 right = _miniCam.transform.right, up = _miniCam.transform.up;
+            while (_miniMarkDots.Count < MiniMarks.Count)
+            {
+                var dot = UiKit.Panel(_miniMarkLayer, "mark", Color.white, false);
+                dot.sprite = UiKit.Circle; dot.raycastTarget = false;
+                dot.rectTransform.anchorMin = dot.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+                _miniMarkDots.Add(dot);
+            }
+            for (int i = 0; i < _miniMarkDots.Count; i++)
+            {
+                var dot = _miniMarkDots[i];
+                bool show = i < MiniMarks.Count;
+                if (show)
+                {
+                    var (pos, col, size) = MiniMarks[i];
+                    var d = new Vector3(pos.x - c.x, 0, pos.z - c.z);
+                    var local = new Vector2(Vector3.Dot(d, right), Vector3.Dot(d, up)) / span * r.width;
+                    show = local.magnitude < half - 6;
+                    if (!show && size >= 11f) { local = local.normalized * (half - 9); show = true; }   // the one that matters most (the next buoy) waits at the rim, pointing the way
+                    if (show) { dot.rectTransform.anchoredPosition = local; dot.rectTransform.sizeDelta = new Vector2(size, size); dot.color = col; }
+                }
+                if (dot.gameObject.activeSelf != show) dot.gameObject.SetActive(show);
+            }
         }
 
         // location icons on the minimap: tap one to walk there
@@ -640,6 +677,7 @@ namespace RealmBound.Game.UI
                 int every = GameSettings.Profile == PerfProfile.BatterySaver ? 10 : GameSettings.Profile == PerfProfile.Balanced ? 4 : 2;
                 _miniCam.enabled = Time.frameCount % every == 0;
                 UpdateMinimapIcons();
+                UpdateMinimapMarks();
             }
             Hotkeys();
             UpdateTypingBar();
@@ -650,9 +688,10 @@ namespace RealmBound.Game.UI
                 _status.text = $"{H.Name}  <color=#7fd0ff>Combat {H.CombatLevel}</color>  <color=#{UiKit.Hex(UiKit.Dim)}>Total {H.Skills.Total(Db.Skills.Keys)}</color>";
                 UiKit.SetFill(_hpFill, H.Hitpoints / (float)Mathf.Max(1, H.MaxHp));
                 _hpText.text = $"Life points {H.Hitpoints} / {H.MaxHp}";
-                bool away = H.Delve != null || H.Voyage != null;
+                bool clashing = H.Delve == null && H.Voyage == null && (_sim.Player.ClashQueued || _sim.Clash.InMatch(H));
+                bool away = H.Delve != null || H.Voyage != null || clashing;
                 if (_leaveBtn.gameObject.activeSelf != away) _leaveBtn.gameObject.SetActive(away);
-                if (away) _leaveBtn.SetLabel(H.Voyage != null ? "Dock" : H.Delve.Complete ? "Climb out" : "Leave dungeon");
+                if (away) _leaveBtn.SetLabel(H.Voyage != null ? "Dock" : clashing ? (_sim.Player.ClashQueued ? "Leave queue" : "Leave match") : H.Delve.Complete ? "Climb out" : "Leave dungeon");
                 _worldInfo.text = $"World {H.World} — {_sim.OnlineCount(H.World)} online ({_sim.State.Adventurers.Count(a => a.Online)} across all worlds)";
                 var line = ActionLine();
                 if (_actionPanel.activeSelf != !string.IsNullOrEmpty(line)) _actionPanel.SetActive(!string.IsNullOrEmpty(line));
@@ -676,10 +715,20 @@ namespace RealmBound.Game.UI
                 int left = run.Foes.Count(f => f.Room == run.Room && !f.Dead);
                 string where = run.Complete ? "floor cleared — take the portal" : run.Room == run.Rooms - 1 ? $"boss room, {left} left" : $"room {run.Room + 1}/{run.Rooms - 1}, {left} monster{(left == 1 ? "" : "s")} left";
                 var fight = H.Action.Kind == ActionKind.Fight ? $" · fighting {Db.Monsters[H.Action.Target].Name}" : "";
+                var ddef = Delving.Def(Db, run);
+                if (ddef != null)
+                {
+                    int here = run.Foes.Count(f => f.Room == run.Current && !f.Dead);
+                    var rd = ddef.Rooms[run.Current];
+                    string state = run.Complete ? "floor cleared — take the portal" : here > 0 ? $"{here} monster{(here == 1 ? "" : "s")} here" : rd.Levers > 0 && !run.Solved.Contains(run.Current) ? "the levers wait" : "clear";
+                    return $"<color=#c890ff>{ddef.Name}: {rd.Name} ({run.Room}/{ddef.Rooms.Count(x => !x.Side)} halls) · {state}{(run.HasKey ? " · key" : "")}{fight}</color>";
+                }
                 var mg = Minigames.Of(Db, run.Node);
                 if (mg != null) return $"<color=#ffb060>{mg.Name}: {(run.Complete ? "all waves survived — climb out" : $"wave {run.Room + 1}/{run.Rooms}, {left} left")}{fight} · {_sim.Player.MinigamePoints(mg.Id)} points</color>";
                 return $"<color=#c890ff>{Db.Nodes[run.Node].Name}: {where}{fight}</color>";
             }
+            var clash = ClashLine();
+            if (clash != null) return clash;
             var a = H.Action;
             switch (a.Kind)
             {
@@ -689,6 +738,36 @@ namespace RealmBound.Game.UI
                 case ActionKind.Duel: return DuelLine() ?? "";
             }
             return "";
+        }
+
+        /// <summary>Banner Clash: the queue, the scoreboard while you play, and the result for a little while after.</summary>
+        string ClashLine()
+        {
+            var mg = _sim.Clash.Def;
+            if (mg == null) return null;
+            if (_sim.Player.ClashQueued)
+            {
+                var q = _sim.Clash.QueueFor(H.World);
+                int n = q?.Ids.Count ?? 1;
+                return $"<color=#ffd060>{mg.Name}: {n} in the queue · starts at {ClashSystem.MinPlayers}, or {ClashSystem.MinAfterWait} after a short wait</color>";
+            }
+            var m = _sim.Player.ClashMatch;
+            if (m == null && H.Location == mg.Location)   // watching from the side
+            {
+                var live = _sim.State.Clashes.FirstOrDefault(x => x.World == H.World && !x.Over);
+                if (live != null) return $"<color=#ffd040>Gold {live.Banner[0] * 100 / Mathf.Max(1, live.BannerMax)}%</color> · <color=#60b0ff>Azure {live.Banner[1] * 100 / Mathf.Max(1, live.BannerMax)}%</color> · a match of {mg.Name} is on ({live.Fighters.Count} playing)";
+            }
+            if (m == null) return null;
+            var me = ClashSystem.FighterOf(m, H.Id);
+            int g = m.Banner[0] * 100 / Mathf.Max(1, m.BannerMax), z = m.Banner[1] * 100 / Mathf.Max(1, m.BannerMax);
+            string score = $"<color=#ffd040>Gold {g}%</color> · <color=#60b0ff>Azure {z}%</color>";
+            if (m.Over) return $"{score} · {m.Result}{(me != null ? $" +{me.Points} points" : "")}";
+            long left = Math.Max(0, m.EndTick - _sim.Tick);
+            string clock = _sim.Tick < m.StartTick + ClashSystem.CountdownTicks ? "starting..." : $"{left * Simulation.TickSeconds / 60f:0}:{(int)(left * Simulation.TickSeconds) % 60:00} left";
+            string you = me == null ? "" : me.Out(_sim.Tick) ? $" · <color=#ff8060>knocked down ({(me.KoUntil - _sim.Tick) * Simulation.TickSeconds:0}s)</color>"
+                : me.Stance == 1 ? $" · raiding the {ClashSystem.TeamName(1 - me.Team)} banner" : me.Stance == 2 ? $" · guarding your banner" : $" · go to a banner: raid theirs or guard yours";
+            string team = me == null ? "" : $" · you're <color={(me.Team == 0 ? "#ffd040" : "#60b0ff")}>{ClashSystem.TeamName(me.Team)}</color>, {me.Kos} KOs, {me.BannerDamage} banner damage";
+            return $"{score} · {clock}{team}{you}";
         }
 
         void XpDrops()

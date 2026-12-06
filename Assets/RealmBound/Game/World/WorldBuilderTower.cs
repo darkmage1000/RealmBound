@@ -332,8 +332,11 @@ namespace RealmBound.Game.World
                 _nextCheck = Time.time + 0.25f;
                 _humanMay = HumanMayEnter;
                 bool someone = false;
+                // it swings open only for someone who may pass: an adventurer who has unsealed it and is going up or coming down
                 foreach (var v in AdventurerView.Active)
-                    if (v != null && (v.transform.position - transform.position).sqrMagnitude < 5f) { someone = true; break; }
+                    if (v != null && v.A != null && (v.transform.position - transform.position).sqrMagnitude < 5f
+                        && Core.Sim.GameRules.LocationAccessible(_sim.Db, v.A, Sanctum)
+                        && (v.A.Location == Sanctum || v.A.Action?.Location == Sanctum)) { someone = true; break; }
                 _open = _humanMay || someone;
                 if (Seal.activeSelf == _humanMay) Seal.SetActive(!_humanMay);
             }

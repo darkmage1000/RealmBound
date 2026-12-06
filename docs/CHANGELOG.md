@@ -1,5 +1,56 @@
 # Changelog
 
+## Unreleased: designed dungeons, the open sea, clan halls, Banner Clash, ore everywhere, PvP-lovers
+**Designed dungeons**
+- Five delves now have floors laid out by hand: Barrow passages, the Mudtooth tunnels, Gloomhollow, the Depths and the Vault. Each has six or seven rooms, including:
+  - a trapped side room with a chest (Agility or Thieving gets you past);
+  - a monster carrying the key to a locked vault;
+  - a lever room whose plaque gives the order as a riddle;
+  - a boss hall.
+- Twelve new residents: four per tier and a boss for each.
+- AI delvers walk the same rooms, pull the same levers and take the same traps. Anyone too weak for a designed floor gets the old outer passages instead.
+
+**The open sea**
+- Each voyage has its own current crossing the course, shown as foam streaks. It pushes your boat and runs faster in deeper water.
+- Flotsam drifts on the water: steer onto it to salvage something from the voyage's own find table, one find at a time.
+- Buoys (the next one larger and yellow), rocks and flotsam show on the minimap.
+- AI sailors now strike rocks on some laps (it hurts but never kills), earn the clean-lap bonus when they don't, and now and then salvage something.
+
+**Clan halls**
+- The Banner Halls, south of Brackenford, have a plot for every clan. A clan raises its hall in three stages from coins and building materials its members give:
+  - **Hall**: rest by its fire to get life points and prayer back.
+  - **Workshop**: a furnace, anvil, range and altar for members.
+  - **Trophy hall**: members earn 3% more XP in everything.
+- The coins paid to the builders leave the realm. AI members chip in every hour from their own coins and bank, and fetch materials the hall still needs.
+- The clan panel shows progress toward the next stage and has buttons to give.
+
+**Banner Clash, a team minigame**
+- On the Clash Field north of Brackenford, two teams of up to five each defend a banner (gold or azure). Raiders hack at the enemy banner and guards knock down the raiders who come for theirs. The first banner to fall loses; when time runs out, the side with more of its banner left wins.
+- Your stance is where you stand: by their banner you raid, by yours you guard. You can also pick a fight with a raider or guard in reach.
+- Match life points are separate from your own. Nobody dies, nothing is used up, and a knocked-down fighter is back up in about 18 seconds. Your gear and levels still count.
+- Everyone earns points: more for winning and for your own knockouts and banner damage. Herald Brannoc trades them for food, potions and the untradeable clash banner cape.
+- When you queue, nearby adventurers hear the call and walk over; some on other worlds hop in. Every half hour the herald also calls a match on the minigames world and the busiest world. Only real adventurers play, so a quiet world stays quiet.
+- In a 7-day, 1,000-adventurer run the AI played 67 matches without you (about 4.7 players a match): 39 ended with a banner down, 28 on time, and nobody walked out.
+
+**Ore where people live**
+- 18 new mining sites:
+  - big quarries by the cities: Kingstone by Highcrown, Gullcliff by Corvane, the Rimehold ironpits;
+  - diggings by the towns;
+  - small seams of iron, gold, gems or verdite out by the enemy camps, where the bandits are.
+
+**A market with shortages and things worth saving for**
+- Market-watchers (merchants above all) spot shortages, meaning buyers waiting with bids no listing reaches, then go and make or fetch the goods and sell into them.
+- Big purchases to save for:
+  - city regalia from the shops, from a 12,000-coin gilded cape up to the 150,000-coin Crown of the Three Cities (the coins leave the realm);
+  - rare gear looted by others and bought on the Tradehall.
+- AI save for these and then buy them.
+
+**PvP-lovers**
+- About one adventurer in fourteen lives for fighting other adventurers. They train combat plus the skills that feed it (Prayer, Herblore, Cooking and their style's craft), go where the fighting is, and care little for gathering. They fight by the same rules as everyone else. Existing realms get their share when they load.
+
+**Fixes**
+- The Sealed Sanctum door no longer swings open for any AI who stands at it, only for someone allowed through.
+
 ## Unreleased — artisans, sellers who hold out, merchants who flip, busier worlds
 **Artisans: AI who buy their materials**
 - A new kind of adventurer, about one in eleven: **artisans** level a production skill (smithing, prayer, cooking, crafting, fletching, firemaking, herblore, runebinding or construction) on ore, bars, bones, logs and raw food bought in bulk on the Tradehall. They earn their coins some other way: thieving, loot, quests and contracts, and turning cheap goods into dearer ones. They don't care for gathering.

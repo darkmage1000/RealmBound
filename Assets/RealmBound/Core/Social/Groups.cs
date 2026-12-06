@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using RealmBound.Core.Content;
 using RealmBound.Core.Model;
 using RealmBound.Core.Sim;
 
@@ -207,6 +208,7 @@ namespace RealmBound.Core.Social
             if (a.Skills.Total(_s.Db.Skills.Keys) < c.MinTotal) { msg = $"{c.Name} wants total level {c.MinTotal}+."; return false; }
             c.Members.Add(new ClanMember { Id = a.Id, Rank = ClanRank.Recruit, JoinedTick = _s.Tick });
             a.ClanId = c.Id;
+            a.ClanHall = c.HallTier;
             a.Milestone(_s.Tick, $"Joined the clan {c.Name}");
             ClanLine(c, $"{a.Name} has joined the clan.");
             // the clan says hello
@@ -248,12 +250,16 @@ namespace RealmBound.Core.Social
         public void LeaveClan(Adventurer a, string why)
         {
             var c = ClanOf(a);
-            a.ClanId = 0;
+            a.ClanId = 0; a.ClanHall = 0;
             if (c == null) return;
             c.Members.RemoveAll(m => m.Id == a.Id);
             ClanLine(c, $"{a.Name} has left the clan.");
             if (!a.IsHuman) a.Log(_s.Tick, $"Left the clan {c.Name} ({why})");
-            if (c.Members.Count == 0) { _s.State.Clans.Remove(c); ClanIndex.Remove(c.Id); return; }
+            if (c.Members.Count == 0)
+            {
+                if (c.Coffers > 0) _s.CoinsDestroyed(c.Coffers, "clan halls");   // nobody left to build with it
+                _s.State.Clans.Remove(c); ClanIndex.Remove(c.Id); return;
+            }
             if (!c.Members.Any(m => m.Rank == ClanRank.Leader))
             {
                 var next = c.Members.OrderByDescending(m => m.Rank).ThenBy(m => m.JoinedTick).First();
@@ -273,6 +279,125 @@ namespace RealmBound.Core.Social
             ClanLine(c, $"{who.Name} is now {rank}.");
             msg = $"{who.Name} is now {rank}.";
             return true;
+        }
+
+        // ============================== clan halls ==============================
+
+        /// <summary>Every member knows their clan's hall stage (the rules read it from them).</summary>
+        public void RefreshHalls()
+        {
+            foreach (var a in _s.State.Adventurers) a.ClanHall = ClanOf(a)?.HallTier ?? 0;
+        }
+
+        public ClanHallTierDef NextHall(Clan c) => c == null ? null : GameRules.HallTier(_s.Db, c.HallTier + 1);
+
+        /// <summary>How much of a material the next stage still needs.</summary>
+        public int StillNeeds(Clan c, string item)
+        {
+            var t = NextHall(c);
+            var m = t?.Materials.FirstOrDefault(x => x.Item == item);
+            return m == null ? 0 : Math.Max(0, m.Qty - (c.Stock.TryGetValue(item, out var have) ? have : 0));
+        }
+
+        public long CoinsStillNeeded(Clan c) { var t = NextHall(c); return t == null ? 0 : Math.Max(0, t.Coins - c.Coffers); }
+
+        /// <summary>Put coins in the clan's coffers toward the next stage of the hall (from the pack, then the bank).</summary>
+        public bool DonateCoins(Adventurer a, long amount, out string msg)
+        {
+            var c = ClanOf(a);
+            if (c == null) { msg = "You're not in a clan."; return false; }
+            var next = NextHall(c);
+            if (next == null) { msg = "The hall is finished: there's nothing left to build."; return false; }
+            amount = Math.Min(amount, CoinsStillNeeded(c));
+            if (amount <= 0) { msg = $"The coffers already hold enough for the {next.Name.ToLower()}: it waits on materials."; return false; }
+            if (!_s.PayCoins(a, amount, allowBank: true)) { msg = "You don't have that many coins."; return false; }
+            c.Coffers += amount;
+            msg = $"You give {amount:N0} coins toward the {next.Name.ToLower()}.";
+            ClanLine(c, $"{a.Name} gave {amount:N0} coins toward the {next.Name.ToLower()}.");
+            TryBuild(c, a);
+            return true;
+        }
+
+        /// <summary>Give whatever the next stage still needs from what you carry (and, if <paramref name="fromBank"/>, your bank). Returns how many items went in.</summary>
+        public int DonateMaterials(Adventurer a, bool fromBank, out string msg)
+        {
+            var c = ClanOf(a);
+            msg = null;
+            if (c == null) { msg = "You're not in a clan."; return 0; }
+            var next = NextHall(c);
+            if (next == null) { msg = "The hall is finished: there's nothing left to build."; return 0; }
+            int total = 0;
+            var gave = new List<string>();
+            foreach (var m in next.Materials)
+            {
+                int need = StillNeeds(c, m.Item);
+                if (need <= 0) continue;
+                int got = a.Inv.Remove(m.Item, Math.Min(need, a.Inv.Count(m.Item)));
+                if (fromBank && got < need) got += a.Bank.Remove(m.Item, Math.Min(need - got, a.Bank.Count(m.Item)));
+                if (got <= 0) continue;
+                c.Stock[m.Item] = (c.Stock.TryGetValue(m.Item, out var h) ? h : 0) + got;
+                _s.Ledger.Used(m.Item, got); _s.State.EconomyToday.ItemsConsumed += got;
+                total += got; gave.Add($"{got}x {_s.Db.ItemName(m.Item)}");
+            }
+            if (total == 0) { msg = "You have nothing the builders still need."; return 0; }
+            msg = $"You give {string.Join(", ", gave)} toward the {next.Name.ToLower()}.";
+            ClanLine(c, $"{a.Name} gave {string.Join(", ", gave)} toward the {next.Name.ToLower()}.");
+            TryBuild(c, a);
+            return total;
+        }
+
+        /// <summary>Everything for the next stage is in: it's built (the coins are paid to the builders and gone, the materials used up).</summary>
+        void TryBuild(Clan c, Adventurer by)
+        {
+            var next = NextHall(c);
+            if (next == null || c.Coffers < next.Coins || next.Materials.Any(m => StillNeeds(c, m.Item) > 0)) return;
+            c.Coffers -= next.Coins;
+            _s.CoinsDestroyed(next.Coins, "clan halls");
+            foreach (var m in next.Materials) c.Stock[m.Item] -= m.Qty;
+            c.Stock = c.Stock.Where(kv => kv.Value > 0).ToDictionary(kv => kv.Key, kv => kv.Value);
+            c.HallTier = next.Tier;
+            foreach (var m in Members(c)) m.ClanHall = c.HallTier;
+            ClanLine(c, $"The {next.Name.ToLower()} is finished! {next.Description}");
+            _s.Publish(new SimEvent { Type = SimEventType.ClanHallBuilt, Actor = by.Id, Text = $"{c.Name} finished their {next.Name.ToLower()} in the Banner Halls", Location = GameRules.ClanHallLocation, World = by.World, Value = next.Tier });
+            foreach (var m in Members(c).Where(m => !m.IsHuman && m.Online).OrderBy(_ => _s.Rng.Value()).Take(3))
+                _s.Chat.Post(m, ChatChannel.Clan, _s.Rng.Pick(new[] { "WOOO the hall!!", "finally :D", "gg clan", "looks amazing", $"thanks {by.Name}!", "worth every coin" }), 40 + _s.Rng.Range(0, 200));
+        }
+
+        /// <summary>A member rests in their clan's hall: life points and prayer back to full.</summary>
+        public bool RestInHall(Adventurer a, out string msg)
+        {
+            msg = null;
+            if (a.Location != GameRules.ClanHallLocation) { msg = "You need to be at the Banner Halls."; return false; }
+            if (!GameRules.ClanHallRest(_s.Db, a)) { msg = a.ClanId == 0 ? "Only a clan's own members rest in its hall." : "Your clan hasn't built its hall yet."; return false; }
+            a.Hitpoints = Math.Max(a.Hitpoints, a.MaxHp);
+            a.PrayerPoints = Math.Max(a.PrayerPoints, a.Skills.Level("prayer"));
+            msg = "You rest by the hall's fire. Life points and prayer restored.";
+            return true;
+        }
+
+        /// <summary>
+        /// Hourly: AI members chip in toward their hall. Coins from what they can spare (the generous and loyal give more,
+        /// officers and leaders most); materials the builders need, from what they carry and bank.
+        /// </summary>
+        void FundHalls(List<Adventurer> online)
+        {
+            foreach (var a in online)
+            {
+                if (a.ClanId == 0 || a.IsHuman || a.Ironman) continue;
+                var c = ClanOf(a);
+                if (NextHall(c) == null) continue;
+                var rank = RankOf(a);
+                float keen = 0.15f + a.P.Generosity * 0.35f + a.P.Cooperation * 0.25f + (rank >= ClanRank.Officer ? 0.25f : 0f);
+                if (!_s.Rng.Chance(keen)) continue;
+                long spare = a.Coins - 5000 - a.Skills.Total(_s.Db.Skills.Keys) * 10L;   // (Coins counts the bank too)
+                long need = CoinsStillNeeded(c);
+                if (spare > 500 && need > 0)
+                {
+                    long give = Math.Min(need, (long)(spare * (0.04f + a.P.Generosity * 0.12f + (rank >= ClanRank.Officer ? 0.08f : 0f))));
+                    if (give >= 100) DonateCoins(a, give, out _);
+                }
+                if (NextHall(c) != null) DonateMaterials(a, fromBank: true, out _);
+            }
         }
 
         void ClanLine(Clan c, string text)
@@ -330,6 +455,7 @@ namespace RealmBound.Core.Social
                 }
             }
             if (st.Clans.Count == 0) return;
+            FundHalls(online);
             foreach (var a in online)
             {
                 if (a.Ironman && _s.Rng.Chance(0.7)) continue;

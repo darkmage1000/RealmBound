@@ -239,7 +239,13 @@ namespace RealmBound.Game.Player
                     var shop = db.Shops.Values.FirstOrDefault(s => s.Location == it.Location);
                     if (shop != null) o.Add(($"Trade <color=#ffff40>{npc.Name}</color>", () => GoAndDo(it, () => _hud.OpenShop(shop.Id))));
                     // a minigame's keeper trades its points for rewards
-                    var mgHere = db.Minigames.Values.FirstOrDefault(m => db.Locations[it.Location].Nodes.Any(n => n.Node == m.Node));
+                    var mgHere = db.Minigames.Values.FirstOrDefault(m => m.Team ? m.Location == it.Location : db.Locations[it.Location].Nodes.Any(n => n.Node == m.Node));
+                    if (mgHere != null && mgHere.Team && npc.Role == "Pitmaster")
+                    {
+                        // the herald runs the queue
+                        if (_sim.Player.ClashQueued) o.Insert(0, ($"Leave the queue <color=#ffff40>{mgHere.Name}</color>", () => { _sim.Player.LeaveClash(); _hud.Game(_sim.Player.Message); }));
+                        else if (!_sim.Clash.InMatch(H)) o.Insert(0, ($"Join <color=#ffff40>{mgHere.Name}</color>", () => GoAndDo(it, () => { H.Location = it.Location; _sim.Player.JoinClash(); _hud.Game(_sim.Player.Message); })));
+                    }
                     if (mgHere != null && npc.Role == "Pitmaster") o.Add(($"Rewards <color=#ffff40>{npc.Name}</color> ({_sim.Player.MinigamePoints(mgHere.Id)} points)", () => GoAndDo(it, () => _hud.OpenMinigameRewards(mgHere.Id))));
                     break;
                 case InteractKind.Shop:
@@ -265,6 +271,27 @@ namespace RealmBound.Game.Player
                     break;
                 case InteractKind.Portal:
                     o.Add(($"Climb-out <color=#60e0ff>{it.Label}</color>", () => GoAndDo(it, () => { _sim.Player.LeaveDelve(); _hud.Game(_sim.Player.Message); })));
+                    break;
+                case InteractKind.ClanHall:
+                    o.Add(("Rest-by <color=#ffd060>Clan hall fire</color>", () => GoAndDo(it, () =>
+                    {
+                        H.Location = it.Location;
+                        if (_sim.Player.RestInClanHall()) Sfx.Play("eat", 0.6f);
+                        _hud.Game(_sim.Player.Message);
+                    })));
+                    o.Add(("Give-materials <color=#ffd060>Clan hall builders</color>", () => GoAndDo(it, () => { _sim.Player.GiveClanHallMaterials(); _hud.Game(_sim.Player.Message); })));
+                    break;
+                case InteractKind.Lever:
+                    if (H.Delve == null || !int.TryParse(it.Id, out int lroom)) break;
+                    var ldd = Delving.Def(_sim.Db, H.Delve);
+                    if (ldd == null) break;
+                    if (it.Index < 0) o.Add(("Read <color=#ffd060>Plaque</color>", () => GoAndDo(it, () => _hud.Game(Delving.Plaque(ldd, H.Delve, lroom)))));
+                    else o.Add(($"Pull <color=#ffd060>{it.Label}</color>", () => GoAndDo(it, () =>
+                    {
+                        bool ok = _sim.Player.PullLever(lroom, it.Index);
+                        Sfx.Play(ok ? "quest" : "hit", 0.4f);
+                        _hud.Game(_sim.Player.Message);
+                    })));
                     break;
                 case InteractKind.Door:
                     var sd = (SanctumDoor)it;
@@ -432,6 +459,9 @@ namespace RealmBound.Game.Player
         }
 
         /// <summary>Instantly move the player (waystones).</summary>
+        /// <summary>A line in the game chat (for world objects that have something to say).</summary>
+        public void Say(string msg) { if (!string.IsNullOrEmpty(msg)) _hud.Game(msg); }
+
         public void WarpTo(Vector3 p)
         {
             CancelPending(); _follow = -1; _distanceTarget = null;

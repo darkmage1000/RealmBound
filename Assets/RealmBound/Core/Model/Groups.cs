@@ -44,5 +44,9 @@ namespace RealmBound.Core.Model
         public int RaidKills, PvpKills;
         /// <summary>Lowest total level a recruit needs (0 = anyone).</summary>
         public int MinTotal;
+        /// <summary>The clan's hall in the Banner Halls (0 = not built yet), and what members have given toward the next stage.</summary>
+        public int HallTier;
+        public long Coffers;
+        public Dictionary<string, int> Stock = new Dictionary<string, int>();
     }
 }

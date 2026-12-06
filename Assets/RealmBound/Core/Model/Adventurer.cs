@@ -8,7 +8,8 @@ namespace RealmBound.Core.Model
     {
         Beginner, Casual, Grinder, SkillSpecialist, CombatSpecialist, Merchant, QuestCompletionist,
         Social, AchievementHunter, Ironman, Explorer, Fashionista, Competitor, Veteran, Hopper,
-        Artisan   // trains production skills on bought materials, and earns the coins some other way
+        Artisan,  // trains production skills on bought materials, and earns the coins some other way
+        Pvper     // lives for fighting other adventurers: combat and the skills that help it, and the lawless places
     }
 
     public class Appearance
@@ -102,7 +103,7 @@ namespace RealmBound.Core.Model
                 case GoalKind.ReachLevel: return $"Reach level {Target} {db.Skills[Skill].Name}";
                 case GoalKind.AcquireItem: return $"Obtain {Target}x {db.ItemName(Item)}";
                 case GoalKind.CompleteQuest: return $"Complete {db.Quests[Quest].Name}";
-                case GoalKind.EarnCoins: return $"Save {Target:N0} coins";
+                case GoalKind.EarnCoins: return Item != null ? $"Supply {db.ItemName(Item)} to waiting buyers" : $"Save {Target:N0} coins";
                 case GoalKind.BuyHouse: return "Buy a house at Hearthfield Lots";
                 case GoalKind.CombatLevel: return $"Reach combat level {Target}";
                 case GoalKind.UpgradeGear: return "Upgrade equipment";
@@ -171,6 +172,14 @@ namespace RealmBound.Core.Model
         public bool Complete;
         public double XpEarned;
         public int Kills;
+        // ---- a designed floor (Dungeon != null): rooms by index into its DungeonDef ----
+        public string Dungeon;
+        public int Current;                                  // the room the adventurer is in
+        public List<int> Cleared = new List<int>();          // rooms with nothing left alive (and their chest taken)
+        public List<int> Visited = new List<int>();          // rooms stepped into (traps are sprung once)
+        public List<int> Solved = new List<int>();           // rooms whose lever door is open
+        public int LeverStep;
+        public bool HasKey;
     }
 
     /// <summary>A steered Sailing voyage: pass the buoys in order; each lap pays Sailing XP at the lap course's rate.</summary>
@@ -181,6 +190,7 @@ namespace RealmBound.Core.Model
         public long StartTick, LapStartTick, LastBuoyTick, LastHitTick;
         public double XpEarned;
         public int Hits, LapHits, CleanLaps;   // rocks struck (whole voyage / this lap), laps sailed without touching one
+        public long LastFindTick = -100000; public int Finds;   // flotsam salvaged
     }
 
     public class DelveFoe
@@ -275,6 +285,7 @@ namespace RealmBound.Core.Model
 
         public Dictionary<int, Relation> Relations = new Dictionary<int, Relation>();
         public int ClanId;
+        public int ClanHall;                  // the stage of their clan's hall (kept up to date by the clan system)
         public int PartyId;                       // 0 = not in a party
         public Dictionary<string, int> Points = new Dictionary<string, int>();   // minigame reward points, by minigame id
         public int PvpKills, PvpDeaths, RaidKills;

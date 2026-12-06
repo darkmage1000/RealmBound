@@ -33,10 +33,11 @@ namespace RealmBound.Core.AI
                 break;
             }
             // a small share of the population enjoys fighting other adventurers
-            float pker = Noise(a.Id, "pker", 0);
+            float pker = Pvpers.Is(a) ? 0f : Noise(a.Id, "pker", 0);   // PvPers always fancy a fight
+            float lover = Pvpers.Is(a) ? 1.4f : 0f;
             if (a.CombatLevel >= 20 && pker < 0.18f + a.P.Competitiveness * 0.25f + a.P.RiskTolerance * 0.2f - a.P.Generosity * 0.15f)
                 foreach (var z in Db.LocationList.Where(l => l.Pvp && a.CombatLevel >= l.DangerLevel - 15 && GameRules.LocationAccessible(Db, a, l.Id)))
-                    add(new Goal { Kind = GoalKind.HuntPlayers, Item = z.Id, Target = 6 }, 1.5f + a.P.Competitiveness * 1.2f + a.P.RiskTolerance * 0.8f + (a.PvpKills > 0 ? 0.5f : 0f), "looking for a fight in " + z.Name);
+                    add(new Goal { Kind = GoalKind.HuntPlayers, Item = z.Id, Target = 6 }, 1.5f + lover + a.P.Competitiveness * 1.2f + a.P.RiskTolerance * 0.8f + (a.PvpKills > 0 ? 0.5f : 0f), "looking for a fight in " + z.Name);
             // on a PvP world the whole wilderness is lawless: the bolder go where other adventurers in their range are
             if (world != null && world.Pvp && a.CombatLevel >= 20 && pker < 0.35f + a.P.Competitiveness * 0.3f + a.P.RiskTolerance * 0.3f - a.P.Generosity * 0.15f)
             {
@@ -44,17 +45,27 @@ namespace RealmBound.Core.AI
                         && WorldRules.Lawless(Db, a.World, o.Location) && !Db.Locations[o.Location].Pvp && GameRules.LocationAccessible(Db, a, o.Location))
                     .GroupBy(o => o.Location).OrderByDescending(gr => gr.Count()).FirstOrDefault();
                 if (spot != null)
-                    add(new Goal { Kind = GoalKind.HuntPlayers, Item = spot.Key, Target = 4 }, 1.8f + a.P.Competitiveness * 1.2f + a.P.RiskTolerance * 0.8f + (a.PvpKills > 0 ? 0.5f : 0f), "hunting adventurers in " + Db.LocName(spot.Key));
+                    add(new Goal { Kind = GoalKind.HuntPlayers, Item = spot.Key, Target = 4 }, 1.8f + lover + a.P.Competitiveness * 1.2f + a.P.RiskTolerance * 0.8f + (a.PvpKills > 0 ? 0.5f : 0f), "hunting adventurers in " + Db.LocName(spot.Key));
             }
             foreach (var mg in Db.Minigames.Values)
             {
                 if (a.CombatLevel < Math.Max(5, mg.MinCombat) || MinigameLocation(mg) == null) continue;
+                if (mg.Team)
+                {
+                    // a team game needs company: a queue already forming on this world draws people in
+                    int waiting = _s.Clash.QueueFor(a.World)?.Ids.Count ?? 0;
+                    bool humanWaits = waiting > 0 && _s.Human != null && _s.Clash.Queued(_s.Human);
+                    add(new Goal { Kind = GoalKind.Minigame, Item = mg.Id, Target = 1 }, 0.5f + Like(a, "combat") * 0.7f + a.P.Competitiveness * 0.5f + a.P.Sociability * 0.4f + lover * 0.5f
+                        + (Minigames.Points(a, mg.Id) > 0 ? 0.2f : 0f) + (waiting > 0 ? 0.5f + 0.15f * Math.Min(6, waiting) : 0f) + (humanWaits ? 0.6f : 0f) + arenaWorld, "fancies a round of " + mg.Name);
+                    continue;
+                }
                 add(new Goal { Kind = GoalKind.Minigame, Item = mg.Id, Target = 1 }, 0.9f + Like(a, "combat") * 0.9f + a.P.Competitiveness * 0.5f + a.P.Curiosity * 0.2f
                     + (Minigames.Points(a, mg.Id) > 0 ? 0.2f : 0f) + arenaWorld, "fancies a go at " + mg.Name);
             }
         }
 
-        string MinigameLocation(MinigameDef mg) => Db.LocationList.FirstOrDefault(l => l.Nodes.Any(n => n.Node == mg.Node))?.Id;
+        string MinigameLocation(MinigameDef mg) => mg.Team ? (mg.Location != null && Db.Locations.ContainsKey(mg.Location) ? mg.Location : null)
+            : Db.LocationList.FirstOrDefault(l => l.Nodes.Any(n => n.Node == mg.Node))?.Id;
 
         // ===================== raids =====================
         ActionState PlanRaid(Adventurer a, Goal g, List<string> trace)
@@ -196,12 +207,71 @@ namespace RealmBound.Core.AI
         // ===================== minigames =====================
         ActionState PlanMinigame(Adventurer a, Goal g, List<string> trace)
         {
-            if (!Db.Minigames.TryGetValue(g.Item ?? "", out var mg) || !Db.Nodes.TryGetValue(mg.Node, out var n)) return null;
+            if (Db.Minigames.TryGetValue(g.Item ?? "", out var team) && team.Team) return PlanClash(a, team, g, trace);
+            if (!Db.Minigames.TryGetValue(g.Item ?? "", out var mg) || !Db.Nodes.TryGetValue(mg.Node ?? "", out var n)) return null;
             var loc = MinigameLocation(mg);
             if (loc == null) return null;
             var act = PlanDelve(a, n, loc, $"gather:{n.Id}@{loc}", trace);
             if (act != null && act.Kind == ActionKind.Fight && act.DelveNode == n.Id) act.Reason = "playing " + mg.Name;
             return act;
+        }
+
+        /// <summary>
+        /// Banner Clash: walk to the field, queue, wait for the match to fill (giving up after three long waits),
+        /// then stand in it while the match engine plays it out. The engine decides who raids and who guards.
+        /// </summary>
+        ActionState PlanClash(Adventurer a, MinigameDef mg, Goal g, List<string> trace)
+        {
+            string loc = MinigameLocation(mg);
+            if (loc == null) return null;
+            var m = _s.Clash.MatchOf(a);
+            if (m != null)
+            {
+                var f = ClashSystem.FighterOf(m, a.Id);
+                trace.Add("in a match");
+                string role = f.Out(_s.Tick) ? "knocked down" : f.Stance == 1 ? "raiding the " + ClashSystem.TeamName(1 - f.Team) + " banner" : "guarding the " + ClashSystem.TeamName(f.Team) + " banner";
+                return new ActionState { Kind = ActionKind.Idle, Location = loc, EndTick = _s.Tick + 40, Reason = $"{mg.Name}: {role}", ActivityId = "minigame:" + mg.Id };
+            }
+            if (g.Failures >= (Pvpers.Is(a) ? 6 : 4))   // each long wait that ended without a match counts
+            {
+                _s.Clash.Leave(a, out _);
+                g.Method = "gave-up";
+                a.Log(_s.Tick, $"Gave up waiting for {mg.Name}: not enough players came");
+                trace.Add("not enough players");
+                return new ActionState { Kind = ActionKind.Idle, Location = a.Location, EndTick = _s.Tick + _s.Rng.Range(30, 120), Reason = "giving up on " + mg.Name };
+            }
+            if (!_s.Clash.Queued(a) && a.PartyId == 0)
+            {
+                // players gather where a match is forming: the human's queue first, then the longest, else the minigames world
+                var here = _s.Clash.QueueFor(a.World)?.Ids.Count ?? 0;
+                var best = _s.State.ClashQueues.Where(q => q.World != a.World && q.Ids.Count > here && CanHopTo(a, q.World))
+                    .OrderByDescending(q => _s.Human != null && q.Ids.Contains(_s.Human.Id) ? 100 : q.Ids.Count).FirstOrDefault();
+                int to = best?.World ?? (here == 0 ? Db.Worlds.FirstOrDefault(w => w.Focus == "minigames" && w.Id != a.World && CanHopTo(a, w.Id))?.Id ?? 0 : 0);
+                if (to > 0)
+                {
+                    int from = a.World;
+                    a.World = to; a.LastWorld = to;
+                    a.Log(_s.Tick, $"Hopped World {from} → {to} (to play {mg.Name})");
+                    _s.Publish(new SimEvent { Type = SimEventType.WorldHopped, Actor = a.Id, World = to, Value = from, Text = "to play " + mg.Name });
+                    trace.Add($"hop to World {to}");
+                }
+            }
+            if (a.Location != loc) { trace.Add("go to " + Db.LocName(loc)); return GoTo(a, loc, "off to play " + mg.Name); }
+            if (!_s.Clash.Queued(a))
+            {
+                if (!_s.Clash.Join(a, out var why)) { trace.Add(why); return null; }
+                trace.Add("joined the queue");
+            }
+            else if (g.Method == "waiting") g.Failures++;
+            g.Method = "waiting";
+            int n = _s.Clash.QueueFor(a.World)?.Ids.Count ?? 1;
+            return new ActionState { Kind = ActionKind.Socialize, Location = loc, EndTick = _s.Tick + 300, Reason = $"waiting for {mg.Name} ({n} in the queue)", ActivityId = "social@" + loc };
+        }
+
+        bool CanHopTo(Adventurer a, int world)
+        {
+            var w = Db.Worlds.FirstOrDefault(x => x.Id == world);
+            return w != null && !w.Pvp && w.FreshStartDays == 0 && WorldRules.CanEnter(_s, w, a, out _);
         }
 
         // ===================== following a human leader =====================

@@ -161,6 +161,7 @@ namespace RealmBound.Tests
             var (sim, h) = World();
             MakeFighter(sim, h, 30);
             const string node = "barrow_delve";
+            sim.Db.Dungeons.Remove(node);   // a floor laid out fresh from the seed (the designed halls have tests of their own)
             string loc = LocOf(sim, node);
             h.Location = loc;
             Assert.IsTrue(sim.Player.EnterDelve(loc, node), sim.Player.Message);

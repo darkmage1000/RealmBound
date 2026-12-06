@@ -2528,6 +2528,22 @@
         {
           "Item": "golden_circlet",
           "Qty": 1
+        },
+        {
+          "Item": "gilded_cape",
+          "Qty": 1
+        },
+        {
+          "Item": "silverwork_circlet",
+          "Qty": 1
+        },
+        {
+          "Item": "highcrown_regalia",
+          "Qty": 1
+        },
+        {
+          "Item": "crown_of_three_cities",
+          "Qty": 1
         }
       ]
     },

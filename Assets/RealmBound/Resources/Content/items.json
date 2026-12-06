@@ -85,6 +85,12 @@
     { "Id": "blue_cape", "Name": "Blue cape", "Value": 300, "Category": "cosmetic", "Slot": "Cape", "Color": "#1565c0", "Model": "cape" },
     { "Id": "plumed_hat", "Name": "Plumed hat", "Value": 1500, "Category": "cosmetic", "Slot": "Head", "Color": "#6a1b9a", "Model": "cap" },
     { "Id": "golden_circlet", "Name": "Golden circlet", "Value": 5000, "Category": "cosmetic", "Slot": "Head", "Color": "#ffd54f", "Model": "circlet" },
+    { "Id": "gilded_cape", "Name": "Gilded cape", "Value": 12000, "Category": "cosmetic", "Slot": "Cape", "Color": "#d4a62a", "Model": "cape", "Examine": "Cloth of gold, for those who want the whole Tradehall to know." },
+    { "Id": "silverwork_circlet", "Name": "Silverwork circlet", "Value": 25000, "Category": "cosmetic", "Slot": "Head", "Color": "#d8dde6", "Model": "circlet", "Examine": "Fine silver filigree set with moonstones." },
+    { "Id": "highcrown_regalia", "Name": "Highcrown regalia", "Value": 60000, "Category": "cosmetic", "Slot": "Cape", "Color": "#2a3f9a", "Model": "cape", "Examine": "The royal blue and gold of Highcrown. Few outside the palace can afford it." },
+    { "Id": "corvane_tricorne", "Name": "Corvane tricorne", "Value": 45000, "Category": "cosmetic", "Slot": "Head", "Color": "#1d2b3a", "Model": "cap", "Examine": "An admiral's hat from the Corvane shipyards, gold-braided." },
+    { "Id": "wolfking_mantle", "Name": "Wolfking mantle", "Value": 45000, "Category": "cosmetic", "Slot": "Cape", "Color": "#e8eef2", "Model": "cape", "Examine": "A cloak of white winter wolf, worn by Rimehold's oldest families." },
+    { "Id": "crown_of_three_cities", "Name": "Crown of the Three Cities", "Value": 150000, "Category": "cosmetic", "Slot": "Head", "Color": "#ffcf40", "Model": "circlet", "Examine": "Highcrown gold, Corvane pearls and Rimehold silver. The most expensive thing in the realm." },
 
     { "Id": "goblin_banner", "Name": "Goblin war banner", "Value": 0, "Tradeable": false, "QuestItem": true, "Category": "quest", "Color": "#5d7d2a", "Model": "banner" },
     { "Id": "barrow_fragment", "Name": "Barrow amulet fragment", "Value": 0, "Tradeable": false, "QuestItem": true, "Category": "quest", "Color": "#80cbc4", "Model": "fragment" },

@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using RealmBound.Core.Content;
 using RealmBound.Core.Model;
+using RealmBound.Core.Util;
 
 namespace RealmBound.Core.Sim
 {
@@ -12,7 +13,11 @@ namespace RealmBound.Core.Sim
     /// The sea has a wind that shifts slowly through the voyage: running with it or across it is quick, heading
     /// into it nearly stops the boat, so upwind legs are sailed by tacking. Each course has rocks; striking one
     /// splinters the hull (a little life lost, never fatal) and spoils the clean-lap bonus.
-    /// AI sailors keep sailing the abstract laps of the same voyage nodes at the same hourly rate.
+    /// A current runs through each course: a band of water that carries the boat along its bearing (quick downstream,
+    /// a slog against it). Flotsam drifts on the open sea; sailing over it salvages it (the voyage's own find table, one
+    /// find at a time). AI sailors sail the abstract laps of the same voyage nodes at the same hourly rate; on each lap
+    /// they may strike a rock (the careless and the under-levelled more often), earn the clean-lap bonus when they don't,
+    /// and now and then salvage something.
     /// </summary>
     public static class Sailing
     {
@@ -84,6 +89,91 @@ namespace RealmBound.Core.Sim
             if (d > 180f) d -= 360f;
             if (d < -180f) d += 360f;
             return d;
+        }
+
+        // ---------------- currents and flotsam ----------------
+
+        public const int FindCooldownTicks = 150;        // one piece of flotsam about every ninety seconds at most
+        public const float AiFindChance = 0.12f;         // per AI lap
+        public const float CleanLapBonus = 0.08f;        // an AI's clean lap: about what the clean-lap bonus pays a steering player
+
+        /// <summary>
+        /// The course's current: the bearing it flows toward (same compass as the wind), its speed in metres per second
+        /// (faster on the harder voyages) and where its band crosses the course (an offset from the centre, as a share of the radius).
+        /// </summary>
+        public static void Current(ContentDb db, VoyageRun v, out float toward, out float speed, out float offset)
+        {
+            uint h = (uint)v.Seed * 2246822519u + 7u;
+            toward = h % 360u;
+            int tier = db != null && db.Nodes.TryGetValue(v.Node, out var n) ? Math.Max(0, Tier(db, n)) : 0;
+            speed = (1.2f + (h >> 11) % 100u / 100f * 1.4f) * (1f + 0.25f * tier);
+            offset = ((h >> 19) % 100u / 100f - 0.5f) * 0.8f;
+        }
+
+        /// <summary>Roll a voyage's find table.</summary>
+        public static string RollFind(ResourceNodeDef n, Rng rng, out int qty)
+        {
+            qty = 0;
+            if (n.Finds.Count == 0) return null;
+            var e = n.Finds[rng.WeightedIndex(n.Finds.Select(f => (float)f.Weight).ToList())];
+            qty = rng.Range(Math.Max(1, e.Min), Math.Max(e.Min, e.Max) + 1);
+            return e.Item;
+        }
+
+        static bool Give(Simulation s, Adventurer a, string item, int qty, out string msg)
+        {
+            msg = null;
+            if (item == "coins")
+            {
+                int got = a.Inv.Add(s.Db, "coins", qty);
+                if (got <= 0) { msg = "Your pack is full."; return false; }
+                s.CoinsCreated(got, "salvage"); a.CoinsEarned += got;
+                msg = $"You fish a waterlogged purse out of the sea: {got} coins.";
+                return true;
+            }
+            if (!s.Db.Items.ContainsKey(item) || !a.Inv.CanAdd(s.Db, item, qty)) { msg = "Your pack is full: you leave it bobbing."; return false; }
+            a.Inv.Add(s.Db, item, qty);
+            a.CollectionLog.Add(item); s.State.EconomyToday.ItemsGathered += qty; s.Ledger.Made(item, qty);
+            msg = $"You haul some flotsam aboard: {(qty > 1 ? qty + "x " : "")}{s.Db.ItemName(item)}.";
+            return true;
+        }
+
+        /// <summary>The player sailed over a piece of flotsam. One find at a time (the rest is just driftwood).</summary>
+        public static bool Salvage(Simulation s, Adventurer a, out string msg)
+        {
+            msg = null;
+            var v = a.Voyage;
+            if (v == null || s.Tick - v.LastFindTick < FindCooldownTicks) return false;
+            var n = s.Db.Nodes[v.Node];
+            var item = RollFind(n, s.Rng, out int qty);
+            if (item == null) return false;
+            if (!Give(s, a, item, qty, out msg)) return false;
+            v.LastFindTick = s.Tick; v.Finds++;
+            s.AddXp(a, Skill, XpPerTick(s.Db, a, n) * 10);   // a little seamanship for the detour
+            if (v.Finds == 1) a.Log(s.Tick, $"Salvaged flotsam on the {n.Name}");
+            return true;
+        }
+
+        /// <summary>
+        /// An AI sailor finished a lap (the lap's own XP is already paid): did they strike a rock (a little life, no
+        /// bonus), sail it clean (the bonus a steering player gets) or salvage something on the way?
+        /// </summary>
+        public static void AiLap(Simulation s, Adventurer a, ResourceNodeDef n, double lapXp)
+        {
+            int tier = Math.Max(0, Tier(s.Db, n));
+            int over = a.Skills.Level(Skill) - n.Level;
+            double hit = Math.Max(0.03, Math.Min(0.6, 0.3 + 0.08 * tier - over * 0.008 - a.Knowledge * 0.2));
+            if (s.Rng.Chance((float)hit))
+            {
+                int dmg = Math.Min(Math.Max(0, a.Hitpoints - 1), 1 + tier * 2 + s.Rng.Range(0, 2));
+                a.Hitpoints -= dmg;
+            }
+            else s.AddXp(a, Skill, lapXp * CleanLapBonus);
+            if (n.Finds.Count > 0 && s.Rng.Chance(AiFindChance))
+            {
+                var item = RollFind(n, s.Rng, out int qty);
+                if (item != null) Give(s, a, item, qty, out _);
+            }
         }
 
         // ---------------- the voyage ----------------

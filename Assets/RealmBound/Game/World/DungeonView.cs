@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using RealmBound.Core.Content;
 using RealmBound.Core.Model;
 using RealmBound.Core.Sim;
@@ -27,7 +28,7 @@ namespace RealmBound.Game.World
         Transform _root;
         NavMeshDataInstance _nav;
         readonly List<MonsterView> _foes = new List<MonsterView>();
-        readonly List<GameObject> _gates = new List<GameObject>();
+        readonly List<(GameObject go, int target)> _gates = new List<(GameObject, int)>();   // a portcullis and the room it lets you into
         GameObject _exitPortal;
         readonly List<NavMeshBuildSource> _sources = new List<NavMeshBuildSource>();
         Bounds _bounds;
@@ -59,22 +60,57 @@ namespace RealmBound.Game.World
                 if (h.Delve != null) Build(h.Delve);
             }
             if (_built == null) return;
+            var dd = Delving.Def(_sim.Db, _built);
             for (int d = 0; d < _gates.Count; d++)
             {
-                bool open = _built.Room > d;
-                if (_gates[d].activeSelf == open) _gates[d].SetActive(!open);
+                var (go, target) = _gates[d];
+                bool open = dd != null ? Delving.Accessible(dd, _built, target, out _) : _built.Room >= target;
+                if (go.activeSelf == open) go.SetActive(!open);
             }
             if (_exitPortal && _exitPortal.activeSelf != _built.Complete) _exitPortal.SetActive(_built.Complete);
+            if (dd == null) return;
+            // levers sit down once pulled in the right order (they spring back on a mistake); chests open when their room is won
+            foreach (var (handle, room, k) in _levers)
+            {
+                bool down = _built.Solved.Contains(room) || room == _built.Current && Delving.LeverOrder(dd, _built, room).IndexOf(k) < _built.LeverStep;
+                handle.localRotation = Quaternion.Slerp(handle.localRotation, Quaternion.Euler(down ? 50 : -50, 0, 0), Time.deltaTime * 10);
+            }
+            foreach (var (lid, room) in _chests)
+                lid.localRotation = Quaternion.Slerp(lid.localRotation, Quaternion.Euler(_built.Cleared.Contains(room) ? -100 : 0, 0, 0), Time.deltaTime * 4);
+            // walking into another room (traps spring, empty rooms clear) and a word when a closed door is in your way
+            var p = _player.transform.position;
+            for (int i = 0; i < _rooms.Count; i++)
+            {
+                var r = _rooms[i];
+                if (i == _built.Current || Mathf.Abs(p.x - r.C.x) > r.Half - 0.4f || Mathf.Abs(p.z - r.C.z) > r.Half - 0.4f) continue;
+                if (_sim.Player.EnterDelveRoom(i) && !string.IsNullOrEmpty(_sim.Player.Message)) _player.Say($"<color=#c890ff>{dd.Rooms[i].Name}.</color> {_sim.Player.Message}");
+                break;
+            }
+            for (int d = 0; d < _gates.Count; d++)
+            {
+                var (go, target) = _gates[d];
+                if (!go.activeSelf || (go.transform.position - p).sqrMagnitude > 6f || Time.time < _hintAt) continue;
+                if (!Delving.Accessible(dd, _built, target, out var why)) { _player.Say(why); _hintAt = Time.time + 6f; }
+            }
         }
 
-        // ---------------- layout ----------------
-        struct Room { public Vector3 C; public float Half; public Vector3 In, Out; }
+        readonly List<(Transform handle, int room, int k)> _levers = new List<(Transform, int, int)>();
+        readonly List<(Transform lid, int room)> _chests = new List<(Transform, int)>();
+        List<Room> _rooms = new List<Room>();
+        float _hintAt;
 
-        List<Room> Plan(DelveRun run)
+        // ---------------- layout ----------------
+        struct Room { public Vector3 C; public float Half; public Vector3 Out; public List<Vector3> Doors; }
+        struct Link { public int A, B; public Vector3 Dir; }
+
+        const float Cell = 28f;
+
+        /// <summary>A generated floor: a chain of rooms winding east and north, never doubling back.</summary>
+        List<Room> Plan(DelveRun run, List<Link> links)
         {
             var rnd = new System.Random(run.Seed);
             var rooms = new List<Room>();
-            var c = Origin; Vector3 dirIn = Vector3.zero;
+            var c = Origin;
             for (int i = 0; i < run.Rooms; i++)
             {
                 bool boss = i == run.Rooms - 1;
@@ -83,10 +119,35 @@ namespace RealmBound.Game.World
                 {
                     var prev = rooms[i - 1];
                     c = prev.C + prev.Out * (prev.Half + Corridor + half);
+                    links.Add(new Link { A = i - 1, B = i, Dir = prev.Out });
                 }
-                var dirOut = rnd.NextDouble() < 0.5 ? Vector3.right : Vector3.forward;   // winds east and north, never doubles back
-                rooms.Add(new Room { C = c, Half = half, In = -dirIn, Out = dirOut });
-                dirIn = dirOut;
+                var dirOut = rnd.NextDouble() < 0.5 ? Vector3.right : Vector3.forward;
+                rooms.Add(new Room { C = c, Half = half, Out = dirOut, Doors = new List<Vector3>() });
+            }
+            return rooms;
+        }
+
+        List<Room> PlanDesigned(DelveRun run, DungeonDef dd, List<Link> links)
+        {
+            var grid = Delving.GridPlan(dd, run.Seed);
+            var rooms = grid.Select(g => new Room { C = Origin + new Vector3(g.x * Cell, 0, g.z * Cell), Half = g.half, Doors = new List<Vector3>() }).ToList();
+            int prev = -1;
+            for (int i = 0; i < dd.Rooms.Count; i++)
+            {
+                var rd = dd.Rooms[i];
+                int a = rd.Side ? Mathf.Max(0, dd.Rooms.FindIndex(r => r.Id == rd.From && !r.Side)) : prev;
+                if (!rd.Side) prev = i;
+                if (a < 0) continue;
+                var d = rooms[i].C - rooms[a].C;
+                links.Add(new Link { A = a, B = i, Dir = Mathf.Abs(d.x) > Mathf.Abs(d.z) ? new Vector3(Mathf.Sign(d.x), 0, 0) : new Vector3(0, 0, Mathf.Sign(d.z)) });
+            }
+            // the way on out of each main room (where the boss stands and the levers wait)
+            for (int i = 0; i < rooms.Count; i++)
+            {
+                var r = rooms[i];
+                var on = links.FirstOrDefault(l => l.A == i && !dd.Rooms[l.B].Side);
+                r.Out = on.B > 0 ? on.Dir : links.Where(l => l.B == i).Select(l => l.Dir).DefaultIfEmpty(Vector3.right).First();
+                rooms[i] = r;
             }
             return rooms;
         }
@@ -100,35 +161,38 @@ namespace RealmBound.Game.World
             var tint = MeshKit.Hex(node.Color, new Color(0.35f, 0.33f, 0.3f));
             var stone = Color.Lerp(new Color(0.32f, 0.31f, 0.3f), tint, 0.35f);
             var floor = Color.Lerp(new Color(0.24f, 0.22f, 0.2f), tint, 0.25f);
-            var rooms = Plan(run);
+            var dd = Delving.Def(_sim.Db, run);
+            var links = new List<Link>();
+            var rooms = dd != null ? PlanDesigned(run, dd, links) : Plan(run, links);
+            _rooms = rooms; _levers.Clear(); _chests.Clear();
+            foreach (var l in links) { rooms[l.A].Doors.Add(l.Dir); rooms[l.B].Doors.Add(-l.Dir); }
             var rnd = new System.Random(run.Seed ^ 0x5bd1);
             _bounds = new Bounds(Origin, Vector3.one);
             for (int i = 0; i < rooms.Count; i++)
             {
                 var r = rooms[i];
-                bool boss = i == rooms.Count - 1;
-                Floor(r.C, new Vector3(r.Half * 2, 0.4f, r.Half * 2), boss ? Color.Lerp(floor, new Color(0.35f, 0.1f, 0.1f), 0.35f) : floor);
-                // four walls, with a doorway toward the corridor in and out
-                foreach (var side in new[] { Vector3.right, Vector3.left, Vector3.forward, Vector3.back })
-                {
-                    bool door = (i > 0 && side == r.In) || (i < rooms.Count - 1 && side == r.Out);
-                    Wall(r.C + side * r.Half, side, r.Half * 2 + WallT, door, stone);
-                }
-                // corridor to the next room and its portcullis
-                if (i < rooms.Count - 1)
-                {
-                    var next = rooms[i + 1];
-                    var a = r.C + r.Out * r.Half; var b = next.C - r.Out * next.Half;
-                    var mid = (a + b) * 0.5f; float len = Vector3.Distance(a, b);
-                    var along = r.Out == Vector3.right ? new Vector3(len + 0.2f, 0.4f, DoorW + 0.4f) : new Vector3(DoorW + 0.4f, 0.4f, len + 0.2f);
-                    Floor(mid, along, floor * 0.9f);
-                    var side = Vector3.Cross(Vector3.up, r.Out);
-                    var wsize = r.Out == Vector3.right ? new Vector3(len, WallH, WallT) : new Vector3(WallT, WallH, len);
-                    Solid(mid + side * (DoorW * 0.5f + WallT * 0.5f) + Vector3.up * WallH * 0.5f, wsize, stone, "corridor wall");
-                    Solid(mid - side * (DoorW * 0.5f + WallT * 0.5f) + Vector3.up * WallH * 0.5f, wsize, stone, "corridor wall");
-                    _gates.Add(Gate(a + r.Out * 0.6f, r.Out));
-                }
+                bool boss = dd != null ? dd.Rooms[i].Boss : i == rooms.Count - 1;
+                bool side = dd != null && dd.Rooms[i].Side;
+                var col = boss ? Color.Lerp(floor, new Color(0.35f, 0.1f, 0.1f), 0.35f) : side ? Color.Lerp(floor, new Color(0.3f, 0.26f, 0.12f), 0.3f) : floor;
+                Floor(r.C, new Vector3(r.Half * 2, 0.4f, r.Half * 2), col);
+                foreach (var w in new[] { Vector3.right, Vector3.left, Vector3.forward, Vector3.back })
+                    Wall(r.C + w * r.Half, w, r.Half * 2 + WallT, r.Doors.Contains(w), stone);
                 Decorate(r, boss, rnd, stone);
+                if (dd != null) Furnish(run, dd, i, r, stone);
+            }
+            // corridors, each with a portcullis at the near end
+            foreach (var l in links)
+            {
+                var r = rooms[l.A]; var next = rooms[l.B];
+                var a = r.C + l.Dir * r.Half; var b = next.C - l.Dir * next.Half;
+                var mid = (a + b) * 0.5f; float len = Vector3.Distance(a, b);
+                bool alongX = Mathf.Abs(l.Dir.x) > 0.5f;
+                Floor(mid, alongX ? new Vector3(len + 0.2f, 0.4f, DoorW + 0.4f) : new Vector3(DoorW + 0.4f, 0.4f, len + 0.2f), floor * 0.9f);
+                var sideways = Vector3.Cross(Vector3.up, l.Dir);
+                var wsize = alongX ? new Vector3(len, WallH, WallT) : new Vector3(WallT, WallH, len);
+                Solid(mid + sideways * (DoorW * 0.5f + WallT * 0.5f) + Vector3.up * WallH * 0.5f, wsize, stone, "corridor wall");
+                Solid(mid - sideways * (DoorW * 0.5f + WallT * 0.5f) + Vector3.up * WallH * 0.5f, wsize, stone, "corridor wall");
+                _gates.Add((Gate(a + l.Dir * 0.6f, l.Dir, dd != null && dd.Rooms[l.B].Locked), l.B));
             }
             // the monsters, standing in their rooms
             for (int f = 0; f < run.Foes.Count; f++)
@@ -147,9 +211,9 @@ namespace RealmBound.Game.World
             }
             // a rope back up in the first room, a portal at the end once the boss is down
             var start = rooms[0];
-            var ropePos = start.C - start.Out * (start.Half - 1.6f);
+            var ropePos = start.C - start.Out * (start.Half - 1.6f) + Vector3.Cross(Vector3.up, start.Out) * 2.8f;   // beside the wall, clear of any doorway
             Portal(ropePos, "Rope back to the surface", new Color(0.75f, 0.6f, 0.35f), false);
-            var last = rooms[rooms.Count - 1];
+            var last = rooms[dd != null ? Mathf.Max(0, dd.Rooms.FindLastIndex(x => x.Boss)) : rooms.Count - 1];
             _exitPortal = Portal(last.C - last.Out * (last.Half * 0.45f), "Portal to the surface", new Color(0.4f, 0.8f, 1f), true);
             _exitPortal.SetActive(run.Complete);
             // walkable floor for the player and the monsters
@@ -177,7 +241,7 @@ namespace RealmBound.Game.World
         {
             var run = _built;
             _built = null;
-            _foes.Clear(); _gates.Clear(); _exitPortal = null;
+            _foes.Clear(); _gates.Clear(); _levers.Clear(); _chests.Clear(); _rooms = new List<Room>(); _exitPortal = null;
             if (_root) Destroy(_root.gameObject);
             if (_nav.valid) _nav.Remove();
             if (!walkOut || run == null) return;
@@ -217,10 +281,15 @@ namespace RealmBound.Game.World
             Solid(mid - along * (DoorW * 0.5f + seg * 0.5f) + up, Size(seg), col, "wall");
         }
 
-        GameObject Gate(Vector3 pos, Vector3 dir)
+        GameObject Gate(Vector3 pos, Vector3 dir, bool locked = false)
         {
             var mb = new MeshBuilder();
             var iron = new Color(0.22f, 0.22f, 0.24f);
+            if (locked)   // a vault door: solid planks and a big lock
+            {
+                mb.Box(new Vector3(0, WallH * 0.5f, 0), new Vector3(DoorW, WallH, 0.18f), new Color(0.35f, 0.24f, 0.14f));
+                mb.Box(new Vector3(0, WallH * 0.45f, -0.14f), new Vector3(0.4f, 0.5f, 0.12f), new Color(0.75f, 0.6f, 0.2f));
+            }
             for (int k = -3; k <= 3; k++) mb.Box(new Vector3(k * 0.45f, WallH * 0.5f, 0), new Vector3(0.1f, WallH, 0.1f), iron);
             mb.Box(new Vector3(0, WallH * 0.75f, 0), new Vector3(DoorW, 0.12f, 0.12f), iron);
             mb.Box(new Vector3(0, WallH * 0.3f, 0), new Vector3(DoorW, 0.12f, 0.12f), iron);
@@ -256,6 +325,64 @@ namespace RealmBound.Game.World
             it.Kind = InteractKind.Portal; it.Label = label; it.Reach = 2.2f; it.Id = exit ? "exit" : "rope";
             return go;
         }
+
+        /// <summary>A designed room's fittings: a chest, the levers and their plaque.</summary>
+        void Furnish(DelveRun run, DungeonDef dd, int i, Room r, Color stone)
+        {
+            var rd = dd.Rooms[i];
+            var across = Vector3.Cross(Vector3.up, r.Out);
+            if (rd.Chest.Count > 0)
+            {
+                var pos = r.C - r.Out * (r.Half - 1.8f) - across * (r.Half - 2.6f);
+                var body = MeshKit.Spawn("chest", MeshKit.Box(new Color(0.42f, 0.27f, 0.13f)), _root, pos + Vector3.up * 0.35f, null, false);
+                body.transform.localScale = new Vector3(1.2f, 0.7f, 0.8f);
+                body.transform.rotation = Quaternion.LookRotation(r.Out);
+                var hinge = new GameObject("lid hinge").transform;
+                hinge.SetParent(_root, false);
+                hinge.position = pos + Vector3.up * 0.7f - r.Out * 0.4f;
+                hinge.rotation = Quaternion.LookRotation(r.Out);
+                var lid = MeshKit.Part("lid", hinge, MeshKit.Box(new Color(0.5f, 0.33f, 0.16f)), new Vector3(0, 0.1f, 0.4f), new Vector3(1.25f, 0.2f, 0.85f));
+                lid.AddComponent<BoxCollider>();
+                _chests.Add((hinge, i));
+            }
+            if (rd.Levers > 0)
+            {
+                var runes = Delving.LeverRunes(rd);
+                for (int j = 0; j < runes.Count; j++)
+                {
+                    int k = runes[j];
+                    float off = (j % 2 == 0 ? 1 : -1) * (2.3f + (j / 2) * 1.1f);
+                    var pos = r.C + r.Out * (r.Half - 0.9f) + across * off;
+                    var bas = MeshKit.Spawn("lever base", MeshKit.Box(stone * 0.7f), _root, pos + Vector3.up * 0.4f, null, false);
+                    bas.transform.localScale = new Vector3(0.5f, 0.8f, 0.4f);
+                    var handle = new GameObject("lever").transform;
+                    handle.SetParent(_root, false);
+                    handle.position = pos + Vector3.up * 0.8f;
+                    handle.rotation = Quaternion.LookRotation(-r.Out);
+                    var col = RuneColor(k);
+                    MeshKit.Part("handle", handle, MeshKit.Box(new Color(0.3f, 0.3f, 0.32f)), new Vector3(0, 0.45f, 0), new Vector3(0.1f, 0.9f, 0.1f));
+                    MeshKit.Part("knob", handle, MeshKit.Ball(col, 4, 6), new Vector3(0, 0.95f, 0), Vector3.one * 0.25f, null, MeshKit.Glow(col));
+                    handle.localRotation = Quaternion.LookRotation(-r.Out) * Quaternion.Euler(-50, 0, 0);
+                    var it = bas.AddComponent<Interactable>();
+                    bas.AddComponent<BoxCollider>();
+                    it.Kind = InteractKind.Lever; it.Index = k; it.Id = i.ToString(); it.Label = Delving.Runes[k % Delving.Runes.Length] + " lever"; it.Reach = 1.8f;
+                    _levers.Add((handle, i, k));
+                }
+                var ppos = r.C + r.Out * (r.Half - 3.2f) + across * 0.0f;
+                var plaque = MeshKit.Spawn("plaque", MeshKit.Box(new Color(0.55f, 0.52f, 0.45f)), _root, ppos + Vector3.up * 0.6f, null, false);
+                plaque.transform.localScale = new Vector3(1.0f, 1.2f, 0.25f);
+                plaque.transform.rotation = Quaternion.LookRotation(r.Out);
+                plaque.AddComponent<BoxCollider>();
+                var pi = plaque.AddComponent<Interactable>();
+                pi.Kind = InteractKind.Lever; pi.Index = -1; pi.Id = i.ToString(); pi.Label = "Plaque"; pi.Reach = 1.8f;
+            }
+        }
+
+        public static Color RuneColor(int k) => (k % 6) switch
+        {
+            0 => new Color(1f, 0.8f, 0.25f), 1 => new Color(0.75f, 0.8f, 1f), 2 => new Color(0.95f, 0.95f, 0.7f),
+            3 => new Color(1f, 0.4f, 0.15f), 4 => new Color(0.3f, 0.6f, 1f), _ => new Color(0.8f, 0.5f, 1f),
+        };
 
         void Decorate(Room r, bool boss, System.Random rnd, Color stone)
         {

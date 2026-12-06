@@ -20,6 +20,7 @@ namespace RealmBound.Core.AI
         ActionState Plan(Adventurer a, Goal g, List<string> trace)
         {
             trace.Add(g.Describe(Db));
+            if (g.Kind == GoalKind.Minigame && (_s.Clash.InMatch(a) || _s.Clash.Queued(a))) return PlanMinigame(a, g, trace);   // at the Clash Field: no errands now
             // housekeeping that any goal benefits from
             var eq = EquipOwnedUpgrades(a, trace);
             if (eq != null) return eq;
@@ -1238,6 +1239,7 @@ namespace RealmBound.Core.AI
                     if (rate <= 0) continue;
                 }
                 else continue;
+                if (g.Item != null && Produces(act, g.Item)) rate *= 1.6f;   // supplying a shortage they spotted
                 rate *= 0.6f + 0.8f * Noise(a.Id, "money" + act.Id, a.Knowledge);
                 rate *= 1f + _s.Director.Bonus(act.Id) * 0.5f;
                 if (rate > bestRate) { bestRate = rate; best = act; }
@@ -1247,6 +1249,17 @@ namespace RealmBound.Core.AI
             g.Method = best.Id;
             var r = Execute(a, best, 0, trace, out bool imp);
             return imp ? null : r;
+        }
+
+        bool Produces(ActivityDef act, string item)
+        {
+            switch (act.Kind)
+            {
+                case ActivityKind.Gather: return Db.Nodes.TryGetValue(act.Target, out var n) && n.Products.Contains(item);
+                case ActivityKind.Combat: return Db.Monsters.TryGetValue(act.Target, out var m) && (m.Always.Any(l => l.Item == item) || m.Drops.Any(l => l.Item == item));
+                case ActivityKind.Craft: return Db.Recipes.TryGetValue(act.Target, out var rc) && rc.Outputs.Any(o => o.Item == item);
+                default: return false;
+            }
         }
 
         /// <summary>
@@ -1274,7 +1287,7 @@ namespace RealmBound.Core.AI
             }
             if (outVal <= cost * 1.15f + 1 || cost * batch > a.Coins * 0.6f) return 0;
             // selling a whole batch must be plausible: someone bought these lately, or a shop takes them
-            if (rc.Outputs.Any(o => StoreFloor(o.Item) * 1.15f < cost / rc.Outputs.Count && _s.Exchange.RecentVolume(o.Item) < o.Qty * batch)) return 0;
+            if (rc.Outputs.Any(o => StoreFloor(o.Item) * 1.15f < cost / rc.Outputs.Count && _s.Exchange.RecentVolume(o.Item) + _s.Exchange.Shortage(o.Item).qty < o.Qty * batch)) return 0;
             return (outVal - cost) / (rc.Ticks + 3f);
         }
 
@@ -1289,7 +1302,14 @@ namespace RealmBound.Core.AI
             if (item == "coins") return 1;
             int store = StoreFloor(item);
             if (a.Ironman || KnownExchange(a) == null) return store;
-            return Math.Max(store, (int)(_s.Exchange.Guide(item) * 0.95f));
+            int v = Math.Max(store, (int)(_s.Exchange.Guide(item) * 0.95f));
+            // a shortage: buyers are waiting with bids nobody fills. Those who watch the market see the money in it
+            if (a.Knowledge >= 0.3f)
+            {
+                var (bid, qty) = _s.Exchange.Shortage(item);
+                if (qty >= 3 && bid > v) v = (int)(bid * 0.98f);
+            }
+            return v;
         }
 
         /// <summary>Lists unneeded bank items for sale. Real supply only: everything listed is owned.</summary>
@@ -1306,6 +1326,7 @@ namespace RealmBound.Core.AI
             for (int i = 0; i < surplus.Count; i++)
             {
                 var s = surplus[i];
+                if (a.Current?.Kind == GoalKind.EarnCoins && a.Current.Item == s.id) continue;   // made to fill a shortage: sell it all
                 if (Db.RecipesUsing.TryGetValue(s.id, out var uses) && uses.Any(r => Like(a, r.Skill) > 0.5f && a.Skills.Level(r.Skill) >= r.Level))
                     surplus[i] = (s.id, Math.Max(0, s.qty - (Db.Item(s.id).Stackable ? 600 : 56)));
             }

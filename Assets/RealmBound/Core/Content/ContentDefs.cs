@@ -93,6 +93,7 @@ namespace RealmBound.Core.Content
         public string Color = "#888888";
         public string Model = "rock";
         public string Minigame;               // a delve entrance that runs this minigame (waves for points) instead of a Delving floor
+        public List<LootEntry> Finds = new List<LootEntry>();   // a voyage: what drifts on the open sea there (salvaged by sailing over it)
     }
 
     public class RecipeDef
@@ -310,7 +311,9 @@ namespace RealmBound.Core.Content
     {
         public string Id;
         public string Name;
-        public string Node;                   // the arena's entrance node
+        public string Node;                   // the arena's entrance node (wave minigames)
+        public bool Team;                     // a team minigame (Banner Clash): played on a field, not through a gate
+        public string Location;               // a team minigame's field
         public int Waves = 5;
         public int PointsPerWave = 10;
         public int FinishBonus = 25;
@@ -319,6 +322,53 @@ namespace RealmBound.Core.Content
         public string Keeper = "the Pitmaster";   // who trades the points for rewards
         public string Description = "";
         public List<MinigameReward> Rewards = new List<MinigameReward>();
+    }
+
+    /// <summary>
+    /// A designed dungeon floor for a delve entrance (Id = the entrance node). Rooms run in order along the main path;
+    /// a side room (Side = true) branches off the main room named in From and can be skipped. Guard rooms hold monsters,
+    /// trap rooms hurt anyone who can't get past (Agility or Thieving), a lever room's door needs its levers pulled in the
+    /// order its plaque gives, a vault needs the key one of the monsters carries, and the last room holds the boss.
+    /// </summary>
+    public class DungeonDef
+    {
+        public string Id;
+        public string Name;
+        public string Intro = "";
+        public List<DungeonRoomDef> Rooms = new List<DungeonRoomDef>();
+    }
+
+    /// <summary>One stage of a clan's hall in the Banner Halls: what it costs (coins and materials, given by members) and what it gives them.</summary>
+    public class ClanHallTierDef
+    {
+        public int Tier;
+        public string Name;
+        public string Description = "";
+        public long Coins;
+        public List<ItemQty> Materials = new List<ItemQty>();
+        public List<string> Stations = new List<string>();   // stations members may use in the hall
+        public bool Rest;                                     // members recover their life points and prayer in the hall
+        public float XpBonus;                                 // extra share of all XP members earn, anywhere
+    }
+
+    public class DungeonRoomDef
+    {
+        public string Id;
+        public string Name;
+        public string Text = "";                    // what you see as you step in
+        public bool Side;                           // off the main path
+        public string From;                         // side rooms: the main room they open off
+        public List<MonsterPlacement> Foes = new List<MonsterPlacement>();
+        public string KeyCarrier;                   // this monster (in this room) carries the vault key
+        public bool Locked;                         // needs the key
+        public int TrapDamage;                      // a trap: damage to anyone who fails to get past
+        public string TrapSkill;                    // "agility" (dodge) or "thieving" (disarm)
+        public int TrapLevel;                       // at this level you always get past
+        public int Levers;                          // a lever puzzle on the way out of this room
+        public string Riddle = "";                  // the plaque that hints at the order
+        public List<string> Order = new List<string>();   // the rune levers, in the order the riddle gives (empty: a seeded order the plaque spells out)
+        public bool Boss;                           // the last room: its foes are the floor's boss
+        public List<ItemQty> Chest = new List<ItemQty>();
     }
 
     public class MinigameReward
@@ -342,6 +392,8 @@ namespace RealmBound.Core.Content
         public List<QuestDef> Quests = new List<QuestDef>();
         public List<WorldDef> Worlds = new List<WorldDef>();
         public List<MinigameDef> Minigames = new List<MinigameDef>();
+        public List<DungeonDef> Dungeons = new List<DungeonDef>();
+        public List<ClanHallTierDef> ClanHallTiers = new List<ClanHallTierDef>();
         public List<ItemFamily> Families = new List<ItemFamily>();
         /// <summary>Balance knob: multiplies every xp source of a skill (nodes, recipes, spells, combat damage).</summary>
         public Dictionary<string, float> XpRates = new Dictionary<string, float>();

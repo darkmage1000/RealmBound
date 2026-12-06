@@ -38,6 +38,7 @@ namespace RealmBound.Core.Sim
         public readonly NewsSystem News;
         public readonly HumanInterface Player;
         public readonly GroupSystem Groups;
+        public readonly ClashSystem Clash;
 
         public event Action<SimEvent> OnEvent;
         public readonly Dictionary<int, Adventurer> ById = new Dictionary<int, Adventurer>();
@@ -85,6 +86,8 @@ namespace RealmBound.Core.Sim
             News = new NewsSystem(this);
             Player = new HumanInterface(this);
             Groups = new GroupSystem(this);
+            Groups.RefreshHalls();
+            Clash = new ClashSystem(this);
             foreach (var a in state.Adventurers)
             {
                 if (a.IsHuman) continue;
@@ -97,6 +100,7 @@ namespace RealmBound.Core.Sim
             Shops.EnsureStock();
             Director.Refresh();
             if (!state.ArtisansChecked) { Artisans.EnsureShare(this); state.ArtisansChecked = true; }   // a realm from before artisans existed
+            if (!state.PvpersChecked) { Pvpers.EnsureShare(this); state.PvpersChecked = true; }
             // the default crowd while you play went from 100 to 200: a realm left on the old default gets the new one
             if (state.Settings.CrowdRev < 1) { if (state.Settings.PrimeTimeCrowd == 100) state.Settings.PrimeTimeCrowd = SimSettings.DefaultCrowd; state.Settings.CrowdRev = 1; }
         }
@@ -149,6 +153,7 @@ namespace RealmBound.Core.Sim
             if (h != null && h.Online) { Brain.Regen(h); Actions.StepHuman(h); }
 
             Chat.Process();
+            Clash.Tick();
             long p = Diagnostics.Prof.Begin();
             if (t % State.Settings.DirectorIntervalTicks == 0) { Director.Refresh(); Diagnostics.Prof.End("director", p); p = Diagnostics.Prof.Begin(); }
             if (t % TicksPerMinute == 0) Brain.PrimeTime();
@@ -241,6 +246,7 @@ namespace RealmBound.Core.Sim
 
         public void AddXp(Adventurer a, string skill, double amount)
         {
+            if (a.ClanHall > 0) amount *= 1 + GameRules.ClanHallXpBonus(Db, a);   // the clan's trophy hall
             int gained = a.Skills.AddXp(skill, (long)Math.Round(amount));
             Groups.OnXp(a, Math.Round(amount));
             if (gained > 0)

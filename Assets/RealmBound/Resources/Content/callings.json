@@ -1061,7 +1061,45 @@
       "DepleteChance": 0.0,
       "RespawnTicks": 1,
       "Color": "#3a7ab0",
-      "Model": "fishspot"
+      "Model": "fishspot",
+      "Finds": [
+        {
+          "Item": "logs",
+          "Min": 2,
+          "Max": 5,
+          "Weight": 30
+        },
+        {
+          "Item": "plank",
+          "Min": 1,
+          "Max": 2,
+          "Weight": 20
+        },
+        {
+          "Item": "raw_trout",
+          "Min": 1,
+          "Max": 2,
+          "Weight": 20
+        },
+        {
+          "Item": "feather",
+          "Min": 5,
+          "Max": 12,
+          "Weight": 15
+        },
+        {
+          "Item": "coins",
+          "Min": 10,
+          "Max": 40,
+          "Weight": 12
+        },
+        {
+          "Item": "sapphire",
+          "Min": 1,
+          "Max": 1,
+          "Weight": 3
+        }
+      ]
     },
     {
       "Id": "reef_run",
@@ -1079,7 +1117,51 @@
       "DepleteChance": 0.0,
       "RespawnTicks": 1,
       "Color": "#2a6aa0",
-      "Model": "fishspot"
+      "Model": "fishspot",
+      "Finds": [
+        {
+          "Item": "oak_logs",
+          "Min": 2,
+          "Max": 4,
+          "Weight": 26
+        },
+        {
+          "Item": "oak_plank",
+          "Min": 1,
+          "Max": 2,
+          "Weight": 18
+        },
+        {
+          "Item": "raw_lobster",
+          "Min": 1,
+          "Max": 2,
+          "Weight": 22
+        },
+        {
+          "Item": "silk",
+          "Min": 1,
+          "Max": 3,
+          "Weight": 14
+        },
+        {
+          "Item": "coins",
+          "Min": 40,
+          "Max": 120,
+          "Weight": 12
+        },
+        {
+          "Item": "sapphire",
+          "Min": 1,
+          "Max": 1,
+          "Weight": 5
+        },
+        {
+          "Item": "emerald",
+          "Min": 1,
+          "Max": 1,
+          "Weight": 3
+        }
+      ]
     },
     {
       "Id": "deep_sea_voyage",
@@ -1097,7 +1179,51 @@
       "DepleteChance": 0.0,
       "RespawnTicks": 1,
       "Color": "#1a4a7a",
-      "Model": "fishspot"
+      "Model": "fishspot",
+      "Finds": [
+        {
+          "Item": "maple_logs",
+          "Min": 2,
+          "Max": 4,
+          "Weight": 24
+        },
+        {
+          "Item": "raw_swordfish",
+          "Min": 1,
+          "Max": 2,
+          "Weight": 22
+        },
+        {
+          "Item": "gold_ore",
+          "Min": 1,
+          "Max": 2,
+          "Weight": 14
+        },
+        {
+          "Item": "storm_rune",
+          "Min": 3,
+          "Max": 8,
+          "Weight": 12
+        },
+        {
+          "Item": "coins",
+          "Min": 100,
+          "Max": 300,
+          "Weight": 12
+        },
+        {
+          "Item": "glimmer_shard",
+          "Min": 1,
+          "Max": 1,
+          "Weight": 6
+        },
+        {
+          "Item": "ruby",
+          "Min": 1,
+          "Max": 1,
+          "Weight": 3
+        }
+      ]
     },
     {
       "Id": "flotsam",

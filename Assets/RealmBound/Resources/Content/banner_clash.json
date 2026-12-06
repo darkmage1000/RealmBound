@@ -1,0 +1,25 @@
+{
+  "Items": [
+    { "Id": "clash_banner_cape", "Name": "Clash banner cape", "Value": 0, "Tradeable": false, "Category": "armour", "Slot": "Cape",
+      "AttackBonus": 5, "StrengthBonus": 5, "RangedBonus": 5, "MagicBonus": 5, "DefMelee": 5, "DefRanged": 5, "DefMagic": 5, "Color": "#c8a030", "Model": "cape",
+      "Examine": "Gold on one side, azure on the other. Earned on the Clash Field, match after match." }
+  ],
+  "Locations": [
+    { "Id": "clash_field", "Name": "The Clash Field", "Kind": "Landmark", "Region": "thornvale", "X": 10, "Z": 40, "Radius": 16, "Ground": "grass", "Social": false,
+      "Links": [ "brackenford_square" ],
+      "Npcs": [ { "Id": "herald_brannoc", "Name": "Herald Brannoc", "Role": "Pitmaster",
+        "Greeting": "Two banners, two sides. Raid theirs, guard yours: the first banner down loses. Nobody gets hurt, and everybody gets points." } ],
+      "Description": "A trampled field north of Brackenford with a gold banner at one end and an azure one at the other. Join the queue for Banner Clash: teams of up to five, raiders and guards, first banner down loses." }
+  ],
+  "Minigames": [
+    { "Id": "banner_clash", "Name": "Banner Clash", "Team": true, "Location": "clash_field", "MinCombat": 5, "Keeper": "Herald Brannoc",
+      "Description": "A team game for up to ten. Raid the enemy banner, guard your own, knock down the other side's raiders. Points for everyone; more for the winners and the busiest.",
+      "Rewards": [
+        { "Item": "cooked_swordfish", "Qty": 8, "Cost": 30 },
+        { "Item": "greater_attack_potion", "Qty": 2, "Cost": 30 },
+        { "Item": "greater_strength_potion", "Qty": 2, "Cost": 30 },
+        { "Item": "greater_defense_potion", "Qty": 2, "Cost": 30 },
+        { "Item": "clash_banner_cape", "Qty": 1, "Cost": 500 }
+      ] }
+  ]
+}

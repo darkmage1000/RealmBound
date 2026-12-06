@@ -58,6 +58,7 @@ namespace RealmBound.Core.Sim
                 case ActionKind.None: result = StepResult.Completed; return 1;
                 case ActionKind.Idle:
                 case ActionKind.Socialize:
+                    if (act.Kind == ActionKind.Socialize && a.ClanHall > 0 && a.Location == GameRules.ClanHallLocation) _s.Groups.RestInHall(a, out _);   // by the clan hall's fire
                     if (_s.Tick >= act.EndTick) { result = StepResult.Completed; return 1; }
                     return Math.Min(act.EndTick - _s.Tick, 200);
                 case ActionKind.Travel: return Travel(a, out result);
@@ -330,6 +331,7 @@ namespace RealmBound.Core.Sim
                 else { a.CollectionLog.Add(prod); _s.State.EconomyToday.ItemsGathered += got; _s.Ledger.Made(prod, got); }
             }
             _s.AddXp(a, n.Skill, GameRules.ProductXp(n, pi));
+            if (!a.IsHuman && Sailing.IsVoyage(n)) Sailing.AiLap(_s, a, n, GameRules.ProductXp(n, pi));   // rocks, clean laps and flotsam
             act.Done++;
             if (_s.Rng.Chance(n.DepleteChance))
             {
@@ -443,6 +445,7 @@ namespace RealmBound.Core.Sim
                 {
                     if (a.IsHuman && act.Done > 0) { r = StepResult.Completed; return 1; }
                     int next = Delving.NextFoe(run);
+                    if (next < 0 && run.Dungeon != null && !a.IsHuman && !run.Complete) { Delving.AiAdvance(_s, a, run); next = Delving.NextFoe(run); }   // on through the floor
                     if (next < 0) { r = StepResult.Completed; return 1; }
                     act.NodeIndex = next; act.Target = run.Foes[next].Monster; fresh = true;
                     if (!a.IsHuman && _s.Tick < run.RoomStartTick) walk = run.RoomStartTick - _s.Tick;   // walking into the next room

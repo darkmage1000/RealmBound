@@ -206,6 +206,11 @@ namespace RealmBound.Headless
                 }
                 { const string dl = "delving"; var dv = sim.State.Adventurers.Where(x => x.DelvesDone > 0).ToList(); var lap = sim.State.Adventurers.Where(x => x.Skills.Level("delving") > 1).ToList();
                   Console.WriteLine($"Dungeons: {dv.Sum(x => x.DelvesDone):N0} floors cleared by {dv.Count} delvers (of {lap.Count} with Delving > 1), {sim.State.Adventurers.Count(x => x.Delve != null)} inside now; avg Delving {(lap.Count > 0 ? lap.Average(x => x.Skills.Level(dl)) : 0):0.0}, top {(lap.Count > 0 ? lap.Max(x => x.Skills.Level(dl)) : 0)}"); }
+                { var c = sim.Clash; var waiting = sim.State.ClashQueues.Sum(q => q.Ids.Count);
+                  Console.WriteLine($"Banner Clash: {c.Started} matches ({c.Players} places, avg {(c.Started > 0 ? c.Players / (double)c.Started : 0):0.0} a match): {c.BannersDown} banners down, {c.TimeUps} on time, {c.Draws} draws, {c.Walkovers} walkovers; "
+                      + $"{c.PointsPaid:N0} points paid; {waiting} queued now, {sim.State.Clashes.Count(m => !m.Over)} live; capes {sim.State.Adventurers.Count(x => x.Gear.Worn.ContainsValue("clash_banner_cape") || x.Bank.Has("clash_banner_cape") || x.Inv.Has("clash_banner_cape"))}; "
+                      + $"herald calls {c.HeraldCallsMade} ({c.HeraldInvited} answered), joins {c.Joins}, biggest queue {c.MaxQueue}, dropped from queue {c.Dropped}; gave up waiting {sim.State.Adventurers.Sum(x => x.History.Count(h => h.Text.StartsWith("Gave up waiting for Banner Clash")))} (recent logs)");
+                  if (c.LeftWhy.Count > 0) Console.WriteLine("  left mid-match: " + string.Join(" | ", c.LeftWhy.OrderByDescending(kv => kv.Value).Take(6).Select(kv => $"{kv.Value}x {kv.Key}"))); }
                 foreach (var line in sim.Director.Market.Report()) Console.WriteLine(line);
                 Console.WriteLine("Companions active now: " + sim.State.Adventurers.Count(x => RealmBound.Core.Sim.GameRules.Companions(x, sim.Tick).Any()));
             }
@@ -305,11 +310,26 @@ namespace RealmBound.Headless
             var ex = sim.Exchange;
             sb.AppendLine($"  AI listings: {ex.ListedAlone:N0} only seller, {ex.ListedPatient:N0} patient, {ex.ListedHurried:N0} hurried, {ex.ListedUrgent:N0} needing coins, {ex.ListedCareless:N0} careless; {ex.ListedAtFloor:N0} held at the seller's lowest price"
                 + $" | trades vs guide: {ex.TradedUnder:N0} under, {ex.TradedNear:N0} near, {ex.TradedOver:N0} over");
+            {
+                var ai = sim.State.Adventurers.Where(x => !x.IsHuman).ToList();
+                bool Has(Adventurer x, string id) => x.Inv.Has(id) || x.Bank.Count(id) > 0 || x.Gear.Worn.ContainsValue(id);
+                var regalia = db.Items.Values.Where(d => d.Category == "cosmetic" && d.Value >= 5000).Select(d => d.Id).ToList();
+                var rares = db.Monsters.Values.SelectMany(m => m.Rare).Select(r => r.Item).Distinct().ToList();
+                long sinceRegalia = regalia.Sum(id => (long)ai.Count(x => Has(x, id)) * db.Item(id).Value);
+                sb.AppendLine($"  dreams: regalia owned " + string.Join(", ", regalia.Select(id => $"{id} {ai.Count(x => Has(x, id))}")) + $" (~{sinceRegalia:N0} coins)"
+                    + $" | rares held {ai.Sum(x => rares.Count(id => Has(x, id)))} | saving for a dream now {ai.Count(x => x.Current?.Kind == GoalKind.EarnCoins && x.Current.Reason != null && x.Current.Reason.StartsWith("saving for a"))}"
+                    + $" | supplying a shortage now {ai.Count(x => x.Current?.Kind == GoalKind.EarnCoins && x.Current.Item != null)} | top shortages: "
+                    + string.Join(", ", sim.Exchange.TopShortages(5).Select(t => $"{t.item} {t.qty}@{t.price}")));
+            }
             var arts = sim.State.Adventurers.Where(x => !x.IsHuman && x.Archetype == Archetype.Artisan).ToList();
             if (arts.Count > 0)
                 sb.AppendLine($"  artisans {arts.Count}: median coins {arts.Select(x => x.Coins).OrderBy(c => c).ElementAt(arts.Count / 2):N0}, median total level {arts.Select(x => x.Skills.Total(db.Skills.Keys)).OrderBy(t => t).ElementAt(arts.Count / 2)}"
                     + $" | Tradehall items bought by type: " + string.Join(", ", L.BoughtByArchetype.OrderByDescending(kv => kv.Value).Take(8).Select(kv => $"{kv.Key} {kv.Value:N0}"))
                     + $" | coins spent by type: " + string.Join(", ", L.SpentByArchetype.OrderByDescending(kv => kv.Value).Take(8).Select(kv => $"{kv.Key} {kv.Value:N0}")));
+            var pvpers = sim.State.Adventurers.Where(x => !x.IsHuman && x.Archetype == Archetype.Pvper).ToList();
+            if (pvpers.Count > 0)
+                sb.AppendLine($"  pvpers {pvpers.Count}: median combat {pvpers.Select(x => x.CombatLevel).OrderBy(c => c).ElementAt(pvpers.Count / 2)} (everyone {sim.State.Adventurers.Where(x => !x.IsHuman).Select(x => x.CombatLevel).OrderBy(c => c).ElementAt(sim.State.Adventurers.Count(x => !x.IsHuman) / 2)})"
+                    + $", PvP kills {pvpers.Sum(x => x.PvpKills)} of {sim.State.Adventurers.Sum(x => x.PvpKills)} | hunting now {pvpers.Count(x => x.Current?.Kind == GoalKind.HuntPlayers)}, on a PvP world {pvpers.Count(x => x.Online && db.Worlds.Any(w => w.Id == x.World && w.Pvp))} of {pvpers.Count(x => x.Online)} online");
             long spent = L.SpentBySkill.Values.Sum();
             sb.AppendLine($"  AI spending {spent:N0} coins by goal: " + string.Join(", ", L.SpentBySkill.OrderByDescending(kv => kv.Value).Take(16).Select(kv => $"{kv.Key} {kv.Value:N0}")));
             // inflation: coins in circulation, and a price index over the 40 most traded goods (guide / base value)

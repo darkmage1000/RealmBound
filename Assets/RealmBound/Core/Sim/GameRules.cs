@@ -495,7 +495,17 @@ namespace RealmBound.Core.Sim
             a.House != null && (station == "build_site" || a.House.Furniture.Any(f => db.Recipes.TryGetValue(f, out var r) && (r.Furniture == station || station == "altar" && r.Furniture == "gilded_altar")));   // a gilded altar is an altar too
         /// <summary>Is this station usable by this adventurer here (shared stations, or their own house)?</summary>
         public static bool HasStation(ContentDb db, Adventurer a, string loc, string station) =>
-            loc != null && ((db.Locations.TryGetValue(loc, out var l) && l.Stations.Contains(station)) || (loc == HouseLocation && HomeHas(db, a, station)));
+            loc != null && ((db.Locations.TryGetValue(loc, out var l) && l.Stations.Contains(station)) || (loc == HouseLocation && HomeHas(db, a, station))
+                            || (loc == ClanHallLocation && ClanHallHas(db, a, station)));
+
+        // ---------------- clan halls ----------------
+        public const string ClanHallLocation = "banner_halls";
+        public static ClanHallTierDef HallTier(ContentDb db, int tier) => db.ClanHallTiers.FirstOrDefault(t => t.Tier == tier);
+        /// <summary>A station the adventurer's clan hall gives its members.</summary>
+        public static bool ClanHallHas(ContentDb db, Adventurer a, string station) =>
+            a.ClanHall > 0 && db.Locations.ContainsKey(ClanHallLocation) && db.ClanHallTiers.Any(t => t.Tier <= a.ClanHall && t.Stations.Contains(station));
+        public static bool ClanHallRest(ContentDb db, Adventurer a) => a.ClanHall > 0 && db.ClanHallTiers.Any(t => t.Tier <= a.ClanHall && t.Rest);
+        public static float ClanHallXpBonus(ContentDb db, Adventurer a) => a.ClanHall > 0 ? db.ClanHallTiers.Where(t => t.Tier <= a.ClanHall).Sum(t => t.XpBonus) : 0f;
         public static bool IsFurniture(RecipeDef r) => !string.IsNullOrEmpty(r?.Furniture);
         public static string FurniturePerk(string f) => f == "bank" ? "a storage wardrobe (bank)" : f == "range" ? "a fireplace to cook on" : f == "waystone" ? "a portal (free teleports home)"
                                                      : f == "altar" ? "an altar (pray and offer bones at home)" : f == "gilded_altar" ? "a gilded altar (bones offered here give more Prayer XP)" : "decoration";
@@ -587,6 +597,7 @@ namespace RealmBound.Core.Sim
                 if (IsFurniture(r) || ids.Count == 0) return HouseLocation;
                 ids.Add(HouseLocation);
             }
+            if (!IsFurniture(r) && ClanHallHas(db, a, r.Station)) ids.Add(ClanHallLocation);   // the clan's workshop
             return ids.Count == 0 ? null : db.NearestOf(from ?? db.SpawnLocation, ids);
         }
     }

@@ -74,6 +74,38 @@ namespace RealmBound.Core.Economy
         /// <summary>Units offered at or below the price, not counting the asker's own listings (nobody can buy from themselves).</summary>
         public int AskQtyAtOrBelow(string item, int price, int exceptOwner = -1) => OrdersFor(item, false).Where(o => o.Price <= price && o.Owner != exceptOwner).Sum(o => o.Remaining);
         public IEnumerable<MarketOrder> OrdersOf(int owner) => (_byOwner.TryGetValue(owner, out var l) ? l : Empty).Where(o => o.Remaining > 0);
+        /// <summary>
+        /// A shortage: buyers waiting with bids nobody's asks reach (no listing at or under their price). Returns the best
+        /// such bid and how many units are wanted at all such bids. Refreshed every few game minutes; AI who watch the market
+        /// treat it as what the goods would fetch, so gatherers, crafters and fighters drift towards what's in short supply.
+        /// </summary>
+        public (int price, int qty) Shortage(string item)
+        {
+            if (_s.Tick - _shortTick >= 300 || _shortTick < 0)
+            {
+                _shortTick = _s.Tick; _short.Clear();
+                foreach (var kv in _byItem)
+                {
+                    int ask = int.MaxValue, best = 0, qty = 0;
+                    foreach (var o in kv.Value) if (!o.Buy && o.Remaining > 0) ask = Math.Min(ask, o.Price);
+                    foreach (var o in kv.Value)
+                        if (o.Buy && o.Remaining > 0 && o.Price < ask) { best = Math.Max(best, o.Price); qty += o.Remaining; }
+                    if (qty > 0) _short[kv.Key] = (best, qty);
+                }
+            }
+            return _short.TryGetValue(item, out var v) ? v : (0, 0);
+        }
+        /// <summary>The biggest shortages right now (coins waiting in unfilled bids), largest first.</summary>
+        public List<(string item, int price, int qty)> TopShortages(int n)
+        {
+            Shortage("coins");   // refresh the cache if it's stale
+            return _short.Where(kv => _s.Db.Item(kv.Key)?.Tradeable == true)
+                         .OrderByDescending(kv => (long)kv.Value.Item1 * kv.Value.Item2).Take(n)
+                         .Select(kv => (kv.Key, kv.Value.Item1, kv.Value.Item2)).ToList();
+        }
+        readonly Dictionary<string, (int, int)> _short = new Dictionary<string, (int, int)>();
+        long _shortTick = -1;
+
         public bool HasAnyOrders(string item) => _byItem.TryGetValue(item, out var l) && l.Count > 0;
 
         public bool AtExchange(Adventurer a) => a.Location != null && _s.Db.Locations[a.Location].Exchange;

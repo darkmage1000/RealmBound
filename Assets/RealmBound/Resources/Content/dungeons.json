@@ -1,0 +1,1269 @@
+{
+ "Monsters": [
+  {
+   "Id": "mudtooth_digger",
+   "Name": "Mudtooth digger",
+   "Dungeon": "mudtooth_tunnels",
+   "Hitpoints": 19,
+   "Attack": 8,
+   "Strength": 8,
+   "Defense": 8,
+   "MaxHit": 2,
+   "AttackSpeed": 4,
+   "DefMelee": 6,
+   "DefRanged": 5,
+   "DefMagic": 3,
+   "Aggressive": true,
+   "RespawnTicks": 30,
+   "Color": "#7a6a3a",
+   "Model": "humanoid",
+   "Scale": 0.85,
+   "Always": [
+    {
+     "Item": "bones"
+    }
+   ],
+   "Drops": [
+    {
+     "Item": "coins",
+     "Min": 5,
+     "Max": 20,
+     "Weight": 22
+    },
+    {
+     "Item": "iron_ore",
+     "Min": 1,
+     "Max": 2,
+     "Weight": 6
+    },
+    {
+     "Item": "copper_ore",
+     "Min": 2,
+     "Max": 4,
+     "Weight": 6
+    },
+    {
+     "Item": "bronze_bar",
+     "Min": 1,
+     "Max": 1,
+     "Weight": 3
+    }
+   ],
+   "NothingWeight": 10
+  },
+  {
+   "Id": "mudtooth_tunneler",
+   "Name": "Mudtooth tunneler",
+   "Dungeon": "mudtooth_tunnels",
+   "Hitpoints": 29,
+   "Attack": 13,
+   "Strength": 13,
+   "Defense": 13,
+   "MaxHit": 2,
+   "AttackSpeed": 4,
+   "DefMelee": 9,
+   "DefRanged": 8,
+   "DefMagic": 5,
+   "Aggressive": true,
+   "RespawnTicks": 30,
+   "Color": "#5f5330",
+   "Model": "humanoid",
+   "Scale": 1.0,
+   "Always": [
+    {
+     "Item": "bones"
+    }
+   ],
+   "Drops": [
+    {
+     "Item": "coins",
+     "Min": 10,
+     "Max": 40,
+     "Weight": 22
+    },
+    {
+     "Item": "iron_ore",
+     "Min": 1,
+     "Max": 3,
+     "Weight": 6
+    },
+    {
+     "Item": "air_rune",
+     "Min": 5,
+     "Max": 12,
+     "Weight": 5
+    },
+    {
+     "Item": "strength_potion",
+     "Weight": 2
+    }
+   ],
+   "NothingWeight": 10
+  },
+  {
+   "Id": "gutrot_mudking",
+   "Name": "Gutrot the Mudking",
+   "Dungeon": "mudtooth_tunnels",
+   "Hitpoints": 99,
+   "Attack": 17,
+   "Strength": 17,
+   "Defense": 17,
+   "MaxHit": 4,
+   "AttackSpeed": 5,
+   "DefMelee": 13,
+   "DefRanged": 11,
+   "DefMagic": 7,
+   "Aggressive": true,
+   "RespawnTicks": 30,
+   "Color": "#4e5a24",
+   "Model": "humanoid",
+   "Scale": 1.6,
+   "Always": [
+    {
+     "Item": "big_bones"
+    }
+   ],
+   "Drops": [
+    {
+     "Item": "coins",
+     "Min": 80,
+     "Max": 240,
+     "Weight": 22
+    },
+    {
+     "Item": "iron_bar",
+     "Min": 2,
+     "Max": 4,
+     "Weight": 6
+    },
+    {
+     "Item": "sapphire",
+     "Weight": 3
+    },
+    {
+     "Item": "delver_idol_shard",
+     "Weight": 2
+    }
+   ],
+   "NothingWeight": 4
+  },
+  {
+   "Id": "gloom_crawler",
+   "Name": "Gloom crawler",
+   "Dungeon": "gloomhollow_delve",
+   "Hitpoints": 47,
+   "Attack": 21,
+   "Strength": 21,
+   "Defense": 21,
+   "MaxHit": 4,
+   "AttackSpeed": 4,
+   "DefMelee": 15,
+   "DefRanged": 13,
+   "DefMagic": 9,
+   "Aggressive": true,
+   "RespawnTicks": 30,
+   "Color": "#3c3c48",
+   "Model": "quadruped",
+   "Scale": 0.7,
+   "Always": [
+    {
+     "Item": "bat_bones"
+    }
+   ],
+   "Drops": [
+    {
+     "Item": "coins",
+     "Min": 20,
+     "Max": 70,
+     "Weight": 22
+    },
+    {
+     "Item": "coal",
+     "Min": 2,
+     "Max": 5,
+     "Weight": 6
+    },
+    {
+     "Item": "chaos_rune",
+     "Min": 2,
+     "Max": 5,
+     "Weight": 4
+    }
+   ],
+   "NothingWeight": 10
+  },
+  {
+   "Id": "gloomhollow_shade",
+   "Name": "Gloomhollow shade",
+   "Dungeon": "gloomhollow_delve",
+   "Hitpoints": 58,
+   "Attack": 26,
+   "Strength": 26,
+   "Defense": 26,
+   "MaxHit": 5,
+   "AttackSpeed": 4,
+   "DefMelee": 19,
+   "DefRanged": 17,
+   "DefMagic": 11,
+   "Aggressive": true,
+   "RespawnTicks": 30,
+   "Color": "#2f3040",
+   "Model": "humanoid",
+   "Scale": 1.1,
+   "Always": [
+    {
+     "Item": "delver_bones"
+    }
+   ],
+   "Drops": [
+    {
+     "Item": "coins",
+     "Min": 40,
+     "Max": 120,
+     "Weight": 22
+    },
+    {
+     "Item": "mind_rune",
+     "Min": 10,
+     "Max": 25,
+     "Weight": 5
+    },
+    {
+     "Item": "glimmer_shard",
+     "Weight": 5
+    },
+    {
+     "Item": "emerald",
+     "Weight": 2
+    }
+   ],
+   "NothingWeight": 10
+  },
+  {
+   "Id": "pale_foreman",
+   "Name": "The Pale Foreman",
+   "Dungeon": "gloomhollow_delve",
+   "Hitpoints": 179,
+   "Attack": 32,
+   "Strength": 32,
+   "Defense": 32,
+   "MaxHit": 7,
+   "AttackSpeed": 5,
+   "DefMelee": 23,
+   "DefRanged": 21,
+   "DefMagic": 14,
+   "Aggressive": true,
+   "RespawnTicks": 30,
+   "Color": "#c8c8b8",
+   "Model": "humanoid",
+   "Scale": 1.5,
+   "Always": [
+    {
+     "Item": "delver_bones"
+    }
+   ],
+   "Drops": [
+    {
+     "Item": "coins",
+     "Min": 200,
+     "Max": 600,
+     "Weight": 22
+    },
+    {
+     "Item": "verdite_ore",
+     "Min": 2,
+     "Max": 4,
+     "Weight": 6
+    },
+    {
+     "Item": "ruby",
+     "Weight": 3
+    },
+    {
+     "Item": "delver_idol_shard",
+     "Weight": 4
+    }
+   ],
+   "NothingWeight": 4,
+   "Rare": [
+    {
+     "Item": "deepdelver_cleaver"
+    }
+   ],
+   "RareChance": 300
+  },
+  {
+   "Id": "sealed_sentinel",
+   "Name": "Sealed sentinel",
+   "Dungeon": "depths_delve",
+   "Hitpoints": 79,
+   "Attack": 35,
+   "Strength": 35,
+   "Defense": 35,
+   "MaxHit": 8,
+   "AttackSpeed": 4,
+   "DefMelee": 26,
+   "DefRanged": 23,
+   "DefMagic": 15,
+   "Aggressive": true,
+   "RespawnTicks": 30,
+   "Color": "#5a6670",
+   "Model": "humanoid",
+   "Scale": 1.3,
+   "Always": [
+    {
+     "Item": "delver_bones"
+    }
+   ],
+   "Drops": [
+    {
+     "Item": "coins",
+     "Min": 60,
+     "Max": 180,
+     "Weight": 22
+    },
+    {
+     "Item": "steel_bar",
+     "Min": 1,
+     "Max": 3,
+     "Weight": 6
+    },
+    {
+     "Item": "storm_rune",
+     "Min": 3,
+     "Max": 8,
+     "Weight": 4
+    },
+    {
+     "Item": "glyph_shard",
+     "Weight": 4
+    }
+   ],
+   "NothingWeight": 10
+  },
+  {
+   "Id": "depth_horror",
+   "Name": "Depth horror",
+   "Dungeon": "depths_delve",
+   "Hitpoints": 88,
+   "Attack": 39,
+   "Strength": 39,
+   "Defense": 39,
+   "MaxHit": 8,
+   "AttackSpeed": 4,
+   "DefMelee": 29,
+   "DefRanged": 26,
+   "DefMagic": 17,
+   "Aggressive": true,
+   "RespawnTicks": 30,
+   "Color": "#263238",
+   "Model": "quadruped",
+   "Scale": 1.2,
+   "Always": [
+    {
+     "Item": "big_bones"
+    }
+   ],
+   "Drops": [
+    {
+     "Item": "coins",
+     "Min": 80,
+     "Max": 220,
+     "Weight": 22
+    },
+    {
+     "Item": "raw_swordfish",
+     "Min": 1,
+     "Max": 2,
+     "Weight": 5
+    },
+    {
+     "Item": "void_rune",
+     "Min": 1,
+     "Max": 3,
+     "Weight": 3
+    },
+    {
+     "Item": "warden_relic_shard",
+     "Weight": 2
+    }
+   ],
+   "NothingWeight": 10
+  },
+  {
+   "Id": "drowned_abbot",
+   "Name": "The Drowned Abbot",
+   "Dungeon": "depths_delve",
+   "Hitpoints": 260,
+   "Attack": 46,
+   "Strength": 46,
+   "Defense": 46,
+   "MaxHit": 10,
+   "AttackSpeed": 5,
+   "DefMelee": 34,
+   "DefRanged": 30,
+   "DefMagic": 20,
+   "Aggressive": true,
+   "RespawnTicks": 30,
+   "Color": "#3f6a78",
+   "Model": "humanoid",
+   "Scale": 1.5,
+   "Always": [
+    {
+     "Item": "ancient_bones"
+    }
+   ],
+   "Drops": [
+    {
+     "Item": "coins",
+     "Min": 400,
+     "Max": 1100,
+     "Weight": 22
+    },
+    {
+     "Item": "verdite_bar",
+     "Min": 2,
+     "Max": 4,
+     "Weight": 6
+    },
+    {
+     "Item": "diamond",
+     "Weight": 2
+    },
+    {
+     "Item": "warden_relic_shard",
+     "Min": 1,
+     "Max": 2,
+     "Weight": 4
+    }
+   ],
+   "NothingWeight": 4
+  },
+  {
+   "Id": "echo_wraith",
+   "Name": "Echo wraith",
+   "Dungeon": "vault_delve",
+   "Hitpoints": 110,
+   "Attack": 49,
+   "Strength": 49,
+   "Defense": 49,
+   "MaxHit": 11,
+   "AttackSpeed": 4,
+   "DefMelee": 36,
+   "DefRanged": 32,
+   "DefMagic": 21,
+   "Aggressive": true,
+   "RespawnTicks": 30,
+   "Color": "#6a6f90",
+   "Model": "humanoid",
+   "Scale": 1.1,
+   "Always": [
+    {
+     "Item": "ancient_bones"
+    }
+   ],
+   "Drops": [
+    {
+     "Item": "coins",
+     "Min": 120,
+     "Max": 300,
+     "Weight": 22
+    },
+    {
+     "Item": "void_rune",
+     "Min": 2,
+     "Max": 5,
+     "Weight": 5
+    },
+    {
+     "Item": "emerald",
+     "Weight": 3
+    },
+    {
+     "Item": "glimmer_shard",
+     "Min": 1,
+     "Max": 2,
+     "Weight": 4
+    }
+   ],
+   "NothingWeight": 10
+  },
+  {
+   "Id": "labyrinth_golem",
+   "Name": "Labyrinth golem",
+   "Dungeon": "vault_delve",
+   "Hitpoints": 121,
+   "Attack": 54,
+   "Strength": 54,
+   "Defense": 54,
+   "MaxHit": 12,
+   "AttackSpeed": 4,
+   "DefMelee": 39,
+   "DefRanged": 35,
+   "DefMagic": 23,
+   "Aggressive": true,
+   "RespawnTicks": 30,
+   "Color": "#7d7468",
+   "Model": "humanoid",
+   "Scale": 1.7,
+   "Always": [
+    {
+     "Item": "big_bones"
+    }
+   ],
+   "Drops": [
+    {
+     "Item": "coins",
+     "Min": 150,
+     "Max": 360,
+     "Weight": 22
+    },
+    {
+     "Item": "starmetal_ore",
+     "Min": 1,
+     "Max": 1,
+     "Weight": 3
+    },
+    {
+     "Item": "gold_bar",
+     "Min": 1,
+     "Max": 3,
+     "Weight": 5
+    },
+    {
+     "Item": "ruby",
+     "Weight": 3
+    }
+   ],
+   "NothingWeight": 10
+  },
+  {
+   "Id": "hollow_cartographer",
+   "Name": "The Hollow Cartographer",
+   "Dungeon": "vault_delve",
+   "Hitpoints": 344,
+   "Attack": 61,
+   "Strength": 61,
+   "Defense": 61,
+   "MaxHit": 13,
+   "AttackSpeed": 5,
+   "DefMelee": 45,
+   "DefRanged": 40,
+   "DefMagic": 27,
+   "Aggressive": true,
+   "RespawnTicks": 30,
+   "Color": "#b9a26a",
+   "Model": "humanoid",
+   "Scale": 1.6,
+   "Always": [
+    {
+     "Item": "elder_wyrm_bones"
+    }
+   ],
+   "Drops": [
+    {
+     "Item": "coins",
+     "Min": 800,
+     "Max": 2000,
+     "Weight": 22
+    },
+    {
+     "Item": "starmetal_bar",
+     "Min": 1,
+     "Max": 2,
+     "Weight": 5
+    },
+    {
+     "Item": "diamond",
+     "Min": 1,
+     "Max": 1,
+     "Weight": 3
+    },
+    {
+     "Item": "restored_warden_crest",
+     "Weight": 1
+    }
+   ],
+   "NothingWeight": 4
+  }
+ ],
+ "Dungeons": [
+  {
+   "Id": "barrow_delve",
+   "Name": "the Barrow Passages",
+   "Intro": "Old burial halls under the hill. The dead here do not rest.",
+   "Rooms": [
+    {
+     "Id": "b_stair",
+     "Name": "Collapsed stair",
+     "Text": "Rubble and roots. Something skitters in the dark ahead.",
+     "Foes": [
+      {
+       "Monster": "barrow_rat",
+       "Count": 2
+      }
+     ]
+    },
+    {
+     "Id": "b_ossuary",
+     "Name": "Ossuary",
+     "Text": "Skulls stacked to the ceiling, every one facing the door.",
+     "Foes": [
+      {
+       "Monster": "barrow_rat",
+       "Count": 1
+      },
+      {
+       "Monster": "crypt_ghoul",
+       "Count": 1
+      }
+     ],
+     "TrapDamage": 2,
+     "TrapSkill": "agility",
+     "TrapLevel": 8
+    },
+    {
+     "Id": "b_niche",
+     "Name": "Grave-robber's niche",
+     "Text": "A tunnel someone dug long ago. Their pack is still here.",
+     "Foes": [
+      {
+       "Monster": "barrow_rat",
+       "Count": 2
+      }
+     ],
+     "Side": true,
+     "From": "b_ossuary",
+     "Chest": [
+      {
+       "Item": "bronze_bar",
+       "Qty": 2
+      },
+      {
+       "Item": "air_rune",
+       "Qty": 15
+      }
+     ]
+    },
+    {
+     "Id": "b_hall",
+     "Name": "Hall of the Watch",
+     "Text": "Ghouls stand guard over a sealed door. One wears an iron key on a cord.",
+     "Foes": [
+      {
+       "Monster": "crypt_ghoul",
+       "Count": 2
+      }
+     ],
+     "KeyCarrier": "crypt_ghoul",
+     "Levers": 3,
+     "Riddle": "Carved deep under the door: 'Light the way, then the dark, then the guide.'",
+     "Order": [
+      "Sun",
+      "Moon",
+      "Star"
+     ]
+    },
+    {
+     "Id": "b_vault",
+     "Name": "Sealed vault",
+     "Text": "A heavy door with a keyhole. Behind it, grave goods left for a chieftain.",
+     "Foes": [],
+     "Side": true,
+     "From": "b_hall",
+     "Locked": true,
+     "Chest": [
+      {
+       "Item": "barrow_shard",
+       "Qty": 2
+      },
+      {
+       "Item": "restored_barrow_urn",
+       "Qty": 1
+      },
+      {
+       "Item": "delver_bones",
+       "Qty": 2
+      }
+     ]
+    },
+    {
+     "Id": "b_tomb",
+     "Name": "The Wight's Tomb",
+     "Text": "A stone bier. The thing on it sits up.",
+     "Foes": [
+      {
+       "Monster": "barrow_wight",
+       "Count": 1
+      },
+      {
+       "Monster": "barrow_rat",
+       "Count": 2
+      }
+     ],
+     "Boss": true
+    }
+   ]
+  },
+  {
+   "Id": "mudtooth_tunnels",
+   "Name": "the Mudtooth Tunnels",
+   "Intro": "Goblin diggings that went too deep. The Mudtooths never came back up.",
+   "Rooms": [
+    {
+     "Id": "m_mouth",
+     "Name": "Tunnel mouth",
+     "Text": "Pickaxes and broken carts. Muddy footprints lead down.",
+     "Foes": [
+      {
+       "Monster": "mudtooth_digger",
+       "Count": 2
+      }
+     ]
+    },
+    {
+     "Id": "m_sump",
+     "Name": "Flooded sump",
+     "Text": "Waist-deep water and a rope bridge with loose planks.",
+     "Foes": [
+      {
+       "Monster": "mudtooth_digger",
+       "Count": 2
+      }
+     ],
+     "TrapDamage": 5,
+     "TrapSkill": "agility",
+     "TrapLevel": 22
+    },
+    {
+     "Id": "m_larder",
+     "Name": "Goblin larder",
+     "Text": "Stolen sacks and a strongbox the goblins forgot about.",
+     "Foes": [
+      {
+       "Monster": "mudtooth_digger",
+       "Count": 1
+      }
+     ],
+     "Side": true,
+     "From": "m_sump",
+     "Chest": [
+      {
+       "Item": "iron_ore",
+       "Qty": 6
+      },
+      {
+       "Item": "bread",
+       "Qty": 4
+      }
+     ]
+    },
+    {
+     "Id": "m_works",
+     "Name": "Digging works",
+     "Text": "A mine face, half dug. A tunneler with a key ring barks orders.",
+     "Foes": [
+      {
+       "Monster": "mudtooth_tunneler",
+       "Count": 2
+      },
+      {
+       "Monster": "mudtooth_digger",
+       "Count": 1
+      }
+     ],
+     "KeyCarrier": "mudtooth_tunneler"
+    },
+    {
+     "Id": "m_hoard",
+     "Name": "Mudking's hoard",
+     "Text": "A locked iron door, scratched with goblin marks.",
+     "Foes": [
+      {
+       "Monster": "mudtooth_tunneler",
+       "Count": 1
+      }
+     ],
+     "Side": true,
+     "From": "m_works",
+     "Locked": true,
+     "Chest": [
+      {
+       "Item": "iron_bar",
+       "Qty": 4
+      },
+      {
+       "Item": "sapphire",
+       "Qty": 1
+      },
+      {
+       "Item": "delver_bones",
+       "Qty": 2
+      }
+     ]
+    },
+    {
+     "Id": "m_gate",
+     "Name": "Rune gate",
+     "Text": "Three levers before a gate of riveted iron.",
+     "Foes": [
+      {
+       "Monster": "mudtooth_tunneler",
+       "Count": 2
+      }
+     ],
+     "TrapDamage": 6,
+     "TrapSkill": "thieving",
+     "TrapLevel": 25,
+     "Levers": 3,
+     "Riddle": "Goblin scrawl on a board: 'Wet first, then hot, then the king.'",
+     "Order": [
+      "Wave",
+      "Flame",
+      "Crown"
+     ]
+    },
+    {
+     "Id": "m_throne",
+     "Name": "Mud throne",
+     "Text": "Gutrot sits on a throne of packed mud, gnawing a bone.",
+     "Foes": [
+      {
+       "Monster": "gutrot_mudking",
+       "Count": 1
+      },
+      {
+       "Monster": "mudtooth_digger",
+       "Count": 2
+      }
+     ],
+     "Boss": true
+    }
+   ]
+  },
+  {
+   "Id": "gloomhollow_delve",
+   "Name": "the Gloomhollow Shafts",
+   "Intro": "An abandoned mine where the lamps went out and stayed out.",
+   "Rooms": [
+    {
+     "Id": "g_lift",
+     "Name": "Lift cage",
+     "Text": "The cage creaks down into the dark. Things crawl on the walls.",
+     "Foes": [
+      {
+       "Monster": "gloom_crawler",
+       "Count": 3
+      }
+     ]
+    },
+    {
+     "Id": "g_gallery",
+     "Name": "Lamp gallery",
+     "Text": "Rows of dead lamps. The shadows between them move.",
+     "Foes": [
+      {
+       "Monster": "gloomhollow_shade",
+       "Count": 1
+      },
+      {
+       "Monster": "gloom_crawler",
+       "Count": 2
+      }
+     ],
+     "TrapDamage": 9,
+     "TrapSkill": "agility",
+     "TrapLevel": 42
+    },
+    {
+     "Id": "g_chapel",
+     "Name": "Miners' chapel",
+     "Text": "A shrine to a forgotten saint, and an offering box.",
+     "Foes": [
+      {
+       "Monster": "gloomhollow_shade",
+       "Count": 1
+      }
+     ],
+     "Side": true,
+     "From": "g_gallery",
+     "Chest": [
+      {
+       "Item": "mind_rune",
+       "Qty": 40
+      },
+      {
+       "Item": "glimmer_shard",
+       "Qty": 1
+      }
+     ]
+    },
+    {
+     "Id": "g_switch",
+     "Name": "Switch room",
+     "Text": "Old ore-cart switches. A plaque is set in the wall beside them.",
+     "Foes": [
+      {
+       "Monster": "gloomhollow_shade",
+       "Count": 2
+      }
+     ],
+     "KeyCarrier": "gloomhollow_shade",
+     "Levers": 4,
+     "Riddle": "Scratched under the plaque: 'Morning, evening, night, then the hearth.'",
+     "Order": [
+      "Sun",
+      "Moon",
+      "Star",
+      "Flame"
+     ]
+    },
+    {
+     "Id": "g_strong",
+     "Name": "Paymaster's strongroom",
+     "Text": "The mine's payroll, locked up when the lamps died.",
+     "Foes": [
+      {
+       "Monster": "gloom_crawler",
+       "Count": 2
+      }
+     ],
+     "Side": true,
+     "From": "g_switch",
+     "Locked": true,
+     "Chest": [
+      {
+       "Item": "verdite_ore",
+       "Qty": 4
+      },
+      {
+       "Item": "emerald",
+       "Qty": 1
+      },
+      {
+       "Item": "delver_bones",
+       "Qty": 3
+      }
+     ]
+    },
+    {
+     "Id": "g_seam",
+     "Name": "Deep seam",
+     "Text": "Crumbling supports and a pit trap under loose stone.",
+     "Foes": [
+      {
+       "Monster": "gloomhollow_shade",
+       "Count": 2
+      },
+      {
+       "Monster": "gloom_crawler",
+       "Count": 2
+      }
+     ],
+     "TrapDamage": 10,
+     "TrapSkill": "thieving",
+     "TrapLevel": 45
+    },
+    {
+     "Id": "g_office",
+     "Name": "Foreman's office",
+     "Text": "A pale figure bent over old ledgers. It turns its head too far.",
+     "Foes": [
+      {
+       "Monster": "pale_foreman",
+       "Count": 1
+      },
+      {
+       "Monster": "gloomhollow_shade",
+       "Count": 1
+      }
+     ],
+     "Boss": true
+    }
+   ]
+  },
+  {
+   "Id": "depths_delve",
+   "Name": "the Sealed Depths",
+   "Intro": "A drowned monastery, sealed from above. Water still drips through the stone.",
+   "Rooms": [
+    {
+     "Id": "d_seal",
+     "Name": "Broken seal",
+     "Text": "The great seal lies in pieces. Sentinels still guard it.",
+     "Foes": [
+      {
+       "Monster": "sealed_sentinel",
+       "Count": 2
+      }
+     ]
+    },
+    {
+     "Id": "d_cloister",
+     "Name": "Flooded cloister",
+     "Text": "Knee-deep water hides a broken floor.",
+     "Foes": [
+      {
+       "Monster": "depth_horror",
+       "Count": 1
+      },
+      {
+       "Monster": "sealed_sentinel",
+       "Count": 1
+      }
+     ],
+     "TrapDamage": 13,
+     "TrapSkill": "agility",
+     "TrapLevel": 60
+    },
+    {
+     "Id": "d_scriptorium",
+     "Name": "Scriptorium",
+     "Text": "Swollen books and a chest of the monks' work.",
+     "Foes": [
+      {
+       "Monster": "sealed_sentinel",
+       "Count": 1
+      }
+     ],
+     "Side": true,
+     "From": "d_cloister",
+     "Chest": [
+      {
+       "Item": "storm_rune",
+       "Qty": 10
+      },
+      {
+       "Item": "glyph_shard",
+       "Qty": 2
+      }
+     ]
+    },
+    {
+     "Id": "d_bells",
+     "Name": "Bell chamber",
+     "Text": "Four bells and four ropes. A horror coils in the rafters, a key round its neck.",
+     "Foes": [
+      {
+       "Monster": "depth_horror",
+       "Count": 2
+      }
+     ],
+     "KeyCarrier": "depth_horror",
+     "Levers": 4,
+     "Riddle": "The monks' hymn, on the lintel: 'The tide wakes, the sailor's guide answers, the night's lamp keeps watch, and the king ends it.'",
+     "Order": [
+      "Wave",
+      "Star",
+      "Moon",
+      "Crown"
+     ]
+    },
+    {
+     "Id": "d_reliquary",
+     "Name": "Reliquary",
+     "Text": "The abbey's treasure, behind a locked grille.",
+     "Foes": [
+      {
+       "Monster": "sealed_sentinel",
+       "Count": 2
+      }
+     ],
+     "Side": true,
+     "From": "d_bells",
+     "Locked": true,
+     "Chest": [
+      {
+       "Item": "verdite_bar",
+       "Qty": 3
+      },
+      {
+       "Item": "diamond",
+       "Qty": 1
+      },
+      {
+       "Item": "ancient_bones",
+       "Qty": 2
+      }
+     ]
+    },
+    {
+     "Id": "d_crypt",
+     "Name": "Undercroft",
+     "Text": "Rows of drowned monks, and a tripwire in the dark.",
+     "Foes": [
+      {
+       "Monster": "depth_horror",
+       "Count": 2
+      },
+      {
+       "Monster": "sealed_sentinel",
+       "Count": 1
+      }
+     ],
+     "TrapDamage": 14,
+     "TrapSkill": "thieving",
+     "TrapLevel": 62
+    },
+    {
+     "Id": "d_nave",
+     "Name": "Drowned nave",
+     "Text": "The Abbot rises from the font, robes streaming.",
+     "Foes": [
+      {
+       "Monster": "drowned_abbot",
+       "Count": 1
+      },
+      {
+       "Monster": "sealed_sentinel",
+       "Count": 1
+      }
+     ],
+     "Boss": true
+    }
+   ]
+  },
+  {
+   "Id": "vault_delve",
+   "Name": "the Echoing Labyrinth",
+   "Intro": "A maze cut by someone who wanted it never to be solved.",
+   "Rooms": [
+    {
+     "Id": "v_threshold",
+     "Name": "Threshold",
+     "Text": "Your footsteps echo back a moment too late.",
+     "Foes": [
+      {
+       "Monster": "echo_wraith",
+       "Count": 2
+      }
+     ]
+    },
+    {
+     "Id": "v_mirrors",
+     "Name": "Hall of mirrors",
+     "Text": "Every mirror shows you a step behind. One floor tile is not stone.",
+     "Foes": [
+      {
+       "Monster": "echo_wraith",
+       "Count": 2
+      },
+      {
+       "Monster": "labyrinth_golem",
+       "Count": 1
+      }
+     ],
+     "TrapDamage": 16,
+     "TrapSkill": "agility",
+     "TrapLevel": 78
+    },
+    {
+     "Id": "v_map",
+     "Name": "Map room",
+     "Text": "Half-finished maps of this very maze. A coffer under the table.",
+     "Foes": [
+      {
+       "Monster": "echo_wraith",
+       "Count": 1
+      }
+     ],
+     "Side": true,
+     "From": "v_mirrors",
+     "Chest": [
+      {
+       "Item": "void_rune",
+       "Qty": 8
+      },
+      {
+       "Item": "gold_bar",
+       "Qty": 3
+      }
+     ]
+    },
+    {
+     "Id": "v_dial",
+     "Name": "Dial chamber",
+     "Text": "Five levers set in a great brass dial.",
+     "Foes": [
+      {
+       "Monster": "labyrinth_golem",
+       "Count": 2
+      }
+     ],
+     "KeyCarrier": "labyrinth_golem",
+     "Levers": 5,
+     "Riddle": "Etched round the dial: 'First what rises in the east, then what the tide carries, then what the smith feeds, then the night's lamp, and last the sailor's guide.'",
+     "Order": [
+      "Sun",
+      "Wave",
+      "Flame",
+      "Moon",
+      "Star"
+     ]
+    },
+    {
+     "Id": "v_cache",
+     "Name": "Cartographer's cache",
+     "Text": "A locked cabinet of finished maps, and what they were paid in.",
+     "Foes": [
+      {
+       "Monster": "labyrinth_golem",
+       "Count": 1
+      }
+     ],
+     "Side": true,
+     "From": "v_dial",
+     "Locked": true,
+     "Chest": [
+      {
+       "Item": "starmetal_ore",
+       "Qty": 2
+      },
+      {
+       "Item": "diamond",
+       "Qty": 1
+      },
+      {
+       "Item": "ancient_bones",
+       "Qty": 3
+      }
+     ]
+    },
+    {
+     "Id": "v_turns",
+     "Name": "Turning corridors",
+     "Text": "The walls shift. Needles wait in the cracks.",
+     "Foes": [
+      {
+       "Monster": "echo_wraith",
+       "Count": 2
+      },
+      {
+       "Monster": "labyrinth_golem",
+       "Count": 1
+      }
+     ],
+     "TrapDamage": 18,
+     "TrapSkill": "thieving",
+     "TrapLevel": 80
+    },
+    {
+     "Id": "v_heart",
+     "Name": "Heart of the maze",
+     "Text": "The Cartographer stands over a table of living ink.",
+     "Foes": [
+      {
+       "Monster": "hollow_cartographer",
+       "Count": 1
+      },
+      {
+       "Monster": "echo_wraith",
+       "Count": 2
+      }
+     ],
+     "Boss": true
+    }
+   ]
+  }
+ ]
+}

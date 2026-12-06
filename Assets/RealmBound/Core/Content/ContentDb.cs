@@ -27,6 +27,9 @@ namespace RealmBound.Core.Content
         public readonly Dictionary<string, ShopDef> Shops = new Dictionary<string, ShopDef>();
         public readonly Dictionary<string, QuestDef> Quests = new Dictionary<string, QuestDef>();
         public readonly Dictionary<string, MinigameDef> Minigames = new Dictionary<string, MinigameDef>();
+        /// <summary>Designed dungeon floors, by delve entrance node.</summary>
+        public readonly List<ClanHallTierDef> ClanHallTiers = new List<ClanHallTierDef>();
+        public readonly Dictionary<string, DungeonDef> Dungeons = new Dictionary<string, DungeonDef>();
         public readonly List<QuestDef> QuestList = new List<QuestDef>();
         public readonly List<WorldDef> Worlds = new List<WorldDef>();
         public readonly Dictionary<string, float> XpRates = new Dictionary<string, float>();
@@ -96,6 +99,8 @@ namespace RealmBound.Core.Content
             foreach (var x in p.Shops) Shops[x.Id] = x;
             foreach (var x in p.Quests) { if (Quests.ContainsKey(x.Id)) Warnings.Add($"Quest {x.Id} is defined twice"); Quests[x.Id] = x; }
             foreach (var x in p.Minigames) Minigames[x.Id] = x;
+            foreach (var x in p.Dungeons) Dungeons[x.Id] = x;
+            foreach (var x in p.ClanHallTiers) { ClanHallTiers.RemoveAll(t => t.Tier == x.Tier); ClanHallTiers.Add(x); ClanHallTiers.Sort((u, v) => u.Tier.CompareTo(v.Tier)); }
             foreach (var x in p.Worlds) if (!Worlds.Any(w => w.Id == x.Id)) Worlds.Add(x);
             foreach (var kv in p.XpRates) XpRates[kv.Key] = kv.Value;
         }

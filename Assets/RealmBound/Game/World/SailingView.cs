@@ -30,7 +30,11 @@ namespace RealmBound.Game.World
         readonly List<GameObject> _buoyGo = new List<GameObject>();
         readonly List<Vector3> _rocks = new List<Vector3>();
         readonly List<GameObject> _rockGo = new List<GameObject>();
-        GameObject _boat, _marker, _flag;
+        GameObject _boat, _marker, _flag, _flotsam;
+        readonly List<(Transform t, float along)> _streaks = new List<(Transform, float)>();
+        Vector3 _curDir, _curMid; float _curSpeed, _curLen, _curHalfW = 4f;
+        float _flotsamAt;   // when the next piece drifts into view
+        Vector2 _centre; float _radius;
         float _windTo, _windStr, _windFactor = 1f;
         Vector3 _pos, _shore; float _yaw, _speed;
         Vector3? _steerTo;
@@ -58,7 +62,9 @@ namespace RealmBound.Game.World
             if (_built == null) return;
             Steer();
             CheckBuoy();
+            CheckFlotsam();
             Present();
+            MinimapMarks();
         }
 
         // ---------------- course ----------------
@@ -106,6 +112,9 @@ namespace RealmBound.Game.World
             // put the boat in the water nearest to where the player stood
             _pos = NearestWater(_shore, centre);
             PlaceRocks(rnd, centre, radius, Sailing.RocksFor(_sim.Db, _sim.Db.Nodes[v.Node]));
+            _centre = centre; _radius = radius;
+            BuildCurrent(v);
+            _flotsamAt = Time.time + 8f;
             _marker = MeshKit.Spawn("next buoy", MeshKit.Ball(new Color(1f, 0.85f, 0.2f), 4, 6), transform, _buoys[0] + Vector3.up * 3f, MeshKit.Glow(new Color(1f, 0.8f, 0.2f)), false);
             _marker.transform.localScale = Vector3.one * 0.6f;
             var toCentre = new Vector3(centre.x, 0, centre.y) - _pos; toCentre.y = 0;
@@ -140,6 +149,10 @@ namespace RealmBound.Game.World
             if (_boat) Destroy(_boat);
             if (_flag) Destroy(_flag);
             if (_marker) Destroy(_marker);
+            if (_flotsam) Destroy(_flotsam);
+            foreach (var (t, _) in _streaks) if (t) Destroy(t.gameObject);
+            _streaks.Clear();
+            _hud.MiniMarks.Clear();
             _player.transform.position = _shore;
             _player.Agent.enabled = true;
             _player.WarpTo(_shore);
@@ -260,6 +273,7 @@ namespace RealmBound.Game.World
             else _speed = Mathf.MoveTowards(_speed, 0, 3f * Time.deltaTime);
             var fwd = Quaternion.Euler(0, _yaw, 0) * Vector3.forward;
             var drift = Quaternion.Euler(0, _windTo, 0) * Vector3.forward * (0.35f * _windStr);   // leeway: the wind pushes the hull a little
+            drift += CurrentAt(_pos);   // and the current carries it
             var next = _pos + (fwd * _speed + drift) * Time.deltaTime;
             bool Free(Vector3 p) => _L.IsWater(p.x + fwd.x * 1.6f, p.z + fwd.z * 1.6f) && _L.IsWater(p.x, p.z);
             if (Free(next)) _pos = next;
@@ -321,12 +335,130 @@ namespace RealmBound.Game.World
                 if (_buoyGo[i]) _buoyGo[i].transform.localScale = Vector3.one * (i == next ? 1.25f : 0.9f);
         }
 
+        // ---------------- the current ----------------
+        /// <summary>A band of moving water across the course: foam streaks drift along it, and it carries the boat.</summary>
+        void BuildCurrent(VoyageRun v)
+        {
+            Sailing.Current(_sim.Db, v, out float toward, out _curSpeed, out float offset);
+            _curDir = Quaternion.Euler(0, toward, 0) * Vector3.forward;
+            var across = Vector3.Cross(Vector3.up, _curDir);
+            _curMid = new Vector3(_centre.x, WorldLayout.WaterLevel + 0.03f, _centre.y) + across * (offset * _radius);
+            _curLen = _radius * 2.6f;
+            var rnd = new System.Random(v.Seed ^ 0x2c1);
+            var foam = new Color(0.85f, 0.93f, 0.97f);
+            for (int i = 0; i < 40; i++)
+            {
+                var go = MeshKit.Spawn("current streak", MeshKit.Box(foam), transform, _curMid, null, false);
+                go.transform.localScale = new Vector3(0.22f, 0.03f, 1.8f + (float)rnd.NextDouble() * 2.2f);
+                go.transform.rotation = Quaternion.LookRotation(_curDir);
+                float side = ((float)rnd.NextDouble() * 2 - 1) * (_curHalfW - 0.5f);
+                go.transform.position = _curMid + across * side;
+                _streaks.Add((go.transform, (float)rnd.NextDouble()));
+            }
+        }
+
+        Vector3 CurrentAt(Vector3 p)
+        {
+            if (_curSpeed <= 0) return Vector3.zero;
+            var d = p - _curMid; d.y = 0;
+            float across = Mathf.Abs(Vector3.Dot(d, Vector3.Cross(Vector3.up, _curDir)));
+            float along = Mathf.Abs(Vector3.Dot(d, _curDir));
+            if (across > _curHalfW + 1.5f || along > _curLen * 0.5f) return Vector3.zero;
+            float edge = Mathf.Clamp01((_curHalfW + 1.5f - across) / 1.5f);   // eases in at the edges
+            return _curDir * _curSpeed * edge;
+        }
+
+        void AnimateCurrent()
+        {
+            var across = Vector3.Cross(Vector3.up, _curDir);
+            for (int i = 0; i < _streaks.Count; i++)
+            {
+                var (t, along) = _streaks[i];
+                if (!t) continue;
+                along = (along + Time.deltaTime * _curSpeed / _curLen) % 1f;
+                _streaks[i] = (t, along);
+                float side = Vector3.Dot(t.position - _curMid, across);
+                var p = _curMid + _curDir * ((along - 0.5f) * _curLen) + across * side;
+                bool wet = _L.IsWater(p.x, p.z);
+                if (t.gameObject.activeSelf != wet) t.gameObject.SetActive(wet);
+                t.position = p;
+            }
+        }
+
+        // ---------------- flotsam ----------------
+        void CheckFlotsam()
+        {
+            AnimateCurrent();
+            if (_flotsam == null)
+            {
+                if (Time.time < _flotsamAt) return;
+                // somewhere on open water in the course, not right under the bow
+                var rnd = new System.Random((int)(Time.time * 1000) ^ _built.Seed);
+                for (int tries = 0; tries < 20; tries++)
+                {
+                    float a = (float)rnd.NextDouble() * Mathf.PI * 2, r = _radius * (0.2f + (float)rnd.NextDouble() * 0.9f);
+                    var p = new Vector3(_centre.x + Mathf.Cos(a) * r, WorldLayout.WaterLevel, _centre.y + Mathf.Sin(a) * r);
+                    if (!_L.IsWater(p.x, p.z) || Vector3.Distance(p, _pos) < 10f) continue;
+                    bool clear = true;
+                    foreach (var o in _rocks) if (Vector3.Distance(p, o) < 4f) clear = false;
+                    if (!clear) continue;
+                    _flotsam = BuildFlotsam(p);
+                    break;
+                }
+                return;
+            }
+            // it drifts with the current
+            var drift = CurrentAt(_flotsam.transform.position) * 0.35f;
+            var np = _flotsam.transform.position + drift * Time.deltaTime;
+            if (_L.IsWater(np.x, np.z)) _flotsam.transform.position = np;
+            var d = _flotsam.transform.position - _pos; d.y = 0;
+            if (d.magnitude > 2.6f) return;
+            if (_sim.Player.Salvage())
+            {
+                _hud.Game(_sim.Player.Message);
+                Sfx.Play("coins", 0.6f); Sfx.Play("splash", 0.4f);
+                Destroy(_flotsam); _flotsam = null;
+                _flotsamAt = Time.time + Sailing.FindCooldownTicks * Simulation.TickSeconds;
+            }
+            else if (!string.IsNullOrEmpty(_sim.Player.Message) && Time.time > _flotsamAt)
+            {
+                _hud.Game(_sim.Player.Message);   // a full pack
+                _flotsamAt = Time.time + 6f;
+            }
+        }
+
+        GameObject BuildFlotsam(Vector3 p)
+        {
+            var mb = new MeshBuilder();
+            var wood = new Color(0.5f, 0.36f, 0.2f);
+            mb.Box(new Vector3(0, 0.15f, 0), new Vector3(0.9f, 0.6f, 0.9f), wood);                       // a crate
+            mb.Box(new Vector3(0, 0.46f, 0), new Vector3(0.95f, 0.06f, 0.95f), wood * 0.8f);
+            mb.Box(new Vector3(0.9f, 0.02f, 0.3f), new Vector3(1.4f, 0.14f, 0.3f), wood * 0.9f);           // a plank alongside
+            mb.Cylinder(new Vector3(0, -0.02f, 0), 1.3f, 1.3f, 0.05f, 12, new Color(0.9f, 0.95f, 0.97f));  // foam
+            var go = MeshKit.Spawn("flotsam", mb.Build("flotsam"), transform, p);
+            go.transform.rotation = Quaternion.Euler(0, Random.value * 360f, 0);
+            go.AddComponent<Bob>();
+            return go;
+        }
+
+        // ---------------- minimap ----------------
+        void MinimapMarks()
+        {
+            var m = _hud.MiniMarks;
+            m.Clear();
+            for (int i = 0; i < _buoys.Count; i++)
+                m.Add((_buoys[i], i == _built.Next ? new Color(1f, 0.85f, 0.2f) : i == 0 ? new Color(0.3f, 0.85f, 0.35f) : new Color(0.95f, 0.35f, 0.25f), i == _built.Next ? 11f : 7f));
+            foreach (var r in _rocks) m.Add((r, new Color(0.25f, 0.25f, 0.25f), 8f));
+            if (_flotsam) m.Add((_flotsam.transform.position, new Color(0.75f, 0.5f, 0.25f), 8f));
+        }
+
         public string Status()
         {
             if (_built == null) return null;
             string wind = $"wind {(_windStr > 0.8f ? "strong" : _windStr > 0.55f ? "fresh" : "light")} toward the {Sailing.Compass(_windTo)}";
             string sail = _windFactor < 0.3f ? " · <color=#ff8060>in irons — turn across the wind!</color>" : _windFactor > 1.1f ? " · flying" : "";
             string clean = _built.LapHits == 0 ? "" : " · <color=#ffb060>hull scraped</color>";
+            if (CurrentAt(_pos).sqrMagnitude > 0.5f) clean += $" · <color=#a0e0ff>in the current (toward the {Sailing.Compass(Mathf.Atan2(_curDir.x, _curDir.z) * Mathf.Rad2Deg)})</color>";
             return $"<color=#60c0ff>Sailing: buoy {_built.Next + 1}/{_built.Buoys} · lap {_built.Laps + 1} · {_built.XpEarned:N0} XP · {wind}{sail}{clean}</color>";
         }
     }

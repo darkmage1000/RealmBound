@@ -139,9 +139,14 @@ namespace RealmBound.Game.Characters
 
         public float Now => SimTime != null ? SimTime() : _sim.Tick;
 
+        /// <summary>A minigame field that places its own fighters (Banner Clash): where they stand, what they face, their last swing.</summary>
+        public interface IFieldPlacer { bool Place(Adventurer a, out Vector3 stand, out Vector3 face, out long swingTick, out bool down); }
+        public static IFieldPlacer Field;
+
         /// <summary>Where the simulation says this adventurer is right now.</summary>
         public Vector3 EstimatePos(Adventurer a)
         {
+            if (Field != null && Field.Place(a, out var stand, out _, out _, out _)) return stand;
             var act = a.Action;
             if (act.Kind == ActionKind.Travel && act.Route != null && act.EndTick > act.StartTick)
             {
@@ -306,6 +311,7 @@ namespace RealmBound.Game.Characters
 
         Vector3 FaceTarget()
         {
+            if (PopulationPresenter.Field != null && PopulationPresenter.Field.Place(A, out _, out var face, out _, out _)) return face;
             var act = A.Action;
             if (act.Kind == ActionKind.Gather && act.NodeIndex >= 0) return _L.NodePos(act.Location, act.Target, act.NodeIndex);
             if (act.Kind == ActionKind.Fight && act.NodeIndex >= 0)
@@ -362,6 +368,19 @@ namespace RealmBound.Game.Characters
                     break;
                 case ActionKind.Idle:
                     if (arrived && act.Reason.StartsWith("resting")) ra = RigAction.Sit;
+                    if (PopulationPresenter.Field != null && PopulationPresenter.Field.Place(A, out _, out var face, out long swing, out bool down))
+                    {
+                        if (down) { ra = RigAction.Sit; break; }
+                        if (!arrived) break;
+                        var cs = GameRules.StyleOf(db, A);
+                        ra = cs == CombatStyle.Ranged ? RigAction.Ranged : cs == CombatStyle.Magic ? RigAction.Cast : RigAction.Melee;
+                        if (swing != 0 && swing != _lastAttack)
+                        {
+                            _lastAttack = swing;
+                            _rig.Strike();
+                            if (cs != CombatStyle.Melee) Projectile.Fire(transform.position + Vector3.up * 1.4f, face + Vector3.up, cs == CombatStyle.Magic ? MeshKit.Hex("#9ad0ff") : MeshKit.Hex("#c8a165"));
+                        }
+                    }
                     break;
             }
             _rig.Action = ra;

@@ -95,6 +95,34 @@ namespace RealmBound.Game.UI
                     if (myRank >= ClanRank.Officer && m.Id != H.Id && rank < myRank && rank < ClanRank.Officer)
                         UiKit.Button(r.transform, "Promote", () => { _sim.Player.SetClanRank(mm.Id, rank + 1); Game(_sim.Player.Message); RefreshSide(true); }, null, 11).Size(24, 64);
                 }
+                // ---- the clan hall ----
+                var hallNow = GameRules.HallTier(Db, clan.HallTier);
+                var hallNext = _sim.Groups.NextHall(clan);
+                UiKit.Label(list, "Clan hall (Banner Halls, south of Brackenford)", 14, UiKit.Gold).Size(22);
+                var hallText = new System.Text.StringBuilder();
+                hallText.Append(hallNow == null ? "Not built yet." : $"{hallNow.Name}: {string.Join(" ", Db.ClanHallTiers.Where(t => t.Tier <= clan.HallTier).Select(t => t.Description))}");
+                if (hallNext != null)
+                {
+                    hallText.Append($"\nNext — {hallNext.Name}: {hallNext.Description}\n");
+                    hallText.Append($"Coins {clan.Coffers:N0}/{hallNext.Coins:N0}");
+                    foreach (var m in hallNext.Materials)
+                    {
+                        int have = clan.Stock.TryGetValue(m.Item, out var hv2) ? hv2 : 0;
+                        string colr = have >= m.Qty ? "#60d060" : "#e0c080";
+                        hallText.Append($" · <color={colr}>{Db.ItemName(m.Item)} {Mathf.Min(have, m.Qty)}/{m.Qty}</color>");
+                    }
+                }
+                UiKit.Label(list, hallText.ToString(), 12, UiKit.Dim).Size(hallNext != null ? 92 : 44);
+                if (hallNext != null)
+                {
+                    var hr = UiKit.Row(list, 28, 4);
+                    foreach (var amt in new long[] { 1000, 10000, 50000 })
+                    {
+                        long give = amt;
+                        UiKit.Button(hr.transform, $"Give {give:N0}", () => { if (_sim.Player.DonateToClanHall(give)) Sfx.Play("coins", 0.6f); Game(_sim.Player.Message); RefreshSide(true); }, null, 11);
+                    }
+                    UiKit.Button(list, "Give materials (pack and bank)", () => { if (_sim.Player.GiveClanHallMaterials()) Sfx.Play("coins", 0.6f); Game(_sim.Player.Message); RefreshSide(true); }, null, 13).Size(28);
+                }
                 UiKit.Button(list, "Leave clan", () => { _sim.Player.LeaveClan(); Game(_sim.Player.Message); RefreshSide(true); }, new Color(0.4f, 0.15f, 0.12f), 14).Size(30);
             }
             else
@@ -138,6 +166,11 @@ namespace RealmBound.Game.UI
             if (a == null || a.IsHuman) return o;
             if (Pvp.IsLawless(Db, H.World, H.Location) && a.Online && a.Location == H.Location && a.World == H.World)
                 o.Add(($"<color=#ff6050>Attack</color> {lbl}", () => { if (_sim.Player.AttackPlayer(a.Id)) Sfx.Play("hit", 0.6f); Game(_sim.Player.Message); }));
+            // Banner Clash: go for one of the other side's fighters within reach
+            var cm = _sim.Clash.MatchOf(H);
+            var mine = ClashSystem.FighterOf(cm, H.Id); var theirs = ClashSystem.FighterOf(cm, a.Id);
+            if (mine != null && theirs != null && theirs.Team != mine.Team)
+                o.Add(($"<color=#ff6050>Fight</color> {lbl} <color=#ffd060>(Banner Clash)</color>", () => { _sim.Player.ClashTarget(a.Id); Game(_sim.Player.Message); }));
             if (H.PartyId == 0 || (H.PartyId != a.PartyId && _sim.Player.Party?.Leader == H.Id))
                 o.Add(($"Invite {lbl} to your party", () => { _sim.Player.InviteToParty(a.Id); Game(_sim.Player.Message); }));
             if (H.ClanId > 0 && a.ClanId != H.ClanId && _sim.Groups.RankOf(H) >= ClanRank.Member)

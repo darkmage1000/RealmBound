@@ -160,7 +160,11 @@ namespace RealmBound.Core.Model
         public List<PartyInvite> PartyInvites = new List<PartyInvite>();
         public List<Clan> Clans = new List<Clan>();
         public int NextPartyId = 1, NextClanId = 1;
+        public List<ClashQueue> ClashQueues = new List<ClashQueue>();   // Banner Clash: who's waiting at the field, per world
+        public List<ClashMatch> Clashes = new List<ClashMatch>();       // matches being played (and just finished)
+        public int NextClashId = 1;
         /// <summary>Set once the realm has its share of artisans (older saves get them on first load).</summary>
+        public bool PvpersChecked;   // a realm from before PvP-lovers existed gets its share on load
         public bool ArtisansChecked;
     }
 

@@ -248,6 +248,7 @@ namespace RealmBound.Game.App
             var builder = new WorldBuilder(Sim, Layout, _worldRoot);
             builder.Build();
             RealmBound.Game.World.HearthfieldView.Create(Sim, Layout, _worldRoot);
+            RealmBound.Game.World.BannerHallsView.Create(Sim, Layout, _worldRoot);
             LastBuildMs = (float)swEnter.Elapsed.TotalMilliseconds - LastLayoutMs;
             _nav = NavBaker.Bake(Layout, _worldRoot, Layout.Center(h.Location));
             LastNavMs = (float)swEnter.Elapsed.TotalMilliseconds - LastLayoutMs - LastBuildMs;
@@ -273,6 +274,7 @@ namespace RealmBound.Game.App
             _hud.Init(Sim, hudGo.transform, _player);
             RealmBound.Game.World.DungeonView.Create(Sim, Layout, _worldRoot, _player, _presenter);
             RealmBound.Game.World.SailingView.Create(Sim, Layout, _worldRoot, _player, _hud);
+            RealmBound.Game.World.ClashFieldView.Create(Sim, Layout, _worldRoot, _player);
             _hud.OnLogout = LeaveWorld;
             _hud.PerfInfo = PerfSummary;
             ApplyProfile();

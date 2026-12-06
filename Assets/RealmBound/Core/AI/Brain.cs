@@ -27,7 +27,7 @@ namespace RealmBound.Core.AI
             }
             // a session ends at its time, unless mid-fight or in a raid group (they stay up to 90 minutes more to see it through)
             if (_s.Tick >= a.SessionEndTick && a.Action.Kind != ActionKind.Fight && a.Action.Kind != ActionKind.Duel
-                && !(Raids.Committed(_s, a) && _s.Tick < a.SessionEndTick + Raids.StayForRaid))
+                && !(Raids.Committed(_s, a) && _s.Tick < a.SessionEndTick + Raids.StayForRaid) && !_s.Clash.InMatch(a) && !(_s.Clash.Queued(a) && _s.Tick < a.SessionEndTick + Simulation.TicksPerHour / 2))
             {
                 Logout(a, "session over");
                 return NextLoginTick(a);
@@ -254,6 +254,7 @@ namespace RealmBound.Core.AI
         {
             float s = 1f;
             if (wd.Pvp) s *= a.CombatLevel < 20 ? 0.05f : 0.1f + a.P.RiskTolerance * 1.2f + a.P.Competitiveness * 0.8f;   // most keep away; the bold seek it out
+            if (wd.Pvp && Pvpers.Is(a) && a.CombatLevel >= 20) s *= 3f;   // home for those who live for it
             if (wd.IronmanOnly) s *= 4f;                                   // Ironmen like their own kind
             if (wd.MinTotalLevel > 0) s *= 1.5f;                           // the select few enjoy a world of their peers
             if (wd.FreshStartDays > 0) s *= 2.5f;                          // newcomers flock to a fresh start
@@ -331,6 +332,7 @@ namespace RealmBound.Core.AI
                 {
                     a.Log(_s.Tick, "Achieved goal: " + a.Current.Describe(Db));
                     _s.Publish(new SimEvent { Type = SimEventType.GoalCompleted, Actor = a.Id, Text = a.Current.Describe(Db), World = a.World });
+                    if (a.Current.Kind == GoalKind.AcquireItem && a.Current.Reason.StartsWith("for the clan hall")) _s.Groups.DonateMaterials(a, fromBank: true, out _);
                     a.Goals.Remove(a.Current);
                     a.Current = null;
                     continue;
@@ -352,6 +354,7 @@ namespace RealmBound.Core.AI
             if (a.Current == null) return true;
             if (IsComplete(a, a.Current)) return true;
             if (Raids.Committed(_s, a)) return false;   // the group is counting on them: no wandering off mid-raid
+            if (_s.Clash.InMatch(a)) return false;      // nor mid-match
             string cat = GoalCategory(a.Current);
             float bored = cat != null && a.Boredom.TryGetValue(cat, out var b) ? b : 0;
             long spent = _s.Tick - a.GoalStartedTick;
@@ -378,7 +381,7 @@ namespace RealmBound.Core.AI
                 case GoalKind.ReachLevel: return a.Skills.Level(g.Skill) >= g.Target;
                 case GoalKind.CombatLevel: return a.CombatLevel >= g.Target;
                 case GoalKind.CompleteQuest: return _s.Quests.Status(a, g.Quest) == QuestStatus.Completed;
-                case GoalKind.EarnCoins: return a.Coins >= g.Target;
+                case GoalKind.EarnCoins: return a.Coins >= g.Target || g.Item != null && _s.Exchange.Shortage(g.Item).qty == 0;   // a shortage someone else filled
                 case GoalKind.AcquireItem: return (g.Method == "buy" && g.Cycles > 0) || a.Inv.Count(g.Item) + a.Bank.Count(g.Item) + (a.Gear.Worn.ContainsValue(g.Item) ? 1 : 0) >= g.Target;
                 case GoalKind.KillMonster: return (a.KillCounts.TryGetValue(g.Monster, out var k) ? k : 0) >= g.Target;
                 case GoalKind.Explore: return a.KnownLocations.Contains(g.Item) && a.Location == g.Item;
@@ -486,10 +489,56 @@ namespace RealmBound.Core.AI
                         afford >= 1 ? "can afford a house deed" : "saving for a house");
                 }
             }
+            // a dream purchase: something big to save for. City regalia (the coins go to the shop and are gone) or a rare
+            // piece of gear bought from whoever looted it. Saving for it is ordinary earning; buying it is an ordinary purchase
+            var dream = Dream(a, out long dreamPrice);
+            if (dream != null)
+            {
+                bool vain = a.Ambition.Kind == AmbitionKind.Fashion || a.Ambition.Kind == AmbitionKind.Wealth;
+                float want = 0.7f + a.P.Spending * 0.9f + a.P.Ambition * 0.5f + (vain ? 1.0f : 0f) + (Db.Item(dream).Category != "cosmetic" ? Like(a, "combat") * 0.6f : 0f);
+                if (a.Coins >= dreamPrice * 1.05)
+                    Add(new Goal { Kind = GoalKind.AcquireItem, Item = dream, Target = 1 }, want + 1.1f, $"can finally afford a {Db.ItemName(dream)}");
+                else
+                    Add(new Goal { Kind = GoalKind.EarnCoins, Target = (long)(dreamPrice * 1.1) }, want + 0.8f * Math.Min(1f, a.Coins / (float)dreamPrice),
+                        $"saving for a {Db.ItemName(dream)} ({dreamPrice:N0} coins)");
+            }
+            // the clan hall: members who care fetch what the builders still need (bought or made, with their own coins),
+            // and once it stands they meet up there (members rest by its fire)
+            var clan = _s.Groups.ClanOf(a);
+            if (clan != null && !a.Ironman)
+            {
+                var nextHall = _s.Groups.NextHall(clan);
+                var short_ = nextHall?.Materials.Where(m => _s.Groups.StillNeeds(clan, m.Item) > 0 && Db.Items.ContainsKey(m.Item)).ToList();
+                if (short_ != null && short_.Count > 0)
+                {
+                    var m = short_[_s.Rng.Range(0, short_.Count)];
+                    int qty = Math.Min(_s.Groups.StillNeeds(clan, m.Item), 25);
+                    long cost = (long)_s.Exchange.Guide(m.Item) * qty;
+                    if (a.Coins > cost * 2 + 2000)
+                        Add(new Goal { Kind = GoalKind.AcquireItem, Item = m.Item, Target = a.Inv.Count(m.Item) + a.Bank.Count(m.Item) + qty },
+                            0.2f + a.P.Generosity * 0.6f + a.P.Cooperation * 0.5f + (_s.Groups.RankOf(a) >= ClanRank.Officer ? 0.4f : 0f), $"for the clan hall: {qty}x {Db.ItemName(m.Item)}");
+                }
+                if (clan.HallTier > 0)
+                    Add(new Goal { Kind = GoalKind.Socialize, Item = GameRules.ClanHallLocation, Target = 1 }, 0.15f + a.P.Sociability * 0.6f + Like(a, "social") * 0.4f, "meeting the clan at the hall");
+            }
             if (FindUpgrade(a, out var upItem, out _) != null) Add(new Goal { Kind = GoalKind.UpgradeGear }, 0.9f + a.P.Spending * 0.8f + Like(a, "combat") * 0.5f, "can afford better gear: " + Db.ItemName(upItem));
             Add(new Goal { Kind = GoalKind.Socialize, Target = 1 + _s.Rng.Range(0, 2) }, 0.3f + a.P.Sociability * 1.3f + Like(a, "social") * 1.0f + _s.Director.SocialNeed(a) * 0.9f, "feels like chatting");
             if (!a.Ironman && a.Coins > 300 && Db.ExchangeLocations.Any(a.KnownLocations.Contains))
                 Add(new Goal { Kind = GoalKind.Merchanting, Target = 3 + _s.Rng.Range(0, 6) }, 0.05f + Like(a, "merchant") * 1.8f + _s.Director.TradeNeed() * 0.8f, "sees margins at the Tradehall");
+            // a shortage: buyers waiting with bids nobody fills. Market-watchers (merchants above all) go and make or fetch it
+            if (!a.Ironman && a.Knowledge >= 0.3f && Db.ExchangeLocations.Any(a.KnownLocations.Contains))
+            {
+                var top = _s.Exchange.TopShortages(5);
+                if (top.Count > 0)
+                {
+                    var (item, price, qty) = top[_s.Rng.Range(0, top.Count)];
+                    long worth = (long)price * qty;
+                    if (worth >= 300)
+                        Add(new Goal { Kind = GoalKind.EarnCoins, Item = item, Target = a.Coins + Math.Min(worth, 8000) },
+                            0.15f + Like(a, "merchant") * 1.3f + a.Knowledge * 0.5f + a.P.Ambition * 0.3f + Math.Min(0.6f, worth / 10000f),
+                            $"spotted a shortage: buyers want {qty}x {Db.ItemName(item)} at {price}");
+                }
+            }
             var unknown = Db.LocationList.Where(l => !a.KnownLocations.Contains(l.Id) && GameRules.LocationAccessible(Db, a, l.Id) && l.DangerLevel <= a.CombatLevel + 10).ToList();
             if (unknown.Count > 0)
             {
@@ -590,6 +639,43 @@ namespace RealmBound.Core.AI
         }
 
         // ===================== upgrades =====================
+        List<string> _rareGear;
+        bool Owns(Adventurer a, string id) => a.CollectionLog.Contains(id) || a.Inv.Has(id) || a.Bank.Count(id) > 0 || a.Gear.Worn.ContainsValue(id);
+
+        /// <summary>
+        /// The big thing this adventurer saves for, if any: prestige regalia from a city shop (5,000+ coins) or a rare
+        /// that would beat what they wear. Only something within reach (about four times their coins, plus a bit), and the
+        /// cheapest of those first, so it's a goal they can finish.
+        /// </summary>
+        public string Dream(Adventurer a, out long price)
+        {
+            price = 0;
+            if (a.Ironman || a.IsHuman) return null;
+            long reach = a.Coins * 4 + 3000;
+            string best = null; long bestPrice = long.MaxValue;
+            foreach (var d in Db.Items.Values)
+            {
+                if (d.Category != "cosmetic" || d.Value < 5000 || !Db.ShopsSelling.ContainsKey(d.Id) || Owns(a, d.Id)) continue;
+                if (d.Value <= reach && d.Value < bestPrice) { best = d.Id; bestPrice = d.Value; }
+            }
+            if (Like(a, "combat") > 0.35f && Db.ExchangeLocations.Any(a.KnownLocations.Contains))
+            {
+                _rareGear ??= Db.Monsters.Values.SelectMany(m => m.Rare).Select(r => r.Item).Distinct()
+                                 .Where(id => Db.Item(id) is ItemDef d && d.Tradeable && d.Slot != EquipSlot.None && d.Slot != EquipSlot.Ammo).ToList();
+                foreach (var id in _rareGear)
+                {
+                    var d = Db.Item(id);
+                    if (Owns(a, id) || !GameRules.CanEquip(Db, a, d)) continue;
+                    if (d.Slot == EquipSlot.Weapon && d.WeaponStyle != a.PreferredStyle) continue;
+                    if (GearScore(d, a.PreferredStyle) - GearScore(a.Gear.Def(Db, d.Slot), a.PreferredStyle) < 4) continue;
+                    long p = _s.Exchange.FairValue(id);
+                    if (p >= 3000 && p <= reach && p < bestPrice) { best = id; bestPrice = p; }
+                }
+            }
+            if (best != null) price = bestPrice;
+            return best;
+        }
+
         public static int GearScore(ItemDef d, CombatStyle style)
         {
             if (d == null) return 0;

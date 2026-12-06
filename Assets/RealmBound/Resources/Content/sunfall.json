@@ -1803,6 +1803,10 @@
         {
           "Item": "cooked_swordfish",
           "Qty": 10
+        },
+        {
+          "Item": "corvane_tricorne",
+          "Qty": 1
         }
       ]
     },
