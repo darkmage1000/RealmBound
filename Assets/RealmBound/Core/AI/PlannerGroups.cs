@@ -107,7 +107,10 @@ namespace RealmBound.Core.AI
                     string the = lair.Name.StartsWith("The ") ? "the " + lair.Name.Substring(4) : lair.Name;
                     if (g.Failures >= 3) { g.Method = "gave-up"; _s.Director.Demand.Failed(g); a.Log(_s.Tick, $"Gave up on raiding {the} for now: couldn't get a group together"); }
                     else if (a.Chat.Talkativeness > 0.15f)
+                    {
                         _s.Chat.Post(a, ChatChannel.World, _s.Rng.Pick(new[] { $"lf {lair.MinParty - 1} for {the}", $"anyone up for {the}? need {lair.MinParty - 1}", $"lfg {the} raid, combat {rec - 8}+" }), 10);
+                        _s.Chat.Propose(a, -1, ChatChannel.World, "raid", lair.Id);   // "I'm in" from the player gets a real party invite
+                    }
                     trace.Add("looking for a raid group");
                     return new ActionState { Kind = ActionKind.Idle, Location = a.Location, EndTick = _s.Tick + _s.Rng.Range(400, 900), Reason = "looking for a raid group" };
                 }
@@ -273,6 +276,52 @@ namespace RealmBound.Core.AI
             var w = Db.Worlds.FirstOrDefault(x => x.Id == world);
             return w != null && !w.Pvp && w.FreshStartDays == 0 && WorldRules.CanEnter(_s, w, a, out _);
         }
+
+        // ===================== meet-ups agreed in chat =====================
+        /// <summary>
+        /// A meet-up or trade agreed in chat is kept: walk to the place and wait there (for a trade, until it's done or
+        /// expires; for a meet-up, until the agreed time runs out). When the human turns up for a meet-up, join their
+        /// party and carry on together. Returns true while it's still the thing to do.
+        /// </summary>
+        bool KeepMeeting(Adventurer a)
+        {
+            string loc = a.PendingMeetLocation;
+            _s.ById.TryGetValue(a.PendingMeetWith, out var who);
+            bool offerPending = _s.State.Offers.Any(o => o.From == a.Id && o.Accepted && !o.Resolved);
+            bool meetOn = a.PendingMeetUntil > _s.Tick && who != null && who.Online;
+            if (!offerPending && !meetOn)
+            {
+                if (a.PendingMeetUntil > 0 && who != null && who.IsHuman && who.Online && a.Location == loc && who.Location != loc)
+                    _s.Chat.Post(a, ChatChannel.Private, "waited a while, gotta go. another time!", 2, who.Id);
+                ClearMeeting(a);
+                return false;
+            }
+            if (a.Location != loc)
+            {
+                if (a.Action.Kind == ActionKind.Travel && a.Action.Location == loc) return true;
+                _s.Actions.BeginTravel(a, loc, "meeting " + (who?.Name ?? "a friend"));
+                return true;
+            }
+            if (offerPending) { a.Action = new ActionState { Kind = ActionKind.Idle, Location = loc, EndTick = _s.Tick + 20, Reason = "waiting to trade" }; return true; }
+            if (who.IsHuman && who.World == a.World && who.Location == loc)
+            {
+                // they're here: team up
+                ClearMeeting(a);
+                var p = _s.Groups.PartyOf(who);
+                if (a.PartyId == 0 && (p == null || p.Leader == who.Id && p.Members.Count < Party.MaxSize))
+                {
+                    _s.Groups.Join(a, p ?? _s.Groups.CreateParty(who));
+                    _s.Chat.Post(a, ChatChannel.Private, _s.Rng.Pick(new[] { "hey! what's the plan?", "there you are, lead the way", "o/ ready when you are" }), 3, who.Id);
+                    return FollowLeader(a);
+                }
+                _s.Chat.Post(a, ChatChannel.Private, "hey! good to see you", 3, who.Id);
+                return false;
+            }
+            a.Action = new ActionState { Kind = ActionKind.Socialize, Location = loc, EndTick = _s.Tick + 30, Reason = "waiting for " + who.Name, ActivityId = "social@" + loc };
+            return true;
+        }
+
+        static void ClearMeeting(Adventurer a) { a.PendingMeetWith = 0; a.PendingMeetLocation = null; a.PendingMeetUntil = 0; }
 
         // ===================== following a human leader =====================
         /// <summary>

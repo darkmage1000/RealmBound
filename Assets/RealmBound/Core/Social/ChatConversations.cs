@@ -8,7 +8,7 @@ using RealmBound.Core.Sim;
 
 namespace RealmBound.Core.Social
 {
-    public enum IntentKind { None, Greeting, Directions, Advice, Price, Buy, Sell, Quest, Activity, Recruit, Duel, Clan, Thanks, Casual, ItemUse, Make, Story, KillCount, Dismiss }
+    public enum IntentKind { None, Greeting, Directions, Advice, Price, Buy, Sell, Quest, Activity, Recruit, Duel, Clan, Thanks, Casual, ItemUse, Make, Story, KillCount, Dismiss, Give, Wait, Meet }
 
     public class Intent
     {
@@ -17,6 +17,17 @@ namespace RealmBound.Core.Social
         public int PreferredSpeaker = -1;
         public int Qty, Price;
         public string Raw;
+        public bool Food;   // "food" with no particular item
+    }
+
+    /// <summary>Something an AI asked the player (or anyone) in chat that a "yes" should make happen.</summary>
+    public class Proposal
+    {
+        public int From, To = -1;   // To -1: open to anyone in that channel
+        public ChatChannel Channel;
+        public int World;
+        public long Tick;
+        public string Kind, Target;
     }
 
     public partial class ChatSystem
@@ -155,7 +166,9 @@ namespace RealmBound.Core.Social
                 options.Add($"want to train {Skill(friend.Current.Skill).ToLower()} together? I'm at {Db.LocName(friend.Location)}");
             if (!string.IsNullOrEmpty(rel.LastShared)) options.Add($"hey, good seeing you again. still thinking about when we {rel.LastShared}");
             if (options.Count == 0) options.Add("hey, how's it going?");
-            Post(friend, ChatChannel.Private, ChatStyler.Pick(_s.Rng, options), 5, h.Id);
+            var line = ChatStyler.Pick(_s.Rng, options);
+            Post(friend, ChatChannel.Private, line, 5, h.Id);
+            if (line.StartsWith("want to train")) Propose(friend, h.Id, ChatChannel.Private, "train", friend.Current.Skill);
         }
 
         void MaybeGreetHuman(Adventurer a)
@@ -172,6 +185,7 @@ namespace RealmBound.Core.Social
             var h = _s.Human;
             if (h == null || string.IsNullOrWhiteSpace(text)) return;
             Post(h, ch, text.Trim(), 0, toId, styled: false);
+            if (AnswerProposal(h, ch, toId, text)) return;
             var intent = Parse(text);
             if (intent.Kind == IntentKind.Directions && intent.Location == null && intent.Item == null && intent.Monster == null && intent.Skill == null &&
                 (intent.Station == null || intent.Station == "altar"))
@@ -319,22 +333,45 @@ namespace RealmBound.Core.Social
                         {
                             var g = new Goal { Kind = GoalKind.ReachLevel, Skill = skill, Target = r.Skills.Level(skill) + 2, Reason = "training with " + h.Name };
                             var act = Db.Activities.FirstOrDefault(x => x.Location == h.Location && x.Skill == skill && x.Level <= r.Skills.Level(skill));
-                            g.Method = act?.Id;
+                            if (act == null) goto meet;   // nothing of that skill where you are: meet you there instead
+                            g.Method = act.Id;
                             r.Current = g; r.GoalStartedTick = _s.Tick; r.Goals.Add(g);
                             r.Log(_s.Tick, $"Agreed to train {Skill(skill)} with {h.Name}");
                             Say(ChatStyler.Pick(_s.Rng, new[] { "sure, omw", "I'm in, coming", "ok be there soon" }));
                             _s.Social.Interact(r, h, 0.12f, $"trained {Skill(skill).ToLower()} together");
                             return true;
                         }
+                        meet:
                         if (r.Rel(h.Id).Affinity > 0.2f || r.P.Sociability > 0.6f)
                         {
-                            r.Current = new Goal { Kind = GoalKind.Socialize, Target = 1, Item = h.Location, Reason = "meeting " + h.Name };
-                            r.GoalStartedTick = _s.Tick;
-                            r.PendingMeetWith = h.Id; r.PendingMeetLocation = h.Location;
+                            if (!GameRules.LocationAccessible(Db, r, h.Location)) { if (to < 0) return false; Say("can't get in there, sorry"); return true; }
+                            Meet(r, h, h.Location);
                             Say($"ok, heading to {Db.LocName(h.Location)}");
                             return true;
                         }
                         return false;
+                    }
+                case IntentKind.Give:
+                    return GiveTo(r, h, it, ch, to, Say, delay);
+                case IntentKind.Wait:
+                    {
+                        if (to < 0 && ch != ChatChannel.Local) return false;
+                        if (r.PartyId > 0 && r.PartyId == h.PartyId) { Say("I'm sticking with you anyway"); return true; }
+                        if (!_s.Rng.Chance(0.4 + r.P.Patience * 0.4 + r.Rel(h.Id).Affinity)) { Say("sorry, can't wait around rn"); return true; }
+                        Meet(r, h, r.Location);
+                        Say($"ok, I'll wait at {Db.LocName(r.Location)}");
+                        return true;
+                    }
+                case IntentKind.Meet:
+                    {
+                        string where = it.Location ?? h.Location;
+                        if (to < 0 && ch != ChatChannel.Local && ch != ChatChannel.Party) return false;
+                        if (!GameRules.LocationAccessible(Db, r, where)) { Say("can't get in there, sorry"); return true; }
+                        if (!_s.Groups.AiAccepts(r, h, "", out var why2) && !(r.PartyId > 0 && r.PartyId == h.PartyId))
+                        { Say(why2.Contains("not with") ? "no thanks" : "can't right now, sorry"); return true; }
+                        Meet(r, h, where);
+                        Say($"ok, see you at {Db.LocName(where)}");
+                        return true;
                     }
                 case IntentKind.Dismiss:
                     {
@@ -426,6 +463,114 @@ namespace RealmBound.Core.Social
             return pick.Location;
         }
 
+        // ===================== promises and proposals =====================
+        readonly List<Proposal> _proposals = new List<Proposal>();
+        static readonly string[] YesWords = { " yes ", " yeah ", " yep ", " yup ", " sure ", " ok ", " okay ", " k ", " im in ", " i'm in ", " count me in ",
+            " me ", " sounds good ", " lets do it ", " let's do it ", " down ", " why not ", " ya ", " ye ", " lets go ", " let's go ", " definitely ", " absolutely " };
+        static readonly string[] NoWords = { " no ", " nah ", " nope ", " no thanks ", " not now ", " maybe later ", " can't ", " cant ", " pass " };
+
+        /// <summary>An AI asked something a plain "yes" should make happen (training together, a raid spot).</summary>
+        public void Propose(Adventurer from, int to, ChatChannel ch, string kind, string target)
+        {
+            _proposals.RemoveAll(p => p.From == from.Id || _s.Tick - p.Tick > Simulation.TicksPerMinute * 10);
+            _proposals.Add(new Proposal { From = from.Id, To = to, Channel = ch, World = from.World, Tick = _s.Tick, Kind = kind, Target = target });
+        }
+
+        /// <summary>A short yes or no to an AI's recent proposal: the AI does what it offered, or lets it go.</summary>
+        bool AnswerProposal(Adventurer h, ChatChannel ch, int toId, string text)
+        {
+            var t = " " + Regex.Replace((text ?? "").ToLowerInvariant().Replace('’', '\''), @"[^\w']+", " ").Trim() + " ";
+            if (t.Trim().Split(' ').Length > 6) return false;   // a longer message is about something else
+            bool yes = YesWords.Any(t.Contains), no = NoWords.Any(t.Contains);
+            if (yes == no) return false;
+            _proposals.RemoveAll(p => _s.Tick - p.Tick > Simulation.TicksPerMinute * 10);
+            var prop = _proposals.Where(p => p.World == h.World && (toId >= 0 ? p.From == toId && p.To == h.Id : p.To < 0 && p.Channel == ch))
+                .OrderByDescending(p => p.Tick).FirstOrDefault();
+            if (prop == null || !_s.ById.TryGetValue(prop.From, out var ai)) return false;
+            if (prop.To < 0 && no) return false;   // nobody answers a "no" to an open call
+            _proposals.Remove(prop);
+            void Reply(string s) => Post(ai, ChatChannel.Private, s, Delay(ai, 3, 12), h.Id);
+            if (!ai.Online || ai.World != h.World) { System($"{ai.Name} isn't in your world any more."); return true; }
+            if (no) { Reply(ChatStyler.Pick(_s.Rng, new[] { "np, another time", "all good", "ok, maybe later" })); return true; }
+            switch (prop.Kind)
+            {
+                case "train":
+                    {
+                        if (ai.PartyId > 0 && ai.PartyId == h.PartyId) { Reply("we're already together lol"); return true; }
+                        var hp = _s.Groups.PartyOf(h);
+                        if (ai.PartyId > 0 || hp != null && (hp.Leader != h.Id || hp.Members.Count >= Party.MaxSize))
+                        { Reply(ai.PartyId > 0 ? "ah, I just joined a group, sorry" : "looks like you've got a group already, another time"); return true; }
+                        _s.Groups.Join(ai, hp ?? _s.Groups.CreateParty(h));
+                        ai.Log(_s.Tick, $"Teamed up with {h.Name}");
+                        Reply(ai.Location == h.Location ? "nice, let's go" : "nice! coming to you");
+                        return true;
+                    }
+                case "raid":
+                    {
+                        var party = _s.Groups.PartyOf(ai);
+                        var lead = party != null && _s.ById.TryGetValue(party.Leader, out var l) ? l : ai;
+                        if (party != null && party.Purpose != "raid:" + prop.Target) { Reply("sorry, plans changed"); return true; }
+                        if (h.PartyId > 0 && h.PartyId == ai.PartyId) { Reply("you're already in!"); return true; }
+                        if (!_s.Groups.Invite(lead, h, "raid:" + prop.Target, out var msg)) { Reply(msg.Contains("full") ? "sorry, we're full now" : "can't invite you right now, sorry"); return true; }
+                        Reply("invited you, accept in Group");
+                        return true;
+                    }
+            }
+            return false;
+        }
+
+        /// <summary>Agree to meet: go there and wait a while (Brain.KeepMeeting).</summary>
+        void Meet(Adventurer r, Adventurer h, string loc)
+        {
+            r.PendingMeetWith = h.Id; r.PendingMeetLocation = loc;
+            r.PendingMeetUntil = _s.Tick + (long)(Db.Distance(r.Location ?? Db.SpawnLocation, loc) * 3) + Simulation.TicksPerMinute * 10;
+            r.Log(_s.Tick, $"Agreed to meet {h.Name} at {Db.LocName(loc)}");
+        }
+
+        /// <summary>
+        /// "Can you spare some food?": real items from their pack, given face to face, if they have spare and like you
+        /// enough; otherwise an honest no (or an offer to sell, for people who don't know you well).
+        /// </summary>
+        bool GiveTo(Adventurer r, Adventurer h, Intent it, ChatChannel ch, int to, Action<string, string, string> say, long delay)
+        {
+            void Say(string s) => say(s, null, null);
+            if (to < 0 && ch != ChatChannel.Local && ch != ChatChannel.Party) return false;   // ask someone directly or nearby
+            string item = it.Item;
+            bool fighting = r.Action.Kind == ActionKind.Fight || r.Current != null && (r.Current.Kind == GoalKind.CombatLevel || r.Current.Kind == GoalKind.Raid);
+            if (item == null && it.Food)
+                item = r.Inv.Slots.Where(x => (Db.Item(x.Id)?.Heal ?? 0) > 0).OrderByDescending(x => x.Qty).Select(x => x.Id).FirstOrDefault();
+            if (item == null) { if (to < 0) return false; Say(it.Food ? "no food on me, sorry" : "give you what?"); return true; }
+            if (item == "coins") { Say("can't spare coins, sorry"); return true; }
+            bool food = (Db.Item(item)?.Heal ?? 0) > 0;
+            int carried = r.Inv.Count(item);
+            int spare = food ? carried - (fighting ? 6 : 0) : _s.Brain.KeepList(r).Contains(item) ? 0 : carried;
+            if (spare <= 0)
+            {
+                if (to < 0) return false;
+                Say(carried > 0 ? $"need my {Item(item).ToLower()} myself, sorry" : r.Bank.Count(item) > 0 ? $"my {Item(item).ToLower()} is in the bank, sorry" : $"don't have any {Item(item).ToLower()}, sorry");
+                return true;
+            }
+            var rel = r.Rel(h.Id);
+            bool gift = rel.Friend || rel.Affinity > 0.3f || r.P.Generosity > 0.65f;
+            if (!gift) return OfferToSell(r, h, new Intent { Kind = IntentKind.Buy, Item = item, Qty = it.Qty }, delay) || (to >= 0 && Reply("nah, sorry"));
+            if (r.Location != h.Location || r.World != h.World)
+            {
+                Meet(r, h, r.Location);
+                Say($"got some, come find me at {Db.LocName(r.Location)} and ask again");
+                return true;
+            }
+            int want = Math.Min(spare, it.Qty > 0 ? it.Qty : food ? 5 : Math.Min(spare, Db.Item(item).Stackable ? 10 : 1));
+            int got = h.Inv.Add(Db, item, want);
+            if (got <= 0) { Say("your pack's full"); return true; }
+            r.Inv.Remove(item, got);
+            r.Log(_s.Tick, $"Gave {got} {Item(item)} to {h.Name}");
+            _s.Social.Interact(r, h, 0.08f, $"shared {Item(item).ToLower()}");
+            System($"{r.Name} gave you {got} {Item(item)}.", h.World);
+            Say(ChatStyler.Pick(_s.Rng, new[] { "here you go", "there you go, gl", "np, take these" }));
+            return true;
+            bool Reply(string s) { Say(s); return true; }
+        }
+
         // ===================== player-to-player trading via chat =====================
         bool OfferToSell(Adventurer r, Adventurer h, Intent it, long delay)
         {
@@ -475,6 +620,12 @@ namespace RealmBound.Core.Social
             if (o == null) { msg = "That offer is no longer available."; return false; }
             var ai = _s.ById[o.From];
             if (!ai.Online) { msg = $"{ai.Name} has logged off."; o.Resolved = true; o.Outcome = "logged off"; return false; }
+            var hum = _s.ById[o.To];
+            var seller = o.SellerIsFrom ? ai : hum; var buyer = o.SellerIsFrom ? hum : ai;
+            if (seller == ai && ai.Inv.Count(o.Item) + ai.Bank.Count(o.Item) < o.Qty)
+            { o.Resolved = true; o.Outcome = "seller no longer has the items"; Post(ai, ChatChannel.Private, "ah sorry, they're gone already", 3, o.To); msg = $"{ai.Name} doesn't have them anymore."; return false; }
+            if (buyer == ai && ai.Coins < o.Price)
+            { o.Resolved = true; o.Outcome = "buyer couldn't pay"; Post(ai, ChatChannel.Private, "sorry, can't afford it any more", 3, o.To); msg = $"{ai.Name} can't pay that any more."; return false; }
             o.Accepted = true;
             o.ExpiresTick = _s.Tick + Simulation.TicksPerMinute * 20;
             ai.PendingMeetWith = o.To; ai.PendingMeetLocation = o.MeetLocation;
@@ -593,6 +744,11 @@ namespace RealmBound.Core.Social
                     " leave the party", " leave my party", " leave the group", " go solo", " dismissed ")) it.Kind = IntentKind.Dismiss;
             else if (Has(" follow me", " party up", " group up", " join my party", " join my group", " join the party", " tag along", " come along",
                          " come with me", " lets go together", " let's go together", " adventure together", " team up", " duo ")) it.Kind = IntentKind.Recruit;
+            else if (Has(" wait for me", " wait here", " wait there", " hold on", " stay there", " stay here", " wait up")) it.Kind = IntentKind.Wait;
+            else if (Has(" meet me", " meet up", " meet you", " meet at")) it.Kind = IntentKind.Meet;
+            else if (Has(" give me", " spare ", " lend me", " can i have", " could i have", " share some", " hand me", " gimme ", " got any spare", " can i get some", " could you give"))
+            { it.Kind = IntentKind.Give; it.Food = Has(" food", " something to eat", " fish ", " meat "); }
+            else if (Has(" help me kill", " help me fight", " help me out", " help me with", " need help killing", " need help fighting")) it.Kind = IntentKind.Recruit;
             else if (Has("how many kills", "kill count", " killcount", " kc ")) it.Kind = IntentKind.KillCount;
             else if (Has(" story ", " stories ", " gossip ", "any news", "what happened", "what's new", "whats new", "anything interesting")) it.Kind = IntentKind.Story;
             else if (Has("use my ", "use this ", "use rune essence", "what can i do with", "what do i do with", "what do i use", "what can i make with", "what is it for", "what now", " used for", "good for", " convert ", " bind ", " turn my ", " turn this ", " turn rune ", " turn essence ") && it.Item != null)

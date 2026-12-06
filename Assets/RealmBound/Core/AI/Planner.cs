@@ -470,6 +470,8 @@ namespace RealmBound.Core.AI
                 if (kv.Value.Completed) continue;
                 foreach (var st in Db.Quests[kv.Key].Steps) if (st.Item != null) keep.Add(st.Item);
             }
+            // goods offered to someone in chat aren't sold elsewhere while the offer stands
+            foreach (var o in _s.State.Offers) if (o.From == a.Id && o.SellerIsFrom && !o.Resolved) keep.Add(o.Item);
             return keep;
         }
 

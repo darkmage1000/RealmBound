@@ -13,9 +13,15 @@ namespace RealmBound.Core.Sim
     /// </summary>
     public static class WorldFactory
     {
+        /// <summary>
+        /// Where a new realm's clock starts (real time, so the realm's day follows yours). Tests pin it, since who is
+        /// online depends on the time of day.
+        /// </summary>
+        public static Func<DateTime> Clock = () => DateTime.UtcNow;
+
         public static Simulation Create(ContentDb db, long seed, int population, double historyDays, Action<string, float> progress = null)
         {
-            var state = new WorldState { Seed = seed, EpochUtc = DateTime.UtcNow.AddDays(-historyDays) };
+            var state = new WorldState { Seed = seed, EpochUtc = Clock().AddDays(-historyDays) };
             var sim = new Simulation(db, state);
             var factory = new PopulationFactory(sim);
             // ~35% of the population founded the world; the rest join throughout its history

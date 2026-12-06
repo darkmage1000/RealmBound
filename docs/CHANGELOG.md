@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased: AI keep their word
+
+- **A yes means something.** When a friend asks "want to train X together?", answering "sure" puts them in your party, and "nah" lets it go. When someone in World chat calls for a raid ("anyone up for the Barrow? need 2"), "I'm in" gets you a real party invitation to accept.
+- **Meet-ups are kept.** "Meet me here" or "meet me at Highcrown": they walk there and wait a while, and when you arrive they team up with you. "Wait for me": they stay where they are. If you don't come, they say so before they go. "sure, omw" is only said when they're really coming to you.
+- **Asking for things.** "Can you spare some food?", "can I have some feathers?": a friend with spare real items in their pack hands them over face to face. Someone who doesn't know you well offers to sell instead. With nothing to spare they say so, and nothing is ever made up.
+- **Trades hold.** Goods an AI offered you aren't sold or banked away while the offer stands. If they can no longer do the deal when you accept, they call it off instead of sending you on a walk.
+
 ## Unreleased: playing with AI friends
 
 - **Ask them along.** Say "come with me", "wanna mine together?", "party up" or "follow me" in chat (privately, or in open chat to whoever's up for it). An adventurer who agrees joins your party, and you lead it. Friends, cooperative and sociable people say yes more often; someone busy or already grouped says no. "You can go" or "stop following" sends them on their way. The Friends tab has an Invite button next to each friend in your world.

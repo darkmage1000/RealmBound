@@ -292,13 +292,7 @@ namespace RealmBound.Core.AI
                 return;
             }
             // promises made in chat are kept: walk to the meeting place and wait
-            if (a.PendingMeetWith != 0 && a.PendingMeetLocation != null)
-            {
-                bool offerPending = _s.State.Offers.Any(o => o.From == a.Id && o.Accepted && !o.Resolved);
-                if (a.Location != a.PendingMeetLocation) { _s.Actions.BeginTravel(a, a.PendingMeetLocation, "meeting " + (_s.ById.TryGetValue(a.PendingMeetWith, out var who) ? who.Name : "a friend")); return; }
-                if (offerPending) { a.Action = new ActionState { Kind = ActionKind.Idle, Location = a.Location, EndTick = _s.Tick + 20, Reason = "waiting to trade" }; return; }
-                a.PendingMeetWith = 0; a.PendingMeetLocation = null;
-            }
+            if (a.PendingMeetWith != 0 && a.PendingMeetLocation != null && KeepMeeting(a)) return;
             if (FollowLeader(a)) return;   // in the human's party: go where they go
             if (NeedsReconsider(a)) ChooseGoal(a);
             for (int attempt = 0; attempt < 4; attempt++)

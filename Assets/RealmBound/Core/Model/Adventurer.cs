@@ -302,6 +302,7 @@ namespace RealmBound.Core.Model
         public long LastChatTick;
         public int PendingMeetWith;            // adventurer id they agreed to meet
         public string PendingMeetLocation;
+        public long PendingMeetUntil;          // a meet-up agreed in chat: wait there until then (0 = only while a trade is pending)
 
         public int CombatLevel => Skills.CombatLevel();
         public int MaxHp => Skills.Level(SkillIds.Constitution);

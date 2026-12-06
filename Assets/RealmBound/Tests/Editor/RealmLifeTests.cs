@@ -23,7 +23,7 @@ namespace RealmBound.Tests
             var buyer = sim.State.Adventurers[0]; var seller = sim.State.Adventurers[1];
             foreach (var a in new[] { buyer, seller }) { a.Location = db.ExchangeLocation; a.Ironman = false; a.Inv.Slots.Clear(); a.Bank.Slots.Clear(); }
             buyer.Inv.Add(db, "coins", 10000);
-            seller.Bank.Add(db, "iron_ore", 50);
+            seller.Bank.Add(db, "iron_ore", 10);   // only what they list: a seller who's online (the realm clock follows real time) has nothing spare to sell into the bids
             Assert.AreEqual(0, sim.Exchange.Shortage("iron_ore").qty, "no orders, no shortage");
             sim.Exchange.Place(seller, "iron_ore", false, 10, 90, out _);   // asking far more than anyone pays
             sim.Exchange.Place(buyer, "iron_ore", true, 40, 30, out _);
