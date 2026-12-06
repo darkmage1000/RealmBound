@@ -62,6 +62,86 @@ namespace RealmBound.Core.Sim
         }
 
         /// <summary>
+        /// Plain directions for the step they're on: what exactly to do, which monster (and how tough), how likely a quest
+        /// drop is, and where the place is from the nearest town. Shown under the journal entry.
+        /// </summary>
+        public string StepHint(Adventurer a, string q)
+        {
+            var db = _s.Db;
+            if (Status(a, q) == QuestStatus.NotStarted || !a.Quests.ContainsKey(q)) return null;
+            var st = CurrentStep(a, q);
+            if (st == null) return null;
+            var loc = StepLocation(a, q);
+            string npc = st.Npc != null && db.Npcs.TryGetValue(st.Npc, out var nd) ? nd.Name : null;
+            var lines = new List<string>();
+            switch (st.Kind)
+            {
+                case QuestStepKind.Visit:
+                    lines.Add($"Walk into {db.LocName(loc)}: this step completes as soon as you arrive" + (st.Wear != null ? $" (wearing your {db.ItemName(st.Wear)})." : "."));
+                    break;
+                case QuestStepKind.Talk:
+                    lines.Add(npc != null ? $"Talk to {npc} at {db.LocName(loc)}." : $"Go to {db.LocName(loc)}.");
+                    break;
+                case QuestStepKind.Kill:
+                    if (db.Monsters.TryGetValue(st.Monster, out var md))
+                    {
+                        int lvl = ContentDb.CombatLevelOf(md);
+                        string tough = lvl > a.CombatLevel + 10 ? " (much stronger than you: bring food)" : lvl > a.CombatLevel ? " (a bit stronger than you)" : "";
+                        lines.Add($"Fight {md.Name}s, combat level {lvl}{tough}.");
+                        if (!string.IsNullOrEmpty(st.Item))
+                        {
+                            int have = a.Inv.Count(st.Item) + a.Bank.Count(st.Item);
+                            lines.Add($"Only {md.Name}s can drop the {db.ItemName(st.Item)}: about 1 kill in {System.Math.Max(1, (int)System.Math.Round(1 / System.Math.Max(0.01f, st.DropChance)))} drops one. You need {st.Qty}, you have {have}.");
+                        }
+                        else if (a.Quests.TryGetValue(q, out var p)) lines.Add($"Killed {p.Count} of {st.Qty}.");
+                        if (db.MonsterLocations.TryGetValue(st.Monster, out var ml) && ml.Count > 1)
+                            lines.Add("Also found at: " + string.Join(", ", ml.Where(l => l.Id != loc).Select(l => l.Name).Take(3)) + ".");
+                    }
+                    break;
+                case QuestStepKind.Deliver:
+                {
+                    int have = a.Inv.Count(st.Item);
+                    lines.Add($"Bring {st.Qty} {db.ItemName(st.Item)} to {npc ?? db.LocName(loc)}{(npc != null ? " at " + db.LocName(loc) : "")}. You're carrying {have}" + (a.Bank.Count(st.Item) > 0 ? $" ({a.Bank.Count(st.Item)} more in the bank)." : "."));
+                    if (have + a.Bank.Count(st.Item) < st.Qty)
+                    {
+                        var shop = _s.Shops.CheapestSelling(st.Item, out int price);
+                        if (shop != null) lines.Add($"{shop.Name} at {db.LocName(shop.Location)} sells it ({price} coins).");
+                        else if (db.MonstersDropping.TryGetValue(st.Item, out var ms) && ms.Count > 0) lines.Add($"{ms[0].Name}s drop it.");
+                        else if (db.RecipesProducing.TryGetValue(st.Item, out var rs) && rs.Count > 0) lines.Add($"Made with {db.Skills[rs[0].Skill].Name} (level {rs[0].Level}), or bought from other adventurers at a Tradehall.");
+                        else if (db.NodesProducing.TryGetValue(st.Item, out var ns) && ns.Count > 0) lines.Add($"Gathered with {db.Skills[ns[0].Skill].Name} (level {ns[0].Level}).");
+                    }
+                    break;
+                }
+            }
+            if (loc != null) lines.Add(WhereIs(a, loc));
+            return string.Join("\n", lines);
+        }
+
+        /// <summary>"Silverpine Wood is north-west of Hammerdeep. From Brackenford, head toward Thornback Pass first."</summary>
+        public string WhereIs(Adventurer a, string loc)
+        {
+            var db = _s.Db;
+            var l = db.Locations[loc];
+            if (a.Location == loc) return $"You're at {l.Name} now.";
+            var towns = db.LocationList.Where(t => t.Town == t.Id && t.Id != loc && t.Town != l.Town).ToList();
+            string where = l.Name;
+            if (l.Town != null && db.Locations.TryGetValue(l.Town, out var own)) where += $" is in {own.Name}";
+            else if (towns.Count > 0)
+            {
+                var t = towns.OrderBy(x => (x.X - l.X) * (x.X - l.X) + (x.Z - l.Z) * (x.Z - l.Z)).First();
+                float dx = l.X - t.X, dz = l.Z - t.Z, d = (float)System.Math.Sqrt(dx * dx + dz * dz);
+                string[] dirs = { "east", "north-east", "north", "north-west", "west", "south-west", "south", "south-east" };
+                int oct = (int)System.Math.Round(System.Math.Atan2(dz, dx) / (System.Math.PI / 4));
+                where += d < 25 ? $" is right by {t.Name}" : $" is {dirs[(oct + 8) % 8]} of {t.Name}";
+            }
+            if (l.Underground) where += ", down the stairs";
+            var from = a.Location ?? db.SpawnLocation;
+            var route = db.Route(from, loc);
+            string go = route.Count > 2 ? $" From {db.LocName(from)}, head toward {db.LocName(route[1])} first." : "";
+            return where + "." + go + " (Open the map and search its name to see it.)";
+        }
+
+        /// <summary>
         /// Quest items that drop on an earlier kill step can be lost (death, dropped, destroyed). Rather than leave the quest
         /// stuck, step back to that kill step so they can be got again. Returns true if the quest stepped back.
         /// </summary>

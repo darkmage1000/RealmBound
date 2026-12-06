@@ -207,6 +207,8 @@ namespace RealmBound.Core.AI
                 {
                     if (act.Kind != ActivityKind.Combat) continue;
                     if (!GameRules.LocationAccessible(Db, a, act.Location)) continue;
+                    bool needKey = !GameRules.HasKey(Db, a, act.Location);
+                    if (needKey && !KeyAffordable(a, act.Location)) continue;
                     var md = Db.Monsters[act.Target];
                     if (!GameRules.CanFight(Db, a, md)) continue;
                     GameRules.EstimateFight(Db, a, md, out float ttk, out float dmg);
@@ -216,6 +218,7 @@ namespace RealmBound.Core.AI
                     if (danger > tolerance * 3) continue;
                     xpHr = md.Hitpoints * 4f / (ttk + 8) * Simulation.TicksPerHour;
                     if (danger > tolerance) xpHr *= 0.4f;
+                    if (needKey) xpHr *= 0.85f;   // a key to buy first: a small hurdle, paid once
                 }
                 else
                 {
@@ -302,7 +305,7 @@ namespace RealmBound.Core.AI
             if (Db.MonstersDropping.TryGetValue(item, out var ms) && ms.Any(m => ContentDb.CombatLevelOf(m) <= a.CombatLevel + 3)) return true;
             if (depth < 2 && Db.RecipesProducing.TryGetValue(item, out var rs))
                 foreach (var r in rs)
-                    if (a.Skills.Level(r.Skill) >= r.Level && r.Inputs.All(x => a.Inv.Has(x.Item) || Db.ShopsSelling.ContainsKey(x.Item) || SelfSuppliable(a, x.Item, depth + 1))) return true;
+                    if (GameRules.MeetsRecipe(a, r) && r.Inputs.All(x => a.Inv.Has(x.Item) || Db.ShopsSelling.ContainsKey(x.Item) || SelfSuppliable(a, x.Item, depth + 1))) return true;
             return false;
         }
 
@@ -324,7 +327,7 @@ namespace RealmBound.Core.AI
             if (Db.ShopsSelling.ContainsKey(item)) return true;
             if (!a.Ironman && _s.Exchange.AskQtyAtOrBelow(item, int.MaxValue, a.Id) > 0) return true;
             if (Db.NodesProducing.TryGetValue(item, out var ns) && ns.Any(n => a.Skills.Level(n.Skill) >= n.Level && Db.NodeLocations.ContainsKey(n.Id))) return true;
-            if (Db.RecipesProducing.TryGetValue(item, out var rs) && rs.Any(r => a.Skills.Level(r.Skill) >= r.Level && InputsObtainable(a, r, depth, hope))) return true;
+            if (Db.RecipesProducing.TryGetValue(item, out var rs) && rs.Any(r => GameRules.MeetsRecipe(a, r) && InputsObtainable(a, r, depth, hope))) return true;
             if (Db.MonstersDropping.TryGetValue(item, out var ms) && ms.Any(m => ContentDb.CombatLevelOf(m) <= a.CombatLevel + 5)) return true;
             if (hope && !a.Ironman && a.Coins > _s.Exchange.Guide(item) * 2) return true; // can post a buy order and hope
             return false;
@@ -380,10 +383,26 @@ namespace RealmBound.Core.AI
             return new ActionState { Kind = ActionKind.Teleport, Location = here, Target = to, Reason = reason + " (by waystone)" };
         }
 
+        /// <summary>A long trip and a teleport that lands much nearer, with the runes in the pack: cast it.</summary>
+        ActionState SpellTeleportPlan(Adventurer a, string dest, string reason)
+        {
+            if (a.IsHuman || a.Location == null || Db.UtilityList.Count == 0) return null;
+            float walk = Db.Distance(a.Location, dest);
+            if (walk < 120) return null;
+            SpellDef best = null; float bestLeft = walk - 100;
+            foreach (var s in Db.UtilityList)
+            {
+                if (s.Kind != "teleport" || s.Level > a.Skills.Level(SkillIds.Magic)) continue;
+                float left = Db.Distance(s.Destination, dest);
+                if (left < bestLeft && GameRules.CanCast(Db, a, s, null, out _)) { best = s; bestLeft = left; }
+            }
+            return best == null ? null : new ActionState { Kind = ActionKind.Cast, Target = best.Id, Location = a.Location, Count = 1, Reason = reason + " (by teleport)" };
+        }
+
         ActionState GoTo(Adventurer a, string loc, string reason)
         {
             if (loc == null || a.Location == loc) return null;
-            var tp = WaystonePlan(a, loc, reason);
+            var tp = SpellTeleportPlan(a, loc, reason) ?? WaystonePlan(a, loc, reason);
             if (tp != null) return tp;
             _s.Actions.BeginTravel(a, loc, reason);
             var t = a.Action; a.Action = new ActionState();
@@ -535,7 +554,7 @@ namespace RealmBound.Core.AI
         {
             impossible = false;
             var rc = Db.Recipes[recipeId];
-            if (a.Skills.Level(rc.Skill) < rc.Level) { impossible = true; return null; }
+            if (!GameRules.MeetsRecipe(a, rc)) { impossible = true; return null; }
             if (!string.IsNullOrEmpty(rc.Tool))
             {
                 var t = EnsureTool(a, rc.Tool, trace, out impossible);
@@ -654,9 +673,24 @@ namespace RealmBound.Core.AI
             return prep;
         }
 
+        /// <summary>Can they buy the key to a locked hall, and spare the coins?</summary>
+        bool KeyAffordable(Adventurer a, string loc)
+        {
+            var key = Db.Locations[loc].KeyItem;
+            return _s.Shops.CheapestSelling(key, out int price) != null && a.Coins >= price * (1.6f - a.P.Spending * 0.5f);
+        }
+
         ActionState PlanCombat(Adventurer a, string monsterId, string loc, int count, List<string> trace, bool lightFood = false)
         {
             var md = Db.Monsters[monsterId];
+            // a locked hall: buy the key from its warden first (once; it opens the gate for good)
+            if (!GameRules.HasKey(Db, a, loc))
+            {
+                var key = Db.Locations[loc].KeyItem;
+                trace.Add("need " + Db.ItemName(key) + " for " + Db.LocName(loc));
+                var buy = Obtain(a, key, 1, 0, trace, out bool noKey);
+                return noKey ? null : buy;
+            }
             // prayer users top up at the nearest altar before heading out
             if (a.Skills.Level("prayer") >= 10 && a.PrayerPoints < GameRules.MaxPrayer(a) * 0.3f && a.Knowledge > 0.3f
                 && Db.StationLocations.TryGetValue("altar", out var altars))
@@ -731,12 +765,14 @@ namespace RealmBound.Core.AI
                     if (noStaff && a.Inv.FreeSlots > 0) GameRules.Unequip(_s, a, EquipSlot.Weapon);
                 }
                 var spell = GameRules.BestSpell(Db, a, true);
-                if (spell == null)
                 {
-                    // the strongest spell we can keep paying for (one-rune spells are often free with our gear)
+                    // the strongest spell we can keep paying for. A free cantrip (staff runes) keeps us fighting, but a mage with
+                    // the coins stocks mind or chaos runes for the bolt or blast that hits twice as hard.
                     int Cost(SpellDef s) => GameRules.RuneCostPerCast(Db, a, s, _s.Exchange.Guide);
                     var known = Db.SpellList.Where(s => s.Level <= a.Skills.Level(SkillIds.Magic)).ToList();
-                    var want = known.LastOrDefault(s => Cost(s) * 40L <= a.Coins * 0.6) ?? known.OrderBy(Cost).FirstOrDefault();
+                    var want = known.Where(s => Cost(s) * 40L <= a.Coins * 0.6).OrderByDescending(GameRules.SpellPower).FirstOrDefault()
+                               ?? (spell == null ? known.OrderBy(Cost).FirstOrDefault() : null);
+                    if (want != null && spell != null && (GameRules.SpellPower(want) < GameRules.SpellPower(spell) * 1.25f || GameRules.HasRunesFor(Db, a, want, 1))) want = null;
                     if (want != null)
                     {
                         long perCast = Cost(want);
@@ -746,6 +782,7 @@ namespace RealmBound.Core.AI
                             if (GameRules.ProvidedRunes(Db, a).Contains(rq.Item)) continue;
                             var act = EnsureCarried(a, rq.Item, rq.Qty * casts, 1, trace, out bool imp);
                             if (act != null) return act;
+                            if (imp && spell != null) break;   // no bolt runes to be had: the cantrip will do
                             if (imp) { a.NaturalStyle = CombatStyle.Magic; a.PreferredStyle = CombatStyle.Melee; break; }
                         }
                     }
@@ -1033,7 +1070,7 @@ namespace RealmBound.Core.AI
             if (Db.RecipesProducing.TryGetValue(item, out var recipes))
                 foreach (var rc in recipes)
                 {
-                    if (a.Skills.Level(rc.Skill) < rc.Level || !InputsObtainable(a, rc, depth)) continue;
+                    if (!GameRules.MeetsRecipe(a, rc) || !InputsObtainable(a, rc, depth)) continue;
                     int perCraft = rc.Outputs.First(o => o.Item == item).Qty;
                     int crafts = (qty + perCraft - 1) / perCraft;
                     float inputs = rc.Inputs.Sum(i => (a.Inv.Count(i.Item) + a.Bank.Count(i.Item) >= i.Qty * crafts) ? 0 : _s.Exchange.Guide(i.Item) * i.Qty * crafts / cpt);
@@ -1269,7 +1306,7 @@ namespace RealmBound.Core.AI
         float CraftProfitRate(Adventurer a, RecipeDef rc)
         {
             if (a.Ironman || KnownExchange(a) == null) return 0;
-            if (rc.Outputs.Count == 0 || GameRules.IsFurniture(rc) || a.Skills.Level(rc.Skill) < rc.Level) return 0;
+            if (rc.Outputs.Count == 0 || GameRules.IsFurniture(rc) || !GameRules.MeetsRecipe(a, rc)) return 0;
             if (rc.Station != "none" && GameRules.StationLocationFor(Db, a, rc, a.Location) == null) return 0;
             float fail = GameRules.CraftFailChance(rc, a.Skills.Level(rc.Skill));
             float outVal = rc.Outputs.Sum(o => SaleValue(a, o.Item) * (float)o.Qty) * (1 - fail);
@@ -1327,7 +1364,7 @@ namespace RealmBound.Core.AI
             {
                 var s = surplus[i];
                 if (a.Current?.Kind == GoalKind.EarnCoins && a.Current.Item == s.id) continue;   // made to fill a shortage: sell it all
-                if (Db.RecipesUsing.TryGetValue(s.id, out var uses) && uses.Any(r => Like(a, r.Skill) > 0.5f && a.Skills.Level(r.Skill) >= r.Level))
+                if (Db.RecipesUsing.TryGetValue(s.id, out var uses) && uses.Any(r => Like(a, r.Skill) > 0.5f && GameRules.MeetsRecipe(a, r)))
                     surplus[i] = (s.id, Math.Max(0, s.qty - (Db.Item(s.id).Stackable ? 600 : 56)));
             }
             surplus = surplus.Where(s => s.qty > 0 && SaleValue(a, s.id) > 0).ToList();
@@ -1358,6 +1395,20 @@ namespace RealmBound.Core.AI
                 var list = toList.Select(s => $"{s.id}:{s.qty}:{_s.Exchange.AiAskPrice(a, s.id, urgent: urgent)}").ToList();
                 trace.Add($"list {list.Count} items for sale");
                 return new ActionState { Kind = ActionKind.Exchange, Target = "sell", Item = string.Join(";", list), Location = a.Location, Reason = "selling surplus", ActivityId = "trade@" + sellHall };
+            }
+            // with an alchemy spell and the runes for it, what the general store would take for pennies turns into coins right here
+            var alch = Db.UtilityList.LastOrDefault(s => s.Kind == "alchemy" && s.Level <= a.Skills.Level(SkillIds.Magic) && GameRules.HasRunesFor(Db, a, s, 1));
+            if (alch != null)
+            {
+                int runeCost = GameRules.RuneCostPerCast(Db, a, alch, id => _s.Exchange.Guide(id));
+                var pick = surplus.Where(s => a.Inv.Has(s.id)).Select(s => (s.id, coins: GameRules.AlchemyCoins(Db, alch, s.id)))
+                                  .Where(x => x.coins > runeCost * 1.3f + 5).OrderByDescending(x => x.coins).FirstOrDefault();
+                if (pick.id != null)
+                {
+                    int n = Math.Min(Math.Min(a.Inv.Count(pick.id), surplus.First(s => s.id == pick.id).qty), GameRules.CastsAffordable(Db, a, alch));
+                    trace.Add($"cast {alch.Name} on {Db.ItemName(pick.id)}");
+                    return new ActionState { Kind = ActionKind.Cast, Target = alch.Id, Item = pick.id, Count = n, Location = a.Location, Reason = "turning loot into coins", ActivityId = "cast:" + alch.Id };
+                }
             }
             var store = _s.Shops.GeneralStore();
             if (store == null) return null;

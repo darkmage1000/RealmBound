@@ -5,12 +5,12 @@
       "Name": "Kingstone Quarry",
       "Kind": "Mine",
       "Region": "highcrown",
-      "X": -385,
-      "Z": 245,
-      "Radius": 20,
+      "X": -373,
+      "Z": 255,
+      "Radius": 18,
       "Ground": "rock",
       "Links": [
-        "highcrown_plaza"
+        "highcrown_bank"
       ],
       "Nodes": [
         {
@@ -61,12 +61,12 @@
       "Name": "Gullcliff Quarry",
       "Kind": "Mine",
       "Region": "sunfall",
-      "X": 655,
-      "Z": 35,
+      "X": 695,
+      "Z": -22,
       "Radius": 18,
       "Ground": "rock",
       "Links": [
-        "corvane_plaza"
+        "brightwater"
       ],
       "Nodes": [
         {
@@ -113,12 +113,12 @@
       "Name": "Rimehold Ironpits",
       "Kind": "Mine",
       "Region": "rimefell",
-      "X": 630,
-      "Z": 365,
+      "X": 670,
+      "Z": 327,
       "Radius": 18,
       "Ground": "rock",
       "Links": [
-        "rimehold_plaza"
+        "tarnwick"
       ],
       "Nodes": [
         {
@@ -362,7 +362,7 @@
       "Description": "Shallow pits west of the outpost, warm underfoot this close to the Emberreach."
     },
     {
-      "Id": "smugglers_seam",
+      "Id": "smugglers_seam", "Remote": true,
       "Name": "Smugglers' Seam",
       "Kind": "Mine",
       "Region": "thornvale",
@@ -393,7 +393,7 @@
       "Description": "A gold-flecked seam in a gully above Smugglers' Cove. The smugglers keep a watch on it."
     },
     {
-      "Id": "brigand_seam",
+      "Id": "brigand_seam", "Remote": true,
       "Name": "Brigands' Seam",
       "Kind": "Mine",
       "Region": "highcrown",
@@ -425,6 +425,7 @@
     },
     {
       "Id": "umbral_seam",
+      "Remote": true,
       "Name": "Shadowrock Seam",
       "Kind": "Mine",
       "Region": "northreach",
@@ -433,7 +434,7 @@
       "Radius": 8,
       "Ground": "rock",
       "Links": [
-        "silverpine"
+        "crag_heights"
       ],
       "DangerLevel": 36,
       "Monsters": [
@@ -455,7 +456,7 @@
       "Description": "Verdite under the pines by the Umbral Encampment. The cultists say the rock whispers."
     },
     {
-      "Id": "wreckers_seam",
+      "Id": "wreckers_seam", "Remote": true,
       "Name": "Wreckers' Seam",
       "Kind": "Mine",
       "Region": "sunfall",
@@ -486,7 +487,7 @@
       "Description": "Gold in the cliff above Wreckers' Cove, where the wreckers keep their lookouts."
     },
     {
-      "Id": "sellsword_seam",
+      "Id": "sellsword_seam", "Remote": true,
       "Name": "Sellswords' Seam",
       "Kind": "Mine",
       "Region": "sunfall",
@@ -517,7 +518,7 @@
       "Description": "A verdite outcrop by the Sellsword Camp. The sellswords charge for it in blood."
     },
     {
-      "Id": "coldhearth_seam",
+      "Id": "coldhearth_seam", "Remote": true,
       "Name": "Deserters' Seam",
       "Kind": "Mine",
       "Region": "rimefell",
@@ -549,6 +550,7 @@
     },
     {
       "Id": "mirefolk_seam",
+      "Remote": true,
       "Name": "Mirefolk Seam",
       "Kind": "Mine",
       "Region": "sunfall",
@@ -557,7 +559,7 @@
       "Radius": 8,
       "Ground": "rock",
       "Links": [
-        "sallow_fen"
+        "kettlewick_mine"
       ],
       "DangerLevel": 32,
       "Monsters": [
@@ -610,7 +612,7 @@
       "Description": "A rich seam on the Icebrand clan's land. They don't share."
     },
     {
-      "Id": "gnarlwick_seam",
+      "Id": "gnarlwick_seam", "Remote": true,
       "Name": "Gnarlwick Seam",
       "Kind": "Mine",
       "Region": "gnarl",
@@ -642,6 +644,7 @@
     },
     {
       "Id": "poachers_seam",
+      "Remote": true,
       "Name": "Poachers' Seam",
       "Kind": "Mine",
       "Region": "thornvale",

@@ -91,6 +91,7 @@ namespace RealmBound.Game.UI
             combat.GetComponent<RectTransform>().Place(Vector2.zero, Vector2.up, new Vector2(0, -5), new Vector2(260, 36));
             _combatShortcut = combat.GetComponentInChildren<Text>();
             BuildPrayerShortcut(p);
+            BuildSpellsShortcut(p);
             _leaveBtn = UiKit.Button(_canvas, "Leave", () =>
             {
                 if (H.Voyage != null) _sim.Player.Dock(); else if (H.Delve != null) _sim.Player.LeaveDelve(); else _sim.Player.LeaveClash();
@@ -280,6 +281,7 @@ namespace RealmBound.Game.UI
                 case "equipment": EquipmentTab(rebuild); break;
                 case "combat": if (rebuild) BuildCombatTab(); RefreshCombatTab(); break;
                 case "prayer": if (rebuild) BuildPrayerTab(); RefreshPrayerTab(); break;
+                case "spells": if (rebuild || _sideBody.childCount == 0 || (Time.frameCount % 90 == 0 && H.Action.Kind == ActionKind.Cast)) { UiKit.Clear(_sideBody); SpellsTab(); } break;
                 case "skills": if (rebuild || _sideBody.childCount == 0) SkillsTab(); else UpdateSkills(); break;
                 case "quests": if (rebuild || _sideBody.childCount == 0) QuestsTab(); break;
                 case "friends": if (rebuild || _sideBody.childCount == 0 || (Time.frameCount % 120 == 0 && !(_friendInput != null && _friendInput.isFocused))) { UiKit.Clear(_sideBody); FriendsTab(); } break;
@@ -571,7 +573,10 @@ namespace RealmBound.Game.UI
                         var cur = q.Steps[i];
                         string count = cur.Kind == QuestStepKind.Kill && cur.Qty > 1 ? (string.IsNullOrEmpty(cur.Item) ? $" ({p.Count}/{cur.Qty})" : $" ({System.Math.Min(H.Inv.Count(cur.Item), cur.Qty)}/{cur.Qty})")
                                      : cur.Kind == QuestStepKind.Deliver && cur.Qty > 1 ? $" ({System.Math.Min(H.Inv.Count(cur.Item), cur.Qty)}/{cur.Qty} carried)" : "";
-                        text += $"<color=#ffe060>{cur.Journal}{count}</color>\n"; break;
+                        text += $"<color=#ffe060>{cur.Journal}{count}</color>\n";
+                        var hint = _sim.Quests.StepHint(H, q.Id);
+                        if (!string.IsNullOrEmpty(hint)) text += $"\n<size=14><color=#c8d8e8>{hint}</color></size>\n";
+                        break;
                     }
                 }
                 if (p.Completed) text += $"\n<color=#60d060>{(q.Repeatable ? "CONTRACT COMPLETE!" : "QUEST COMPLETE!")}</color>\nRewards: {RewardText(q)}";

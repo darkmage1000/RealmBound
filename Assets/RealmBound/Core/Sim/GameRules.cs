@@ -74,6 +74,27 @@ namespace RealmBound.Core.Sim
             return string.IsNullOrEmpty(l.RequiresQuest) || a.QuestDone(l.RequiresQuest);
         }
 
+        /// <summary>A locked hall's key: owning one (carried or banked) is enough, the warden keeps a ledger of holders.</summary>
+        public static bool HasKey(ContentDb db, Adventurer a, string loc)
+        {
+            if (loc == null || !db.Locations.TryGetValue(loc, out var l) || string.IsNullOrEmpty(l.KeyItem)) return true;
+            return a.Inv.Has(l.KeyItem) || a.Bank.Count(l.KeyItem) > 0;
+        }
+
+        /// <summary>Why someone can't fight or go down here yet (null when they can).</summary>
+        public static string LockedReason(ContentDb db, Adventurer a, string loc)
+        {
+            if (loc == null || !db.Locations.TryGetValue(loc, out var l)) return null;
+            if (!string.IsNullOrEmpty(l.RequiresQuest) && !a.QuestDone(l.RequiresQuest))
+                return $"You can't get in there yet: finish {(db.Quests.TryGetValue(l.RequiresQuest, out var q) ? q.Name : l.RequiresQuest)} first.";
+            if (!HasKey(db, a, loc))
+            {
+                var keeper = l.Npcs.Count > 0 ? l.Npcs[0].Name : "the warden";
+                return $"The gate to {l.Name} is locked. {keeper} sells a {db.ItemName(l.KeyItem)} at the top of the stairs.";
+            }
+            return null;
+        }
+
         /// <summary>Moves an item from inventory into its equipment slot, swapping the old one back.</summary>
         public static bool Equip(Simulation sim, Adventurer a, string itemId)
         {
@@ -260,6 +281,16 @@ namespace RealmBound.Core.Sim
 
         public static float PrayerMult(ContentDb db, Adventurer a, Func<PrayerDef, int> f) => 1f + PrayerSum(db, a, f) / 100f;
         public static bool Protected(ContentDb db, Adventurer a, CombatStyle s) => s != CombatStyle.None && a.ActivePrayers.Any(id => db.Prayers.TryGetValue(id, out var p) && p.Protect == s);
+        /// <summary>A share of an amount from active prayers (Soul Siphon's heal, Thornmantle's thorns); the fraction left over is a chance of one more.</summary>
+        public static int PrayerShare(ContentDb db, Adventurer a, Func<PrayerDef, int> f, int amount, RealmBound.Core.Util.Rng rng)
+        {
+            if (amount <= 0 || a.ActivePrayers.Count == 0) return 0;
+            int pct = PrayerSum(db, a, f);
+            if (pct <= 0) return 0;
+            float v = amount * pct / 100f;
+            int n = (int)v;
+            return n + (rng.Chance(v - n) ? 1 : 0);
+        }
         public static float RegenMult(ContentDb db, Adventurer a) { float m = 1; foreach (var id in a.ActivePrayers) if (db.Prayers.TryGetValue(id, out var p)) m = Math.Max(m, p.RegenMult); return m; }
         public static float PrayerDrain(ContentDb db, Adventurer a) { float d = 0; foreach (var id in a.ActivePrayers) if (db.Prayers.TryGetValue(id, out var p)) d += p.DrainPerMinute; return d; }
 
@@ -295,15 +326,22 @@ namespace RealmBound.Core.Sim
         {
             if (a.PrayerPoints < 1) return;
             int lvl = a.Skills.Level("prayer");
-            PrayerDef Best(Func<PrayerDef, int> f) => db.PrayerList.Where(p => p.Level <= lvl && f(p) > 0 && p.Groups.Count == 1).OrderByDescending(f).FirstOrDefault();
+            var known = db.PrayerList.Where(p => p.Level <= lvl).ToList();
+            PrayerDef Best(Func<PrayerDef, int> f) => known.Where(p => f(p) > 0 && p.Groups.Count == 1).OrderByDescending(f).FirstOrDefault();
+            int Offence(PrayerDef p) => style == CombatStyle.Ranged ? p.RangedPct : style == CombatStyle.Magic ? p.MagicPct + p.MagicDamagePct : p.AttackPct + p.StrengthPct;
             var picks = new List<PrayerDef>();
+            // an oath (one prayer, several boosts) beats the single prayers it replaces once it's stronger than them together
+            var oath = known.Where(p => p.Groups.Count > 1 && Offence(p) > 0).OrderByDescending(Offence).FirstOrDefault();
             if (style == CombatStyle.Ranged) picks.Add(Best(p => p.RangedPct));
-            else if (style == CombatStyle.Magic) picks.Add(Best(p => p.MagicPct));
+            else if (style == CombatStyle.Magic) picks.Add(Best(p => p.MagicPct + p.MagicDamagePct));
             else { picks.Add(Best(p => p.AttackPct)); picks.Add(Best(p => p.StrengthPct)); }
+            if (oath != null && Offence(oath) > picks.Where(p => p != null).Sum(Offence)) { picks.Clear(); picks.Add(oath); }
             if (dangerous)
             {
-                var ward = db.PrayerList.FirstOrDefault(p => p.Protect == md.AttackStyle && p.Level <= lvl);
-                picks.Add(ward ?? Best(p => p.DefensePct));
+                var ward = known.FirstOrDefault(p => p.Protect == md.AttackStyle);
+                if (ward != null) picks.Add(ward);
+                else if (!picks.Any(p => p != null && p.DefensePct > 0)) picks.Add(Best(p => p.DefensePct));
+                if (a.PrayerPoints >= 30) picks.Add(Best(p => p.HealPct));   // a deep pool of points: siphon life too
             }
             foreach (var p in picks) if (p != null) SetPrayer(db, a, p.Id, true, out _);
         }
@@ -382,13 +420,14 @@ namespace RealmBound.Core.Sim
             return true;
         }
 
-        public static int AttackRoll(ContentDb db, Adventurer a, CombatStyle s)
+        public static int AttackRoll(ContentDb db, Adventurer a, CombatStyle s, SpellDef spell = null)
         {
             int lvl, bonus;
             if (s == CombatStyle.Ranged) { lvl = Eff(a, SkillIds.Ranged); bonus = a.Gear.Sum(db, d => d.RangedBonus); }
             else if (s == CombatStyle.Magic) { lvl = Eff(a, SkillIds.Magic); bonus = a.Gear.Sum(db, d => d.MagicBonus); }
             else { lvl = Eff(a, SkillIds.Attack); bonus = a.Gear.Sum(db, d => d.AttackBonus); }
-            return (int)((lvl + 8) * (bonus + 64) * PrayerMult(db, a, p => AttackPrayerPct(p, s)));
+            float spellAcc = s == CombatStyle.Magic && spell != null ? 1f + spell.Accuracy / 100f : 1f;
+            return (int)((lvl + 8) * (bonus + 64) * PrayerMult(db, a, p => AttackPrayerPct(p, s)) * spellAcc);
         }
 
         public static int DefenseRoll(ContentDb db, Adventurer a, CombatStyle incoming)
@@ -402,7 +441,7 @@ namespace RealmBound.Core.Sim
 
         public static int MaxHit(ContentDb db, Adventurer a, CombatStyle s, SpellDef spell)
         {
-            if (s == CombatStyle.Magic) return spell == null ? 0 : spell.MaxHit + Eff(a, SkillIds.Magic) / 20;
+            if (s == CombatStyle.Magic) return spell == null ? 0 : (int)((spell.MaxHit + Eff(a, SkillIds.Magic) / 20) * PrayerMult(db, a, p => p.MagicDamagePct));
             int lvl, bonus;
             if (s == CombatStyle.Ranged)
             {
@@ -428,6 +467,7 @@ namespace RealmBound.Core.Sim
 
         public static float HitChance(int atk, int def) => Math.Max(0.05f, Math.Min(0.95f, atk / (float)(atk + def)));
 
+        /// <summary>The strongest known spell (by damage over time, see SpellPower), optionally only one the runes carried pay for.</summary>
         public static SpellDef BestSpell(ContentDb db, Adventurer a, bool requireRunes, bool includeBank = false)
         {
             SpellDef best = null;
@@ -435,9 +475,32 @@ namespace RealmBound.Core.Sim
             {
                 if (s.Level > a.Skills.Level(SkillIds.Magic)) continue;
                 if (requireRunes && !HasRunesFor(db, a, s, 1, includeBank)) continue;
-                best = s;
+                if (best == null || SpellPower(s) >= SpellPower(best)) best = s;
             }
             return best;
+        }
+
+        /// <summary>Rough damage a tick: max hit (plus a little for accuracy and slowing the foe) over cast speed.</summary>
+        public static float SpellPower(SpellDef s) => s.MaxHit * (1f + s.Accuracy / 200f + s.Slow * 0.05f) / Math.Max(1, s.Speed);
+
+        /// <summary>A spell's rank, named by the runes it costs: cantrips need only elemental runes (free with the right staff),
+        /// bolts a mind rune, blasts a chaos rune, surges storm or void runes on top of elemental ones.</summary>
+        public static string SpellTier(SpellDef s)
+        {
+            if (s.Runes.Any(r => r.Item == "chaos_rune")) return "Blast";
+            if (s.Runes.Any(r => r.Item == "mind_rune")) return "Bolt";
+            if (s.Runes.Count > 1 && s.Runes.Any(r => r.Item == "storm_rune" || r.Item == "void_rune")) return "Surge";
+            return "Cantrip";
+        }
+
+        /// <summary>What a spell does besides damage, in a few words.</summary>
+        public static string SpellPerk(SpellDef s)
+        {
+            var parts = new List<string>();
+            if (s.Speed < 5) parts.Add("quick cast");
+            if (s.Slow > 0) parts.Add($"slows the foe ({s.Slow * 0.6f:0.#}s)");
+            if (s.Accuracy > 0) parts.Add($"+{s.Accuracy}% accuracy");
+            return string.Join(", ", parts);
         }
 
         /// <summary>The rune the wielded staff supplies (kept for callers that only care about the weapon).</summary>
@@ -474,6 +537,47 @@ namespace RealmBound.Core.Sim
         {
             var free = ProvidedRunes(db, a);
             foreach (var r in s.Runes) if (!free.Contains(r.Item)) a.Inv.Remove(r.Item, r.Qty);
+        }
+
+        // ---------------- utility spells ----------------
+        /// <summary>Has the levels a recipe asks for (its own skill, and a second one if it has one, like superheating).</summary>
+        public static bool MeetsRecipe(Adventurer a, RecipeDef r) => a.Skills.Level(r.Skill) >= r.Level && (string.IsNullOrEmpty(r.Skill2) || a.Skills.Level(r.Skill2) >= r.Level2);
+
+        /// <summary>Coins an alchemy spell turns one of these into (0: it can't be). Untradeable things and coins can't.</summary>
+        public static int AlchemyCoins(ContentDb db, SpellDef s, string item)
+        {
+            var d = db.Item(item);
+            if (s == null || d == null || item == "coins" || !d.Tradeable || d.Value <= 0) return 0;
+            return Math.Max(1, d.Value * s.Percent / 100);
+        }
+
+        /// <summary>How many times the runes carried (plus what worn staffs supply) pay for this spell.</summary>
+        public static int CastsAffordable(ContentDb db, Adventurer a, SpellDef s)
+        {
+            var free = ProvidedRunes(db, a);
+            int n = int.MaxValue;
+            foreach (var r in s.Runes) if (!free.Contains(r.Item)) n = Math.Min(n, a.Inv.Count(r.Item) / Math.Max(1, r.Qty));
+            return n == int.MaxValue ? 9999 : n;
+        }
+
+        public static bool CanCast(ContentDb db, Adventurer a, SpellDef s, string item, out string why)
+        {
+            why = null;
+            if (a.Skills.Level(SkillIds.Magic) < s.Level) { why = $"You need level {s.Level} Magic for {s.Name}."; return false; }
+            if (!HasRunesFor(db, a, s, 1)) { why = $"{s.Name} needs " + string.Join(", ", s.Runes.Select(r => $"{r.Qty} {db.ItemName(r.Item)}")) + "."; return false; }
+            switch (s.Kind)
+            {
+                case "teleport":
+                    if (a.Delve != null || a.Voyage != null) { why = "No spell can carry you out of here."; return false; }
+                    if (a.Location == s.Destination) { why = "You're already there."; return false; }
+                    if (!LocationAccessible(db, a, s.Destination)) { why = "Something keeps you from going there yet."; return false; }
+                    return true;
+                case "alchemy":
+                    if (string.IsNullOrEmpty(item) || !a.Inv.Has(item)) { why = "Pick something in your pack to turn into coins."; return false; }
+                    if (AlchemyCoins(db, s, item) <= 0) { why = $"{db.ItemName(item)} can't be turned into coins."; return false; }
+                    return true;
+            }
+            why = "That spell isn't cast like that."; return false;
         }
 
         // ---------------- Slaying ----------------
@@ -541,9 +645,9 @@ namespace RealmBound.Core.Sim
         {
             var style = StyleOf(db, a);
             var spell = style == CombatStyle.Magic ? db.Spells.Values.FirstOrDefault(s => s.Id == a.AutoSpell) ?? BestSpell(db, a, false) : null;
-            float pHit = HitChance(AttackRoll(db, a, style), MonsterDefenseRoll(m, style));
+            float pHit = HitChance(AttackRoll(db, a, style, spell), MonsterDefenseRoll(m, style));
             int max = Math.Max(1, MaxHit(db, a, style, spell));
-            int speed = a.Gear.Def(db, EquipSlot.Weapon)?.AttackSpeed ?? 4;
+            int speed = spell != null ? spell.Speed : a.Gear.Def(db, EquipSlot.Weapon)?.AttackSpeed ?? 4;
             float dpt = pHit * (max / 2f) / speed;
             ticksToKill = m.Hitpoints / Math.Max(0.01f, dpt);
             float mHit = HitChance(MonsterAttackRoll(m), DefenseRoll(db, a, m.AttackStyle));

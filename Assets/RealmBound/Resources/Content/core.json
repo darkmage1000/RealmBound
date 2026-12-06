@@ -1,6 +1,6 @@
 {
   "XpRates": {
-    "attack": 5.07, "strength": 5.07, "defense": 5.07, "constitution": 5.07, "ranged": 4.99, "magic": 2.19,
+    "attack": 5.07, "strength": 5.07, "defense": 5.07, "constitution": 5.07, "ranged": 4.99, "magic": 2.05,
     "mining": 1.67, "woodcutting": 0.87, "fishing": 1.71, "smithing": 0.53, "cooking": 1.1, "crafting": 0.49, "fletching": 0.92,
     "prayer": 0.67, "agility": 3.35, "thieving": 2.6, "farming": 3.29, "hunter": 2.47, "firemaking": 0.59, "herbalism": 0.59, "runebinding": 3.39,
     "slaying": 11.93, "construction": 0.56, "summoning": 0.62, "divination": 0.91, "invention": 0.19, "archaeology": 0.1, "necromancy": 0.64, "delving": 3.9, "sailing": 1.5
@@ -33,14 +33,14 @@
     { "Id": 10, "Name": "World 10", "Type": "Minigames", "Activity": "Free access", "PreferenceWeight": 0.6, "Focus": "minigames" }
   ],
   "Spells": [
-    { "Id": "wind_bolt", "Name": "Wind Bolt", "Level": 1, "MaxHit": 2, "Xp": 6, "Color": "#d6f5ff", "Runes": [ { "Item": "air_rune", "Qty": 1 }, { "Item": "mind_rune", "Qty": 1 } ] },
-    { "Id": "water_bolt", "Name": "Water Bolt", "Level": 5, "MaxHit": 4, "Xp": 8, "Color": "#4aa3ff", "Runes": [ { "Item": "water_rune", "Qty": 1 }, { "Item": "air_rune", "Qty": 1 }, { "Item": "mind_rune", "Qty": 1 } ] },
-    { "Id": "earth_bolt", "Name": "Earth Bolt", "Level": 9, "MaxHit": 6, "Xp": 10, "Color": "#8bc34a", "Runes": [ { "Item": "earth_rune", "Qty": 2 }, { "Item": "air_rune", "Qty": 1 }, { "Item": "mind_rune", "Qty": 1 } ] },
+    { "Id": "wind_bolt", "Name": "Wind Bolt", "Level": 1, "MaxHit": 3, "Xp": 6, "Speed": 4, "Color": "#d6f5ff", "Runes": [ { "Item": "air_rune", "Qty": 1 }, { "Item": "mind_rune", "Qty": 1 } ] },
+    { "Id": "water_bolt", "Name": "Water Bolt", "Level": 5, "MaxHit": 5, "Xp": 8, "Slow": 2, "Color": "#4aa3ff", "Runes": [ { "Item": "water_rune", "Qty": 1 }, { "Item": "air_rune", "Qty": 1 }, { "Item": "mind_rune", "Qty": 1 } ] },
+    { "Id": "earth_bolt", "Name": "Earth Bolt", "Level": 9, "MaxHit": 6, "Xp": 10, "Accuracy": 25, "Color": "#8bc34a", "Runes": [ { "Item": "earth_rune", "Qty": 2 }, { "Item": "air_rune", "Qty": 1 }, { "Item": "mind_rune", "Qty": 1 } ] },
     { "Id": "fire_bolt", "Name": "Fire Bolt", "Level": 13, "MaxHit": 8, "Xp": 12, "Color": "#ff7043", "Runes": [ { "Item": "fire_rune", "Qty": 3 }, { "Item": "air_rune", "Qty": 2 }, { "Item": "mind_rune", "Qty": 1 } ] },
-    { "Id": "wind_blast", "Name": "Wind Blast", "Level": 35, "MaxHit": 11, "Xp": 20, "Color": "#e0f7ff", "Runes": [ { "Item": "air_rune", "Qty": 3 }, { "Item": "chaos_rune", "Qty": 1 } ] },
-    { "Id": "water_blast", "Name": "Water Blast", "Level": 41, "MaxHit": 13, "Xp": 24, "Color": "#2196f3", "Runes": [ { "Item": "water_rune", "Qty": 3 }, { "Item": "air_rune", "Qty": 3 }, { "Item": "chaos_rune", "Qty": 1 } ] },
-    { "Id": "earth_blast", "Name": "Earth Blast", "Level": 47, "MaxHit": 15, "Xp": 28, "Color": "#689f38", "Runes": [ { "Item": "earth_rune", "Qty": 4 }, { "Item": "air_rune", "Qty": 3 }, { "Item": "chaos_rune", "Qty": 1 } ] },
-    { "Id": "fire_blast", "Name": "Fire Blast", "Level": 53, "MaxHit": 17, "Xp": 32, "Color": "#ff5722", "Runes": [ { "Item": "fire_rune", "Qty": 5 }, { "Item": "air_rune", "Qty": 4 }, { "Item": "chaos_rune", "Qty": 1 } ] }
+    { "Id": "wind_blast", "Name": "Wind Blast", "Level": 35, "MaxHit": 12, "Xp": 20, "Speed": 4, "Color": "#e0f7ff", "Runes": [ { "Item": "air_rune", "Qty": 3 }, { "Item": "chaos_rune", "Qty": 1 } ] },
+    { "Id": "water_blast", "Name": "Water Blast", "Level": 41, "MaxHit": 14, "Xp": 24, "Slow": 2, "Color": "#2196f3", "Runes": [ { "Item": "water_rune", "Qty": 3 }, { "Item": "air_rune", "Qty": 3 }, { "Item": "chaos_rune", "Qty": 1 } ] },
+    { "Id": "earth_blast", "Name": "Earth Blast", "Level": 47, "MaxHit": 15, "Xp": 28, "Accuracy": 25, "Color": "#689f38", "Runes": [ { "Item": "earth_rune", "Qty": 4 }, { "Item": "air_rune", "Qty": 3 }, { "Item": "chaos_rune", "Qty": 1 } ] },
+    { "Id": "fire_blast", "Name": "Fire Blast", "Level": 53, "MaxHit": 18, "Xp": 32, "Color": "#ff5722", "Runes": [ { "Item": "fire_rune", "Qty": 5 }, { "Item": "air_rune", "Qty": 4 }, { "Item": "chaos_rune", "Qty": 1 } ] }
   ],
   "Families": [
     { "Metal": "bronze", "Name": "Bronze", "Bar": "bronze_bar", "SmithLevel": 1, "EquipLevel": 1, "Power": 1, "ValueBase": 12, "Color": "#b87333", "ToolTier": 1, "AmmoTier": 1 },

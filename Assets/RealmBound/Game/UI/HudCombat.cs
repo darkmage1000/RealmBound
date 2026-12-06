@@ -71,7 +71,7 @@ namespace RealmBound.Game.UI
                     if (!_sim.Player.SelectSpell(spell.Id)) Game(_sim.Player.Message);
                     RefreshSide(false);
                 }, null, 15);
-                b.Size(52);
+                b.Size(66);
                 var label = b.GetComponentInChildren<Text>();
                 label.alignment = TextAnchor.MiddleLeft;
                 label.rectTransform.Fill(5);
@@ -131,7 +131,11 @@ namespace RealmBound.Game.UI
                         entry.button.image.color = s.Id == (H.AutoSpell ?? spell?.Id) ? UiKit.PlayCol : UiKit.ButtonCol;
                         var costs = s.Runes.Select(r => provided.Contains(r.Item) ? $"<color=#90d890>{Db.ItemName(r.Item)} (free)</color>"
                             : $"<color={(H.Inv.Has(r.Item, r.Qty) ? "#c8c0a8" : "#ffac88")}>{r.Qty} {Db.ItemName(r.Item)}</color>");
-                        entry.label.text = $"<b>{s.Name}</b>   ·   Lv {s.Level}\n<size=13>{string.Join("   ", costs)}</size>";
+                        string tier = GameRules.SpellTier(s), perk = GameRules.SpellPerk(s);
+                        string tierCol = tier == "Cantrip" ? "#a8a8a8" : tier == "Bolt" ? "#c0a0ff" : tier == "Blast" ? "#ff9a60" : "#60d8ff";
+                        entry.label.text = $"<b>{s.Name}</b>  <color={tierCol}><size=12>{tier}</size></color>   ·   Lv {s.Level}" +
+                            $"\n<size=13>Max hit {GameRules.MaxHit(Db, H, CombatStyle.Magic, s)}{(perk.Length > 0 ? $"   ·   <color=#e8d890>{perk}</color>" : "")}</size>" +
+                            $"\n<size=13>{string.Join("   ", costs)}</size>";
                     }
                     break;
                 case CombatStyle.Ranged:

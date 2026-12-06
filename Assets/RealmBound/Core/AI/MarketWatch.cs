@@ -186,7 +186,7 @@ namespace RealmBound.Core.AI
                 if (use == null) continue;
                 var d = Db.Item(item);
                 // materials: only for skills they enjoy enough to keep a working stock (otherwise they'd sell it straight back)
-                if (Db.RecipesUsing.TryGetValue(item, out var uses) && !uses.Any(r => Like(a, r.Skill) > 0.5f && a.Skills.Level(r.Skill) >= r.Level)) continue;
+                if (Db.RecipesUsing.TryGetValue(item, out var uses) && !uses.Any(r => Like(a, r.Skill) > 0.5f && GameRules.MeetsRecipe(a, r))) continue;
                 int cap = d.Slot != EquipSlot.None && d.Slot != EquipSlot.Ammo || d.ToolType != null ? 1 : d.Stackable ? 600 : d.Heal > 0 ? 28 : 56;
                 int room = cap - a.Inv.Count(item) - a.Bank.Count(item);
                 if (room <= 0) continue;

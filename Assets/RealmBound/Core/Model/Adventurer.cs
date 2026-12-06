@@ -50,7 +50,7 @@ namespace RealmBound.Core.Model
         public int LengthMinutes = 90;
     }
 
-    public enum ActionKind { None, Idle, Travel, Gather, Craft, Fight, Bank, ShopBuy, ShopSell, Exchange, QuestTalk, Socialize, Equip, Pray, Teleport, TakeTask, BuyHouse, Duel }
+    public enum ActionKind { None, Idle, Travel, Gather, Craft, Fight, Bank, ShopBuy, ShopSell, Exchange, QuestTalk, Socialize, Equip, Pray, Teleport, TakeTask, BuyHouse, Duel, Cast }
 
     /// <summary>Serializable action state. Execution lives in Sim.ActionRunner so saves never contain code.</summary>
     public class ActionState

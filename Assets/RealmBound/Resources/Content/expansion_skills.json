@@ -15,13 +15,13 @@
     { "Id": "keen_eye", "Name": "Keen Eye", "Level": 4, "DrainPerMinute": 3, "Groups": ["attack"], "AttackPct": 5, "Description": "+5% melee accuracy" },
     { "Id": "bulls_might", "Name": "Bull's Might", "Level": 7, "DrainPerMinute": 3, "Groups": ["strength"], "StrengthPct": 5, "Description": "+5% melee strength" },
     { "Id": "hawks_gaze", "Name": "Hawk's Gaze", "Level": 8, "DrainPerMinute": 3, "Groups": ["ranged"], "RangedPct": 5, "Description": "+5% Ranged" },
-    { "Id": "mystic_focus", "Name": "Mystic Focus", "Level": 9, "DrainPerMinute": 3, "Groups": ["magic"], "MagicPct": 5, "Description": "+5% Magic accuracy" },
+    { "Id": "mystic_focus", "Name": "Mystic Focus", "Level": 9, "DrainPerMinute": 3, "Groups": ["magic"], "MagicPct": 5, "MagicDamagePct": 5, "Description": "+5% Magic accuracy and damage" },
     { "Id": "mending_light", "Name": "Mending Light", "Level": 10, "DrainPerMinute": 2, "Groups": ["regen"], "RegenMult": 2, "Description": "Life points regenerate twice as fast" },
     { "Id": "iron_hide", "Name": "Iron Hide", "Level": 13, "DrainPerMinute": 6, "Groups": ["defense"], "DefensePct": 10, "Description": "+10% Defense" },
     { "Id": "battle_insight", "Name": "Battle Insight", "Level": 16, "DrainPerMinute": 6, "Groups": ["attack"], "AttackPct": 10, "Description": "+10% melee accuracy" },
     { "Id": "titans_might", "Name": "Titan's Might", "Level": 19, "DrainPerMinute": 6, "Groups": ["strength"], "StrengthPct": 10, "Description": "+10% melee strength" },
     { "Id": "eagles_gaze", "Name": "Eagle's Gaze", "Level": 22, "DrainPerMinute": 6, "Groups": ["ranged"], "RangedPct": 10, "Description": "+10% Ranged" },
-    { "Id": "mystic_clarity", "Name": "Mystic Clarity", "Level": 24, "DrainPerMinute": 6, "Groups": ["magic"], "MagicPct": 10, "Description": "+10% Magic accuracy" },
+    { "Id": "mystic_clarity", "Name": "Mystic Clarity", "Level": 24, "DrainPerMinute": 6, "Groups": ["magic"], "MagicPct": 10, "MagicDamagePct": 10, "Description": "+10% Magic accuracy and damage" },
     { "Id": "steel_hide", "Name": "Steel Hide", "Level": 28, "DrainPerMinute": 12, "Groups": ["defense"], "DefensePct": 15, "Description": "+15% Defense" },
     { "Id": "warlords_insight", "Name": "Warlord's Insight", "Level": 31, "DrainPerMinute": 12, "Groups": ["attack"], "AttackPct": 15, "Description": "+15% melee accuracy" },
     { "Id": "giants_might", "Name": "Giant's Might", "Level": 34, "DrainPerMinute": 12, "Groups": ["strength"], "StrengthPct": 15, "Description": "+15% melee strength" },
@@ -29,8 +29,12 @@
     { "Id": "ward_of_arrows", "Name": "Ward of Arrows", "Level": 40, "DrainPerMinute": 12, "Groups": ["ward"], "Protect": "Ranged", "Description": "Monsters' ranged hits deal 60% less damage" },
     { "Id": "ward_of_spells", "Name": "Ward of Spells", "Level": 43, "DrainPerMinute": 12, "Groups": ["ward"], "Protect": "Magic", "Description": "Monsters' magic hits deal 60% less damage" },
     { "Id": "hunters_gaze", "Name": "Hunter's Gaze", "Level": 46, "DrainPerMinute": 12, "Groups": ["ranged"], "RangedPct": 15, "Description": "+15% Ranged" },
-    { "Id": "mystic_might", "Name": "Mystic Might", "Level": 49, "DrainPerMinute": 12, "Groups": ["magic"], "MagicPct": 15, "Description": "+15% Magic accuracy" },
-    { "Id": "champions_oath", "Name": "Champion's Oath", "Level": 60, "DrainPerMinute": 24, "Groups": ["attack", "strength", "defense"], "AttackPct": 15, "StrengthPct": 18, "DefensePct": 20, "Description": "+15% accuracy, +18% strength, +20% Defense" }
+    { "Id": "mystic_might", "Name": "Mystic Might", "Level": 49, "DrainPerMinute": 12, "Groups": ["magic"], "MagicPct": 15, "MagicDamagePct": 15, "Description": "+15% Magic accuracy and damage" },
+    { "Id": "champions_oath", "Name": "Champion's Oath", "Level": 60, "DrainPerMinute": 24, "Groups": ["attack", "strength", "defense"], "AttackPct": 15, "StrengthPct": 18, "DefensePct": 20, "Description": "+15% accuracy, +18% strength, +20% Defense" },
+    { "Id": "soul_siphon", "Name": "Soul Siphon", "Level": 52, "DrainPerMinute": 12, "Groups": ["siphon"], "HealPct": 10, "Description": "Heals you for a tenth of the damage you deal" },
+    { "Id": "thornmantle", "Name": "Thornmantle", "Level": 56, "DrainPerMinute": 12, "Groups": ["thorns"], "ReflectPct": 25, "Description": "Monsters that hit you take a quarter of it back" },
+    { "Id": "marksmans_oath", "Name": "Marksman's Oath", "Level": 76, "DrainPerMinute": 30, "Groups": ["ranged", "defense"], "RangedPct": 23, "DefensePct": 20, "Description": "+23% Ranged, +20% Defense" },
+    { "Id": "archons_oath", "Name": "Archon's Oath", "Level": 82, "DrainPerMinute": 30, "Groups": ["magic", "defense"], "MagicPct": 23, "MagicDamagePct": 23, "DefensePct": 20, "Description": "+23% Magic accuracy and damage, +20% Defense" }
   ],
 
   "Items": [
@@ -176,20 +180,41 @@
     { "Id": "chapel_of_dawn", "Name": "Chapel of Dawn", "Kind": "Station", "X": 2, "Z": -30, "Radius": 6, "Stations": ["altar", "waystone", "ossuary_well", "funeral_pyre"], "Ground": "cobble", "Links": ["brackenford_square"],
       "Npcs": [ { "Id": "brother_odric", "Name": "Brother Odric", "Role": "Chaplain", "Greeting": "Bring the bones of the fallen here and the altar will bless your offering." } ],
       "Description": "Offering bones at the altar gives three times the Prayer experience of burying them." },
-    { "Id": "greenhollow", "Name": "Greenhollow Allotments", "Kind": "Station", "X": 78, "Z": -84, "Radius": 16, "Stations": ["mill"], "Shop": "seed_shop", "Ground": "dirt", "Links": ["haverley_fields", "foxglove_heath"],
-      "Nodes": [ { "Node": "flickering_wisp", "Count": 3 }, { "Node": "potato_patch", "Count": 4 }, { "Node": "wheat_patch", "Count": 4 }, { "Node": "flax_patch", "Count": 4 }, { "Node": "brightleaf_patch", "Count": 3 }, { "Node": "marshwort_patch", "Count": 2 }, { "Node": "emberroot_patch", "Count": 2 }, { "Node": "frostcap_patch", "Count": 1 }, { "Node": "farmer_pocket", "Count": 2 } ],
-      "Npcs": [ { "Id": "farmer_hesta", "Name": "Farmer Hesta", "Role": "Allotment keeper", "Greeting": "Seeds in, crops out. Keep your hands off my pockets." } ],
-      "Description": "Farm plots, a windmill and the seed store." },
-    { "Id": "foxglove_heath", "Name": "Foxglove Heath", "Kind": "Hunting", "X": 128, "Z": -72, "Radius": 16, "Ground": "grass", "Links": ["greenhollow", "mudtooth_camp"],
-      "Nodes": [ { "Node": "bird_snare_spot", "Count": 5 }, { "Node": "rabbit_burrow", "Count": 4 }, { "Node": "fox_den", "Count": 3 } ],
-      "Description": "Open heath full of birds, rabbits and the odd fox.",
-      "Npcs": [{ "Id": "gamekeeper_tobin", "Name": "Gamekeeper Tobin", "Role": "Gamekeeper", "Greeting": "Birds, rabbits, foxes, and lately poachers. Their camp is east of here, past the gorse." }] },
-    { "Id": "whispering_stones", "Name": "Whispering Stones", "Kind": "Landmark", "X": -100, "Z": 16, "Radius": 14, "Stations": ["air_altar", "mind_altar", "ritual_circle"], "Ground": "rock", "Links": ["whisperwood", "willowbend"],
+    { "Id": "greenhollow", "Name": "Greenhollow Allotments", "Kind": "Station", "X": 81, "Z": 13, "Radius": 14, "Stations": ["mill"], "Shop": "seed_shop", "Ground": "dirt", "Links": ["brackenford_bank"], "Nodes": [{"Node": "flickering_wisp", "Count": 3}, {"Node": "potato_patch", "Count": 4}, {"Node": "wheat_patch", "Count": 4}, {"Node": "flax_patch", "Count": 4}, {"Node": "brightleaf_patch", "Count": 3}, {"Node": "marshwort_patch", "Count": 2}, {"Node": "emberroot_patch", "Count": 2}, {"Node": "frostcap_patch", "Count": 1}, {"Node": "farmer_pocket", "Count": 2}], "Npcs": [{"Id": "farmer_hesta", "Name": "Farmer Hesta", "Role": "Allotment keeper", "Greeting": "Seeds in, crops out. Keep your hands off my pockets."}], "Description": "Farm plots, a windmill and the seed store." },
+    { "Id": "foxglove_heath", "Name": "Foxglove Heath", "Kind": "Hunting", "X": 201, "Z": -9, "Radius": 16, "Ground": "grass", "Links": ["cragmoor_outpost"], "Nodes": [{"Node": "bird_snare_spot", "Count": 5}, {"Node": "rabbit_burrow", "Count": 4}, {"Node": "fox_den", "Count": 3}], "Description": "Open heath full of birds, rabbits and the odd fox.", "Npcs": [{"Id": "gamekeeper_tobin", "Name": "Gamekeeper Tobin", "Role": "Gamekeeper", "Greeting": "Birds, rabbits, foxes, and lately poachers. Their camp is east of here, past the gorse."}] },
+    { "Id": "whispering_stones", "Remote": true, "Name": "Whispering Stones", "Kind": "Landmark", "X": -100, "Z": 16, "Radius": 14, "Stations": ["air_altar", "mind_altar", "ritual_circle"], "Ground": "rock", "Links": ["whisperwood", "willowbend"],
       "Nodes": [ { "Node": "stones_dig", "Count": 3 }, { "Node": "essence_rock", "Count": 6 }, { "Node": "quartz_rock", "Count": 2 } ],
       "Description": "A stone circle where runestone can be cut and bound into air and mind runes." },
-    { "Id": "ridgeway", "Name": "Ridgeway Course", "Kind": "Landmark", "X": -28, "Z": 96, "Radius": 14, "Ground": "rock", "Links": ["whisperwood", "mossback_ridge"],
-      "Nodes": [ { "Node": "village_course", "Count": 3 }, { "Node": "ridge_course", "Count": 3 } ],
-      "Description": "Beams, ropes and walls strung along the ridge. Agility makes every journey faster." }
+    {
+      "Id": "ridgeway",
+      "Name": "Ridgeway Course",
+      "Kind": "Landmark",
+      "X": -28,
+      "Z": 96,
+      "Radius": 14,
+      "Ground": "rock",
+      "Links": [
+        "whisperwood",
+        "mossback_ridge"
+      ],
+      "Nodes": [
+        {
+          "Node": "village_course",
+          "Count": 3
+        },
+        {
+          "Node": "ridge_course",
+          "Count": 3
+        }
+      ],
+      "Description": "Beams, ropes and walls strung along the ridge. Agility makes every journey faster.",
+      "Monsters": [
+        {
+          "Monster": "hill_goat",
+          "Count": 5
+        }
+      ]
+    }
   ],
 
   "Shops": [

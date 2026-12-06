@@ -207,6 +207,7 @@ namespace RealmBound.Game.UI
             }
             var lines = new List<string> { $"<b>{l.Name}</b>" };
             if (l.Bank) lines.Add("Bank");
+            if (l.Underground) lines.Add("Below ground: take the stairs down");
             if (l.Exchange) lines.Add("Tradehall (buy and sell with everyone)");
             if (!string.IsNullOrEmpty(l.Shop) && db.Shops.TryGetValue(l.Shop, out var shop)) lines.Add("Shop: " + shop.Name);
             if (l.Stations.Count > 0) lines.Add(string.Join(", ", l.Stations.Select(Pretty)));
@@ -216,6 +217,7 @@ namespace RealmBound.Game.UI
             if (mons.Count > 0) lines.Add("Monsters: " + string.Join(", ", mons.Select(m => $"{m.Name} ({m.Hitpoints} life points)")));
             if (l.DangerLevel > h.CombatLevel) lines.Add($"<color=#ff7060>Dangerous for you (danger {l.DangerLevel})</color>");
             if (!string.IsNullOrEmpty(l.RequiresQuest) && db.Quests.TryGetValue(l.RequiresQuest, out var q)) lines.Add($"<color=#ffb060>Requires quest: {q.Name}</color>");
+            if (!string.IsNullOrEmpty(l.KeyItem)) lines.Add($"<color=#ffb060>Locked: needs a {db.ItemName(l.KeyItem)} (sold at the stairs)</color>");
             var starts = db.QuestList.Where(x => x.StartLocation == l.Id && (x.Repeatable || !h.QuestDone(x.Id))).ToList();
             if (starts.Count > 0) lines.Add("<color=#ffd040>" + string.Join("\n", starts.Select(x => (x.Repeatable ? "Contract: " : "Quest: ") + x.Name)) + "</color>");
             lines.Add("<color=#bbbbbb>Click to walk there</color>");

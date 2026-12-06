@@ -890,7 +890,7 @@
       "Radius": 14,
       "Ground": "grass",
       "Links": [
-        "foxglove_heath"
+        "poachers_seam"
       ],
       "Nodes": [],
       "Monsters": [
@@ -978,7 +978,7 @@
       "Radius": 16,
       "Ground": "dead",
       "Links": [
-        "silverpine"
+        "umbral_seam"
       ],
       "Nodes": [],
       "Monsters": [

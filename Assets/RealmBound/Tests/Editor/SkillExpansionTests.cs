@@ -29,7 +29,7 @@ namespace RealmBound.Tests
             var unused = db.Items.Values.Where(d =>
                 !db.RecipesUsing.ContainsKey(d.Id) && d.AutoBuryPct == 0 && d.Slot == EquipSlot.None && d.Heal == 0 && !GameRules.IsPotion(d) && d.ToolType == null
                 && !db.Nodes.Values.Any(n => n.Bait == d.Id) && !db.QuestList.Any(q => q.Steps.Any(s => s.Item == d.Id))
-                && !db.SpellList.Any(s => s.Runes.Any(r => r.Item == d.Id)) && d.Id != "coins" && d.Id != "burnt_food" && d.Category != "ammo")
+                && !db.SpellList.Any(s => s.Runes.Any(r => r.Item == d.Id)) && d.Id != "coins" && d.Id != "burnt_food" && d.Category != "ammo" && !db.LocationList.Any(l => l.KeyItem == d.Id))
                 .Select(d => d.Id).ToList();
             Assert.IsEmpty(unused, "items with no use: " + string.Join(", ", unused));
         }

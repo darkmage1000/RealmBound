@@ -66,6 +66,7 @@ namespace RealmBound.Game.World
                         list.Add(l);
                     }
             }
+            PlanBelow();
             BuildGrid();
             BuildRoads();
             foreach (var l in db.LocationList) Place(l);
@@ -185,6 +186,7 @@ namespace RealmBound.Game.World
 
         public Vector3 Ground(float x, float z)
         {
+            if (x > 1000f && BelowAt(x, z) != null) return new Vector3(x, 0, z);   // a hall floor below ground
             float h = _grid != null ? Mathf.Max(Sample(x, z), WaterLevel - 0.3f) : Height(x, z);
             if (Bridges.Count > 0 && h < WaterLevel + 1.2f && OnBridge(x, z, out var deck) && deck > h) h = deck;
             return new Vector3(x, h, z);
@@ -235,6 +237,7 @@ namespace RealmBound.Game.World
 
         public float Height(float x, float z)
         {
+            if (x > 1000f && BelowAt(x, z) != null) return 1f;
             float h = RawHeight(x, z);
             // flatten around every location (towns, quarries, camps)
             float wSum = 0, hFlat = 0;
@@ -306,6 +309,7 @@ namespace RealmBound.Game.World
         // ---------------- placement ----------------
         void Place(LocationDef l)
         {
+            if (l.Underground) { PlaceBelow(l); return; }   // the stairwell up top is just the location's spot
             var c = new Vector3(l.X, 0, l.Z);
             int k = 0;
             int seed = l.Id.GetHashCode();
@@ -410,6 +414,7 @@ namespace RealmBound.Game.World
             if (indoor.HasValue) return indoor.Value;
             var l = Db.Locations[loc];
             var r = new System.Random(adventurerId * 7919 + loc.GetHashCode());
+            if (l.Underground && Below.ContainsKey(loc)) return BelowIdle(loc, r);
             int floor = TowerFloorOf(loc);
             if (floor >= 1 || floor == 0 && r.NextDouble() < 0.35) return Tower.SpotOn(floor, r);   // some browse the altar hall
             float a = (float)r.NextDouble() * Mathf.PI * 2, d = (float)(0.3 + r.NextDouble() * 0.7) * l.Radius * 0.8f;
@@ -445,6 +450,8 @@ namespace RealmBound.Game.World
         public string NearestLocation(Vector3 p, float slack = 1.6f)
         {
             if (Tower != null && Tower.InFootprint(p, 0.3f)) return Tower.FloorLocs[Tower.FloorAt(p)];
+            var below = BelowAt(p);
+            if (below != null) return below;
             string best = null; float bd = float.MaxValue;
             foreach (var l in Db.LocationList)
             {

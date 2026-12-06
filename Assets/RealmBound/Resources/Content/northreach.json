@@ -836,6 +836,7 @@
   "Locations": [
     {
       "Id": "mirrowmere_shore",
+      "Remote": true,
       "Name": "Mirrowmere Shore",
       "Kind": "Fishing",
       "Region": "northreach",
@@ -846,8 +847,7 @@
       "Links": [
         "crossroads_inn",
         "highcrown_plaza",
-        "azure_spire",
-        "silverpine"
+        "azure_spire"
       ],
       "Nodes": [
         {
@@ -869,7 +869,7 @@
       "Description": "The quiet southern shore of Lake Mirrowmere, looking out at the Azure Spire."
     },
     {
-      "Id": "azure_spire",
+      "Id": "azure_spire", "Remote": true,
       "Name": "The Azure Spire",
       "Kind": "Landmark",
       "Region": "northreach",
@@ -1001,14 +1001,12 @@
       "Name": "Silverpine Wood",
       "Kind": "Forest",
       "Region": "northreach",
-      "X": -120,
-      "Z": 292,
-      "Radius": 20,
+      "X": -68,
+      "Z": 400,
+      "Radius": 18,
       "Ground": "forest",
       "Links": [
-        "mirrowmere_shore",
-        "ambergrove",
-        "thornback_pass"
+        "hammerdeep"
       ],
       "Nodes": [
         {
@@ -1036,6 +1034,10 @@
         {
           "Monster": "dire_boar",
           "Count": 4
+        },
+        {
+          "Monster": "silverback_bear",
+          "Count": 3
         }
       ],
       "Stations": [],
@@ -1053,8 +1055,6 @@
       "Radius": 12,
       "Ground": "rock",
       "Links": [
-        "silverpine",
-        "stonebrook_camp",
         "hammerdeep",
         "gnarl_pass"
       ],
@@ -1472,16 +1472,16 @@
         {
           "Kind": "Visit",
           "Location": "silverpine",
-          "Journal": "Search Silverpine Wood for the familiar.",
+          "Journal": "Go to Silverpine Wood (north-west of Hammerdeep) and look for the familiar.",
           "Dialogue": [
-            "Feathers on the ground... and boar tracks all around them."
+            "Feathers on the ground, and Pemberly's little bell is gone... boar tracks all around. One of the dire boars must have swallowed it."
           ]
         },
         {
           "Kind": "Kill",
           "Monster": "dire_boar",
           "Qty": 1,
-          "Journal": "Recover the familiar's bell from the dire boars.",
+          "Journal": "Kill dire boars in Silverpine Wood until one drops the familiar's bell.",
           "Item": "familiar_bell",
           "DropChance": 0.3
         },

@@ -20,6 +20,9 @@ namespace RealmBound.Core.Content
         public readonly Dictionary<string, MonsterDef> Monsters = new Dictionary<string, MonsterDef>();
         public readonly Dictionary<string, SpellDef> Spells = new Dictionary<string, SpellDef>();
         public readonly List<SpellDef> SpellList = new List<SpellDef>();
+        /// <summary>Spells cast outside combat: teleports and alchemy (superheating and the like are magic recipes).</summary>
+        public readonly Dictionary<string, SpellDef> UtilitySpells = new Dictionary<string, SpellDef>();
+        public readonly List<SpellDef> UtilityList = new List<SpellDef>();
         public readonly Dictionary<string, PrayerDef> Prayers = new Dictionary<string, PrayerDef>();
         public readonly List<PrayerDef> PrayerList = new List<PrayerDef>();
         public readonly Dictionary<string, LocationDef> Locations = new Dictionary<string, LocationDef>();
@@ -94,6 +97,7 @@ namespace RealmBound.Core.Content
             foreach (var x in p.Recipes) Recipes[x.Id] = x;
             foreach (var x in p.Monsters) Monsters[x.Id] = x;
             foreach (var x in p.Spells) Spells[x.Id] = x;
+            foreach (var x in p.UtilitySpells) UtilitySpells[x.Id] = x;
             foreach (var x in p.Prayers) Prayers[x.Id] = x;
             foreach (var x in p.Locations) Locations[x.Id] = x;
             foreach (var x in p.Shops) Shops[x.Id] = x;
@@ -285,7 +289,9 @@ namespace RealmBound.Core.Content
         {
             // apply per-skill xp rates once, so every system (AI estimates, UI, pacing tools) sees final values
             foreach (var n in Nodes.Values) for (int i = 0; i < n.ProductXp.Count; i++) n.ProductXp[i] = (int)Math.Round(n.ProductXp[i] * XpRate(n.Skill));
-            foreach (var r in Recipes.Values) r.Xp = (int)Math.Round(r.Xp * XpRate(r.Skill));
+            foreach (var r in Recipes.Values) { r.Xp = (int)Math.Round(r.Xp * XpRate(r.Skill)); if (r.Skill2 != null) r.Xp2 = (int)Math.Round(r.Xp2 * XpRate(r.Skill2)); }
+            foreach (var s in UtilitySpells.Values) s.Xp = (int)Math.Round(s.Xp * XpRate("magic"));
+            UtilityList.AddRange(UtilitySpells.Values.Where(s => s.Kind != "teleport" || (s.Destination != null && Locations.ContainsKey(s.Destination))).OrderBy(s => s.Level));
             foreach (var s in Spells.Values) s.Xp = (int)Math.Round(s.Xp * XpRate("magic"));
             SkillList.AddRange(Skills.Values.OrderBy(s => s.Category).ThenBy(s => s.Order));   // stable: combat, gathering, production, support
             SpellList.AddRange(Spells.Values.OrderBy(s => s.Level));
@@ -339,6 +345,17 @@ namespace RealmBound.Core.Content
             BuildActivities();
             Validate();
         }
+
+        /// <summary>How far (in route distance, about 20 seconds' walk) a common work site may be from a bank: the big mining, woodcutting,
+        /// fishing and farming spots sit by towns; only rare resources lie further out.</summary>
+        public const float BankReach = 110f;
+        static readonly HashSet<string> MakingSkills = new HashSet<string> { "mining", "woodcutting", "fishing", "hunter", "farming", "divination", "archaeology" };
+
+        /// <summary>Is this a work site: somewhere to gather (mine, chop, fish, hunt, farm, harvest wisps, dig) or a crafting bench that
+        /// makes something? A cooking range at a camp or inn doesn't make a place a work site.</summary>
+        public bool MakesThings(LocationDef l) =>
+            l.Nodes.Any(n => Nodes.TryGetValue(n.Node, out var nd) && MakingSkills.Contains(nd.Skill)) ||
+            l.Stations.Any(st => st != "none" && st != "range" && Recipes.Values.Any(r => r.Station == st && r.Outputs.Count > 0));
 
         void BuildRoutes()
         {

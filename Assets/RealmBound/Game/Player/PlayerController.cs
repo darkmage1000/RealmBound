@@ -252,7 +252,19 @@ namespace RealmBound.Game.Player
                     o.Add(($"Trade <color=#ffff40>{it.Label}</color>", () => GoAndDo(it, () => _hud.OpenShop(it.Id))));
                     break;
                 case InteractKind.Bank:
-                    o.Add(("Bank <color=#ffff40>Bank booth</color>", () => GoAndDo(it, () => { H.Location = it.Location; _hud.OpenBank(); })));
+                    o.Add(($"Bank <color=#ffff40>{(string.IsNullOrEmpty(it.Label) ? "Bank booth" : it.Label)}</color>", () => GoAndDo(it, () => { H.Location = it.Location; _hud.OpenBank(); })));
+                    break;
+                case InteractKind.Stairs:
+                    var stairs = (StairLink)it;
+                    o.Add(($"{(stairs.Down ? "Climb-down" : "Climb-up")} <color=#e0d0a0>{it.Label}</color>", () => GoAndDo(it, () =>
+                    {
+                        var locked = stairs.Down ? GameRules.LockedReason(_sim.Db, H, it.Location) : null;
+                        if (locked != null) { _hud.Game(locked); Sfx.Play("click", 0.3f); return; }   // a locked gate at the foot of the stairs
+                        WarpTo(stairs.To);
+                        H.Location = it.Location;
+                        Sfx.Play("click", 0.5f);
+                        if (stairs.Down) _hud.Game($"You climb down into {_sim.Db.LocName(it.Location)}.");
+                    })));
                     break;
                 case InteractKind.House:
                     if (H.House == null)
@@ -381,7 +393,7 @@ namespace RealmBound.Game.Player
             CancelPending(); _follow = -1;
             StopNonCombatAction();
             var layout = App.GameApp.I != null ? App.GameApp.I.Layout : null;
-            bool underground = DungeonView.I != null && DungeonView.I.Inside;
+            bool underground = DungeonView.I != null && DungeonView.I.Inside || layout != null && layout.BelowAt(p) != null;
             bool upTower = layout?.Tower != null && layout.Tower.InFootprint(p, 0.5f) && p.y > layout.Sample(p.x, p.z) + 0.6f;   // a click on one of the Spire's floors
             if (!underground && !upTower) p.y = layout != null ? Mathf.Max(0f, layout.Sample(p.x, p.z)) : transform.position.y;   // map clicks arrive at y = 0
             if (upTower && SanctumSealed(p)) { _hud.Game(SealedText); return; }
@@ -389,7 +401,7 @@ namespace RealmBound.Game.Player
         }
 
         // ---------------- the Azure Spire's sealed sanctum ----------------
-        float _sealMsgAt;
+        float _sealMsgAt, _questArriveAt;
         string SealedText
         {
             get
@@ -588,6 +600,12 @@ namespace RealmBound.Game.Player
                 H.Location = _sim.Db.LocationList.OrderBy(l => (new Vector2(l.X, l.Z) - new Vector2(transform.position.x, transform.position.z)).sqrMagnitude).First().Id;
             }
             if (H.Location != null) H.KnownLocations.Add(H.Location);
+            if (loc != null && Time.time > _questArriveAt)
+            {
+                _questArriveAt = Time.time + 0.5f;   // a "go to X" quest step finishes on arrival
+                var qm = _sim.Player.ArriveForQuests();
+                if (qm != null) { _hud.Game($"<color=#ffe060>{qm}</color>"); Sfx.Play("quest", 0.6f); }
+            }
             if (H.Deaths != _deaths)
             {
                 _deaths = H.Deaths;

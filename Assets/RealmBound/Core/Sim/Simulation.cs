@@ -34,6 +34,8 @@ namespace RealmBound.Core.Sim
         public readonly PopulationDirector Director;
         /// <summary>Validation counters (not saved): production, consumption, spending, order waits.</summary>
         public readonly Diagnostics.EconLedger Ledger = new Diagnostics.EconLedger();
+        /// <summary>Diagnostics (not saved): spells the AI cast outside combat, by name (teleports, alchemy, magic recipes).</summary>
+        public readonly Dictionary<string, int> AiCasts = new Dictionary<string, int>();
         public readonly RelationshipSystem Social;
         public readonly NewsSystem News;
         public readonly HumanInterface Player;

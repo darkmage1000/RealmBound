@@ -1509,7 +1509,7 @@
       "Description": "Huts on the shore of Glimmer Tarn, a deep cold lake that never quite freezes. The fish in it are big and slow and worth the wait."
     },
     {
-      "Id": "whitepine_forest",
+      "Id": "whitepine_forest", "Remote": true,
       "Name": "Whitepine Forest",
       "Kind": "Forest",
       "Region": "rimefell",
@@ -1553,7 +1553,7 @@
       "Description": "Old pines heavy with snow, and elder and spiritbark where the ground is warm. Hoarfrost wolves hunt the clearings."
     },
     {
-      "Id": "frostvein_mine",
+      "Id": "frostvein_mine", "Remote": true,
       "Name": "Frostvein Mine",
       "Kind": "Mine",
       "Region": "rimefell",
@@ -1602,7 +1602,7 @@
       "Description": "Shafts sunk through the ice into the mountain. Starmetal and deep gems, the richest seam north of the Emberreach."
     },
     {
-      "Id": "aurora_ridge",
+      "Id": "aurora_ridge", "Remote": true,
       "Name": "Aurora Ridge",
       "Kind": "Landmark",
       "Region": "rimefell",

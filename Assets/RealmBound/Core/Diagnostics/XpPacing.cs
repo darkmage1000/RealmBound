@@ -191,9 +191,9 @@ namespace RealmBound.Core.Diagnostics
                 a.Gear.Worn[EquipSlot.Ammo] = ammo.Id; a.Gear.AmmoQty = 1000;
             }
             if (style == CombatStyle.Magic) { spell = GameRules.BestSpell(db, a, false); if (spell == null) return 0; }
-            float pHit = GameRules.HitChance(GameRules.AttackRoll(db, a, style), GameRules.MonsterDefenseRoll(m, style));
+            float pHit = GameRules.HitChance(GameRules.AttackRoll(db, a, style, spell), GameRules.MonsterDefenseRoll(m, style));
             int max = Math.Max(1, GameRules.MaxHit(db, a, style, spell));
-            int speed = style == CombatStyle.Magic ? 5 : a.Gear.Def(db, EquipSlot.Weapon)?.AttackSpeed ?? 4;
+            int speed = style == CombatStyle.Magic ? spell.Speed : a.Gear.Def(db, EquipSlot.Weapon)?.AttackSpeed ?? 4;
             double dpt = pHit * (max / 2.0) / speed;
             double killTicks = m.Hitpoints / Math.Max(0.001, dpt) + 4;          // + finding the next target
             double xpPerKill = m.Hitpoints * (style == CombatStyle.Magic ? 2 : 4) * db.XpRate(skill)

@@ -193,7 +193,7 @@ namespace RealmBound.Game.UI
                         string body2 = string.Join("\n", dlg ?? new List<string>());
                         if (!ok) body2 += $"\n\n<color=#d06050>{_sim.Player.Message}</color>";
                         else if (H.QuestDone(qq.Id)) body2 += $"\n\n<color=#60d060>Quest complete!</color>";
-                        else if (st2 != null) body2 += $"\n\n<color=#ffe060>{st2.Journal}</color>";
+                        else if (st2 != null) body2 += $"\n\n<color=#ffe060>{st2.Journal}</color>\n<size=13><color=#c8d8e8>{_sim.Quests.StepHint(H, qq.Id)}</color></size>";
                         text.text = $"<color=#ffd060>{npc.Name}</color>\n\n{(starts ? qq.Summary + "\n\n" : "")}{body2}";
                     }, new Color(0.2f, 0.17f, 0.12f), 15);
                     b.GetComponentInChildren<Text>().alignment = TextAnchor.MiddleLeft;
@@ -412,7 +412,7 @@ namespace RealmBound.Game.UI
                 Vector2 ToMap(Vector3 w) => new Vector2((w.x - b.xMin) / b.width, (w.z - b.yMin) / b.height);
                 var view = UiKit.Rect("view", area).Anchor(Vector2.zero, Vector2.one, new Vector2(4, 84), new Vector2(-4, -4));
                 var content = UiKit.Rect("content", view);
-                var mv = WorldMapView.Create(view, content, ToMap(_player.transform.position));
+                var mv = WorldMapView.Create(view, content, ToMap(GameApp.I.Layout.Surface(_player.transform.position)));
                 var img = UiKit.Rect("img", content).Fill().gameObject.AddComponent<RawImage>(); img.texture = tex;
                 // click anywhere on the map to walk there
                 var mapClick = img.gameObject.AddComponent<UiHover>();
@@ -472,14 +472,14 @@ namespace RealmBound.Game.UI
                     mv.Add(mark);
                 }
                 var you = UiKit.Panel(labels, "you", Color.black, false); you.sprite = UiKit.Circle; you.raycastTarget = false;   // black rim, white dot: "you are here"
-                var yp = ToMap(_player.transform.position); you.rectTransform.anchorMin = you.rectTransform.anchorMax = yp; you.rectTransform.sizeDelta = new Vector2(18, 18);
+                var yp = ToMap(GameApp.I.Layout.Surface(_player.transform.position)); you.rectTransform.anchorMin = you.rectTransform.anchorMax = yp; you.rectTransform.sizeDelta = new Vector2(18, 18);
                 var youDot = UiKit.Panel(you.transform, "dot", Color.white, false); youDot.sprite = UiKit.Circle; youDot.raycastTarget = false; youDot.rectTransform.Fill(3);
                 // zoom buttons, over the map's top-right corner
                 var zoomCol = UiKit.Rect("zoom", area).Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-12, -12), new Vector2(52, 4 * 52));
                 var zv = zoomCol.gameObject.AddComponent<VerticalLayoutGroup>(); zv.spacing = 4; zv.childControlWidth = zv.childControlHeight = true; zv.childForceExpandHeight = true;
                 UiKit.Button(zoomCol, "+", () => mv.ZoomBy(1.6f), null, 26);
                 UiKit.Button(zoomCol, "\u2212", () => mv.ZoomBy(1 / 1.6f), null, 26);
-                UiKit.Button(zoomCol, "You", () => mv.CenterOn(ToMap(_player.transform.position)), null, 13);
+                UiKit.Button(zoomCol, "You", () => mv.CenterOn(ToMap(GameApp.I.Layout.Surface(_player.transform.position))), null, 13);
                 UiKit.Button(zoomCol, "All", () => mv.ZoomBy(0.01f), null, 13);
                 // search: a place, a kind of place, a shop, someone you can talk to, a monster, a rock or tree, or something to buy
                 var found = UiKit.Panel(dots, "found", new Color(1f, 0.85f, 0.3f, 0.55f), false); found.sprite = UiKit.Circle; found.raycastTarget = false;
@@ -493,7 +493,7 @@ namespace RealmBound.Game.UI
                 void Show(string q)
                 {
                     UiKit.Clear(results);
-                    var pos = _player.transform.position;
+                    var pos = GameApp.I.Layout.Surface(_player.transform.position);
                     hits = mv.Search(Db, H.KnownLocations, new Vector2(pos.x, pos.z), q);
                     results.gameObject.SetActive(hits.Count > 0 || q.Trim().Length >= 2);
                     if (hits.Count == 0) { UiKit.Label(results, "Nothing by that name that you know of.", 14, UiKit.Dim).Size(30); results.sizeDelta = new Vector2(420, 40); return; }

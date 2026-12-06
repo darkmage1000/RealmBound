@@ -243,7 +243,7 @@ namespace RealmBound.Core.Sim
                 if (f.Stance == 0 || f.Out(t) || t < f.ReadyTick || t < f.NextAttackTick) continue;
                 var a = _s.ById[f.Id];
                 Ready(a, out var style, out var spell);
-                int speed = style == CombatStyle.Magic ? 5 : a.Gear.Def(Db, EquipSlot.Weapon)?.AttackSpeed ?? 4;
+                int speed = style == CombatStyle.Magic ? spell?.Speed ?? 5 : a.Gear.Def(Db, EquipSlot.Weapon)?.AttackSpeed ?? 4;
                 var foe = PickFoe(m, f);
                 if (foe != null) { Strike(m, f, a, foe, style, spell); f.NextAttackTick = t + speed; continue; }
                 if (f.Stance != 1) continue;   // a guard with nobody at the banner waits
@@ -302,7 +302,7 @@ namespace RealmBound.Core.Sim
         {
             long t = T;
             var def = _s.ById[foe.Id];
-            float ph = GameRules.HitChance(GameRules.AttackRoll(Db, att, style), GameRules.DefenseRoll(Db, def, style));
+            float ph = GameRules.HitChance(GameRules.AttackRoll(Db, att, style, spell), GameRules.DefenseRoll(Db, def, style));
             int dmg = _s.Rng.Chance(ph) ? _s.Rng.Range(0, GameRules.MaxHit(Db, att, style, spell) + 1) : 0;
             if (dmg > 0 && GameRules.Protected(Db, def, style)) dmg = (int)(dmg * 0.6f);
             dmg = Math.Min(dmg, foe.Hp);

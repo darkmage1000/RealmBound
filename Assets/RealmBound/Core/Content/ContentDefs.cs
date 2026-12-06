@@ -114,6 +114,9 @@ namespace RealmBound.Core.Content
         public int NoFailLevel;               // level where failing stops
         public string FailItem;               // burnt food etc
         public float SuccessChance = 1f;      // e.g. iron smelting
+        public string Skill2;                 // a second skill the recipe needs and trains (superheating: Magic, then Smithing)
+        public int Level2;
+        public int Xp2;
     }
 
     public class LootEntry
@@ -161,9 +164,11 @@ namespace RealmBound.Core.Content
         public int Level = 1;
         public float DrainPerMinute = 3f;
         public List<string> Groups = new List<string>();   // activating one turns off any other sharing a group
-        public int AttackPct, StrengthPct, DefensePct, RangedPct, MagicPct;
+        public int AttackPct, StrengthPct, DefensePct, RangedPct, MagicPct, MagicDamagePct;
         public CombatStyle Protect;                          // halves (well, -60%) monster damage of this style
         public float RegenMult = 1f;                         // life point regeneration multiplier
+        public int HealPct;                                  // heals this percent of the damage you deal
+        public int ReflectPct;                               // a monster that hits you takes this percent of it back
         public string Description = "";
         public string Color = "#f0e6a0";
     }
@@ -177,6 +182,15 @@ namespace RealmBound.Core.Content
         public int MaxHit = 2;
         public int Xp = 5;
         public string Color = "#80c0ff";
+        // ---- what sets a combat spell apart (air casts quicker, water slows the foe, earth rarely misses, fire hits hardest) ----
+        public int Speed = 5;                 // ticks between casts
+        public int Accuracy;                  // percent added to the magic attack roll
+        public int Slow;                      // ticks a damaging hit pushes the foe's next attack back
+        // ---- utility spells (the UtilitySpells list; combat spells leave these empty) ----
+        public string Kind;                   // "teleport" or "alchemy"
+        public string Destination;            // teleport: the location you arrive at
+        public int Percent;                   // alchemy: coins paid, as a percent of the item's value
+        public string Description = "";
     }
 
     public class NodePlacement { public string Node; public int Count = 1; }
@@ -206,6 +220,12 @@ namespace RealmBound.Core.Content
         public List<string> Stations = new List<string>();
         public string Shop;
         public bool Bank;
+        /// <summary>A hall below ground (like Runestone Deep under Highcrown): X/Z is the stair down from the surface;
+        /// the client builds the hall itself away from the overworld.</summary>
+        public bool Underground;
+        /// <summary>Deliberately out in the wilds (rare ore, elder woods, deep water, lone altars): exempt from the rule that work sites
+        /// sit within <see cref="ContentDb.BankReach"/> of a town bank.</summary>
+        public bool Remote;
         public bool Exchange;
         public bool Social;
         public bool Spawn;
@@ -215,6 +235,8 @@ namespace RealmBound.Core.Content
         public string Ferry;                  // a ferry here sails to this location (free, both ways)
         public List<NpcDef> Npcs = new List<NpcDef>();
         public string RequiresQuest;
+        /// <summary>A locked hall (giants below a city): fighting here needs this key, bought once from the warden at the stairs.</summary>
+        public string KeyItem;
         /// <summary>An upper floor of this landmark's building (the client stacks it there); Floor counts from 0 at the ground.</summary>
         public string Inside;
         public int Floor;
@@ -387,6 +409,7 @@ namespace RealmBound.Core.Content
         public List<RecipeDef> Recipes = new List<RecipeDef>();
         public List<MonsterDef> Monsters = new List<MonsterDef>();
         public List<SpellDef> Spells = new List<SpellDef>();
+        public List<SpellDef> UtilitySpells = new List<SpellDef>();
         public List<PrayerDef> Prayers = new List<PrayerDef>();
         public List<LocationDef> Locations = new List<LocationDef>();
         public List<ShopDef> Shops = new List<ShopDef>();

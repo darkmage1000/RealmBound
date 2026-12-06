@@ -203,8 +203,8 @@ namespace RealmBound.Core.Sim
                                         ActivityId = $"gather:{run.Node}@{loc}", DelveNode = run.Node });
                 return true;
             }
-            if (Db.Locations.ContainsKey(loc) && !GameRules.LocationAccessible(Db, H, loc))
-            { Message = $"You can't get in there yet: finish {Db.Quests[Db.Locations[loc].RequiresQuest].Name} first."; return false; }
+            if (Db.Locations.ContainsKey(loc) && (!GameRules.LocationAccessible(Db, H, loc) || !GameRules.HasKey(Db, H, loc)))
+            { Message = GameRules.LockedReason(Db, H, loc); return false; }
             H.Location = loc;
             var mi = _s.Monster(H.World, loc, monster, idx);
             if (mi.RespawnTick > _s.Tick) { Message = "It's already dead."; return false; }
@@ -373,6 +373,27 @@ namespace RealmBound.Core.Sim
             return o;
         }
 
+        /// <summary>
+        /// "Go to X" steps (no one to talk to there) complete the moment the player walks in. Returns what happens
+        /// (the step's lines and the next instruction), or null when nothing did.
+        /// </summary>
+        public string ArriveForQuests()
+        {
+            if (H.Location == null) return null;
+            foreach (var q in H.Quests.Where(kv => !kv.Value.Completed).Select(kv => kv.Key).ToList())
+            {
+                var st = _s.Quests.CurrentStep(H, q);
+                if (st == null || st.Npc != null || (st.Kind != QuestStepKind.Visit && st.Kind != QuestStepKind.Talk)) continue;
+                if (_s.Quests.StepLocation(H, q) != H.Location || st.Wear != null && !GameRules.Wearing(H, st.Wear)) continue;
+                if (!_s.Quests.Interact(H, q, out _)) continue;
+                var def = Db.Quests[q];
+                var next = _s.Quests.CurrentStep(H, q);
+                var said = st.Dialogue != null && st.Dialogue.Count > 0 ? string.Join(" ", st.Dialogue) + " " : "";
+                return $"{def.Name}: {said}" + (H.QuestDone(q) ? "Quest complete!" : next != null ? "Next: " + next.Journal : "");
+            }
+            return null;
+        }
+
         public bool QuestInteract(string quest, string loc)
         {
             H.Location = loc;
@@ -393,6 +414,28 @@ namespace RealmBound.Core.Sim
         public bool GiveClanHallMaterials() { bool ok = _s.Groups.DonateMaterials(H, fromBank: true, out var m) > 0; Message = m; return ok; }
         /// <summary>Rest by your clan hall's fire (you must be at the Banner Halls).</summary>
         public bool RestInClanHall() { bool ok = _s.Groups.RestInHall(H, out var m); Message = m; return ok; }
+        // ---- utility spells ----
+        /// <summary>
+        /// Cast a teleport (you arrive at once) or an alchemy spell on an item in your pack (count: how many to turn into coins).
+        /// Superheating and the like are magic recipes: StartCraft.
+        /// </summary>
+        public bool Cast(string spellId, string item = null, int count = 1)
+        {
+            if (!Db.UtilitySpells.TryGetValue(spellId ?? "", out var s)) { Message = "There's no such spell."; return false; }
+            if (!GameRules.CanCast(Db, H, s, item, out var why)) { Message = why; return false; }
+            if (s.Kind == "teleport")
+            {
+                _s.Actions.ReleaseNode(H);
+                H.Action = new ActionState();
+                bool ok = _s.Actions.CastOnce(H, s, null, out var m);
+                Message = m;
+                return ok;
+            }
+            Begin(new ActionState { Kind = ActionKind.Cast, Location = H.Location, Target = spellId, Item = item, Count = Math.Max(1, count), ActivityId = "cast:" + spellId });
+            Message = $"Casting {s.Name} on your {Db.ItemName(item)}.";
+            return true;
+        }
+
         // ---- friends ----
         /// <summary>Add an adventurer to your friends list by typing their name (any case). Only real adventurers of this realm.</summary>
         public bool AddFriendByName(string name)

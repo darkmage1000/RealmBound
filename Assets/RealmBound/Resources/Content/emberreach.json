@@ -2045,8 +2045,10 @@
       "Id": "storm_surge",
       "Name": "Storm Surge",
       "Level": 62,
-      "MaxHit": 21,
+      "MaxHit": 20,
       "Xp": 40,
+      "Slow": 2,
+      "Speed": 4,
       "Color": "#7ad0ff",
       "Runes": [
         {
@@ -2067,8 +2069,9 @@
       "Id": "void_lance",
       "Name": "Void Lance",
       "Level": 75,
-      "MaxHit": 25,
+      "MaxHit": 28,
       "Xp": 50,
+      "Accuracy": 25,
       "Color": "#9a6ae0",
       "Runes": [
         {
@@ -2089,7 +2092,7 @@
       "Id": "tempest",
       "Name": "Tempest",
       "Level": 88,
-      "MaxHit": 29,
+      "MaxHit": 34,
       "Xp": 62,
       "Color": "#c0e8ff",
       "Runes": [
@@ -2129,7 +2132,8 @@
         "magic"
       ],
       "MagicPct": 20,
-      "Description": "+20% Magic accuracy"
+      "MagicDamagePct": 20,
+      "Description": "+20% Magic accuracy and damage"
     },
     {
       "Id": "sentinels_oath",
@@ -2199,7 +2203,7 @@
       ]
     },
     {
-      "Id": "velmora_estate",
+      "Id": "velmora_estate", "Remote": true,
       "Name": "Velmora Estate",
       "Kind": "Landmark",
       "Region": "emberreach",
@@ -2232,7 +2236,7 @@
       "Description": "A noble family's summer estate: walled gardens, rare herbs and very wealthy guests."
     },
     {
-      "Id": "elderwood",
+      "Id": "elderwood", "Remote": true,
       "Name": "Elderwood",
       "Kind": "Forest",
       "Region": "emberreach",
@@ -2295,7 +2299,7 @@
       "Description": "Wind-scoured heights where frost trolls guard their caves."
     },
     {
-      "Id": "stormcrest_spire",
+      "Id": "stormcrest_spire", "Remote": true,
       "Name": "Stormcrest Spire",
       "Kind": "Landmark",
       "Region": "emberreach",
@@ -2325,7 +2329,7 @@
       "Description": "A lightning-struck peak. The storm altar sits at the top of the climb."
     },
     {
-      "Id": "vault_of_echoes",
+      "Id": "vault_of_echoes", "Remote": true,
       "Name": "Vault of Echoes",
       "Kind": "Dungeon",
       "Region": "emberreach",
@@ -2366,6 +2370,7 @@
     },
     {
       "Id": "cinderpeak_mine",
+      "Remote": true,
       "Name": "Cinderpeak Mine",
       "Kind": "Mine",
       "Region": "emberreach",
@@ -2407,10 +2412,16 @@
       "Stations": [
         "waystone"
       ],
-      "Description": "Tunnels into a sleeping volcano, rich with emberite, starmetal and deep gems."
+      "Description": "Tunnels into a sleeping volcano, rich with emberite, starmetal and deep gems.",
+      "Monsters": [
+        {
+          "Monster": "magma_hulk",
+          "Count": 4
+        }
+      ]
     },
     {
-      "Id": "cinderpeak_caldera",
+      "Id": "cinderpeak_caldera", "Remote": true,
       "Name": "Cinderpeak Caldera",
       "Kind": "Hunting",
       "Region": "emberreach",
@@ -2442,7 +2453,7 @@
       "Description": "Lava pools and the young wyrms that bathe in them."
     },
     {
-      "Id": "stormbreak_cove",
+      "Id": "stormbreak_cove", "Remote": true,
       "Name": "Stormbreak Cove",
       "Kind": "Fishing",
       "Region": "emberreach",

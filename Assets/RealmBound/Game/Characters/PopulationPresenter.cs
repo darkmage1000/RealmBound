@@ -109,7 +109,9 @@ namespace RealmBound.Game.Characters
             foreach (var l in _sim.Db.LocationList)
             {
                 if (l.Monsters.Count == 0) continue;
-                if ((new Vector3(l.X, p.y, l.Z) - p).sqrMagnitude > (Radius + l.Radius) * (Radius + l.Radius)) continue;
+                var at = l.Underground && _L.Below.TryGetValue(l.Id, out var below) ? new Vector3(below.x, p.y, below.z) : new Vector3(l.X, p.y, l.Z);   // a hold's giants live down in its hall
+                float reach = Radius + (l.Underground ? WorldLayout.HallHalf : l.Radius);
+                if ((at - p).sqrMagnitude > reach * reach) continue;
                 foreach (var mp in l.Monsters)
                     for (int i = 0; i < mp.Count && wantM.Count < MaxMonsters; i++)
                     {

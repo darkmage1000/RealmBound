@@ -103,6 +103,7 @@ namespace RealmBound.Core.Social
             {
                 text = (string.IsNullOrEmpty(method) ? Db.LocName(loc) : $"{method} — {Db.LocName(loc)}") + ". " + RouteHint(h, loc);
                 if (!GameRules.LocationAccessible(Db, h, loc)) text += $" Requires {Db.Quests[Db.Locations[loc].RequiresQuest].Name}.";
+                else if (!GameRules.HasKey(Db, h, loc)) text += $" You'll need a {Db.ItemName(Db.Locations[loc].KeyItem)} from the warden there.";
             }
             else if (!string.IsNullOrEmpty(method)) text = method + ". You can do that anywhere.";
             return text != null;

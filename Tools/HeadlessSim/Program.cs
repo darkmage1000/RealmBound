@@ -35,6 +35,19 @@ namespace RealmBound.Headless
             if (db.Warnings.Count > 0 && args.Contains("--strict")) return 2;
             { int di = Array.IndexOf(args, "--pacing-detail"); if (di >= 0 && di + 2 < args.Length) { Console.WriteLine(RealmBound.Core.Diagnostics.XpPacing.Detail(db, args[di + 1], int.Parse(args[di + 2]))); return 0; } }
             if (args.Contains("--pacing")) { Console.WriteLine(RealmBound.Core.Diagnostics.XpPacing.Report(db)); return 0; }
+            if (args.Contains("--bands")) { Console.WriteLine(RealmBound.Core.Diagnostics.FightBands.Report(db)); return 0; }
+            if (args.Contains("--banks"))
+            {
+                // every place a skill makes something (gathering spots and crafting stations), and how far its nearest bank is
+                foreach (var l in db.LocationList.Where(db.MakesThings).OrderByDescending(l => db.Distance(l.Id, db.NearestOf(l.Id, db.BankLocations) ?? l.Id)))
+                {
+                    var bank = db.NearestOf(l.Id, db.BankLocations);
+                    float d = bank == null ? -1 : db.Distance(l.Id, bank);
+                    var what = l.Nodes.Select(n => n.Node).Concat(l.Stations).Distinct();
+                    Console.WriteLine($"{d,7:0} {l.Id,-28} -> {bank,-24} [{l.Region}]{(l.Remote ? " REMOTE" : "")}{(l.Pvp ? " PVP" : "")}{(d > ContentDb.BankReach && !l.Remote && !l.Pvp ? " TOO FAR" : "")} {string.Join(",", what)}");
+                }
+                return 0;
+            }
             if (args.Contains("--quests")) return QuestCheck(db, ArgS(args, "--quest", null), (int)seed, Arg(args, "--runs", 1));
 
             if (args.Contains("--help-answers"))
@@ -211,6 +224,8 @@ namespace RealmBound.Headless
                       + $"{c.PointsPaid:N0} points paid; {waiting} queued now, {sim.State.Clashes.Count(m => !m.Over)} live; capes {sim.State.Adventurers.Count(x => x.Gear.Worn.ContainsValue("clash_banner_cape") || x.Bank.Has("clash_banner_cape") || x.Inv.Has("clash_banner_cape"))}; "
                       + $"herald calls {c.HeraldCallsMade} ({c.HeraldInvited} answered), joins {c.Joins}, biggest queue {c.MaxQueue}, dropped from queue {c.Dropped}; gave up waiting {sim.State.Adventurers.Sum(x => x.History.Count(h => h.Text.StartsWith("Gave up waiting for Banner Clash")))} (recent logs)");
                   if (c.LeftWhy.Count > 0) Console.WriteLine("  left mid-match: " + string.Join(" | ", c.LeftWhy.OrderByDescending(kv => kv.Value).Take(6).Select(kv => $"{kv.Value}x {kv.Key}"))); }
+                Console.WriteLine("Spells cast by AI: " + (sim.AiCasts.Count == 0 ? "none" : string.Join(", ", sim.AiCasts.OrderByDescending(kv => kv.Value).Select(kv => $"{kv.Key} {kv.Value:N0}")))
+                    + $"; magic 21+ {sim.State.Adventurers.Count(x => !x.IsHuman && x.Skills.Level("magic") >= 21)}, 43+ {sim.State.Adventurers.Count(x => !x.IsHuman && x.Skills.Level("magic") >= 43)}");
                 foreach (var line in sim.Director.Market.Report()) Console.WriteLine(line);
                 Console.WriteLine("Companions active now: " + sim.State.Adventurers.Count(x => RealmBound.Core.Sim.GameRules.Companions(x, sim.Tick).Any()));
             }

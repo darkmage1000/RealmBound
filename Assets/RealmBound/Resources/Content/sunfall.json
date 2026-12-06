@@ -1280,7 +1280,6 @@
       "Links": [
         "saltspray_road",
         "corvane_plaza",
-        "sallow_fen",
         "drovers_rest"
       ],
       "Town": "orrins_ford",
@@ -1409,13 +1408,12 @@
       "Name": "Sallow Fen",
       "Kind": "Hunting",
       "Region": "sunfall",
-      "X": 615,
-      "Z": 70,
-      "Radius": 22,
+      "X": 535,
+      "Z": 117,
+      "Radius": 18,
       "Ground": "swamp",
       "Links": [
-        "orrins_ford",
-        "mirefolk_stilts"
+        "kettlewick"
       ],
       "DangerLevel": 30,
       "Monsters": [
@@ -1455,7 +1453,6 @@
       "Ground": "dirt",
       "Links": [
         "orrins_ford",
-        "sunfall_woods",
         "kettlewick"
       ],
       "Stations": [
@@ -1477,12 +1474,12 @@
       "Name": "Sunfall Woods",
       "Kind": "Forest",
       "Region": "sunfall",
-      "X": 420,
-      "Z": 160,
-      "Radius": 20,
+      "X": 476,
+      "Z": 70,
+      "Radius": 18,
       "Ground": "forest",
       "Links": [
-        "drovers_rest"
+        "orrins_ford"
       ],
       "Nodes": [
         {
@@ -1590,7 +1587,7 @@
       "Radius": 16,
       "Ground": "swamp",
       "Links": [
-        "sallow_fen"
+        "kettlewick_mine"
       ],
       "DangerLevel": 34,
       "Monsters": [

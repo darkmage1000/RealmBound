@@ -501,7 +501,8 @@
       "Name": "Gust",
       "Level": 1,
       "MaxHit": 2,
-      "Xp": 5,
+      "Xp": 4,
+      "Speed": 4,
       "Color": "#e8fbff",
       "Runes": [
         {
@@ -514,8 +515,9 @@
       "Id": "ripple",
       "Name": "Ripple",
       "Level": 5,
-      "MaxHit": 3,
-      "Xp": 7,
+      "MaxHit": 2,
+      "Xp": 5,
+      "Slow": 1,
       "Color": "#5ab0ff",
       "Runes": [
         {
@@ -528,8 +530,9 @@
       "Id": "stone_shard",
       "Name": "Stone Shard",
       "Level": 9,
-      "MaxHit": 5,
-      "Xp": 9,
+      "MaxHit": 3,
+      "Xp": 6,
+      "Accuracy": 15,
       "Color": "#9ccc65",
       "Runes": [
         {
@@ -542,8 +545,8 @@
       "Id": "cinder_flick",
       "Name": "Cinder Flick",
       "Level": 13,
-      "MaxHit": 7,
-      "Xp": 11,
+      "MaxHit": 4,
+      "Xp": 7,
       "Color": "#ff8a65",
       "Runes": [
         {
@@ -556,8 +559,9 @@
       "Id": "gale",
       "Name": "Gale",
       "Level": 30,
-      "MaxHit": 10,
-      "Xp": 18,
+      "MaxHit": 4,
+      "Xp": 10,
+      "Speed": 4,
       "Color": "#e0f7ff",
       "Runes": [
         {
@@ -570,8 +574,9 @@
       "Id": "torrent",
       "Name": "Torrent",
       "Level": 40,
-      "MaxHit": 12,
-      "Xp": 22,
+      "MaxHit": 6,
+      "Xp": 12,
+      "Slow": 1,
       "Color": "#2196f3",
       "Runes": [
         {
@@ -584,8 +589,9 @@
       "Id": "quake",
       "Name": "Quake",
       "Level": 50,
-      "MaxHit": 14,
-      "Xp": 26,
+      "MaxHit": 7,
+      "Xp": 14,
+      "Accuracy": 15,
       "Color": "#7cb342",
       "Runes": [
         {
@@ -598,8 +604,8 @@
       "Id": "inferno",
       "Name": "Inferno",
       "Level": 58,
-      "MaxHit": 16,
-      "Xp": 30,
+      "MaxHit": 8,
+      "Xp": 16,
       "Color": "#ff5722",
       "Runes": [
         {
@@ -612,8 +618,9 @@
       "Id": "storm_lash",
       "Name": "Storm Lash",
       "Level": 66,
-      "MaxHit": 19,
-      "Xp": 36,
+      "MaxHit": 10,
+      "Xp": 20,
+      "Speed": 4,
       "Color": "#7ad0ff",
       "Runes": [
         {
@@ -626,8 +633,9 @@
       "Id": "void_bolt",
       "Name": "Void Bolt",
       "Level": 80,
-      "MaxHit": 23,
-      "Xp": 44,
+      "MaxHit": 12,
+      "Xp": 24,
+      "Accuracy": 15,
       "Color": "#9a6ae0",
       "Runes": [
         {

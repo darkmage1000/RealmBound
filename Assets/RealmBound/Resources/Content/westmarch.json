@@ -377,8 +377,8 @@
       "Links": [
         "whispering_stones",
         "millbrook",
-        "huntsmans_camp",
-        "mirrowmere_shore"
+        "mirrowmere_shore",
+        "kings_road"
       ],
       "Nodes": [],
       "Monsters": [],
@@ -408,7 +408,6 @@
       "Radius": 14,
       "Ground": "dirt",
       "Links": [
-        "huntsmans_camp",
         "highcrown_plaza"
       ],
       "Nodes": [],
@@ -416,6 +415,10 @@
         {
           "Monster": "highwayman",
           "Count": 5
+        },
+        {
+          "Monster": "footpad",
+          "Count": 4
         }
       ],
       "Stations": [],
@@ -428,13 +431,12 @@
       "Name": "Huntsman's Camp",
       "Kind": "Hunting",
       "Region": "westmarch",
-      "X": -262,
-      "Z": 68,
+      "X": -295,
+      "Z": 10,
       "Radius": 14,
       "Ground": "grass",
       "Links": [
-        "crossroads_inn",
-        "kings_road"
+        "millbrook"
       ],
       "Nodes": [
         {
@@ -446,7 +448,12 @@
           "Count": 3
         }
       ],
-      "Monsters": [],
+      "Monsters": [
+        {
+          "Monster": "bristleback_boar",
+          "Count": 4
+        }
+      ],
       "Stations": [
         "range"
       ],
@@ -472,7 +479,6 @@
       "Ground": "grass",
       "Links": [
         "crossroads_inn",
-        "goldfurrow_farm",
         "gullhaven"
       ],
       "Nodes": [],
@@ -507,14 +513,12 @@
       "Name": "Goldfurrow Farmstead",
       "Kind": "Hunting",
       "Region": "westmarch",
-      "X": -405,
+      "X": -359,
       "Z": -50,
-      "Radius": 26,
+      "Radius": 18,
       "Ground": "field",
       "Links": [
-        "millbrook",
-        "gullhaven",
-        "blackfen"
+        "millbrook"
       ],
       "Nodes": [
         {
@@ -588,7 +592,6 @@
       "Ground": "sand",
       "Links": [
         "millbrook",
-        "goldfurrow_farm",
         "blackfen"
       ],
       "Nodes": [
@@ -633,6 +636,7 @@
     },
     {
       "Id": "blackfen",
+      "Remote": true,
       "Name": "Blackfen",
       "Kind": "Hunting",
       "Region": "westmarch",
@@ -641,7 +645,6 @@
       "Radius": 22,
       "Ground": "swamp",
       "Links": [
-        "goldfurrow_farm",
         "gullhaven",
         "sunken_chapel"
       ],
@@ -665,7 +668,7 @@
       "Description": "A reeking swamp. Bog lurkers rise from the pools at anyone who wanders in."
     },
     {
-      "Id": "sunken_chapel",
+      "Id": "sunken_chapel", "Remote": true,
       "Name": "Sunken Chapel",
       "Kind": "Dungeon",
       "Region": "westmarch",

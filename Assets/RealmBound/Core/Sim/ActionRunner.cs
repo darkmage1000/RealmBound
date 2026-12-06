@@ -99,6 +99,7 @@ namespace RealmBound.Core.Sim
                     result = BuyHouse(a, out var hmsg) ? StepResult.Completed : StepResult.Failed;
                     if (result == StepResult.Failed) Fail(a, hmsg);
                     return 3;
+                case ActionKind.Cast: return Cast(a, out result);
                 case ActionKind.Teleport:
                     result = Teleport(a, act.Target, out var tmsg) ? StepResult.Completed : StepResult.Failed;
                     if (result == StepResult.Failed) Fail(a, tmsg);
@@ -182,6 +183,49 @@ namespace RealmBound.Core.Sim
             a.Location = here.Ferry;
             a.KnownLocations.Add(here.Ferry);
             msg = $"The ferry carries you across to {Db.LocName(here.Ferry)}.";
+            return true;
+        }
+
+        // ---------------- utility spells ----------------
+        long Cast(Adventurer a, out StepResult r)
+        {
+            var act = a.Action;
+            r = StepResult.Continue;
+            if (!Db.UtilitySpells.TryGetValue(act.Target ?? "", out var s)) { r = StepResult.Failed; Fail(a, "no such spell"); return 1; }
+            if (!CastOnce(a, s, act.Item, out var msg))
+            {
+                r = act.Done > 0 ? StepResult.Completed : StepResult.Failed;
+                if (r == StepResult.Failed) Fail(a, msg);
+                return 1;
+            }
+            act.Done++;
+            if (a.IsHuman) LastMessage = msg;
+            if (s.Kind == "teleport" || act.Done >= Math.Max(1, act.Count)) r = StepResult.Completed;
+            return s.Kind == "teleport" ? 3 : 5;   // alchemy: a cast every five ticks
+        }
+
+        /// <summary>Cast a teleport or alchemy spell once: runes are used up, Magic is trained, and the effect follows the same rule for everyone.</summary>
+        public bool CastOnce(Adventurer a, SpellDef s, string item, out string msg)
+        {
+            if (!GameRules.CanCast(Db, a, s, item, out msg)) return false;
+            var free = GameRules.ProvidedRunes(Db, a);
+            foreach (var rn in s.Runes) if (!free.Contains(rn.Item)) { a.Inv.Remove(rn.Item, rn.Qty); _s.Ledger.Used(rn.Item, rn.Qty); }
+            _s.AddXp(a, SkillIds.Magic, s.Xp);
+            if (!a.IsHuman) _s.AiCasts[s.Name] = (_s.AiCasts.TryGetValue(s.Name, out var nc) ? nc : 0) + 1;
+            if (s.Kind == "teleport")
+            {
+                a.Location = s.Destination;
+                a.KnownLocations.Add(s.Destination);
+                msg = $"You cast {s.Name} and arrive at {Db.LocName(s.Destination)}.";
+                return true;
+            }
+            int coins = GameRules.AlchemyCoins(Db, s, item);
+            a.Inv.Remove(item, 1);
+            _s.Ledger.Used(item, 1);
+            _s.State.EconomyToday.ItemsDestroyed++;
+            _s.ReceiveCoins(a, coins, false);
+            _s.CoinsCreated(coins, "alchemy");
+            msg = $"Your {Db.ItemName(item)} turns into {coins:N0} coins.";
             return true;
         }
 
@@ -351,6 +395,7 @@ namespace RealmBound.Core.Sim
         {
             why = null;
             if (a.Skills.Level(rc.Skill) < rc.Level) { why = $"You need level {rc.Level} {Db.Skills[rc.Skill].Name}."; return false; }
+            if (!string.IsNullOrEmpty(rc.Skill2) && a.Skills.Level(rc.Skill2) < rc.Level2) { why = $"You need level {rc.Level2} {Db.Skills[rc.Skill2].Name}."; return false; }
             if (!GameRules.HasRecipeTool(Db, a, rc)) { why = $"You need a {rc.Tool}."; return false; }
             if (rc.Station != "none")
             {
@@ -403,6 +448,8 @@ namespace RealmBound.Core.Sim
             foreach (var o in rc.Outputs) { a.Inv.Add(Db, o.Item, o.Qty); a.CollectionLog.Add(o.Item); _s.Ledger.Made(o.Item, o.Qty); }
             _s.State.EconomyToday.ItemsCrafted += rc.Outputs.Sum(o => o.Qty);
             _s.AddXp(a, rc.Skill, rc.Xp);
+            if (!string.IsNullOrEmpty(rc.Skill2) && rc.Xp2 > 0) _s.AddXp(a, rc.Skill2, rc.Xp2);
+            if (!a.IsHuman && rc.Skill == SkillIds.Magic) _s.AiCasts[rc.Name] = (_s.AiCasts.TryGetValue(rc.Name, out var nc) ? nc : 0) + 1;
             // furniture built in your own house stays there (later builds of the same piece just train)
             if (GameRules.IsFurniture(rc) && a.House != null && a.Location == GameRules.HouseLocation && !a.House.Furniture.Contains(rc.Id))
             {
@@ -451,6 +498,7 @@ namespace RealmBound.Core.Sim
                     if (!a.IsHuman && _s.Tick < run.RoomStartTick) walk = run.RoomStartTick - _s.Tick;   // walking into the next room
                 }
             }
+            if (!delve && !GameRules.HasKey(Db, a, act.Location)) { r = StepResult.Failed; Fail(a, GameRules.LockedReason(Db, a, act.Location)); return 1; }
             var md = Db.Monsters[act.Target];
             if (!GameRules.CombatReady(Db, a, out var style, out var spell, out var reason))
             {
@@ -552,7 +600,7 @@ namespace RealmBound.Core.Sim
             var mi = delve ? run.Foes[act.NodeIndex].M : _s.Monster(a.World, act.Location, act.Target, act.NodeIndex);
             mi.EngagedBy = a.Id;
             int weaponSpeed = a.Gear.Def(Db, EquipSlot.Weapon)?.AttackSpeed ?? 4;
-            if (style == CombatStyle.Magic) weaponSpeed = 5;
+            if (style == CombatStyle.Magic) weaponSpeed = spell?.Speed ?? 5;
 
             long t = fine ? _s.Tick : Math.Max(_s.Tick, Math.Min(act.NextAttackTick, act.MonsterNextAttackTick));
             long start = _s.Tick;
@@ -598,7 +646,7 @@ namespace RealmBound.Core.Sim
                         foreach (var rq in spell.Runes) _s.Ledger.Used(rq.Item, rq.Qty);
                         _s.AddXp(a, SkillIds.Magic, spell.Xp);
                     }
-                    float ph = GameRules.HitChance(GameRules.AttackRoll(Db, a, style), GameRules.MonsterDefenseRoll(md, style));
+                    float ph = GameRules.HitChance(GameRules.AttackRoll(Db, a, style, spell), GameRules.MonsterDefenseRoll(md, style));
                     int dmg = _s.Rng.Chance(ph) ? _s.Rng.Range(0, GameRules.MaxHit(Db, a, style, spell) + 1) : 0;
                     dmg = Math.Min(dmg, mi.Hp);
                     mi.Hp -= dmg;
@@ -606,6 +654,8 @@ namespace RealmBound.Core.Sim
                     act.Price = dmg; // last hit, read by the client for hitsplats
                     act.LastAttackTick = t;
                     if (dmg > 0) GiveCombatXp(a, style, dmg);
+                    if (dmg > 0 && style == CombatStyle.Magic && spell.Slow > 0) act.MonsterNextAttackTick += spell.Slow;   // water spells: the foe staggers
+                    if (dmg > 0) a.Hitpoints = Math.Min(a.MaxHp, a.Hitpoints + GameRules.PrayerShare(Db, a, p => p.HealPct, dmg, _s.Rng));   // Soul Siphon
                     act.NextAttackTick = t + weaponSpeed;
                     if (mi.Hp <= 0) return Killed(a, md, mi, run, fine, t - start, out r);
                 }
@@ -632,6 +682,13 @@ namespace RealmBound.Core.Sim
                     act.LastMonsterAttackTick = t;
                     act.MonsterNextAttackTick = t + md.AttackSpeed * spread;
                     if (a.Hitpoints <= 0) { Die(a, md); r = StepResult.Failed; return 3; }
+                    int thorns = Math.Min(mi.Hp, GameRules.PrayerShare(Db, a, p => p.ReflectPct, dmg, _s.Rng));   // Thornmantle
+                    if (thorns > 0)
+                    {
+                        mi.Hp -= thorns;
+                        if (lair) Raids.RecordHit(mi, a, thorns);
+                        if (mi.Hp <= 0) return Killed(a, md, mi, run, fine, t - start, out r);
+                    }
                 }
                 long next = Math.Min(act.NextAttackTick, act.MonsterNextAttackTick);
                 foreach (var c in GameRules.Companions(a, t)) next = Math.Min(next, Math.Max(t + 1, c.NextHit));
@@ -758,7 +815,7 @@ namespace RealmBound.Core.Sim
                 foreach (var rq in spell.Runes) _s.Ledger.Used(rq.Item, rq.Qty);
                 _s.AddXp(att, SkillIds.Magic, spell.Xp);
             }
-            float ph = GameRules.HitChance(GameRules.AttackRoll(Db, att, style), GameRules.DefenseRoll(Db, def, style));
+            float ph = GameRules.HitChance(GameRules.AttackRoll(Db, att, style, spell), GameRules.DefenseRoll(Db, def, style));
             int dmg = _s.Rng.Chance(ph) ? _s.Rng.Range(0, GameRules.MaxHit(Db, att, style, spell) + 1) : 0;
             if (dmg > 0 && GameRules.Protected(Db, def, style)) dmg = (int)(dmg * 0.6f);   // wards do less against a person than a beast
             dmg = Math.Min(dmg, Math.Max(0, def.Hitpoints));
@@ -766,7 +823,8 @@ namespace RealmBound.Core.Sim
             aAct.Price = dmg; aAct.LastAttackTick = t;
             def.Action.MonsterHp = dmg; def.Action.LastMonsterAttackTick = t;   // the hit the defender takes (client hitsplat)
             if (dmg > 0) GiveCombatXp(att, style, dmg);
-            int speed = style == CombatStyle.Magic ? 5 : att.Gear.Def(Db, EquipSlot.Weapon)?.AttackSpeed ?? 4;
+            if (dmg > 0) att.Hitpoints = Math.Min(att.MaxHp, att.Hitpoints + GameRules.PrayerShare(Db, att, p => p.HealPct, dmg, _s.Rng));
+            int speed = style == CombatStyle.Magic ? spell?.Speed ?? 5 : att.Gear.Def(Db, EquipSlot.Weapon)?.AttackSpeed ?? 4;
             aAct.NextAttackTick = t + speed;
             if (def.Hitpoints <= 0) { Pvp.Kill(_s, att, def); won = true; return true; }
             if (!def.IsHuman && Pvp.Opponent(def.Action) != att.Id && def.Action.Kind != ActionKind.Travel) Pvp.Defend(_s, def, att);

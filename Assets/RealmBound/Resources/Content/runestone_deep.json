@@ -1,0 +1,9 @@
+{
+  "Nodes": [
+    { "Id": "essence_vein", "Name": "Deep essence vein", "Skill": "mining", "Level": 30, "ToolType": "pickaxe", "Products": ["rune_essence"], "ProductXp": [9], "BaseChance": 0.75, "LevelScaling": 0.005, "AttemptTicks": 3, "DepleteChance": 0, "RespawnTicks": 1, "Color": "#a8d8ff", "Model": "rock" }
+  ],
+
+  "Locations": [
+    {"Id": "runestone_deep", "Name": "Runestone Deep", "Kind": "Landmark", "Region": "highcrown", "X": -407, "Z": 172, "Radius": 5, "Underground": true, "Ground": "cobble", "Links": ["highcrown_plaza", "highcrown_bank"], "Nodes": [{"Node": "essence_rock", "Count": 6}, {"Node": "essence_vein", "Count": 4}], "Npcs": [{"Id": "warden_corran", "Name": "Warden Corran", "Role": "Keeper of the Deep", "Greeting": "Runestone Deep runs right under the city. Mine all the essence you like; the Bank of Highcrown is just across the street. Bind it at the altars in the Azure Spire, or wherever an altar of the element you want stands."}]}
+  ]
+}

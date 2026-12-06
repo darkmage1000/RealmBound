@@ -234,6 +234,7 @@ namespace RealmBound.Game.World
                 return c;
             }
             void At(Vector3 p, float yaw = 0) => mb.M = Matrix4x4.TRS(p, Quaternion.Euler(0, yaw, 0), Vector3.one);
+            int dressed = mb.V.Count, kids = g.childCount;
 
             switch (l.Id)
             {
@@ -268,6 +269,8 @@ namespace RealmBound.Game.World
                     break;
                 case "mossback_ridge":
                     for (int i = 0; i < 8; i++) { At(Around(4, l.Radius + 6)); Props.Rock(mb, Props.Stone, i, true, 2.2f + (float)r.NextDouble() * 1.5f); }
+                    { var m = Around(l.Radius + 1, l.Radius + 4); var f = c - m; At(m, Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg); Props.CaveMouth(mb); }   // the ogres' cave
+                    for (int i = 0; i < 4; i++) { At(Around(l.Radius * 0.6f, l.Radius + 2), r.Next(360)); BonePile(mb, r, 1.3f); }
                     break;
                 case "thornwatch":
                     At(c, 180); Props.Tower(mb);
@@ -372,7 +375,10 @@ namespace RealmBound.Game.World
                     At(Around(3, 6), 40); mb.Box(new Vector3(0, 0.6f, 0), new Vector3(1.4f, 0.8f, 2.2f), Props.Timber);
                     break;
             }
+            if (l.Underground) BuildUndercroft(l, g, mb, c);
             DressRealm(l, g, mb, r, c);
+            // monster grounds nobody dressed by hand get a look that fits what lives there
+            if (mb.V.Count == dressed && g.childCount == kids && l.Monsters.Count > 0 && !l.Underground && string.IsNullOrEmpty(l.Inside) && !l.Pvp) DressLair(l, g, mb, r, c);
             if (!member) Label(l.Name, c + Vector3.up * (l.City ? 9f : 6f), l.City ? 1.6f : 1.1f, g, new Color(0.95f, 0.95f, 0.85f));
             if (mb.V.Count > 0) MeshKit.Spawn(l.Id + "_props", mb.Build(l.Id), g, Vector3.zero);
             if (!member) MapMarkers.Add((c, l.Name, l.DangerLevel > 0 ? MeshKit.Hex("#e06050") : MeshKit.Hex("#e8e0c8")));
@@ -582,7 +588,7 @@ namespace RealmBound.Game.World
                 }
             }
             // bank booths and Tradehall counters
-            foreach (var l in _db.LocationList.Where(x => (x.Bank || x.Exchange) && !_L.Interiors.ContainsKey(x.Id)))
+            foreach (var l in _db.LocationList.Where(x => (x.Bank || x.Exchange) && !_L.Interiors.ContainsKey(x.Id) && !x.Underground))
             {
                 var c = _L.Center(l.Id);
                 var toSq = (Vector3.zero - c); toSq.y = 0; var facing = toSq.sqrMagnitude < 1 ? Vector3.back : toSq.normalized;

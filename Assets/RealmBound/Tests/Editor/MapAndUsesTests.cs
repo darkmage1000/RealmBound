@@ -50,7 +50,7 @@ namespace RealmBound.Tests
                 foreach (var loc in db.LocationList) map.Add(new WorldMapView.Mark { Loc = loc });
                 var explored = new System.Collections.Generic.HashSet<string>();
                 var mines = map.Search(db, explored, Vector2.zero, "Rune essense");
-                CollectionAssert.AreEquivalent(new[] { "dawnmere_quarry", "whispering_stones", "azure_spire" }, mines.Select(h => h.mark.Loc.Id));
+                CollectionAssert.AreEquivalent(new[] { "dawnmere_quarry", "whispering_stones", "azure_spire", "runestone_deep" }, mines.Select(h => h.mark.Loc.Id));
                 Assert.IsTrue(mines.All(h => h.kind == "essence"));
                 Assert.AreEqual("mining", MapIcons.KindFor(db, db.Locations["redstone_quarry"]));
 

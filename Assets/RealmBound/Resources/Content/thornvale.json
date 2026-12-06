@@ -1689,6 +1689,21 @@
       "Description": "Fine hats and capes for the well-off."
     },
     {
+      "Id": "fernley_bank",
+      "Name": "Bank of Fernley",
+      "Kind": "Bank",
+      "Region": "thornvale",
+      "X": -194,
+      "Z": -24,
+      "Radius": 5,
+      "Bank": true,
+      "Ground": "cobble",
+      "Links": [
+        "fernley"
+      ],
+      "Town": "fernley"
+    },
+    {
       "Id": "tannery",
       "Name": "Oswin's Tannery",
       "Kind": "Station",
@@ -1806,7 +1821,6 @@
       "Ground": "forest",
       "Links": [
         "brackenford_square",
-        "ambergrove",
         "willowbend",
         "mossback_ridge"
       ],
@@ -1830,6 +1844,12 @@
       ],
       "Stations": [
         "waystone"
+      ],
+      "Monsters": [
+        {
+          "Monster": "bristleback_boar",
+          "Count": 4
+        }
       ]
     },
     {
@@ -1859,6 +1879,12 @@
         {
           "Node": "fly_spot",
           "Count": 4
+        }
+      ],
+      "Monsters": [
+        {
+          "Monster": "mire_toad",
+          "Count": 5
         }
       ]
     },
@@ -1898,7 +1924,7 @@
       "Description": "A quiet hamlet on the south road: a bakery, a well and Oswin's tannery."
     },
     {
-      "Id": "saltmarsh_coast",
+      "Id": "saltmarsh_coast", "Remote": true,
       "Name": "Saltmarsh Coast",
       "Kind": "Fishing",
       "X": -36,
@@ -1966,6 +1992,14 @@
         {
           "Monster": "goblin",
           "Count": 8
+        },
+        {
+          "Monster": "mudtooth_runt",
+          "Count": 6
+        },
+        {
+          "Monster": "mudtooth_scrapper",
+          "Count": 4
         }
       ],
       "Nodes": [
@@ -1992,6 +2026,10 @@
         {
           "Monster": "bandit",
           "Count": 6
+        },
+        {
+          "Monster": "footpad",
+          "Count": 5
         }
       ],
       "Description": "An abandoned waystation taken over by bandits.",
@@ -2003,7 +2041,7 @@
       ]
     },
     {
-      "Id": "gloomhollow_mine",
+      "Id": "gloomhollow_mine", "Remote": true,
       "Name": "Gloomhollow Mine",
       "Kind": "Mine",
       "X": 112,
@@ -2046,7 +2084,7 @@
       ]
     },
     {
-      "Id": "old_barrow",
+      "Id": "old_barrow", "Remote": true,
       "Name": "The Old Barrow",
       "Kind": "Dungeon",
       "X": -112,
@@ -2084,13 +2122,13 @@
       "Id": "ambergrove",
       "Name": "Ambergrove",
       "Kind": "Forest",
-      "X": -118,
-      "Z": 98,
+      "X": -242,
+      "Z": -35,
       "Radius": 18,
       "DangerLevel": 25,
       "Ground": "autumn",
       "Links": [
-        "whisperwood"
+        "millbrook"
       ],
       "Nodes": [
         {
@@ -2111,7 +2149,8 @@
           "Monster": "grey_wolf",
           "Count": 5
         }
-      ]
+      ],
+      "Region": "westmarch"
     },
     {
       "Id": "mossback_ridge",
@@ -2144,8 +2183,7 @@
       "DangerLevel": 30,
       "Ground": "rock",
       "Links": [
-        "mossback_ridge",
-        "stonebrook_camp"
+        "mossback_ridge"
       ],
       "Description": "A ruined watchtower overlooking all of Thornvale.",
       "Nodes": [
@@ -2156,7 +2194,7 @@
       ]
     },
     {
-      "Id": "gloomhollow_depths",
+      "Id": "gloomhollow_depths", "Remote": true,
       "Name": "Gloomhollow Depths",
       "Kind": "Dungeon",
       "X": 155,
@@ -2201,13 +2239,12 @@
       "Id": "stonebrook_camp",
       "Name": "Stonebrook Camp",
       "Kind": "Mine",
-      "X": -8,
-      "Z": 250,
+      "X": -25,
+      "Z": 390,
       "Radius": 14,
       "Ground": "rock",
       "Links": [
-        "thornwatch",
-        "thornback_pass"
+        "hammerdeep"
       ],
       "Stations": [
         "furnace",
@@ -2240,7 +2277,8 @@
           "Greeting": "Iron in the brook-bank, coal up the slope, and a fire to smelt it on. Hammerdeep's further north if you want gold."
         }
       ],
-      "Description": "A prospectors' camp of tents and a smelting furnace beside an iron-rich brook, halfway between Thornwatch and the mountains."
+      "Description": "A prospectors' camp of tents and a smelting furnace beside an iron-rich brook, halfway between Thornwatch and the mountains.",
+      "Region": "northreach"
     }
   ],
   "Shops": [

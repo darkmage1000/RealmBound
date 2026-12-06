@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace RealmBound.Game.World
 {
-    public enum InteractKind { Ground, Node, Monster, Npc, Station, Bank, Exchange, Shop, Adventurer, Gate, House, Portal, Ferry, Door, Lever, ClanHall }
+    public enum InteractKind { Ground, Node, Monster, Npc, Station, Bank, Exchange, Shop, Adventurer, Gate, House, Portal, Ferry, Door, Lever, ClanHall, Stairs }
 
     /// <summary>Tags a clickable world object with the simulation ids it represents.</summary>
     public class Interactable : MonoBehaviour

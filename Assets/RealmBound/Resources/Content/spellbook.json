@@ -1,0 +1,467 @@
+{
+ "UtilitySpells": [
+  {
+   "Id": "brackenford_teleport",
+   "Name": "Brackenford Teleport",
+   "Kind": "teleport",
+   "Level": 10,
+   "Destination": "brackenford_square",
+   "Runes": [
+    {
+     "Item": "air_rune",
+     "Qty": 3
+    },
+    {
+     "Item": "fire_rune",
+     "Qty": 1
+    },
+    {
+     "Item": "chaos_rune",
+     "Qty": 1
+    }
+   ],
+   "Xp": 18,
+   "Color": "#ffd27a",
+   "Description": "Takes you straight to Brackenford."
+  },
+  {
+   "Id": "highcrown_teleport",
+   "Name": "Highcrown Teleport",
+   "Kind": "teleport",
+   "Level": 25,
+   "Destination": "highcrown_plaza",
+   "Runes": [
+    {
+     "Item": "air_rune",
+     "Qty": 3
+    },
+    {
+     "Item": "water_rune",
+     "Qty": 2
+    },
+    {
+     "Item": "chaos_rune",
+     "Qty": 1
+    }
+   ],
+   "Xp": 26,
+   "Color": "#a0c8ff",
+   "Description": "Takes you straight to Highcrown."
+  },
+  {
+   "Id": "hammerdeep_teleport",
+   "Name": "Hammerdeep Teleport",
+   "Kind": "teleport",
+   "Level": 31,
+   "Destination": "hammerdeep",
+   "Runes": [
+    {
+     "Item": "air_rune",
+     "Qty": 3
+    },
+    {
+     "Item": "earth_rune",
+     "Qty": 2
+    },
+    {
+     "Item": "chaos_rune",
+     "Qty": 1
+    }
+   ],
+   "Xp": 32,
+   "Color": "#c8a070",
+   "Description": "Takes you straight to Hammerdeep."
+  },
+  {
+   "Id": "corvane_teleport",
+   "Name": "Corvane Teleport",
+   "Kind": "teleport",
+   "Level": 37,
+   "Destination": "corvane_plaza",
+   "Runes": [
+    {
+     "Item": "air_rune",
+     "Qty": 4
+    },
+    {
+     "Item": "water_rune",
+     "Qty": 2
+    },
+    {
+     "Item": "chaos_rune",
+     "Qty": 2
+    }
+   ],
+   "Xp": 38,
+   "Color": "#60d0e0",
+   "Description": "Takes you straight to Corvane."
+  },
+  {
+   "Id": "cragmoor_teleport",
+   "Name": "Cragmoor Teleport",
+   "Kind": "teleport",
+   "Level": 45,
+   "Destination": "cragmoor_outpost",
+   "Runes": [
+    {
+     "Item": "air_rune",
+     "Qty": 4
+    },
+    {
+     "Item": "fire_rune",
+     "Qty": 3
+    },
+    {
+     "Item": "chaos_rune",
+     "Qty": 2
+    }
+   ],
+   "Xp": 44,
+   "Color": "#ff7040",
+   "Description": "Takes you straight to Cragmoor."
+  },
+  {
+   "Id": "rimehold_teleport",
+   "Name": "Rimehold Teleport",
+   "Kind": "teleport",
+   "Level": 51,
+   "Destination": "rimehold_plaza",
+   "Runes": [
+    {
+     "Item": "air_rune",
+     "Qty": 5
+    },
+    {
+     "Item": "water_rune",
+     "Qty": 3
+    },
+    {
+     "Item": "chaos_rune",
+     "Qty": 2
+    }
+   ],
+   "Xp": 50,
+   "Color": "#d0f0ff",
+   "Description": "Takes you straight to Rimehold."
+  },
+  {
+   "Id": "lesser_alchemy",
+   "Name": "Lesser Alchemy",
+   "Kind": "alchemy",
+   "Level": 21,
+   "Percent": 45,
+   "Runes": [
+    {
+     "Item": "fire_rune",
+     "Qty": 3
+    },
+    {
+     "Item": "chaos_rune",
+     "Qty": 1
+    }
+   ],
+   "Xp": 16,
+   "Color": "#e0b040",
+   "Description": "Turns an item in your pack into coins: a little more than a shop would pay, wherever you are."
+  },
+  {
+   "Id": "greater_alchemy",
+   "Name": "Greater Alchemy",
+   "Kind": "alchemy",
+   "Level": 55,
+   "Percent": 70,
+   "Runes": [
+    {
+     "Item": "fire_rune",
+     "Qty": 5
+    },
+    {
+     "Item": "chaos_rune",
+     "Qty": 2
+    }
+   ],
+   "Xp": 34,
+   "Color": "#ffd040",
+   "Description": "Turns an item in your pack into coins worth most of its value."
+  }
+ ],
+ "Recipes": [
+  {
+   "Id": "superheat_bronze",
+   "Name": "Superheat (bronze)",
+   "Skill": "magic",
+   "Level": 43,
+   "Station": "none",
+   "Skill2": "smithing",
+   "Level2": 1,
+   "Xp2": 8,
+   "Inputs": [
+    {
+     "Item": "copper_ore",
+     "Qty": 1
+    },
+    {
+     "Item": "tin_ore",
+     "Qty": 1
+    },
+    {
+     "Item": "fire_rune",
+     "Qty": 4
+    },
+    {
+     "Item": "chaos_rune",
+     "Qty": 1
+    }
+   ],
+   "Outputs": [
+    {
+     "Item": "bronze_bar",
+     "Qty": 1
+    }
+   ],
+   "Xp": 24,
+   "Ticks": 4
+  },
+  {
+   "Id": "superheat_iron",
+   "Name": "Superheat (iron)",
+   "Skill": "magic",
+   "Level": 43,
+   "Station": "none",
+   "Skill2": "smithing",
+   "Level2": 15,
+   "Xp2": 14,
+   "Inputs": [
+    {
+     "Item": "iron_ore",
+     "Qty": 1
+    },
+    {
+     "Item": "fire_rune",
+     "Qty": 4
+    },
+    {
+     "Item": "chaos_rune",
+     "Qty": 1
+    }
+   ],
+   "Outputs": [
+    {
+     "Item": "iron_bar",
+     "Qty": 1
+    }
+   ],
+   "Xp": 24,
+   "Ticks": 4
+  },
+  {
+   "Id": "superheat_steel",
+   "Name": "Superheat (steel)",
+   "Skill": "magic",
+   "Level": 43,
+   "Station": "none",
+   "Skill2": "smithing",
+   "Level2": 30,
+   "Xp2": 20,
+   "Inputs": [
+    {
+     "Item": "iron_ore",
+     "Qty": 1
+    },
+    {
+     "Item": "coal",
+     "Qty": 2
+    },
+    {
+     "Item": "fire_rune",
+     "Qty": 4
+    },
+    {
+     "Item": "chaos_rune",
+     "Qty": 1
+    }
+   ],
+   "Outputs": [
+    {
+     "Item": "steel_bar",
+     "Qty": 1
+    }
+   ],
+   "Xp": 24,
+   "Ticks": 4
+  },
+  {
+   "Id": "superheat_gold",
+   "Name": "Superheat (gold)",
+   "Skill": "magic",
+   "Level": 43,
+   "Station": "none",
+   "Skill2": "smithing",
+   "Level2": 40,
+   "Xp2": 45,
+   "Inputs": [
+    {
+     "Item": "gold_ore",
+     "Qty": 1
+    },
+    {
+     "Item": "fire_rune",
+     "Qty": 4
+    },
+    {
+     "Item": "chaos_rune",
+     "Qty": 1
+    }
+   ],
+   "Outputs": [
+    {
+     "Item": "gold_bar",
+     "Qty": 1
+    }
+   ],
+   "Xp": 24,
+   "Ticks": 4
+  },
+  {
+   "Id": "superheat_verdite",
+   "Name": "Superheat (verdite)",
+   "Skill": "magic",
+   "Level": 43,
+   "Station": "none",
+   "Skill2": "smithing",
+   "Level2": 50,
+   "Xp2": 35,
+   "Inputs": [
+    {
+     "Item": "verdite_ore",
+     "Qty": 1
+    },
+    {
+     "Item": "coal",
+     "Qty": 4
+    },
+    {
+     "Item": "fire_rune",
+     "Qty": 4
+    },
+    {
+     "Item": "chaos_rune",
+     "Qty": 1
+    }
+   ],
+   "Outputs": [
+    {
+     "Item": "verdite_bar",
+     "Qty": 1
+    }
+   ],
+   "Xp": 24,
+   "Ticks": 4
+  },
+  {
+   "Id": "superheat_emberite",
+   "Name": "Superheat (emberite)",
+   "Skill": "magic",
+   "Level": 43,
+   "Station": "none",
+   "Skill2": "smithing",
+   "Level2": 70,
+   "Xp2": 50,
+   "Inputs": [
+    {
+     "Item": "emberite_ore",
+     "Qty": 1
+    },
+    {
+     "Item": "coal",
+     "Qty": 5
+    },
+    {
+     "Item": "fire_rune",
+     "Qty": 4
+    },
+    {
+     "Item": "chaos_rune",
+     "Qty": 1
+    }
+   ],
+   "Outputs": [
+    {
+     "Item": "emberite_bar",
+     "Qty": 1
+    }
+   ],
+   "Xp": 24,
+   "Ticks": 4
+  },
+  {
+   "Id": "superheat_starmetal",
+   "Name": "Superheat (starmetal)",
+   "Skill": "magic",
+   "Level": 43,
+   "Station": "none",
+   "Skill2": "smithing",
+   "Level2": 85,
+   "Xp2": 70,
+   "Inputs": [
+    {
+     "Item": "starmetal_ore",
+     "Qty": 1
+    },
+    {
+     "Item": "coal",
+     "Qty": 6
+    },
+    {
+     "Item": "fire_rune",
+     "Qty": 4
+    },
+    {
+     "Item": "chaos_rune",
+     "Qty": 1
+    }
+   ],
+   "Outputs": [
+    {
+     "Item": "starmetal_bar",
+     "Qty": 1
+    }
+   ],
+   "Xp": 24,
+   "Ticks": 4
+  },
+  {
+   "Id": "bones_to_loaves",
+   "Name": "Bones to Loaves",
+   "Skill": "magic",
+   "Level": 15,
+   "Station": "none",
+   "Inputs": [
+    {
+     "Item": "bones",
+     "Qty": 4
+    },
+    {
+     "Item": "earth_rune",
+     "Qty": 2
+    },
+    {
+     "Item": "water_rune",
+     "Qty": 2
+    },
+    {
+     "Item": "mind_rune",
+     "Qty": 1
+    }
+   ],
+   "Outputs": [
+    {
+     "Item": "bread",
+     "Qty": 4
+    }
+   ],
+   "Xp": 10,
+   "Ticks": 3
+  }
+ ]
+}

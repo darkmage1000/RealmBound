@@ -1,5 +1,46 @@
 # Changelog
 
+## Unreleased: runes worth paying for, prayers for every style, Runestone Deep, work sites by the towns, giants' holds, a fight at every level, clearer quests
+
+- **Combat spell tiers.** Cantrips (one elemental rune, free with the right staff) now hit about half as hard as the spells that cost mind runes (bolts), chaos runes (blasts) or storm and void runes (surges). At every Magic level the best rune spell beats the best free cantrip by at least 40%. Each element plays differently: air casts quicker (`Speed` 4), water staggers the foe (`Slow`: its next attack comes later), earth rarely misses (`Accuracy`), and fire hits hardest. The Combat tab shows each spell's tier, max hit and perk. `BestSpell` now picks by damage over time (`GameRules.SpellPower`), not by level. AI mages with a free cantrip still stock mind or chaos runes once they can afford the stronger spell. Magic XP rate is 2.05 (73 h to 99 on rune spells).
+- **Prayers.** Magic prayers raise magic damage as well as accuracy (`MagicDamagePct`); before, they did almost nothing, because monsters barely defend against magic. New prayers: Soul Siphon (52, heals a tenth of the damage you deal), Thornmantle (56, monsters that hit you take a quarter back), Marksman's Oath (76) and Archon's Oath (82). AI fighters take up an oath once it beats their single prayers together, and siphon life in dangerous fights when they have the points.
+- **Runestone Deep** (`runestone_deep.json`): an essence mine under Highcrown, reached by a stairwell beside the Bank of Highcrown (linked straight to the bank, so it's a short walk). It has six essence rocks and four deep essence veins (Mining 30, more XP). Warden Corran keeps the stairwell. Underground halls are a new location flag (`Underground`). The client builds the hall east of the overworld with its own walkable mesh, and stairs carry you between the hall and the surface. Routes, the map and AI travel all use the stairwell.
+- **Work sites by the towns.** Common gathering spots and stations sit within `ContentDb.BankReach` (110 route units) of a town bank. Twelve sites moved next to a town: Kingstone Quarry, Huntsman's Camp, Goldfurrow Farm, Stonebrook Camp, Greenhollow, Foxglove Heath, Ambergrove, Silverpine, Sunfall Woods, Sallow Fen, Gullcliff Quarry and the Rimehold Ironpits. Fernley gained a bank. Rare sites (guarded seams, far-off landmarks, deep mines) keep their distance and are marked `Remote`. `HeadlessSim --banks` flags any common site that's too far. No bank chests.
+- **Giants' holds.** Giants live under the cities behind a locked gate instead of out in the open. The Giants' Hold under Highcrown keeps Stonefist giants (28) and Mossmantle giants (46). The Rimeholm Vaults under Rimehold keep Rimeback giants (66) and Frostcrown giants (88). The warden at each stairwell sells a Hold key (450 coins, bought once, opens both; a banked key still counts). Without it the stairs stay shut and you can't fight there (`LocationDef.KeyItem`, `GameRules.HasKey`/`LockedReason`). AI buy the key before going down. Halls with monsters are lit by torches and littered with bones.
+- **A fight at every level.** New monsters fill the gaps, each where it belongs:
+  - Mudtooth runts (5) and scrappers (10) join the goblins at Mudtooth Camp.
+  - Hill goats (4) graze the Ridgeway.
+  - Bristleback boars (9) root in Whisperwood and around Huntsman's Camp.
+  - Mire toads (13) sit by the river at Willowbend.
+  - Footpads (14) hide at Raven's Rest and on the King's Road.
+  - Silverback bears (47) roam Silverpine.
+  - Magma hulks (85) work the Cinderpeak Mine.
+
+  Every band (1-2, 4-5, 7-10, 12-15, 17-20, then every ten levels to 100) now has at least two places and eight monsters to fight. `HeadlessSim --bands` lists them.
+- **Camps that look like their monsters.** Monster grounds with no hand-made dressing now get one from what lives there (`WorldBuilderLairs.cs`):
+  - outlaws: tents round a fire, and a stockade where a captain holds the camp;
+  - marsh folk: huts on stilts among the reeds;
+  - the dead: graves and standing stones;
+  - trolls and brutes: a cave mouth with bones piled outside;
+  - beasts: a rocky den;
+  - boars: mud wallows;
+  - wading birds: reeds and nests.
+
+  The ogres' ridge gained a cave.
+- **Clearer quests.** "Go to X" steps finish the moment you walk in. Before, a step with nobody to talk to could never be finished by the player, so The Runaway Familiar stuck at "Search Silverpine Wood", and kills on the dire boars after it never counted. The journal and quest dialogue now spell out the current step:
+  - which monster, its combat level and how much stronger than you it is;
+  - for quest drops, about how many kills it takes and how many you have;
+  - where the place is from the nearest town, and which way to head;
+  - for deliveries, who sells or drops the item.
+## Unreleased: the spellbook, a map you can zoom and search, uses for leftovers
+
+- **Spellbook** (Spells button beside Combat). Teleports to Brackenford (Magic 10), Highcrown (25), Hammerdeep (31), Corvane (37), Cragmoor (45) and Rimehold (51); Lesser Alchemy (21, 45% of value) and Greater Alchemy (55, 70%) turn an item in your pack into coins; Superheat (43) smelts ore anywhere and trains Smithing too (needs that bar's Smithing level); Bones to Loaves (15). Runes are used up and Magic is trained the same way for everyone. Utility spells live in their own list (`UtilitySpells` in `spellbook.json`) so they are never picked as combat spells; superheating and Bones to Loaves are magic recipes with an optional second skill (`Skill2`/`Level2`/`Xp2`).
+- **AI casting.** On a long trip an adventurer with a teleport and its runes in the pack casts it when it lands at least 100 m nearer; with an alchemy spell and runes, surplus that would go to the general store is turned into coins on the spot when that beats the cost of the runes. The `--prof` report counts AI casts ("cast: ...").
+- **World map**: pinch or wheel to zoom, drag to pan; icons that would overlap fold into a "+N" badge (tap to zoom in); labels only where they fit; a search box that zooms to and rings what it finds (places, shops, people, monsters, rocks, items for sale, rune altars). The minimap has zoom buttons and hides overlapping icons.
+- **Shop symbols** worked out from stock (armourer, bowyer, magic shop, apothecary, tackle, seeds, tailor, inn, general store); a shop can name its own with `Icon`.
+- **Uses for leftovers**: burnt food rots into compost for potted herbs, flax spins into thread, wolf fangs fill wolf pouches, limestone fluxes iron, salamander boots, glimmer shards grind into essence, herb fish pie.
+- Add a friend by typing their name; XP drops stack instead of overlapping; fire staffs and runes are a clear red.
+
 ## Unreleased: designed dungeons, the open sea, clan halls, Banner Clash, ore everywhere, PvP-lovers
 **Designed dungeons**
 - Five delves now have floors laid out by hand: Barrow passages, the Mudtooth tunnels, Gloomhollow, the Depths and the Vault. Each has six or seven rooms, including:
