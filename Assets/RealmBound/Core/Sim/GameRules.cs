@@ -74,6 +74,19 @@ namespace RealmBound.Core.Sim
             return string.IsNullOrEmpty(l.RequiresQuest) || a.QuestDone(l.RequiresQuest);
         }
 
+        /// <summary>How many of this item an unfinished quest still wants handed in (0 if none), and which quest.</summary>
+        public static int QuestNeed(ContentDb db, Adventurer a, string item, out string quest)
+        {
+            quest = null; int need = 0;
+            foreach (var kv in a.Quests)
+            {
+                if (kv.Value.Completed || !db.Quests.TryGetValue(kv.Key, out var q)) continue;
+                for (int i = kv.Value.Step; i < q.Steps.Count; i++)
+                    if (q.Steps[i].Kind == QuestStepKind.Deliver && q.Steps[i].Item == item) { need += q.Steps[i].Qty; quest = q.Name; }
+            }
+            return need;
+        }
+
         /// <summary>A locked hall's key: owning one (carried or banked) is enough, the warden keeps a ledger of holders.</summary>
         public static bool HasKey(ContentDb db, Adventurer a, string loc)
         {

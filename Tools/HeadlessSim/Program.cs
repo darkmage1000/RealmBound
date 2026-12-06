@@ -35,6 +35,7 @@ namespace RealmBound.Headless
             if (db.Warnings.Count > 0 && args.Contains("--strict")) return 2;
             { int di = Array.IndexOf(args, "--pacing-detail"); if (di >= 0 && di + 2 < args.Length) { Console.WriteLine(RealmBound.Core.Diagnostics.XpPacing.Detail(db, args[di + 1], int.Parse(args[di + 2]))); return 0; } }
             if (args.Contains("--pacing")) { Console.WriteLine(RealmBound.Core.Diagnostics.XpPacing.Report(db)); return 0; }
+            if (args.Contains("--drops")) { Console.WriteLine(RealmBound.Core.Diagnostics.DropUses.Report(db)); return 0; }
             if (args.Contains("--bands")) { Console.WriteLine(RealmBound.Core.Diagnostics.FightBands.Report(db)); return 0; }
             if (args.Contains("--banks"))
             {

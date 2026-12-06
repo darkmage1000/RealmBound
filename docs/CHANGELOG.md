@@ -32,6 +32,8 @@
   - for quest drops, about how many kills it takes and how many you have;
   - where the place is from the nearest town, and which way to head;
   - for deliveries, who sells or drops the item.
+- **Every monster drop has a purpose.** The only two drops whose sole use was a quest now have a lasting one. A goblin war banner unpicks into 6 thread (Crafting 5, with a knife). An ember core binds with 20 essence into 80 fire runes (Runebinding 40, at the fire altar). Neither can be used up while an unfinished quest still wants it (`GameRules.QuestNeed`): the player is told why, and AI skip those recipes. `HeadlessSim --drops` lists every drop and its uses. A test (`EveryMonsterDropHasAPurpose`) fails if a drop is only good for selling or only for a one-off quest.
+
 ## Unreleased: the spellbook, a map you can zoom and search, uses for leftovers
 
 - **Spellbook** (Spells button beside Combat). Teleports to Brackenford (Magic 10), Highcrown (25), Hammerdeep (31), Corvane (37), Cragmoor (45) and Rimehold (51); Lesser Alchemy (21, 45% of value) and Greater Alchemy (55, 70%) turn an item in your pack into coins; Superheat (43) smelts ore anywhere and trains Smithing too (needs that bar's Smithing level); Bones to Loaves (15). Runes are used up and Magic is trained the same way for everyone. Utility spells live in their own list (`UtilitySpells` in `spellbook.json`) so they are never picked as combat spells; superheating and Bones to Loaves are magic recipes with an optional second skill (`Skill2`/`Level2`/`Xp2`).

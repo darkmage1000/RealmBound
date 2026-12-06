@@ -236,6 +236,7 @@ namespace RealmBound.Core.AI
                         var rc = Db.Recipes[act.Target];
                         if (rc.Station != "none" && act.Location == null) continue;
                         if (!InputsObtainable(a, rc, 0)) continue;
+                        if (rc.Inputs.Any(i => GameRules.QuestNeed(Db, a, i.Item, out _) > 0)) continue;   // a quest still wants those
                         xpHr = rc.Xp / (float)rc.Ticks * Simulation.TicksPerHour * 0.55f * (1 - GameRules.CraftFailChance(rc, lvl));
                         // a part nobody sells and they can't make (a fletcher with no Smithing needing arrowheads) means hoping a buy order fills
                         if (!InputsObtainable(a, rc, 0, hope: false)) xpHr *= 0.08f;
@@ -1071,6 +1072,7 @@ namespace RealmBound.Core.AI
                 foreach (var rc in recipes)
                 {
                     if (!GameRules.MeetsRecipe(a, rc) || !InputsObtainable(a, rc, depth)) continue;
+                    if (rc.Inputs.Any(i => GameRules.QuestNeed(Db, a, i.Item, out _) > 0)) continue;
                     int perCraft = rc.Outputs.First(o => o.Item == item).Qty;
                     int crafts = (qty + perCraft - 1) / perCraft;
                     float inputs = rc.Inputs.Sum(i => (a.Inv.Count(i.Item) + a.Bank.Count(i.Item) >= i.Qty * crafts) ? 0 : _s.Exchange.Guide(i.Item) * i.Qty * crafts / cpt);

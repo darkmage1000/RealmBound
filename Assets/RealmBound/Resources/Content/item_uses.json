@@ -7,6 +7,8 @@
       "Examine": "Scaled boots that never get cold." }
   ],
   "Recipes": [
+    { "Id": "unpick_goblin_banner", "Name": "Unpick goblin war banner", "Skill": "crafting", "Level": 5, "Station": "none", "Tool": "knife", "Inputs": [{"Item": "goblin_banner", "Qty": 1}], "Outputs": [{"Item": "thread", "Qty": 6}], "Xp": 12, "Ticks": 3 },
+    { "Id": "bind_ember_core", "Name": "Ember-core fire runes", "Skill": "runebinding", "Level": 40, "Station": "fire_altar", "Inputs": [{"Item": "ember_core", "Qty": 1}, {"Item": "rune_essence", "Qty": 20}], "Outputs": [{"Item": "fire_rune", "Qty": 80}], "Xp": 260, "Ticks": 4 },
     { "Id": "compost_burnt_food", "Name": "Compost", "Skill": "farming", "Level": 1,
       "Inputs": [ { "Item": "burnt_food", "Qty": 3 } ], "Outputs": [ { "Item": "compost", "Qty": 1 } ], "Xp": 3, "Ticks": 3 },
     { "Id": "pot_brightleaf", "Name": "Potted brightleaf", "Skill": "farming", "Level": 12,

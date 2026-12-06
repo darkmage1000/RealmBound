@@ -101,5 +101,36 @@ namespace RealmBound.Tests
             StringAssert.Contains("combat level", hint);
             StringAssert.Contains("1 kill in", hint);
         }
+
+        // Every monster drop is good for something besides the shop: a recipe, gear, food, runes, bait...
+        // A quest hand-in doesn't count on its own, since the drop keeps falling after the quest is done.
+        [Test]
+        public void EveryMonsterDropHasAPurpose()
+        {
+            var db = Db();
+            var none = DropUses.SellOnly(db);
+            Assert.IsEmpty(none, "drops with no use: " + string.Join(", ", none));
+            var unknown = DropUses.Drops(db).Keys.Where(i => !db.Items.ContainsKey(i)).ToList();
+            Assert.IsEmpty(unknown, "monsters drop unknown items: " + string.Join(", ", unknown));
+        }
+
+        // A goblin war banner can be unpicked for thread, but not while Mudtooth Menace still wants it.
+        [Test]
+        public void QuestItemsCantBeCraftedAwayMidQuest()
+        {
+            var db = Db();
+            var sim = WorldFactory.Create(db, 7, 1, 0);
+            var h = WorldFactory.CreateHuman(sim, "Tester", new Appearance());
+            h.Skills.Xp["crafting"] = XpTable.XpForLevel(10);
+            sim.Give(h, "knife", 1);
+            sim.Give(h, "goblin_banner", 1);
+            h.Quests["mudtooth_menace"] = new QuestProgress { Step = 1 };
+            Assert.IsFalse(sim.Player.StartCraft("unpick_goblin_banner", 1, null), "the quest still needs it");
+            StringAssert.Contains("Mudtooth Menace", sim.Player.Message);
+            sim.Give(h, "goblin_banner", 1);
+            Assert.IsTrue(sim.Player.StartCraft("unpick_goblin_banner", 1, null), "a spare one is fine: " + sim.Player.Message);
+            h.Quests["mudtooth_menace"].Completed = true;
+            Assert.IsTrue(sim.Actions.CanCraft(h, db.Recipes["unpick_goblin_banner"], out var why), why);
+        }
     }
 }

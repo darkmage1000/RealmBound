@@ -397,6 +397,11 @@ namespace RealmBound.Core.Sim
             if (a.Skills.Level(rc.Skill) < rc.Level) { why = $"You need level {rc.Level} {Db.Skills[rc.Skill].Name}."; return false; }
             if (!string.IsNullOrEmpty(rc.Skill2) && a.Skills.Level(rc.Skill2) < rc.Level2) { why = $"You need level {rc.Level2} {Db.Skills[rc.Skill2].Name}."; return false; }
             if (!GameRules.HasRecipeTool(Db, a, rc)) { why = $"You need a {rc.Tool}."; return false; }
+            foreach (var i in rc.Inputs)   // never use up what a quest still wants handed in (a goblin banner, an ember core)
+            {
+                int need = GameRules.QuestNeed(Db, a, i.Item, out var quest);
+                if (need > 0 && a.Inv.Count(i.Item) + a.Bank.Count(i.Item) - i.Qty < need) { why = $"You still need your {Db.ItemName(i.Item).ToLower()} for {quest}."; return false; }
+            }
             if (rc.Station != "none")
             {
                 var l = Db.Locations[a.Location ?? Db.SpawnLocation];
