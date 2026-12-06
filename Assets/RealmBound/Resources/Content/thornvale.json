@@ -2364,6 +2364,14 @@
           "Qty": 3
         },
         {
+          "Item": "bronze_gauntlets",
+          "Qty": 3
+        },
+        {
+          "Item": "bronze_boots",
+          "Qty": 3
+        },
+        {
           "Item": "bronze_shield",
           "Qty": 2
         },
@@ -2492,6 +2500,18 @@
         {
           "Item": "wizard_robe",
           "Qty": 4
+        },
+        {
+          "Item": "wizard_skirt",
+          "Qty": 3
+        },
+        {
+          "Item": "wizard_boots",
+          "Qty": 3
+        },
+        {
+          "Item": "wizard_gloves",
+          "Qty": 3
         },
         {
           "Item": "vial_of_water",

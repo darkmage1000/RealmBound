@@ -159,6 +159,8 @@ namespace RealmBound.Core.Content
             Armour("shield", "shield", EquipSlot.Shield, 6 + 5 * pw, 3, 8, "shield");
             Armour("platelegs", "platelegs", EquipSlot.Legs, 8 + 7 * pw, 3, 12, "platelegs");
             Armour("platebody", "platebody", EquipSlot.Body, 12 + 12 * pw, 5, 18, "platebody");
+            Armour("gauntlets", "gauntlets", EquipSlot.Hands, 1 + 2 * pw, 1, 2, "gloves");
+            Armour("boots", "boots", EquipSlot.Feet, 1 + 2 * pw, 1, 1, "boots");
             Tool("pickaxe", "pickaxe", "pickaxe", "mining", 6, "pickaxe");
             Tool("axe", "axe", "axe", "woodcutting", 2, "axe");
 

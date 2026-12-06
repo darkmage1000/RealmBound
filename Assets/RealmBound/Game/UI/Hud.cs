@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using RealmBound.Core.Content;
+using RealmBound.Core.Diagnostics;
 using RealmBound.Core.Model;
 using RealmBound.Core.Sim;
 using RealmBound.Game.App;
@@ -400,6 +401,7 @@ namespace RealmBound.Game.UI
         // ---- equipment ----
         static readonly EquipSlot[] SlotOrder = { EquipSlot.Head, EquipSlot.Cape, EquipSlot.Neck, EquipSlot.Ammo, EquipSlot.Weapon, EquipSlot.Body, EquipSlot.Shield, EquipSlot.Legs, EquipSlot.Hands, EquipSlot.Feet };
         Text _bonusText;
+        CombatStyle GearStyle() { GameRules.CombatReady(Db, H, out var st, out _, out _); return st == CombatStyle.None ? CombatStyle.Melee : st; }
         void EquipmentTab(bool rebuild)
         {
             if (_slots.Count == 0)
@@ -413,8 +415,13 @@ namespace RealmBound.Game.UI
                     var icon = UiKit.Rect("icon", bg.transform).Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 4), new Vector2(40, 40)).gameObject.AddComponent<Image>(); icon.preserveAspect = true; icon.raycastTarget = false;
                     var lab = UiKit.Label(bg.transform, slot.ToString(), 11, UiKit.Dim, TextAnchor.LowerCenter); lab.rectTransform.Fill(1);
                     var h = bg.gameObject.AddComponent<UiHover>();
-                    h.Tip = () => H.Gear.Get(sl) != null ? ItemTip(H.Gear.Get(sl)) : sl.ToString();
-                    h.OnLeft = () => { if (H.Gear.Get(sl) != null && !_sim.Player.Unequip(sl)) Game(_sim.Player.Message); };
+                    // an empty slot says what this character could wear there and where it comes from
+                    h.Tip = () => H.Gear.Get(sl) != null ? ItemTip(H.Gear.Get(sl)) : $"<b>{sl}</b> (empty)\n{GearSlots.Suggest(Db, H, sl, GearStyle())}";
+                    h.OnLeft = () =>
+                    {
+                        if (H.Gear.Get(sl) != null) { if (!_sim.Player.Unequip(sl)) Game(_sim.Player.Message); }
+                        else Game($"{sl} slot: {GearSlots.Suggest(Db, H, sl, GearStyle())}");
+                    };
                     _slots.Add((icon, lab, bg));
                 }
                 _bonusText = UiKit.Label(_sideBody, "", 14, UiKit.TextCol, TextAnchor.UpperLeft);

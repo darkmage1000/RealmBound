@@ -33,6 +33,13 @@
   - where the place is from the nearest town, and which way to head;
   - for deliveries, who sells or drops the item.
 - **Every monster drop has a purpose.** The only two drops whose sole use was a quest now have a lasting one. A goblin war banner unpicks into 6 thread (Crafting 5, with a knife). An ember core binds with 20 essence into 80 fire runes (Runebinding 40, at the fire altar). Neither can be used up while an unfinished quest still wants it (`GameRules.QuestNeed`): the player is told why, and AI skip those recipes. `HeadlessSim --drops` lists every drop and its uses. A test (`EveryMonsterDropHasAPurpose`) fails if a drop is only good for selling or only for a one-off quest.
+- **A full gear tab for every style** (`gear_slots.json`). Before, gloves and boots barely existed past level 1, mages had no gloves and only one pair of legs, and rangers' hats stopped at a leather cowl. Now:
+  - **Melee:** every metal makes gauntlets and boots (bronze to starmetal; smithed from one bar). Bronze ones are sold at Hilda's Forge; iron and steel at the Highcrown Armoury. There is a Wolfpelt mantle (Defence 20).
+  - **Ranged:** wolfhide coif, vambraces and boots (Ranged 20) and a wyrmscale coif (55). Leather boots now give +1 ranged.
+  - **Magic:** wizard skirt, boots and gloves at the magic shops; a silk hood, skirt, gloves and slippers (Magic 10); stormweave skirt, gloves and boots (50); a stormweave cape (45).
+
+  Each armour slot now has a starter, a mid and a late piece for each style. Tap or hover an empty slot in the gear tab to see the best piece you can wear there now, the next one to aim for, and where each comes from. `HeadlessSim --gear` lists every slot by style and level, with its source. Tests: `EveryArmourSlotHasTiersForEveryStyle`, `EveryOtherSlotHasSomethingForItsStyles`, `EmptySlotsSuggestWhatToWear`.
+- **Fix: AI stuck at the bank fetching a full pack of materials.** A batch that fills the whole pack (the bloomery's 14 iron ore and 14 coal), or a pack already full of one input, made the bank trip repeat forever with no room for the rest. Now the trip puts back extra inputs first, then tools, arrows and the rest if it still needs room; tools come back out when they're needed. AI also no longer pick a training recipe whose inputs are quest leftovers they don't have (ember cores).
 
 ## Unreleased: the spellbook, a map you can zoom and search, uses for leftovers
 

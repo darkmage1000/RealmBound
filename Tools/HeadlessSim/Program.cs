@@ -36,6 +36,7 @@ namespace RealmBound.Headless
             { int di = Array.IndexOf(args, "--pacing-detail"); if (di >= 0 && di + 2 < args.Length) { Console.WriteLine(RealmBound.Core.Diagnostics.XpPacing.Detail(db, args[di + 1], int.Parse(args[di + 2]))); return 0; } }
             if (args.Contains("--pacing")) { Console.WriteLine(RealmBound.Core.Diagnostics.XpPacing.Report(db)); return 0; }
             if (args.Contains("--drops")) { Console.WriteLine(RealmBound.Core.Diagnostics.DropUses.Report(db)); return 0; }
+            if (args.Contains("--gear")) { Console.WriteLine(RealmBound.Core.Diagnostics.GearSlots.Report(db)); return 0; }
             if (args.Contains("--bands")) { Console.WriteLine(RealmBound.Core.Diagnostics.FightBands.Report(db)); return 0; }
             if (args.Contains("--banks"))
             {
@@ -425,7 +426,7 @@ namespace RealmBound.Headless
                         foreach (var e in a.Failures.Skip(Math.Max(0, a.Failures.Count - 6))) Console.WriteLine("       failure: " + e.Text);
                         foreach (var e in a.Decisions.Skip(Math.Max(0, a.Decisions.Count - 8))) Console.WriteLine("       log: " + e.Text);
                         Console.WriteLine("       plan: " + a.PlanText);
-                        Console.WriteLine($"       deaths {a.Deaths}, level {lvl} | doing: {a.Action?.Kind} {a.Action?.Target} at {a.Location} | kills: {string.Join(", ", a.KillCounts.Select(k => k.Key + " " + k.Value))} | pack {a.Inv.Slots.Count}: {string.Join(", ", a.Inv.Slots.Take(14).Select(x => x.Id + "x" + x.Qty))}");
+                        Console.WriteLine($"       deaths {a.Deaths}, level {lvl} | doing: {a.Action?.Kind} {a.Action?.Target} at {a.Location} | kills: {string.Join(", ", a.KillCounts.Select(k => k.Key + " " + k.Value))} | pack {a.Inv.Slots.Count}: {string.Join(", ", a.Inv.Slots.Take(40).Select(x => x.Id + "x" + x.Qty))} | bank: {string.Join(", ", a.Bank.Slots.Take(40).Select(x => x.Id + "x" + x.Qty))}");
                     }
                 }
             Console.WriteLine(failed == 0 ? "All quests finished." : $"{failed} run(s) unfinished.");

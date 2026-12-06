@@ -996,6 +996,28 @@ namespace RealmBound.Core.Sim
             }
             foreach (var junk in a.Bank.Slots.Where(x => { var d = Db.Item(x.Id); return d != null && !d.Tradeable && !d.QuestItem && d.Value <= 0 && x.Id != "coins"; }).ToList())
                 a.Bank.Remove(junk.Id, junk.Qty);
+            // a pack already full of one input (14 iron ore) has no room for the other (the coal a steel bar needs):
+            // put back what's carried beyond the amount asked for, or the same trip repeats forever
+            var wants = new List<(string id, int want)>();
+            foreach (var pair in (a.Action.Item ?? "").Split(';'))
+            {
+                if (pair.Length == 0) continue;
+                var parts = pair.Split(':');
+                wants.Add((parts[0], parts.Length > 1 ? int.Parse(parts[1]) : 1));
+            }
+            bool Short() => wants.Any(w => Math.Min(w.want - a.Inv.Count(w.id), a.Bank.Count(w.id)) > a.Inv.SpaceFor(Db, w.id));
+            if (Short())
+                foreach (var (id, want) in wants)
+                {
+                    var d = Db.Item(id);
+                    if (d == null || d.Stackable || a.Inv.Count(id) <= want) continue;
+                    Deposit(a, id, a.Inv.Count(id) - want);
+                }
+            // a batch that needs the whole pack (a bloomery's 14 ore and 14 coal): tools, arrows and the rest go in the bank too,
+            // and are fetched again when needed
+            if (Short())
+                foreach (var s in a.Inv.Slots.ToList())
+                    if (s.Id != "coins" && !wants.Any(w => w.id == s.Id) && Db.Item(s.Id)?.QuestItem != true) Deposit(a, s.Id, s.Qty);
             foreach (var pair in (a.Action.Item ?? "").Split(';'))
             {
                 if (pair.Length == 0) continue;

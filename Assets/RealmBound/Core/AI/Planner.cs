@@ -237,6 +237,8 @@ namespace RealmBound.Core.AI
                         if (rc.Station != "none" && act.Location == null) continue;
                         if (!InputsObtainable(a, rc, 0)) continue;
                         if (rc.Inputs.Any(i => GameRules.QuestNeed(Db, a, i.Item, out _) > 0)) continue;   // a quest still wants those
+                        // rare quest leftovers (ember cores, goblin banners) are a bonus for whoever has them, not a way to train
+                        if (rc.Inputs.Any(i => Db.Item(i.Item).QuestItem && a.Inv.Count(i.Item) + a.Bank.Count(i.Item) < i.Qty)) continue;
                         xpHr = rc.Xp / (float)rc.Ticks * Simulation.TicksPerHour * 0.55f * (1 - GameRules.CraftFailChance(rc, lvl));
                         // a part nobody sells and they can't make (a fletcher with no Smithing needing arrowheads) means hoping a buy order fills
                         if (!InputsObtainable(a, rc, 0, hope: false)) xpHr *= 0.08f;

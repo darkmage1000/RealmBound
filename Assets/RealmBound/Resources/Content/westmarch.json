@@ -1114,6 +1114,14 @@
           "Qty": 3
         },
         {
+          "Item": "iron_gauntlets",
+          "Qty": 2
+        },
+        {
+          "Item": "iron_boots",
+          "Qty": 2
+        },
+        {
           "Item": "iron_shield",
           "Qty": 3
         },
@@ -1135,6 +1143,14 @@
         },
         {
           "Item": "steel_helm",
+          "Qty": 2
+        },
+        {
+          "Item": "steel_gauntlets",
+          "Qty": 2
+        },
+        {
+          "Item": "steel_boots",
           "Qty": 2
         },
         {

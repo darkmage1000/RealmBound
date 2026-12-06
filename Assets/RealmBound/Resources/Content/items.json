@@ -72,7 +72,7 @@
     { "Id": "maple_shortbow", "Name": "Maple shortbow", "Value": 420, "Category": "weapon", "Slot": "Weapon", "WeaponStyle": "Ranged", "RangedBonus": 29, "AmmoClass": "arrow", "AmmoTier": 4, "AttackSpeed": 4, "TwoHanded": true, "Color": "#b5523b", "Model": "bow", "EquipReqs": [ { "Skill": "ranged", "Level": 30 } ] },
 
     { "Id": "leather_gloves", "Name": "Leather gloves", "Value": 12, "Category": "armour", "Slot": "Hands", "DefMelee": 1, "DefRanged": 2, "Color": "#8b5a2b", "Model": "gloves" },
-    { "Id": "leather_boots", "Name": "Leather boots", "Value": 14, "Category": "armour", "Slot": "Feet", "DefMelee": 1, "DefRanged": 2, "Color": "#6d4c2f", "Model": "boots" },
+    { "Id": "leather_boots", "Name": "Leather boots", "Value": 14, "Category": "armour", "Slot": "Feet", "DefMelee": 1, "DefRanged": 2, "RangedBonus": 1, "Color": "#6d4c2f", "Model": "boots" },
     { "Id": "leather_cowl", "Name": "Leather cowl", "Value": 18, "Category": "armour", "Slot": "Head", "DefMelee": 2, "DefRanged": 3, "RangedBonus": 1, "Color": "#8b5a2b", "Model": "cowl" },
     { "Id": "leather_vambraces", "Name": "Leather vambraces", "Value": 22, "Category": "armour", "Slot": "Hands", "DefMelee": 2, "DefRanged": 3, "RangedBonus": 4, "Color": "#7a4e25", "Model": "gloves" },
     { "Id": "leather_body", "Name": "Leather body", "Value": 36, "Category": "armour", "Slot": "Body", "DefMelee": 6, "DefRanged": 9, "RangedBonus": 2, "Color": "#8b5a2b", "Model": "body" },
