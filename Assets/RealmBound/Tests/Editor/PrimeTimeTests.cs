@@ -13,9 +13,9 @@ namespace RealmBound.Tests
     {
         static ContentDb Db() => ContentDb.Load(Resources.LoadAll<TextAsset>("Content").OrderBy(t => t.name).Select(t => t.text));
 
-        static (int online, int inWorld) Run(int crowd, bool humanOn)
+        static (int online, int inWorld) Run(int crowd, bool humanOn, int population = 300)
         {
-            var sim = WorldFactory.Create(Db(), 77, 300, 0);
+            var sim = WorldFactory.Create(Db(), 77, population, 0);
             var h = WorldFactory.CreateHuman(sim, "Tester", new Appearance());
             h.World = 1; h.Online = humanOn;
             sim.State.Settings.PrimeTimeCrowd = crowd;
@@ -46,6 +46,39 @@ namespace RealmBound.Tests
                 var back = new Simulation(db, SaveSystem.Deserialize(SaveSystem.Serialize(sim.State, "test", "Old")));
                 Assert.AreEqual(expect, back.State.Settings.PrimeTimeCrowd, "saved with " + saved);
             }
+        }
+
+        [Test]
+        public void LargerCrowdStartsRealSessionsInThePlayersWorld()
+        {
+            var crowd = Run(500, humanOn: true, population: 1500);
+            Assert.GreaterOrEqual(crowd.inWorld, 490);
+        }
+
+        [Test]
+        public void RealmGrowthSurvivesReloadAndStopsAtItsTarget()
+        {
+            var db = Db();
+            var sim = WorldFactory.Create(db, 77, 20, 0);
+            var human = WorldFactory.CreateHuman(sim, "Tester", new Appearance());
+            var ids = sim.State.Adventurers.Select(a => a.Id).ToArray();
+            sim.AdvanceTicks(Simulation.TicksPerMinute);
+            Assert.AreEqual(21, sim.State.Adventurers.Count);
+            sim.State.Settings.PopulationTarget = 33;
+            sim.AdvanceTicks(Simulation.TicksPerMinute);
+            Assert.AreEqual(30, sim.State.Adventurers.Count(a => !a.IsHuman));
+            sim = new Simulation(db, SaveSystem.Deserialize(SaveSystem.Serialize(sim.State, "test", "Growing")));
+            sim.AdvanceTicks(Simulation.TicksPerMinute * 2);
+            Assert.AreEqual(33, sim.State.Adventurers.Count(a => !a.IsHuman));
+            Assert.Zero(sim.State.Settings.PopulationTarget);
+            Assert.IsTrue(ids.All(sim.ById.ContainsKey));
+            Assert.IsTrue(sim.ById[human.Id].IsHuman);
+            Assert.AreEqual(34, sim.State.Adventurers.Select(a => a.Name.ToLowerInvariant()).Distinct().Count());
+            sim.State.Settings.PopulationTarget = 100;
+            sim.AdvanceTicks(Simulation.TicksPerMinute);
+            sim.State.Settings.PopulationTarget = 0;
+            sim.AdvanceTicks(Simulation.TicksPerMinute);
+            Assert.AreEqual(43, sim.State.Adventurers.Count(a => !a.IsHuman));
         }
 
         [Test]

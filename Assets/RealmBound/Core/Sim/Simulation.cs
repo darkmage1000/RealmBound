@@ -161,7 +161,12 @@ namespace RealmBound.Core.Sim
             Clash.Tick();
             long p = Diagnostics.Prof.Begin();
             if (t % State.Settings.DirectorIntervalTicks == 0) { Director.Refresh(); Diagnostics.Prof.End("director", p); p = Diagnostics.Prof.Begin(); }
-            if (t % TicksPerMinute == 0) { Brain.PrimeTime(); Bonds.Minute(); }
+            if (t % TicksPerMinute == 0)
+            {
+                if (State.Settings.PopulationTarget > 0) WorldFactory.AdmitNewcomers(this);
+                Brain.PrimeTime();
+                Bonds.Minute();
+            }
             if (t % 100 == 0) { Shops.Restock(); Exchange.Housekeeping(); Social.Decay(); Diagnostics.Prof.End("periodic100", p); p = Diagnostics.Prof.Begin(); }
             if (t % 500 == 0) { Chat.Ambient(); Diagnostics.Prof.End("chatAmbient", p); }
             if (t % TicksPerHour == 0) Groups.Hourly();

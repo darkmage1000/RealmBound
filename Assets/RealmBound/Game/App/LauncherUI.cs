@@ -26,9 +26,13 @@ namespace RealmBound.Game.App
         // character creation state
         Appearance _look = new Appearance { BodyType = 0, SkinTone = 1, HairStyle = 1, HairColor = 2, ShirtColor = 1, PantsColor = 0 };
         string _newName = ""; bool _ironman, _creating;
-        int _pop = Application.isMobilePlatform ? 600 : 1000; float _history = Application.isMobilePlatform ? 3 : 7;
+        static readonly int[] RealmSizes = { 300, 600, 1000, 1500, 2000, SimSettings.MaxRealmPopulation };
+        int _pop = Application.isMobilePlatform ? 600 : 1500; float _history = Application.isMobilePlatform ? 3 : 7;
         CharacterRig _preview; Camera _previewCam; RenderTexture _previewRt;
         string _status = "";
+        string _realmName = "Thornvale";
+        int _displayedPopulation;
+        ScrollRect _settingsScroll;
 
         public void Init(Transform ui)
         {
@@ -62,7 +66,18 @@ namespace RealmBound.Game.App
             if (!_root.gameObject.activeSelf) return;
             _busyPanel.gameObject.SetActive(App.Busy);
             if (App.Busy) { _busy.text = App.BusyText; UiKit.SetFill(_busyFill, App.BusyProgress); }
-            if (Time.unscaledTime > _nextRefresh) { _nextRefresh = Time.unscaledTime + (App.Busy ? 0.5f : 3f); if (_tab != "character" && _tab != "saves" && _tab != "settings") Rebuild(); }
+            if (Time.unscaledTime > _nextRefresh)
+            {
+                _nextRefresh = Time.unscaledTime + (App.Busy ? 0.5f : 3f);
+                if (_tab == "settings" && App.Sim != null && !App.Busy && _displayedPopulation != App.Sim.State.Adventurers.Count(a => !a.IsHuman))
+                {
+                    float position = _settingsScroll.verticalNormalizedPosition;
+                    Rebuild();
+                    Canvas.ForceUpdateCanvases();
+                    _settingsScroll.verticalNormalizedPosition = position;
+                }
+                else if (_tab != "character" && _tab != "saves" && _tab != "settings") Rebuild();
+            }
             if (_preview) _preview.transform.Rotate(0, 25 * Time.deltaTime, 0);
             if (_tab == "settings" && Time.unscaledTime > _nextVoiceCheck) { _nextVoiceCheck = Time.unscaledTime + 1f; if (_voicePanel.Stale()) Rebuild(); }
         }
@@ -303,9 +318,13 @@ namespace RealmBound.Game.App
             ((RectTransform)list.parent).Fill();
             UiKit.Label(list, "<b>Create a new realm</b>", 20, UiKit.Gold).Size(30);
             UiKit.Label(list, $"A realm is a complete living world: its AI adventurers, economy, history and your character. History is simulated with the same rules as live play, so veterans earn their levels. Larger populations and longer histories take longer to create.", 14, UiKit.Dim).Size(44);
-            var nameIn = UiKit.Input(list, "Realm name", null, 16); nameIn.text = "Thornvale"; nameIn.Size(36);
-            var row = UiKit.Row(list, 34);
-            foreach (var p in new[] { 300, 600, 1000, 1500, 2000 }) { int pp = p; UiKit.Button(row.transform, $"{p} adventurers", () => { _pop = pp; Rebuild(); }, _pop == p ? UiKit.PlayCol : (Color?)null, 13); }
+            var nameIn = UiKit.Input(list, "Realm name", null, 16); nameIn.text = _realmName; nameIn.onValueChanged.AddListener(value => _realmName = value); nameIn.Size(36);
+            for (int i = 0; i < RealmSizes.Length; i += 3)
+            {
+                var row = UiKit.Row(list, 34);
+                foreach (int size in RealmSizes.Skip(i).Take(3))
+                    UiKit.Button(row.transform, $"{size:N0} adventurers", () => { _pop = size; Rebuild(); }, _pop == size ? UiKit.PlayCol : (Color?)null, 13);
+            }
             var row2 = UiKit.Row(list, 34);
             foreach (var d in new[] { 0f, 1f, 3f, 7f, 14f, 30f }) { float dd = d; UiKit.Button(row2.transform, d == 0 ? "No history" : $"{d} days of history", () => { _history = dd; Rebuild(); }, Math.Abs(_history - d) < 0.01f ? UiKit.PlayCol : (Color?)null, 13); }
             UiKit.Button(list, $"Create realm ({_pop} adventurers, {_history} days of history)", () => { App.CreateRealm(string.IsNullOrWhiteSpace(nameIn.text) ? "Thornvale" : nameIn.text, _pop, _history, DateTime.UtcNow.Ticks & 0x7fffffff); _tab = "play"; Rebuild(); }, UiKit.PlayCol, 17).Size(44);
@@ -360,7 +379,7 @@ namespace RealmBound.Game.App
 
         void SettingsTab()
         {
-            var list = UiKit.ScrollList(_content, out _);
+            var list = UiKit.ScrollList(_content, out _settingsScroll);
             ((RectTransform)list.parent).Fill();
             UiKit.Label(list, "<b>Performance profile</b>", 18, UiKit.Gold).Size(28);
             var row = UiKit.Row(list, 40);
@@ -381,12 +400,25 @@ namespace RealmBound.Game.App
                 var r3 = UiKit.Row(list, 36);
                 foreach (var sp in new[] { 0.25f, 0.5f, 1f }) { float ss = sp; UiKit.Button(r3.transform, $"Offline speed x{sp}", () => { s.OfflineSpeed = ss; Rebuild(); }, Math.Abs(s.OfflineSpeed - sp) < 0.01f ? UiKit.PlayCol : (Color?)null, 13); }
                 UiKit.Label(list, "<color=#a09080>Your own character never trains or spends money while you're away.</color>", 14).Size(26);
+                int population = _displayedPopulation = App.Sim.State.Adventurers.Count(a => !a.IsHuman);
+                UiKit.Label(list, $"<b>Realm population</b>   {population:N0} AI adventurers", 18, UiKit.Gold).Size(28);
+                if (population < SimSettings.MaxRealmPopulation)
+                {
+                    UiKit.Label(list, s.PopulationTarget > population
+                        ? $"New adventurers are joining toward {s.PopulationTarget:N0}."
+                        : $"Choose a target to admit up to {WorldFactory.ArrivalsPerMinute} new adventurers per game minute.", 14, UiKit.Dim).Size(28);
+                    var sizes = UiKit.Row(list, 36);
+                    foreach (int size in RealmSizes.Where(n => n > population))
+                        UiKit.Button(sizes.transform, $"{size:N0}", () => { s.PopulationTarget = size; Rebuild(); }, s.PopulationTarget == size ? UiKit.PlayCol : (Color?)null, 13);
+                    if (s.PopulationTarget > population)
+                        UiKit.Button(list, "Stop new arrivals", () => { s.PopulationTarget = 0; Rebuild(); }, null, 14).Size(32);
+                }
                 UiKit.Label(list, "<b>While you play</b>", 18, UiKit.Gold).Size(28);
                 var r7 = UiKit.Row(list, 36);
-                foreach (var (crowd, label) in new[] { (0, "Own schedules only"), (100, "Lively"), (200, "Busy"), (300, "Packed") })
+                foreach (var (crowd, label) in new[] { (0, "Own schedules only"), (100, "Lively"), (200, "Busy"), (300, "Packed"), (500, "Bustling") })
                 {
                     int cr = crowd;
-                    UiKit.Button(r7.transform, crowd <= 0 ? label : $"{label} (~{crowd} in your world)", () => { s.PrimeTimeCrowd = cr; Rebuild(); }, s.PrimeTimeCrowd == cr ? UiKit.PlayCol : (Color?)null, 13);
+                    UiKit.Button(r7.transform, crowd <= 0 ? label : $"{label} (~{crowd})", () => { s.PrimeTimeCrowd = cr; Rebuild(); }, s.PrimeTimeCrowd == cr ? UiKit.PlayCol : (Color?)null, 13);
                 }
                 UiKit.Label(list, "<color=#a09080>Your play time is the realm's prime time: adventurers with time to spare log in to your world for extra sessions while you're on. They're the realm's real adventurers playing by the normal rules. More people online costs a little more CPU.</color>", 14).Size(44);
             }

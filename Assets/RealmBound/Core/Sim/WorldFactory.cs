@@ -49,6 +49,22 @@ namespace RealmBound.Core.Sim
             return sim;
         }
 
+        public const int ArrivalsPerMinute = 10;
+
+        internal static void AdmitNewcomers(Simulation sim)
+        {
+            var settings = sim.State.Settings;
+            int target = Math.Min(settings.PopulationTarget, SimSettings.MaxRealmPopulation);
+            int missing = target - sim.State.Adventurers.Count(a => !a.IsHuman);
+            if (missing > 0)
+            {
+                // Use the same starter kit, unique names and scheduler as a new realm.
+                var factory = new PopulationFactory(sim);
+                for (int i = 0; i < Math.Min(ArrivalsPerMinute, missing); i++) Join(sim, factory);
+            }
+            if (missing <= ArrivalsPerMinute) settings.PopulationTarget = 0;
+        }
+
         public static Adventurer Join(Simulation sim, PopulationFactory f, Archetype? arche = null)
         {
             var a = f.Create(arche);

@@ -138,6 +138,9 @@ namespace RealmBound.Core.Model
         public int DirectorIntervalTicks = 50;
         /// <summary>While the human plays, offline adventurers drop in until about this many are online in the human's world (0 = schedules only).</summary>
         public int PrimeTimeCrowd = DefaultCrowd;
+        // A positive target admits new AI during simulation. Zero keeps the existing population.
+        public int PopulationTarget;
+        public const int MaxRealmPopulation = 3000;
         /// <summary>The crowd a new realm starts with. Raised from 100 to 200; a realm still on the old default moves up on load.</summary>
         public const int DefaultCrowd = 200;
         /// <summary>Which crowd default this realm has seen (0 = saved when the default was 100).</summary>
