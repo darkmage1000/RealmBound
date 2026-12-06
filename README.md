@@ -14,7 +14,14 @@
   - New realms default to 1,500 AI adventurers on desktop and 600 on mobile. Create or grow a realm to 3,000 under the realm population settings. Each adventurer has a personality, goals, knowledge, schedules, friends and rivals.
   - While you're online, extra AI drop into your world so it feels busy (about 200 by default). You choose the crowd under **Settings › While you play**.
   - Gatherers, fighters, merchants who flip underpriced goods, and **artisans** who buy ore, bones and logs in bulk to train production skills. AI sellers each have a lowest price they'll take, so a glut doesn't sink prices for ever.
+  - Grow an existing realm from the launcher (**Settings › Realm population**): new beginners join a few at a time until it reaches the size you picked.
   - An **inspector** (F9) shows why any AI is doing what it's doing, and a **population dashboard** (F10) shows the whole realm.
+- **AI friends who act like people.**
+  - Ask them along in chat ("wanna mine together?", "follow me") and they join your party, follow you between places and worlds, and do what you do with their own levels, tools and materials.
+  - They remember what you've done together (raids, dungeons, quests, big fights) and bring it up. A few minutes after you log in, the friend who most wants to play messages you with a real offer.
+  - Shared goals ("let's both get mining to 40"), races, kill-count rivalries, favours repaid, small gifts from their own pack, and regular groups who ask each other along. Their own plans come first: a friend who promised someone else says no and tells you why.
+  - A yes means something: meet-ups are kept, raid calls become real party invites, and goods they offered you stay put until the deal is done.
+- **Optional smarter chat.** An on-device language model (downloaded from Settings) can reword the lines the simulation writes so chat sounds more natural. It never invents conversation, and a guard decides what may be shown.
 - **30 skills.**
   - Combat: Attack, Strength, Defence, Constitution, Ranged, Magic and Prayer.
   - Gathering: Mining, Woodcutting, Fishing, Hunter, Farming, Divination and Archaeology.
@@ -37,8 +44,9 @@
 - **Things to own and explore.**
   - Player houses with furniture perks.
   - Familiars and thralls that fight beside you.
-  - Generated Delving dungeons with bosses.
-  - Steerable boats.
+  - Delving dungeons with designed floors (traps, side rooms, keys, lever riddles and a boss hall), including outer passages for newer delvers.
+  - Sailing courses you steer yourself through wind, current and rocks. AI sailors steer the same kind of course, and the less skilled hit more rocks.
+  - Divination: wisp memories fill your pack and are woven into energy on the spot.
   - Walk-in banks, forges, inns and shops.
 - **Playing together.**
   - Parties of up to five, with AI who accept your invites (or send you theirs) and follow your lead.
@@ -46,11 +54,12 @@
   - Three raid bosses that need a party of three: the Hollow King (combat 38), the Drowned Tyrant (combat 55) and the Sleetcrown (combat 62). AI raid groups stay together until the raid is done.
   - Two lawless zones, the Reaving Grounds and the higher-level Cinderwastes, where adventurers can attack each other and the winner takes the loser's pack.
   - Two arenas: the Proving Pit (five waves) and the Ironhall Gauntlet (eight tougher waves, combat 40+). Their points buy potions, trophies and gear.
+  - **Banner Clash**, a team minigame for four or more players, with its own match life points and a herald who calls the matches.
   - Ten worlds of nine types: Standard, Quiet, PvP, Roleplaying, Ironman, High-population, Fresh-start, Skill-training and Minigames. Their rules apply to the AI too.
   - Up to eight characters in one realm, sharing its AI population. You play one at a time.
 - **Content is data.** Items, monsters, locations, quests and recipes all live in JSON under `Assets/RealmBound/Resources/Content`. The AI can plan with anything added there automatically.
 
-Current content: 452 items, 453 recipes, 77 resource nodes, 64 monsters, 114 locations, 57 quests and 746 activities the AI can choose from.
+Current content: 510 items, 505 recipes, 78 resource nodes, 101 monsters, 160 locations, 74 quests, 10 designed dungeon floors and 955 activities the AI can choose from.
 
 ![Clearing a Delving dungeon](docs/images/delving.jpg)
 
@@ -80,7 +89,7 @@ Builds target **Windows x64** and **Android** (IL2CPP ARM64, API 26+). Saves go 
 | `Assets/RealmBound/Core` | The whole simulation in pure C# with no UnityEngine dependency. Every rule lives here, and the player and the AI use the same code paths. |
 | `Assets/RealmBound/Game` | The Unity client: procedural world, characters, UI and launcher. It changes game state only through `Simulation.Player`. |
 | `Assets/RealmBound/Resources/Content` | All game content as JSON (see `docs/CONTENT_PIPELINE.md`). |
-| `Assets/RealmBound/Tests/Editor` | NUnit EditMode tests (177, all passing). |
+| `Assets/RealmBound/Tests/Editor` | NUnit EditMode tests (255, all passing). |
 | `Tools/HeadlessSim` | Runs the Core simulation without Unity, for fast multi-day checks. |
 | `docs/` | Design, architecture, roadmap, changelog and known issues. |
 
@@ -94,11 +103,12 @@ Useful flags:
 - `--econ-days 7,30,90`: economy reports at each checkpoint.
 - `--prices id1,id2`: guide price, volume and waiting buyers for chosen items.
 - `--quests`: checks that a seasoned AI can finish every quest.
+- `--deaths`, `--stuck`, `--gear`, `--drops`, `--bands`, `--banks`: what killed AI, plan loops, gear by slot, drop uses, fights per level band and bank distances.
 
 ## Status
-RealmBound is in active development and plays end to end on PC and Android. Parties, clans, three raid bosses, two PvP zones, two minigames, nine world types and several characters per realm are in. Not built yet: a standalone launcher executable and an installer.
+RealmBound is in active development and plays end to end on PC and Android. Parties, clans, three raid bosses, two PvP zones, two arenas and a team minigame, nine world types and several characters per realm are in. Not built yet: a standalone launcher executable and an installer.
 
-Phone performance hasn't been measured yet. For the honest details, see:
+On a Galaxy S26+ the built-in benchmark ran at a steady 40 fps on the Balanced profile at nine busy spots (sim under 0.2 ms a frame). Heat over long sessions and the other profiles haven't been measured. For the honest details, see:
 - [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md): what's done and what's next;
 - [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md): what's rough;
 - [docs/CHANGELOG.md](docs/CHANGELOG.md): what changed.

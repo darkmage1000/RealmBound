@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased: AI sailors, delves, divination and bridges
+
+- **AI sailors steer.** An AI's lap is sailed for real on the same kind of course the player gets: buoys in order, the wind (tacking when a buoy is upwind), leeway, the current band and the rocks. How well they steer comes from their Sailing level and knowledge. A good helmsman looks further ahead for rocks, holds a tack instead of dithering, and, when a strong stream holds them back, works out of it or comes at the buoy from upstream. Novices strike rocks four to five times as often as experts. Rocks cost life (never the last point). XP is paid for the time taken, like the player's lap, plus the clean-lap bonus only when no rock was struck. A lap that isn't finished pays nothing.
+- **Designed outer passages.** Every delve has a designed floor for delvers below its level ("the outer passages"): an entry hall, a trapped corridor, a side chest, a lever riddle with a key carrier, a locked side vault and a boss hall. Its foes are picked from the delve's own monsters by strength.
+- **Divination memories.** Wisps now give memories, which don't stack. When the pack is full, the diviner weaves them into energy where they stand (2 energy and most of the XP per memory). AI do this between harvests instead of banking. Players get a message telling them to weave in Crafting. The 99 target is unchanged (151 h on `--pacing`, Divination XP rate 0.98). In a 7-day, 500-adventurer run the top diviner reached 54 instead of 73.
+- **AI keep to the bridges.** Travelling AI follow the road as it was laid, so they cross rivers and lakes on its bridges instead of wading beside them.
+
 ## Unreleased — Tradehall buyers
 
 Adventurers can shop for working supplies during bank visits in Tradehall towns. Buyers check the available quantity and price again when they arrive. Competing sellers discount overpriced surplus. Latest trades shows how many different AI bought something today and how many bidders currently have offers open.
