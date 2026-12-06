@@ -434,6 +434,7 @@ namespace RealmBound.Core.AI
             }
             AmbitionGoals(a, Add);
             GroupGoals(a, Add);
+            _s.Bonds.GoalIdeas(a, Add);   // promises, rivalries, training beside regular friends
 
             // ---- the market: goods other players are waiting to sell that we have a real use for (our own coins only) ----
             foreach (var (item, use, want) in _s.Director.Market.OffersFor(a).OrderByDescending(o => o.score).Take(2))

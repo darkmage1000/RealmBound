@@ -141,6 +141,22 @@ namespace RealmBound.Game.World
                 }
         }
 
+        /// <summary>
+        /// The point a fraction <paramref name="u"/> of the way along the road from one place to the next, as the road
+        /// (and its bridges) was laid: false where there's no road on foot (a ferry, tower stairs).
+        /// </summary>
+        public bool RoadBetween(string from, string to, float u, out Vector2 p)
+        {
+            p = default;
+            if (!Db.Locations.TryGetValue(from, out var l) || !Db.Locations.TryGetValue(to, out var o)) return false;
+            if (l.Ferry == o.Id || o.Ferry == l.Id || IsUpperFloor(l) || IsUpperFloor(o)) return false;
+            bool fwd = string.CompareOrdinal(l.Id, o.Id) < 0;   // roads are laid from the place with the smaller id
+            var a = fwd ? l : o; var b = fwd ? o : l;
+            if (!a.Links.Contains(b.Id)) return false;
+            p = RoadPoint(new Vector2(a.X, a.Z), new Vector2(b.X, b.Z), fwd ? u : 1f - u);
+            return true;
+        }
+
         /// <summary>Height of a bridge deck at this point, if there is one.</summary>
         public bool OnBridge(float x, float z, out float y)
         {
@@ -437,8 +453,11 @@ namespace RealmBound.Game.World
                 float seg = Vector3.Distance(pts[i], pts[i + 1]);
                 if (acc + seg >= target)
                 {
-                    var p = Vector3.Lerp(pts[i], pts[i + 1], (target - acc) / Mathf.Max(0.01f, seg));
-                    var side = Vector3.Cross(Vector3.up, (pts[i + 1] - pts[i]).normalized) * ((salt % 5) - 2) * 0.6f;
+                    float u = (target - acc) / Mathf.Max(0.01f, seg);
+                    var p = Vector3.Lerp(pts[i], pts[i + 1], u);
+                    // keep to the road itself (it bows to one side), so walkers cross water on its bridges, not beside them
+                    if (RoadBetween(route[i], route[i + 1], u, out var onRoad)) { p.x = onRoad.x; p.z = onRoad.y; }
+                    var side = Vector3.Cross(Vector3.up, (pts[i + 1] - pts[i]).normalized) * ((Mathf.Abs(salt) % 5) - 2) * 0.4f;   // a little apart, still on the deck
                     p += side;
                     return Ground(p.x, p.z);
                 }

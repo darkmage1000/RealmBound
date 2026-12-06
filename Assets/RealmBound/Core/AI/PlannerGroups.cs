@@ -158,7 +158,7 @@ namespace RealmBound.Core.AI
                 party.Purpose = purpose;
             }
             var pool = _s.OnlineIn(a.World).Where(o => o != a && o.PartyId == 0 && CanCome(o))
-                .OrderByDescending(o => (a.Rel(o.Id).Friend ? 2f : 0f) + (o.ClanId > 0 && o.ClanId == a.ClanId ? 1.5f : 0f) + a.Rel(o.Id).Affinity + o.P.Cooperation + _s.Rng.Value())
+                .OrderByDescending(o => (a.Rel(o.Id).Friend ? 2f : 0f) + Math.Min(1.5f, a.Rel(o.Id).Outings * 0.3f) + (o.ClanId > 0 && o.ClanId == a.ClanId ? 1.5f : 0f) + a.Rel(o.Id).Affinity + o.P.Cooperation + _s.Rng.Value())
                 .Take(12).ToList();
             foreach (var o in pool)
             {

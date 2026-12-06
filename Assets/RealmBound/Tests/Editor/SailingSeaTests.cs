@@ -71,32 +71,42 @@ namespace RealmBound.Tests
             Assert.AreEqual(2, h.Voyage.Finds);
         }
 
-        // AI sailors on the same voyages: some laps strike a rock (never fatal), some are clean, and now and then they salvage something.
+        // AI sailors steer the same course as the player: wind, tacking, current and rocks. Laps go round every buoy,
+        // novices strike rocks far more often than old hands, nobody dies of it, and now and then they salvage something.
         [Test]
-        public void AiSailorsStrikeRocksAndSalvage()
+        public void AiSailorsSteerTheRealCourse()
         {
             var sim = WorldFactory.Create(Db(), 72, 1, 0);
             var a = sim.State.Adventurers.First(x => !x.IsHuman);
             var n = sim.Db.Nodes["coastal_voyage"];
-            a.Inv.Slots.Clear();
-            a.Skills.Xp[Sailing.Skill] = XpTable.XpForLevel(5);   // a new sailor (old hands rarely touch a rock)
-            a.Knowledge = 0.3f;
-            int hurt = 0, clean = 0, found = 0;
-            for (int lap = 0; lap < 400; lap++)
+            int Hits(int level, float knowledge, out int laps, out long minTicks, out int found)
             {
-                a.Hitpoints = a.MaxHp;
-                long xp = a.Skills.GetXp(Sailing.Skill);
-                int items = a.Inv.Slots.Where(s => s != null).Sum(s => s.Qty);
-                Sailing.AiLap(sim, a, n, 10);
-                if (a.Hitpoints < a.MaxHp) hurt++;
-                if (a.Skills.GetXp(Sailing.Skill) > xp) clean++;
-                if (a.Inv.Slots.Where(s => s != null).Sum(s => s.Qty) > items) found++;
-                Assert.GreaterOrEqual(a.Hitpoints, 1);
-                if (a.Inv.FreeSlots < 3) a.Inv.Slots.Clear();
+                a.Skills.Xp[Sailing.Skill] = XpTable.XpForLevel(level); a.Knowledge = knowledge;
+                int hits = 0; laps = 0; minTicks = long.MaxValue; found = 0;
+                for (int i = 0; i < 150; i++)
+                {
+                    var v = new VoyageRun { Node = n.Id, Seed = 1000 + i, Buoys = Sailing.BuoysFor(sim.Db, n), StartTick = sim.Tick };
+                    long t = Sailing.SailLap(sim.Db, a, n, v, sim.Rng, sim.Tick, out int h, out bool done);
+                    hits += h; if (done) { laps++; minTicks = System.Math.Min(minTicks, t); }
+                }
+                for (int i = 0; i < 150; i++)
+                {
+                    a.Hitpoints = a.MaxHp; a.Inv.Slots.Clear();
+                    long xp = a.Skills.GetXp(Sailing.Skill);
+                    Sailing.AiLap(sim, a, n);
+                    Assert.GreaterOrEqual(a.Hitpoints, 1, "rocks hurt, never kill");
+                    Assert.Greater(a.Skills.GetXp(Sailing.Skill), xp - 1);
+                    if (a.Inv.Slots.Any(s => s != null)) found++;
+                }
+                return hits;
             }
-            Assert.Greater(hurt, 20, "rocks");
-            Assert.Greater(clean, 100, "clean laps");
-            Assert.That(found, Is.InRange(15, 90), "the odd find");
+            int novice = Hits(n.Level, 0.1f, out int nLaps, out long nMin, out int nFound);
+            int expert = Hits(90, 1f, out int eLaps, out long eMin, out _);
+            Assert.GreaterOrEqual(nLaps, 140, "novices get round too"); Assert.GreaterOrEqual(eLaps, 145);
+            Assert.GreaterOrEqual(System.Math.Min(nMin, eMin), Sailing.BuoysFor(sim.Db, n) * Sailing.MinTicksPerBuoy, "no lap faster than the buoys allow");
+            Assert.Greater(novice, expert * 2, $"novices strike more rocks ({novice} vs {expert})");
+            Assert.Greater(novice, 10, "novices do strike rocks");
+            Assert.That(nFound, Is.InRange(5, 45), "the odd find");
         }
     }
 }

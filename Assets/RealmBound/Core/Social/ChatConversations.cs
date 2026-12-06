@@ -8,7 +8,7 @@ using RealmBound.Core.Sim;
 
 namespace RealmBound.Core.Social
 {
-    public enum IntentKind { None, Greeting, Directions, Advice, Price, Buy, Sell, Quest, Activity, Recruit, Duel, Clan, Thanks, Casual, ItemUse, Make, Story, KillCount, Dismiss, Give, Wait, Meet }
+    public enum IntentKind { None, Greeting, Directions, Advice, Price, Buy, Sell, Quest, Activity, Recruit, Duel, Clan, Thanks, Casual, ItemUse, Make, Story, KillCount, Dismiss, Give, Wait, Meet, Pact, Present, Recall }
 
     public class Intent
     {
@@ -18,6 +18,7 @@ namespace RealmBound.Core.Social
         public int Qty, Price;
         public string Raw;
         public bool Food;   // "food" with no particular item
+        public bool Race;   // a shared goal as a race ("race you to 40")
     }
 
     /// <summary>Something an AI asked the player (or anyone) in chat that a "yes" should make happen.</summary>
@@ -95,9 +96,10 @@ namespace RealmBound.Core.Social
                 _s.Social.Interact(a, b, 0.04f, "chatted at " + loc);
                 return;
             }
-            if (!string.IsNullOrEmpty(rel.LastShared) && rel.Friend)
+            var mem = rel.Friend ? _s.Bonds.Memory(a, b) : null;
+            if (mem != null || !string.IsNullOrEmpty(rel.LastShared) && rel.Friend)
             {
-                Post(a, ChatChannel.Local, $"remember when we {rel.LastShared}? good times", 2);
+                Post(a, ChatChannel.Local, $"remember when we {mem?.Text ?? rel.LastShared}? good times", 2);
                 Post(b, ChatChannel.Local, ChatStyler.Pick(_s.Rng, new[] { "haha yeah", "how could I forget", "lol that was something" }), Delay(b, 15, 50));
             }
         }
@@ -164,7 +166,12 @@ namespace RealmBound.Core.Social
             if (hq != null) options.Add($"did you ever finish {Db.Quests[hq].Name}?");
             if (friend.Current?.Kind == GoalKind.ReachLevel && h.Skills.Level(friend.Current.Skill) > 1)
                 options.Add($"want to train {Skill(friend.Current.Skill).ToLower()} together? I'm at {Db.LocName(friend.Location)}");
-            if (!string.IsNullOrEmpty(rel.LastShared)) options.Add($"hey, good seeing you again. still thinking about when we {rel.LastShared}");
+            var mem = _s.Bonds.Memory(friend, h);
+            if (mem != null) options.Add($"hey, good seeing you again. still thinking about when we {mem.Text}");
+            else if (!string.IsNullOrEmpty(rel.LastShared)) options.Add($"hey, good seeing you again. still thinking about when we {rel.LastShared}");
+            var pact = _s.Bonds.ActivePact(friend);
+            if (pact != null && pact.B == h.Id) options.Add($"{friend.Skills.Level(pact.Skill)}/{pact.Target} {Skill(pact.Skill).ToLower()} here. how are you getting on? you're {h.Skills.Level(pact.Skill)}");
+            if (rel.RivalSkill != null) options.Add($"{Skill(rel.RivalSkill).ToLower()} check: me {friend.Skills.Level(rel.RivalSkill)}, you {h.Skills.Level(rel.RivalSkill)}");
             if (options.Count == 0) options.Add("hey, how's it going?");
             var line = ChatStyler.Pick(_s.Rng, options);
             Post(friend, ChatChannel.Private, line, 5, h.Id);
@@ -315,10 +322,12 @@ namespace RealmBound.Core.Social
                             if (!_s.Groups.AiAccepts(r, h, "", out var why))
                             {
                                 if (to < 0) return false;   // in open chat, only someone who's up for it answers
-                                Say(why.Contains("party") ? "already got a group, sorry" : why.Contains("not with") ? "no thanks" : ChatStyler.Pick(_s.Rng, new[] { "busy rn, maybe later", "can't right now sorry", "nah, doing my own thing atm" }));
+                                Say(why.StartsWith("busy: ") ? why.Substring(6) : why.Contains("party") ? "already got a group, sorry" : why.Contains("not with") ? "no thanks" : ChatStyler.Pick(_s.Rng, new[] { "busy rn, maybe later", "can't right now sorry", "nah, doing my own thing atm" }));
                                 return true;
                             }
-                            Say(it.Skill != null && Db.Skills.ContainsKey(it.Skill) && Db.Skills[it.Skill].Category != SkillCategory.Combat
+                            var shared = _s.Bonds.Memory(r, h);
+                            if (shared != null && _s.Rng.Chance(0.35)) Say($"I'm in. like when we {shared.Text}");
+                            else Say(it.Skill != null && Db.Skills.ContainsKey(it.Skill) && Db.Skills[it.Skill].Category != SkillCategory.Combat
                                 ? ChatStyler.Pick(_s.Rng, new[] { "sure, I'm in", "ok, lead the way", "sounds good, coming" })
                                 : ChatStyler.Pick(_s.Rng, new[] { "sure, I'll tag along", "ok, lead the way", "I'm in, coming", "sure, omw" }));
                             _s.Groups.Join(r, hp ?? _s.Groups.CreateParty(h));
@@ -353,6 +362,39 @@ namespace RealmBound.Core.Social
                     }
                 case IntentKind.Give:
                     return GiveTo(r, h, it, ch, to, Say, delay);
+                case IntentKind.Pact:
+                    {
+                        if (to < 0 && ch != ChatChannel.Local && ch != ChatChannel.Party && !(r.Rel(h.Id).Friend || r.Rel(h.Id).Outings >= BondSystem.RegularOutings)) return false;
+                        var line = _s.Bonds.AskPact(r, h, it.Skill, it.Qty, it.Race, direct: to >= 0 || ch == ChatChannel.Party);
+                        if (line == null) return false;
+                        Say(line);
+                        return true;
+                    }
+                case IntentKind.Present:
+                    {
+                        if (to < 0 && ch != ChatChannel.Local && ch != ChatChannel.Party) return false;
+                        if (r.Location != h.Location || r.World != h.World) { if (to < 0) return false; Say($"aw thanks, but I'm at {Db.LocName(r.Location)}. hand it over when we meet?"); return true; }
+                        if (!_s.Bonds.HumanGives(h, r, it.Item, it.Qty, out var gmsg)) { System(gmsg, h.World); return true; }
+                        System(gmsg, h.World);
+                        return true;
+                    }
+                case IntentKind.Recall:
+                    {
+                        if (to < 0 && ch != ChatChannel.Party && ch != ChatChannel.Local) return false;
+                        var mems = r.Rel(h.Id).Memories;
+                        var rel = r.Rel(h.Id);
+                        if (mems.Count == 0)
+                        {
+                            if (to < 0) return false;
+                            Say(rel.GotItem != null ? $"you gave me {Item(rel.GotItem).ToLower()} once, that was nice. we should actually team up some time" : "hmm, don't think we've done much together yet. wanna fix that?");
+                            Propose(r, h.Id, ChatChannel.Private, "party", null);
+                            return true;
+                        }
+                        var m = mems[mems.Count - 1];
+                        string ago = Simulation.Duration(_s.Tick - m.Tick);
+                        Say(mems.Count > 1 ? $"of course! we {m.Text} {ago} ago. and before that we {mems[_s.Rng.Range(0, mems.Count - 1)].Text}" : $"how could I forget, we {m.Text} {ago} ago");
+                        return true;
+                    }
                 case IntentKind.Wait:
                     {
                         if (to < 0 && ch != ChatChannel.Local) return false;
@@ -368,7 +410,7 @@ namespace RealmBound.Core.Social
                         if (to < 0 && ch != ChatChannel.Local && ch != ChatChannel.Party) return false;
                         if (!GameRules.LocationAccessible(Db, r, where)) { Say("can't get in there, sorry"); return true; }
                         if (!_s.Groups.AiAccepts(r, h, "", out var why2) && !(r.PartyId > 0 && r.PartyId == h.PartyId))
-                        { Say(why2.Contains("not with") ? "no thanks" : "can't right now, sorry"); return true; }
+                        { Say(why2.StartsWith("busy: ") ? why2.Substring(6) : why2.Contains("not with") ? "no thanks" : "can't right now, sorry"); return true; }
                         Meet(r, h, where);
                         Say($"ok, see you at {Db.LocName(where)}");
                         return true;
@@ -491,10 +533,18 @@ namespace RealmBound.Core.Social
             _proposals.Remove(prop);
             void Reply(string s) => Post(ai, ChatChannel.Private, s, Delay(ai, 3, 12), h.Id);
             if (!ai.Online || ai.World != h.World) { System($"{ai.Name} isn't in your world any more."); return true; }
-            if (no) { Reply(ChatStyler.Pick(_s.Rng, new[] { "np, another time", "all good", "ok, maybe later" })); return true; }
+            if (no) { Reply(prop.Kind == "race" ? ChatStyler.Pick(_s.Rng, new[] { "scared? lol. I'll beat you anyway", "fine, I'll still get there first" }) : ChatStyler.Pick(_s.Rng, new[] { "np, another time", "all good", "ok, maybe later" })); return true; }
             switch (prop.Kind)
             {
+                case "race":
+                    {
+                        var bits = (prop.Target ?? "").Split(':');
+                        if (bits.Length != 2 || !int.TryParse(bits[1], out int goal)) return true;
+                        Reply(_s.Bonds.AskPact(ai, h, bits[0], goal, race: true, direct: true, theyAsked: true));
+                        return true;
+                    }
                 case "train":
+                case "party":
                     {
                         if (ai.PartyId > 0 && ai.PartyId == h.PartyId) { Reply("we're already together lol"); return true; }
                         var hp = _s.Groups.PartyOf(h);
@@ -551,7 +601,8 @@ namespace RealmBound.Core.Social
                 return true;
             }
             var rel = r.Rel(h.Id);
-            bool gift = rel.Friend || rel.Affinity > 0.3f || r.P.Generosity > 0.65f;
+            bool owes = rel.GotValue > rel.GaveValue;   // you helped them before
+            bool gift = rel.Friend || rel.Affinity > 0.3f || r.P.Generosity > 0.65f || owes;
             if (!gift) return OfferToSell(r, h, new Intent { Kind = IntentKind.Buy, Item = item, Qty = it.Qty }, delay) || (to >= 0 && Reply("nah, sorry"));
             if (r.Location != h.Location || r.World != h.World)
             {
@@ -563,10 +614,12 @@ namespace RealmBound.Core.Social
             int got = h.Inv.Add(Db, item, want);
             if (got <= 0) { Say("your pack's full"); return true; }
             r.Inv.Remove(item, got);
+            long worth = (long)_s.Exchange.Guide(item) * got;
+            rel.GaveValue += worth; var back = h.Rel(r.Id); back.GotValue += worth; back.GotItem = item;
             r.Log(_s.Tick, $"Gave {got} {Item(item)} to {h.Name}");
             _s.Social.Interact(r, h, 0.08f, $"shared {Item(item).ToLower()}");
             System($"{r.Name} gave you {got} {Item(item)}.", h.World);
-            Say(ChatStyler.Pick(_s.Rng, new[] { "here you go", "there you go, gl", "np, take these" }));
+            Say(owes && rel.GotItem != null ? $"you gave me {Item(rel.GotItem).ToLower()} before, of course. here" : ChatStyler.Pick(_s.Rng, new[] { "here you go", "there you go, gl", "np, take these" }));
             return true;
             bool Reply(string s) { Say(s); return true; }
         }
@@ -740,7 +793,12 @@ namespace RealmBound.Core.Social
             bool Has(params string[] keys) => keys.Any(k => t.Contains(k));
             it.Station = Db.StationLocations.Keys.Where(s => t.Contains(" " + s.Replace('_', ' ') + " ")).OrderByDescending(s => s.Length).FirstOrDefault();
             if (it.Item == null && Has(" essence ") && Db.Items.ContainsKey("rune_essence")) it.Item = "rune_essence";
-            if (Has(" stop following", " stop follow", " dont follow", " don't follow", " you can go", " go do your own", " do your own thing",
+            bool aimed = it.Skill != null && it.Qty >= 2 && it.Qty <= 99 && Has(" to ", " lvl", " level ", " first ");
+            if (aimed && Has(" race ", " race you", " first to ", " challenge", " bet you", " beat you", " bet i "))
+            { it.Kind = IntentKind.Pact; it.Race = true; }
+            else if (aimed && Has(" both ", " together", " with me", " pact ", " same time", " goal ", " lets get", " let's get", " we get "))
+                it.Kind = IntentKind.Pact;
+            else if (Has(" stop following", " stop follow", " dont follow", " don't follow", " you can go", " go do your own", " do your own thing",
                     " leave the party", " leave my party", " leave the group", " go solo", " dismissed ")) it.Kind = IntentKind.Dismiss;
             else if (Has(" follow me", " party up", " group up", " join my party", " join my group", " join the party", " tag along", " come along",
                          " come with me", " lets go together", " let's go together", " adventure together", " team up", " duo ")) it.Kind = IntentKind.Recruit;
@@ -748,6 +806,10 @@ namespace RealmBound.Core.Social
             else if (Has(" meet me", " meet up", " meet you", " meet at")) it.Kind = IntentKind.Meet;
             else if (Has(" give me", " spare ", " lend me", " can i have", " could i have", " share some", " hand me", " gimme ", " got any spare", " can i get some", " could you give"))
             { it.Kind = IntentKind.Give; it.Food = Has(" food", " something to eat", " fish ", " meat "); }
+            else if (it.Item != null && Has(" here have ", " here take ", " take these", " take this", " take my ", " have these", " have this", " have some ", " have my ",
+                                            " giving you", " for you ", " you can have", " i'll give you", " ill give you", " a gift", " gift you"))
+                it.Kind = IntentKind.Present;
+            else if (Has(" remember when", " remember that", " remember the", " do you remember", " good times", " last time we", " what have we done")) it.Kind = IntentKind.Recall;
             else if (Has(" help me kill", " help me fight", " help me out", " help me with", " need help killing", " need help fighting")) it.Kind = IntentKind.Recruit;
             else if (Has("how many kills", "kill count", " killcount", " kc ")) it.Kind = IntentKind.KillCount;
             else if (Has(" story ", " stories ", " gossip ", "any news", "what happened", "what's new", "whats new", "anything interesting")) it.Kind = IntentKind.Story;

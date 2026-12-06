@@ -341,6 +341,14 @@ namespace RealmBound.Core.Sim
                 if (fine) return 2; // walk to the rock/tree
             }
 
+            if (!a.IsHuman && Sailing.IsVoyage(n))
+            {
+                // an AI sailor sails a real lap of the course: steering, tacking, rocks and all
+                long lap = Sailing.AiLap(_s, a, n);
+                act.Done++;
+                if ((act.Count > 0 && act.Done >= act.Count) || (act.Count == 0 && act.Done >= 12)) r = StepResult.Completed;
+                return lap;
+            }
             var tool = GameRules.CarriedTool(Db, a, n.ToolType);
             int lvl = a.Skills.Level(n.Skill);
             float p = GameRules.GatherChance(n, lvl, tool?.ToolTier ?? 1);
@@ -375,7 +383,6 @@ namespace RealmBound.Core.Sim
                 else { a.CollectionLog.Add(prod); _s.State.EconomyToday.ItemsGathered += got; _s.Ledger.Made(prod, got); }
             }
             _s.AddXp(a, n.Skill, GameRules.ProductXp(n, pi));
-            if (!a.IsHuman && Sailing.IsVoyage(n)) Sailing.AiLap(_s, a, n, GameRules.ProductXp(n, pi));   // rocks, clean laps and flotsam
             act.Done++;
             if (_s.Rng.Chance(n.DepleteChance))
             {
@@ -387,6 +394,8 @@ namespace RealmBound.Core.Sim
             if (prod == null && act.Count == 0 && act.Done >= 12 && !act.HumanDriven) r = StepResult.Completed;  // a session of laps, then reconsider
             if (act.HumanDriven && act.NodeIndex < 0) r = StepResult.Completed;
             if (a.IsHuman) LastMessage = prod == null ? $"You complete the {n.Name.ToLower()}." : prod == "coins" ? "You steal some coins." : $"You get some {Db.ItemName(prod).ToLower()}.";
+            if (a.IsHuman && prod != null && r == StepResult.Completed && !a.Inv.CanAdd(Db, n.Products[0], 1) && GameRules.SpotRecipe(Db, n) is RecipeDef spot)
+                LastMessage = $"Your pack is full. Weave your {Db.ItemName(spot.Inputs[0].Item).ToLower()} into {Db.ItemName(spot.Outputs[0].Item).ToLower()} (Crafting) to make room.";
             return ticks;
         }
 

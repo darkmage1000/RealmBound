@@ -626,6 +626,7 @@ namespace RealmBound.Game.UI
             Suggest(_friendQuery);
             UiKit.Label(list, $"Friends ({friends.Count(f => f.Online)}/{friends.Count} online)", 15, UiKit.Gold).Size(24);
             if (friends.Count == 0) UiKit.Label(list, "Type a name above, or right-click an adventurer or their name in chat, to add them as a friend. People you spend time with may add you too.", 14, UiKit.Dim).Size(70);
+            else UiKit.Label(list, "Ask a friend to \"get mining to 40 together\" or \"race you to 50 fishing\". Hand them things with \"here, have 5 trout\".", 12, UiKit.Dim).Size(34);
             foreach (var f in friends)
             {
                 var ff = f;
@@ -641,6 +642,8 @@ namespace RealmBound.Game.UI
                         together ? new Color(0.2f, 0.32f, 0.2f) : UiKit.PlayCol, 12);
                     inv.gameObject.AddComponent<LayoutElement>().preferredWidth = 74;
                 }
+                var bond = _sim.Bonds.Summary(f, H);   // regulars, a shared goal or race, a rivalry, the latest thing you did together
+                if (bond != null) UiKit.Label(list, "   " + bond, 12, UiKit.Dim).Size(bond.Length > 60 ? 32 : 18);
                 b.gameObject.AddComponent<UiHover>().Tip = () => ff.Online ? $"{ff.Name}: {ff.Current?.Describe(Db) ?? "online"}\nat {Db.LocName(ff.Location)}" : $"{ff.Name} was last online {Simulation.Duration(_sim.Tick - ff.LastLogoutTick)} ago";
             }
             var recent = _sim.OnlineIn(H.World).Where(a => !a.IsHuman && H.Rel(a.Id).Interactions > 0 && !H.Rel(a.Id).Friend).Take(8).ToList();

@@ -161,7 +161,8 @@ namespace RealmBound.Tests
             var (sim, h) = World();
             MakeFighter(sim, h, 30);
             const string node = "barrow_delve";
-            sim.Db.Dungeons.Remove(node);   // a floor laid out fresh from the seed (the designed halls have tests of their own)
+            foreach (var id in sim.Db.Dungeons.Values.Where(d => d.Id == node || d.OuterOf == node).Select(d => d.Id).ToList())
+                sim.Db.Dungeons.Remove(id);   // a floor laid out fresh from the seed (the designed halls and outer passages have tests of their own)
             string loc = LocOf(sim, node);
             h.Location = loc;
             Assert.IsTrue(sim.Player.EnterDelve(loc, node), sim.Player.Message);
@@ -304,6 +305,34 @@ namespace RealmBound.Tests
             foreach (var boat in db.Items.Values.Where(d => d.ToolType == "boat"))
                 Assert.IsTrue(db.RecipesProducing.ContainsKey(boat.Id) || db.ShopsSelling.ContainsKey(boat.Id), boat.Name);
             Assert.IsTrue(db.Nodes.Values.Any(n => n.Skill == "sailing" && n.ToolType == "boat"));
+        }
+
+        [Test]
+        public void DivinersWeaveTheirMemoriesBetweenHarvests()
+        {
+            var sim = WorldFactory.Create(Db(), 61, 40, 0);
+            var db = sim.Db;
+            Assert.IsFalse(db.Item("pale_memory").Stackable, "memories fill the pack");
+            Assert.AreEqual("weave_pale_memory", GameRules.SpotRecipe(db, db.Nodes["pale_wisp"])?.Id);
+            Assert.IsTrue(GameRules.IsSpotRecipe(db, db.Recipes["weave_pale_memory"]));
+            var a = sim.State.Adventurers.First(x => !x.IsHuman);
+            a.Skills.Xp["divination"] = XpTable.XpForLevel(5);
+            a.Inv.Slots.Clear();
+            a.Location = LocOf(sim, "pale_wisp");
+            a.Online = true; a.World = 1; a.SessionEndTick = sim.Tick + Simulation.TicksPerDay;
+            a.Current = new Goal { Kind = GoalKind.ReachLevel, Skill = "divination", Target = 99 };
+            a.Action = new ActionState();
+            sim.Schedule(a, sim.Tick + 1);
+            long xp0 = a.Skills.GetXp("divination");
+            bool wove = false;
+            for (int t = 0; t < 2 * Simulation.TicksPerHour; t++)
+            {
+                sim.StepTick();
+                if (a.Action?.Kind == ActionKind.Craft && a.Action.Target.EndsWith("_memory")) wove = true;
+            }
+            Assert.Greater(a.Skills.GetXp("divination"), xp0 + 2000, "trained divination");
+            Assert.IsTrue(wove, "wove a packful of memories into energy");
+            Assert.Less(a.Bank.Count("pale_memory") + a.Bank.Count("flickering_memory"), 30, "rather than banking them");
         }
     }
 }

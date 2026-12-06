@@ -150,6 +150,22 @@ namespace RealmBound.Core.Model
         public bool Friend, Rival, Ignored;
         public long LastTick;
         public string LastShared = "";
+        // ---- what they've really been through together (BondSystem) ----
+        public List<SharedMemory> Memories = new List<SharedMemory>();   // newest last, a handful kept
+        public long GaveValue, GotValue;      // coins' worth of things this adventurer gave them / got from them
+        public string GotItem;                // the last thing they gave this adventurer
+        public int Outings;                   // separate sessions spent adventuring side by side
+        public int TogetherMinutes;           // side by side since the last outing was counted
+        public long LastOutingTick, LastGiftTick;
+        public string RivalSkill, RivalMonster;   // what a rivalry is about (friendly ones too: Rival stays false)
+        public int RivalLead;                 // 1 ahead, -1 behind, 0 level (at the last check)
+    }
+
+    /// <summary>Something two adventurers really did together. Text reads after "we": "took down the Frost Giant".</summary>
+    public class SharedMemory
+    {
+        public long Tick;
+        public string Key, Text;
     }
 
     /// <summary>A player-owned house: each piece of furniture is a Construction recipe built there once.</summary>
@@ -303,6 +319,8 @@ namespace RealmBound.Core.Model
         public int PendingMeetWith;            // adventurer id they agreed to meet
         public string PendingMeetLocation;
         public long PendingMeetUntil;          // a meet-up agreed in chat: wait there until then (0 = only while a trade is pending)
+        public int LaterFor;                   // told someone "after this goal": message them when it's done
+        public long LaterUntil;
 
         public int CombatLevel => Skills.CombatLevel();
         public int MaxHp => Skills.Level(SkillIds.Constitution);

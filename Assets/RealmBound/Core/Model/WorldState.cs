@@ -97,6 +97,21 @@ namespace RealmBound.Core.Model
         public long ExchangeVolume, ExchangeValue;
     }
 
+    /// <summary>
+    /// A shared goal agreed in chat: both train a skill to a level ("let's both get mining to 40"), or race to it.
+    /// The AI side really trains for it (Brain.ChooseGoal) and reports progress honestly.
+    /// </summary>
+    public class Pact
+    {
+        public int Id, A, B;               // A: the AI who agreed, B: who asked
+        public string Skill;
+        public int Target;
+        public bool Race;
+        public long Tick, EndTick;
+        public string Outcome = "";        // "" while on, "done", "dropped"
+        public int Winner;                 // a race: who got there first
+    }
+
     public class TradeOffer
     {
         public int Id;
@@ -143,6 +158,8 @@ namespace RealmBound.Core.Model
         public int NextAdventurerId = 1;
         public int NextOrderId = 1;
         public int NextOfferId = 1;
+        public int NextPactId = 1;
+        public List<Pact> Pacts = new List<Pact>();
         public SimSettings Settings = new SimSettings();
 
         public List<Adventurer> Adventurers = new List<Adventurer>();

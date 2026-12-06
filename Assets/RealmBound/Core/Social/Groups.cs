@@ -79,7 +79,7 @@ namespace RealmBound.Core.Social
             return true;
         }
 
-        static string DeclineLine(string why) =>
+        static string DeclineLine(string why) => why.StartsWith("busy: ") ? why.Substring(6) :
             why.Contains("level") ? "sorry, too low for that" : why.Contains("busy") ? "busy rn sorry" : why.Contains("party") ? "already got a group" : "nah, solo for now";
 
         /// <summary>Why an AI would or wouldn't join: friendship, how cooperative they are, being busy, and (for raids) whether they can fight.</summary>
@@ -99,7 +99,9 @@ namespace RealmBound.Core.Social
             }
             float want = ai.P.Cooperation * 0.5f + ai.P.Sociability * 0.35f + rel.Affinity * 0.6f + (rel.Friend ? 0.35f : 0f)
                        + (ai.ClanId > 0 && ai.ClanId == from.ClanId ? 0.3f : 0f) + (purpose != null && purpose.StartsWith("raid:") ? ai.P.RiskTolerance * 0.2f + ai.P.Competitiveness * 0.15f : 0f);
+            want += Math.Min(0.25f, rel.GotValue / 4000f) + Math.Min(0.3f, rel.Outings * 0.06f);   // they helped me before / we often play together
             if (ai.Current != null && ai.Current.Kind == GoalKind.CompleteQuest) want -= 0.1f;   // in the middle of something
+            if (from.IsHuman && _s.Bonds.Obligation(ai, from, out var promised)) { why = "busy: " + promised; return false; }   // their own plans come first
             if (ai.Current != null && ai.Current.Kind == GoalKind.Raid && purpose == "raid:" + ai.Current.Item) want += 0.6f;   // looking for exactly this group
             if (want + (float)_s.Rng.NextDouble() * 0.35f < 0.55f) { why = "busy"; return false; }
             return true;

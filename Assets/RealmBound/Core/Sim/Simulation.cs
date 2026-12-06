@@ -37,6 +37,7 @@ namespace RealmBound.Core.Sim
         /// <summary>Diagnostics (not saved): spells the AI cast outside combat, by name (teleports, alchemy, magic recipes).</summary>
         public readonly Dictionary<string, int> AiCasts = new Dictionary<string, int>();
         public readonly RelationshipSystem Social;
+        public readonly BondSystem Bonds;
         public readonly NewsSystem News;
         public readonly HumanInterface Player;
         public readonly GroupSystem Groups;
@@ -85,6 +86,7 @@ namespace RealmBound.Core.Sim
             Chat = new ChatSystem(this);
             Director = new PopulationDirector(this);
             Social = new RelationshipSystem(this);
+            Bonds = new BondSystem(this);
             News = new NewsSystem(this);
             Player = new HumanInterface(this);
             Groups = new GroupSystem(this);
@@ -113,6 +115,7 @@ namespace RealmBound.Core.Sim
             OnEvent?.Invoke(e);
             Director?.Demand.OnEvent(e);
             Social.OnEvent(e);
+            Bonds.OnEvent(e);
             News.OnEvent(e);
             Chat.OnEvent(e);
             Groups.OnEvent(e);
@@ -158,7 +161,7 @@ namespace RealmBound.Core.Sim
             Clash.Tick();
             long p = Diagnostics.Prof.Begin();
             if (t % State.Settings.DirectorIntervalTicks == 0) { Director.Refresh(); Diagnostics.Prof.End("director", p); p = Diagnostics.Prof.Begin(); }
-            if (t % TicksPerMinute == 0) Brain.PrimeTime();
+            if (t % TicksPerMinute == 0) { Brain.PrimeTime(); Bonds.Minute(); }
             if (t % 100 == 0) { Shops.Restock(); Exchange.Housekeeping(); Social.Decay(); Diagnostics.Prof.End("periodic100", p); p = Diagnostics.Prof.Begin(); }
             if (t % 500 == 0) { Chat.Ambient(); Diagnostics.Prof.End("chatAmbient", p); }
             if (t % TicksPerHour == 0) Groups.Hourly();

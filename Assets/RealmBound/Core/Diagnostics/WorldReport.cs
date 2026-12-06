@@ -70,6 +70,7 @@ namespace RealmBound.Core.Diagnostics
             sb.AppendLine("Most contested (24h): " + string.Join(" | ", contested.Select(g => $"{g.Count()}× {g.Key}")));
             var goals = ai.Where(a => a.Current != null).GroupBy(a => a.Current.Kind).Select(g => $"{g.Key} {g.Count()}");
             sb.AppendLine("Current goals: " + string.Join(", ", goals));
+            sb.AppendLine($"Bonds: regulars {ai.Sum(a => a.Relations.Values.Count(r => r.Outings >= Social.BondSystem.RegularOutings)) / 2} | outings {ai.Sum(a => a.Relations.Values.Sum(r => r.Outings)) / 2} | shared memories {ai.Sum(a => a.Relations.Values.Sum(r => r.Memories.Count)) / 2} | rivalries over a skill {ai.Sum(a => a.Relations.Values.Count(r => r.RivalSkill != null)) / 2} | pacts {st.Pacts.Count(p => p.Outcome == "")} on, {st.Pacts.Count(p => p.Outcome == "done")} done");
             sb.AppendLine($"Friendships {ai.Sum(a => a.Relations.Values.Count(r => r.Friend)) / 2} | rivalries {ai.Sum(a => a.Relations.Values.Count(r => r.Rival)) / 2} | deaths {ai.Sum(a => a.Deaths)} | rare drops {st.News.Count(n => n.Category == "loot")}");
             var clans = st.Clans.OrderByDescending(c => c.Members.Count).ToList();
             sb.AppendLine($"Groups: {st.Parties.Count} parties now ({st.Parties.Sum(p => p.Members.Count)} in them) | {clans.Count} clans, {ai.Count(a => a.ClanId > 0)} members"

@@ -359,6 +359,11 @@ namespace RealmBound.Core.Content
         public string Name;
         public string Intro = "";
         public List<DungeonRoomDef> Rooms = new List<DungeonRoomDef>();
+        /// <summary>
+        /// Set on an outer-passages floor: the delve (node id) whose outer passages these are. They're laid out by hand like
+        /// the main halls, but their foes are roles ("@weak", "@mid", "@strong", "@boss") filled from monsters fit for the delver.
+        /// </summary>
+        public string OuterOf;
     }
 
     /// <summary>One stage of a clan's hall in the Banner Halls: what it costs (coins and materials, given by members) and what it gives them.</summary>

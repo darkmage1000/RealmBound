@@ -112,8 +112,10 @@ namespace RealmBound.Core.Diagnostics
                     var n = db.Nodes[np.Node];
                     if (n.Skill == skill && n.Level <= lvl) Consider(GatherRate(db, n, loc, np.Count, lvl), $"{n.Name} ({loc.Name})");
                 }
+            // recipes that only work a node's haul on the spot are counted with the gathering, not on their own
+            var spot = new HashSet<RecipeDef>(db.Nodes.Values.Select(n => GameRules.SpotRecipe(db, n)).Where(r => r != null));
             foreach (var rc in db.Recipes.Values)
-                if (rc.Skill == skill && rc.Level <= lvl) Consider(CraftRate(db, rc, lvl), db.Pretty(rc));
+                if (rc.Skill == skill && rc.Level <= lvl && !spot.Contains(rc)) Consider(CraftRate(db, rc, lvl), db.Pretty(rc));
             return (best, name);
         }
 
@@ -151,6 +153,14 @@ namespace RealmBound.Core.Diagnostics
             bool stacks = elig.All(i => n.Products[i] == "coins" || db.Item(n.Products[i]).Stackable);
             if (qty <= 0 || stacks) return xp / ticksPer * Simulation.TicksPerHour;   // laps, coins, stackable products (no bank trips)
             double perTrip = Inventory / qty;
+            var spot = GameRules.SpotRecipe(db, n);
+            if (spot != null && spot.Level <= lvl)
+            {
+                // the haul is worked on the spot instead of banked: harvest a packful, then work it all
+                double units = qty / spot.Inputs[0].Qty;
+                double fail = GameRules.CraftFailChance(spot, lvl);
+                return (xp + units * spot.Xp * (1 - fail)) / (ticksPer + units * spot.Ticks) * Simulation.TicksPerHour;
+            }
             return xp * perTrip / (perTrip * ticksPer + Trip(db, loc.Id)) * Simulation.TicksPerHour;
         }
 

@@ -235,6 +235,7 @@ namespace RealmBound.Core.AI
                     {
                         var rc = Db.Recipes[act.Target];
                         if (rc.Station != "none" && act.Location == null) continue;
+                        if (GameRules.IsSpotRecipe(Db, rc)) continue;   // woven between harvests, part of gathering
                         if (!InputsObtainable(a, rc, 0)) continue;
                         if (rc.Inputs.Any(i => GameRules.QuestNeed(Db, a, i.Item, out _) > 0)) continue;   // a quest still wants those
                         // rare quest leftovers (ember cores, goblin banners) are a bonus for whoever has them, not a way to train
@@ -544,6 +545,13 @@ namespace RealmBound.Core.AI
             }
             if (n.Products.Count > 0 && (!a.Inv.CanAdd(Db, n.Products[0], 1) || a.Inv.FreeSlots < 2 && !Db.Item(n.Products[0]).Stackable))
             {
+                // a haul that's worked on the spot (wisp memories woven into energy) is worked there, not banked
+                var spot = SpotWork(a, n);
+                if (spot != null)
+                {
+                    var c = PlanCraft(a, spot.Id, a.Inv.Count(spot.Inputs[0].Item) / spot.Inputs[0].Qty, trace, out bool no, 0);
+                    if (!no && c != null) return c;
+                }
                 var keep = a.Inv.Slots.Where(s => Db.Item(s.Id)?.ToolType != null || s.Id == n.Bait || s.Id == "coins").Select(s => s.Id).ToList();
                 // money-minded players sell what they gathered instead of hoarding
                 return BankTrip(a, null, keep, "inventory full", trace);
@@ -552,6 +560,13 @@ namespace RealmBound.Core.AI
             if (go != null) return go;
             trace.Add("gather");
             return new ActionState { Kind = ActionKind.Gather, Location = loc, Target = nodeId, Count = count, Reason = trace.Count > 0 ? trace[0] : "", ActivityId = $"gather:{nodeId}@{loc}" };
+        }
+
+        /// <summary>The recipe that works a node's haul where it was gathered (same skill, no station), if the gatherer can use it and carries some.</summary>
+        RecipeDef SpotWork(Adventurer a, ResourceNodeDef n)
+        {
+            var rc = GameRules.SpotRecipe(Db, n);
+            return rc != null && GameRules.MeetsRecipe(a, rc) && a.Inv.Count(rc.Inputs[0].Item) >= rc.Inputs[0].Qty ? rc : null;
         }
 
         // ===================== crafting =====================

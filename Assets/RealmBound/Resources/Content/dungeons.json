@@ -1264,6 +1264,589 @@
      "Boss": true
     }
    ]
+  },
+  {
+   "Id": "barrow_outer",
+   "OuterOf": "barrow_delve",
+   "Name": "the Barrow's outer passages",
+   "Intro": "The shallow graves by the entrance, where the barrow's lesser dead stir.",
+   "Rooms": [
+    {
+     "Id": "bo_gate",
+     "Name": "Grave gate",
+     "Text": "A rusted gate hangs open. Bones crunch underfoot.",
+     "Foes": [
+      {
+       "Monster": "@weak",
+       "Count": 2
+      }
+     ]
+    },
+    {
+     "Id": "bo_drop",
+     "Name": "Sunken corridor",
+     "Text": "The floor here has settled into the graves below. Watch your step.",
+     "Foes": [
+      {
+       "Monster": "@weak",
+       "Count": 1
+      },
+      {
+       "Monster": "@mid",
+       "Count": 1
+      }
+     ],
+     "TrapDamage": 1,
+     "TrapSkill": "agility",
+     "TrapLevel": 5
+    },
+    {
+     "Id": "bo_alcove",
+     "Name": "Mourners' alcove",
+     "Text": "Offerings left by the living, long forgotten.",
+     "Side": true,
+     "From": "bo_drop",
+     "Foes": [
+      {
+       "Monster": "@weak",
+       "Count": 1
+      }
+     ],
+     "Chest": [
+      {
+       "Item": "bronze_bar",
+       "Qty": 1
+      },
+      {
+       "Item": "air_rune",
+       "Qty": 8
+      }
+     ]
+    },
+    {
+     "Id": "bo_shrine",
+     "Name": "Shrine of lamps",
+     "Text": "Two dead lamps flank a door with two levers. One of the guards wears a key.",
+     "Foes": [
+      {
+       "Monster": "@mid",
+       "Count": 2
+      }
+     ],
+     "KeyCarrier": "@mid",
+     "Levers": 2,
+     "Riddle": "Scratched over the door: 'First the day, then the night.'",
+     "Order": [
+      "Sun",
+      "Moon"
+     ]
+    },
+    {
+     "Id": "bo_cist",
+     "Name": "Stone cist",
+     "Text": "A lidded stone box sealed with an iron lock.",
+     "Side": true,
+     "From": "bo_shrine",
+     "Locked": true,
+     "Foes": [],
+     "Chest": [
+      {
+       "Item": "delver_bones",
+       "Qty": 1
+      },
+      {
+       "Item": "barrow_shard",
+       "Qty": 1
+      }
+     ]
+    },
+    {
+     "Id": "bo_den",
+     "Name": "Gravedigger's den",
+     "Text": "Something has made a nest of the old digging tools.",
+     "Foes": [
+      {
+       "Monster": "@boss",
+       "Count": 1
+      },
+      {
+       "Monster": "@weak",
+       "Count": 1
+      }
+     ],
+     "Boss": true
+    }
+   ]
+  },
+  {
+   "Id": "mudtooth_outer",
+   "OuterOf": "mudtooth_tunnels",
+   "Name": "the upper diggings",
+   "Intro": "The first tunnels the Mudtooths dug, before they went too deep. Others have moved in.",
+   "Rooms": [
+    {
+     "Id": "mo_shaft",
+     "Name": "Rope shaft",
+     "Text": "A frayed rope leads down into lamplight that isn't yours.",
+     "Foes": [
+      {
+       "Monster": "@weak",
+       "Count": 2
+      }
+     ]
+    },
+    {
+     "Id": "mo_spoil",
+     "Name": "Spoil heap",
+     "Text": "Loose rock piled to the roof. It shifts as you climb.",
+     "Foes": [
+      {
+       "Monster": "@weak",
+       "Count": 1
+      },
+      {
+       "Monster": "@mid",
+       "Count": 1
+      }
+     ],
+     "TrapDamage": 3,
+     "TrapSkill": "agility",
+     "TrapLevel": 15
+    },
+    {
+     "Id": "mo_stash",
+     "Name": "Tool stash",
+     "Text": "Picks, buckets and a forgotten lunch.",
+     "Side": true,
+     "From": "mo_spoil",
+     "Foes": [
+      {
+       "Monster": "@weak",
+       "Count": 1
+      }
+     ],
+     "Chest": [
+      {
+       "Item": "iron_ore",
+       "Qty": 4
+      },
+      {
+       "Item": "bread",
+       "Qty": 3
+      }
+     ]
+    },
+    {
+     "Id": "mo_pumps",
+     "Name": "Pump room",
+     "Text": "Old pumps keep the water back. Three levers work the sluice gate, and the overseer keeps the strongbox key.",
+     "Foes": [
+      {
+       "Monster": "@mid",
+       "Count": 1
+      },
+      {
+       "Monster": "@strong",
+       "Count": 1
+      }
+     ],
+     "KeyCarrier": "@mid",
+     "Levers": 3,
+     "Riddle": "Chalked on a beam: 'The tide comes in, the torch goes out, the king stands last.'",
+     "Order": [
+      "Wave",
+      "Flame",
+      "Crown"
+     ]
+    },
+    {
+     "Id": "mo_strongbox",
+     "Name": "Overseer's strongbox",
+     "Text": "An iron box bolted to the rock.",
+     "Side": true,
+     "From": "mo_pumps",
+     "Locked": true,
+     "Foes": [],
+     "Chest": [
+      {
+       "Item": "iron_bar",
+       "Qty": 2
+      },
+      {
+       "Item": "delver_bones",
+       "Qty": 1
+      }
+     ]
+    },
+    {
+     "Id": "mo_cave",
+     "Name": "Echo cave",
+     "Text": "The tunnel opens into a cave. Whatever rules the diggings now waits here.",
+     "Foes": [
+      {
+       "Monster": "@boss",
+       "Count": 1
+      },
+      {
+       "Monster": "@weak",
+       "Count": 2
+      }
+     ],
+     "Boss": true
+    }
+   ]
+  },
+  {
+   "Id": "gloomhollow_outer",
+   "OuterOf": "gloomhollow_delve",
+   "Name": "the upper workings",
+   "Intro": "The shallow levels of the old mine. The lamps are out here too.",
+   "Rooms": [
+    {
+     "Id": "go_adit",
+     "Name": "Adit",
+     "Text": "A level tunnel into the hillside, rails still on the floor.",
+     "Foes": [
+      {
+       "Monster": "@weak",
+       "Count": 2
+      }
+     ]
+    },
+    {
+     "Id": "go_cart",
+     "Name": "Runaway cart",
+     "Text": "A loaded cart sits at the top of a slope. The brake looks rigged.",
+     "Foes": [
+      {
+       "Monster": "@mid",
+       "Count": 2
+      }
+     ],
+     "TrapDamage": 6,
+     "TrapSkill": "thieving",
+     "TrapLevel": 32
+    },
+    {
+     "Id": "go_lamps",
+     "Name": "Lamp store",
+     "Text": "Shelves of cold lamps and a crate nobody opened.",
+     "Side": true,
+     "From": "go_cart",
+     "Foes": [
+      {
+       "Monster": "@weak",
+       "Count": 1
+      }
+     ],
+     "Chest": [
+      {
+       "Item": "mind_rune",
+       "Qty": 20
+      },
+      {
+       "Item": "glimmer_shard",
+       "Qty": 1
+      }
+     ]
+    },
+    {
+     "Id": "go_lift",
+     "Name": "Lift gear",
+     "Text": "The lift's brake levers, and a shift boss with the tally-room key on his belt.",
+     "Foes": [
+      {
+       "Monster": "@mid",
+       "Count": 1
+      },
+      {
+       "Monster": "@strong",
+       "Count": 1
+      }
+     ],
+     "KeyCarrier": "@mid",
+     "Levers": 3,
+     "Riddle": "Painted on the lift gate: 'Stars before dawn, dawn before the fire.'",
+     "Order": [
+      "Star",
+      "Sun",
+      "Flame"
+     ]
+    },
+    {
+     "Id": "go_tally",
+     "Name": "Tally room",
+     "Text": "Where the miners' pay was counted. Some is still here.",
+     "Side": true,
+     "From": "go_lift",
+     "Locked": true,
+     "Foes": [],
+     "Chest": [
+      {
+       "Item": "verdite_ore",
+       "Qty": 2
+      },
+      {
+       "Item": "delver_bones",
+       "Qty": 2
+      }
+     ]
+    },
+    {
+     "Id": "go_sump",
+     "Name": "Black sump",
+     "Text": "Still water, and something large wading through it.",
+     "Foes": [
+      {
+       "Monster": "@boss",
+       "Count": 1
+      },
+      {
+       "Monster": "@mid",
+       "Count": 1
+      }
+     ],
+     "Boss": true
+    }
+   ]
+  },
+  {
+   "Id": "depths_outer",
+   "OuterOf": "depths_delve",
+   "Name": "the monastery cellars",
+   "Intro": "The cellars above the drowned halls. Damp, but the water hasn't reached them yet.",
+   "Rooms": [
+    {
+     "Id": "do_stair",
+     "Name": "Cellar stair",
+     "Text": "Worn steps down into the smell of old wine and wet stone.",
+     "Foes": [
+      {
+       "Monster": "@weak",
+       "Count": 2
+      }
+     ]
+    },
+    {
+     "Id": "do_vats",
+     "Name": "Wine vats",
+     "Text": "Huge vats on slick boards. One wrong step and you're in.",
+     "Foes": [
+      {
+       "Monster": "@weak",
+       "Count": 1
+      },
+      {
+       "Monster": "@mid",
+       "Count": 1
+      }
+     ],
+     "TrapDamage": 9,
+     "TrapSkill": "agility",
+     "TrapLevel": 48
+    },
+    {
+     "Id": "do_pantry",
+     "Name": "Pantry",
+     "Text": "The brothers' winter stores, mostly rotten. Not all of it.",
+     "Side": true,
+     "From": "do_vats",
+     "Foes": [
+      {
+       "Monster": "@weak",
+       "Count": 1
+      }
+     ],
+     "Chest": [
+      {
+       "Item": "storm_rune",
+       "Qty": 5
+      },
+      {
+       "Item": "glyph_shard",
+       "Qty": 1
+      }
+     ]
+    },
+    {
+     "Id": "do_font",
+     "Name": "Font chamber",
+     "Text": "A dry font and four levers. The cellarer here kept the almonry key.",
+     "Foes": [
+      {
+       "Monster": "@mid",
+       "Count": 1
+      },
+      {
+       "Monster": "@strong",
+       "Count": 1
+      }
+     ],
+     "KeyCarrier": "@mid",
+     "Levers": 4,
+     "Riddle": "Carved in the font: 'Under the star the moon pulls the wave, and the wave bears the crown.'",
+     "Order": [
+      "Star",
+      "Moon",
+      "Wave",
+      "Crown"
+     ]
+    },
+    {
+     "Id": "do_almonry",
+     "Name": "Almonry",
+     "Text": "Alms the brothers never gave away.",
+     "Side": true,
+     "From": "do_font",
+     "Locked": true,
+     "Foes": [],
+     "Chest": [
+      {
+       "Item": "verdite_bar",
+       "Qty": 1
+      },
+      {
+       "Item": "ancient_bones",
+       "Qty": 1
+      }
+     ]
+    },
+    {
+     "Id": "do_chapter",
+     "Name": "Chapter house",
+     "Text": "Benches in a ring, and one figure still sitting in the abbot's chair.",
+     "Foes": [
+      {
+       "Monster": "@boss",
+       "Count": 1
+      },
+      {
+       "Monster": "@mid",
+       "Count": 1
+      }
+     ],
+     "Boss": true
+    }
+   ]
+  },
+  {
+   "Id": "vault_outer",
+   "OuterOf": "vault_delve",
+   "Name": "the labyrinth's outer ring",
+   "Intro": "The first turns of the maze. Plenty have come this far; few went further.",
+   "Rooms": [
+    {
+     "Id": "vo_arch",
+     "Name": "Broken arch",
+     "Text": "An archway carved with a map that doesn't match the halls.",
+     "Foes": [
+      {
+       "Monster": "@weak",
+       "Count": 1
+      },
+      {
+       "Monster": "@mid",
+       "Count": 1
+      }
+     ]
+    },
+    {
+     "Id": "vo_spikes",
+     "Name": "Spiked hall",
+     "Text": "Holes in the walls at knee height. Pressure plates in the floor.",
+     "Foes": [
+      {
+       "Monster": "@mid",
+       "Count": 2
+      }
+     ],
+     "TrapDamage": 12,
+     "TrapSkill": "thieving",
+     "TrapLevel": 65
+    },
+    {
+     "Id": "vo_camp",
+     "Name": "Lost camp",
+     "Text": "Bedrolls and a cold fire. Whoever camped here didn't pack up.",
+     "Side": true,
+     "From": "vo_spikes",
+     "Foes": [
+      {
+       "Monster": "@weak",
+       "Count": 1
+      }
+     ],
+     "Chest": [
+      {
+       "Item": "void_rune",
+       "Qty": 4
+      },
+      {
+       "Item": "gold_bar",
+       "Qty": 2
+      }
+     ]
+    },
+    {
+     "Id": "vo_compass",
+     "Name": "Compass room",
+     "Text": "Four levers set like a compass. The warden here holds the cache key.",
+     "Foes": [
+      {
+       "Monster": "@strong",
+       "Count": 1
+      },
+      {
+       "Monster": "@mid",
+       "Count": 1
+      }
+     ],
+     "KeyCarrier": "@mid",
+     "Levers": 4,
+     "Riddle": "Around the compass: 'Crown, then flame; star, then sun, the way the old kings fell.'",
+     "Order": [
+      "Crown",
+      "Flame",
+      "Star",
+      "Sun"
+     ]
+    },
+    {
+     "Id": "vo_cache",
+     "Name": "Surveyor's cache",
+     "Text": "Maps rolled in oilcloth, and what paid for them.",
+     "Side": true,
+     "From": "vo_compass",
+     "Locked": true,
+     "Foes": [],
+     "Chest": [
+      {
+       "Item": "gold_bar",
+       "Qty": 2
+      },
+      {
+       "Item": "ancient_bones",
+       "Qty": 2
+      }
+     ]
+    },
+    {
+     "Id": "vo_court",
+     "Name": "Sunken court",
+     "Text": "An open court at the bottom of the ring. Its keeper doesn't let anyone past.",
+     "Foes": [
+      {
+       "Monster": "@boss",
+       "Count": 1
+      },
+      {
+       "Monster": "@strong",
+       "Count": 1
+      }
+     ],
+     "Boss": true
+    }
+   ]
   }
  ]
 }

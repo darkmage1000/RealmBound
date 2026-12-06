@@ -81,6 +81,7 @@ namespace RealmBound.Core.Sim
             var c = Candidates(db, a, n);
             if (c.Count == 0) return null;
             var rng = new Rng((ulong)(uint)seed * 2654435761UL + 1);
+            if (Outer(db, n) is DungeonDef od) return OuterRun(db, n, od, c, rng, loc, seed, tick);
             int tier = Math.Max(0, Tier(db, n));
             var mg = n.Minigame != null && db.Minigames.TryGetValue(n.Minigame, out var mgd) ? mgd : null;
             var run = new DelveRun { Node = n.Id, Location = loc, Seed = seed, Rooms = mg != null ? mg.Waves : 3 + tier + 1, StartTick = tick, RoomStartTick = tick };
@@ -220,6 +221,43 @@ namespace RealmBound.Core.Sim
                 }
             return dd;
         }
+        /// <summary>The outer passages of a delve: a designed floor for anyone not yet up to its main halls.</summary>
+        public static DungeonDef Outer(ContentDb db, ResourceNodeDef n) =>
+            n == null || n.Minigame != null ? null : db.Dungeons.Values.FirstOrDefault(d => d.OuterOf == n.Id && d.Rooms.Count > 0);
+
+        public static readonly string[] Roles = { "@weak", "@mid", "@strong", "@boss" };
+
+        /// <summary>
+        /// Lay out the outer passages: the designed rooms, each role filled from the monsters fit for this delver (weakest
+        /// third, middle, strongest third), and the strongest of them as the boss, tougher than usual.
+        /// </summary>
+        static DelveRun OuterRun(ContentDb db, ResourceNodeDef n, DungeonDef od, List<MonsterDef> c, Rng rng, string loc, int seed, long tick)
+        {
+            var run = new DelveRun { Node = n.Id, Location = loc, Seed = seed, Rooms = od.Rooms.Count, StartTick = tick, RoomStartTick = tick, Dungeon = od.Id };
+            int third = Math.Max(1, (c.Count + 2) / 3);
+            MonsterDef Pick(string role)
+            {
+                if (role == "@boss") return c[c.Count - 1];
+                int from = role == "@weak" ? 0 : role == "@mid" ? Math.Min(c.Count - 1, third) : Math.Max(0, c.Count - third);
+                int to = role == "@weak" ? Math.Min(c.Count, third) : role == "@mid" ? Math.Min(c.Count, third * 2) : c.Count;
+                if (role == "@strong" && c.Count > 1) to = c.Count - 1;   // the strongest of all is kept for the boss
+                if (to <= from) { from = Math.Max(0, Math.Min(from, c.Count - 1)); to = from + 1; }
+                return c[rng.Range(from, to)];
+            }
+            for (int i = 0; i < od.Rooms.Count; i++)
+                foreach (var fp in od.Rooms[i].Foes)
+                    for (int k = 0; k < Math.Max(1, fp.Count); k++)
+                    {
+                        var md = db.Monsters.TryGetValue(fp.Monster, out var fixedFoe) ? fixedFoe : Pick(fp.Monster);
+                        bool boss = od.Rooms[i].Boss && fp.Monster == "@boss" && k == 0;
+                        int hp = boss ? md.Hitpoints * 2 : md.Hitpoints;
+                        var foe = new DelveFoe { Monster = md.Id, Room = i, Boss = boss, MaxHp = hp, M = new MonsterInstance { Hp = hp } };
+                        if (boss) run.Foes.Insert(run.Foes.FindIndex(f => f.Room == i) is int at && at >= 0 ? at : run.Foes.Count, foe);
+                        else run.Foes.Add(foe);
+                    }
+            return run;
+        }
+
         public static DungeonDef Def(ContentDb db, DelveRun run) => run?.Dungeon != null && db.Dungeons.TryGetValue(run.Dungeon, out var dd) ? dd : null;
 
         public static readonly string[] Runes = { "Sun", "Moon", "Star", "Flame", "Wave", "Crown" };

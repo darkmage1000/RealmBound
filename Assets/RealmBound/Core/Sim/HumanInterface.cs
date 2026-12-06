@@ -104,7 +104,7 @@ namespace RealmBound.Core.Sim
             var dd = Delving.Def(Db, run);
             string first = Message;   // anything the first room said (a trap, its description)
             Message = mg != null ? $"You step into {mg.Name}: {run.Rooms} waves. Beat every monster in a wave to bring on the next."
-                    : dd != null ? $"You descend into {dd.Name}. {dd.Intro}" + (string.IsNullOrEmpty(first) ? "" : " " + first)
+                    : dd != null ? (dd.OuterOf != null ? $"Too green for the deep halls, you keep to the outer passages: {dd.Name}. {dd.Intro}" : $"You descend into {dd.Name}. {dd.Intro}") + (string.IsNullOrEmpty(first) ? "" : " " + first)
                                  : $"You descend into the {n.Name.ToLower()}: {run.Rooms - 1} rooms and a boss. Clear each room to open the next door."
                                    + (Delving.Designed(Db, n) != null ? " (Only the outer passages: the deeper halls want a stronger fighter.)" : "");
             return true;

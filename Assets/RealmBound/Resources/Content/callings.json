@@ -435,6 +435,51 @@
       "Stackable": true
     },
     {
+      "Id": "pale_memory",
+      "Name": "Pale memory",
+      "Value": 3,
+      "Category": "memory",
+      "Color": "#e0e0f0",
+      "Model": "rune",
+      "Examine": "A drifting memory caught from a pale wisp. Weave it into pale energy."
+    },
+    {
+      "Id": "flickering_memory",
+      "Name": "Flickering memory",
+      "Value": 6,
+      "Category": "memory",
+      "Color": "#a0e0ff",
+      "Model": "rune",
+      "Examine": "A drifting memory caught from a flickering wisp. Weave it into flickering energy."
+    },
+    {
+      "Id": "glowing_memory",
+      "Name": "Glowing memory",
+      "Value": 12,
+      "Category": "memory",
+      "Color": "#a0ffa0",
+      "Model": "rune",
+      "Examine": "A drifting memory caught from a glowing wisp. Weave it into glowing energy."
+    },
+    {
+      "Id": "radiant_memory",
+      "Name": "Radiant memory",
+      "Value": 22,
+      "Category": "memory",
+      "Color": "#ffe080",
+      "Model": "rune",
+      "Examine": "A drifting memory caught from a radiant wisp. Weave it into radiant energy."
+    },
+    {
+      "Id": "starlit_memory",
+      "Name": "Starlit memory",
+      "Value": 45,
+      "Category": "memory",
+      "Color": "#c0a0ff",
+      "Model": "rune",
+      "Examine": "A drifting memory caught from a starlit wisp. Weave it into starlit energy."
+    },
+    {
       "Id": "simple_parts",
       "Name": "Simple parts",
       "Value": 4,
@@ -761,13 +806,13 @@
       "Skill": "divination",
       "Level": 1,
       "Products": [
-        "pale_energy"
+        "pale_memory"
       ],
       "ProductXp": [
-        10
+        4
       ],
       "ProductQty": [
-        3
+        1
       ],
       "BaseChance": 0.6,
       "LevelScaling": 0.004,
@@ -783,13 +828,13 @@
       "Skill": "divination",
       "Level": 20,
       "Products": [
-        "flickering_energy"
+        "flickering_memory"
       ],
       "ProductXp": [
-        28
+        11
       ],
       "ProductQty": [
-        3
+        1
       ],
       "BaseChance": 0.55,
       "LevelScaling": 0.004,
@@ -805,13 +850,13 @@
       "Skill": "divination",
       "Level": 40,
       "Products": [
-        "glowing_energy"
+        "glowing_memory"
       ],
       "ProductXp": [
-        55
+        22
       ],
       "ProductQty": [
-        3
+        1
       ],
       "BaseChance": 0.5,
       "LevelScaling": 0.004,
@@ -827,13 +872,13 @@
       "Skill": "divination",
       "Level": 60,
       "Products": [
-        "radiant_energy"
+        "radiant_memory"
       ],
       "ProductXp": [
-        95
+        38
       ],
       "ProductQty": [
-        3
+        1
       ],
       "BaseChance": 0.45,
       "LevelScaling": 0.004,
@@ -849,13 +894,13 @@
       "Skill": "divination",
       "Level": 80,
       "Products": [
-        "starlit_energy"
+        "starlit_memory"
       ],
       "ProductXp": [
-        150
+        60
       ],
       "ProductQty": [
-        3
+        1
       ],
       "BaseChance": 0.4,
       "LevelScaling": 0.004,
@@ -2007,6 +2052,106 @@
       ],
       "Xp": 240,
       "Ticks": 3
+    },
+    {
+      "Id": "weave_pale_memory",
+      "Name": "Pale energy (woven memories)",
+      "Skill": "divination",
+      "Level": 1,
+      "Inputs": [
+        {
+          "Item": "pale_memory",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "pale_energy",
+          "Qty": 2
+        }
+      ],
+      "Xp": 7,
+      "Ticks": 2
+    },
+    {
+      "Id": "weave_flickering_memory",
+      "Name": "Flickering energy (woven memories)",
+      "Skill": "divination",
+      "Level": 20,
+      "Inputs": [
+        {
+          "Item": "flickering_memory",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "flickering_energy",
+          "Qty": 2
+        }
+      ],
+      "Xp": 20,
+      "Ticks": 2
+    },
+    {
+      "Id": "weave_glowing_memory",
+      "Name": "Glowing energy (woven memories)",
+      "Skill": "divination",
+      "Level": 40,
+      "Inputs": [
+        {
+          "Item": "glowing_memory",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "glowing_energy",
+          "Qty": 2
+        }
+      ],
+      "Xp": 38,
+      "Ticks": 2
+    },
+    {
+      "Id": "weave_radiant_memory",
+      "Name": "Radiant energy (woven memories)",
+      "Skill": "divination",
+      "Level": 60,
+      "Inputs": [
+        {
+          "Item": "radiant_memory",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "radiant_energy",
+          "Qty": 2
+        }
+      ],
+      "Xp": 66,
+      "Ticks": 2
+    },
+    {
+      "Id": "weave_starlit_memory",
+      "Name": "Starlit energy (woven memories)",
+      "Skill": "divination",
+      "Level": 80,
+      "Inputs": [
+        {
+          "Item": "starlit_memory",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "starlit_energy",
+          "Qty": 2
+        }
+      ],
+      "Xp": 105,
+      "Ticks": 2
     },
     {
       "Id": "weave_pale_shards",

@@ -67,6 +67,40 @@ namespace RealmBound.Tests
             }
         }
 
+        // Anyone not yet up to a delve's main halls gets its outer passages: a designed floor too (side room, trap, lever
+        // door, key and vault, boss hall), with monsters picked to suit them.
+        [Test]
+        public void OuterPassagesAreDesignedAndFitTheDelver()
+        {
+            var db = Db();
+            foreach (var n in db.Nodes.Values.Where(n => Delving.IsDungeon(n) && n.Minigame == null))
+            {
+                var od = Delving.Outer(db, n);
+                Assert.IsNotNull(od, n.Id + " has outer passages");
+                Assert.AreEqual(1, od.Rooms.Count(r => r.Boss)); Assert.IsTrue(od.Rooms.Last(r => !r.Side).Boss);
+                Assert.IsTrue(od.Rooms.Any(r => r.Side) && od.Rooms.Any(r => r.Levers > 0) && od.Rooms.Any(r => r.TrapDamage > 0) && od.Rooms.Any(r => r.Locked));
+                foreach (var r in od.Rooms)
+                {
+                    foreach (var f in r.Foes) Assert.IsTrue(db.Monsters.ContainsKey(f.Monster) || Delving.Roles.Contains(f.Monster), $"{od.Id}/{r.Id}: {f.Monster}");
+                    foreach (var c in r.Chest) Assert.IsTrue(db.Items.ContainsKey(c.Item), $"{od.Id}/{r.Id}: chest item {c.Item}");
+                    if (r.Levers > 0) Assert.AreEqual(r.Levers, r.Order.Count);
+                    if (r.KeyCarrier != null) Assert.IsTrue(r.Foes.Any(f => f.Monster == r.KeyCarrier));
+                }
+            }
+            // a low-level fighter at the deepest delve: the outer ring, filled with monsters they can take on
+            var sim = WorldFactory.Create(db, 5, 4, 0);
+            var a = sim.State.Adventurers.First(x => !x.IsHuman);
+            MakeFighter(sim, a, 40);
+            var vault = db.Nodes["vault_delve"];
+            Assert.IsNull(Delving.DesignedFor(db, a, vault), "not up to the main halls yet");
+            var run = Delving.Generate(db, a, vault, LocOf(sim, vault.Id), 1234, sim.Tick);
+            Assert.AreEqual("vault_outer", run.Dungeon);
+            Assert.IsTrue(run.Foes.All(f => db.Monsters.ContainsKey(f.Monster) && GameRules.CanFight(db, a, db.Monsters[f.Monster])), "real monsters they can fight");
+            var boss = run.Foes.Single(f => f.Boss);
+            Assert.AreEqual(Delving.Outer(db, vault).Rooms.FindIndex(r => r.Boss), boss.Room, "the boss waits in the last hall");
+            Assert.AreEqual(Delving.Candidates(db, a, vault).Last().Id, boss.Monster, "the strongest monster fit for them");
+        }
+
         // The client lays the rooms on a grid: no two rooms share a cell, whatever the seed.
         [Test]
         public void DesignedFloorsNeverOverlap()
@@ -192,7 +226,7 @@ namespace RealmBound.Tests
             }
         }
 
-        // Someone too weak for the designed halls still gets a floor: the outer passages, without the halls' boss.
+        // Someone too weak for the designed halls still gets a floor: the designed outer passages, without the halls' boss.
         [Test]
         public void TheWeakGetTheOuterPassages()
         {
@@ -208,7 +242,7 @@ namespace RealmBound.Tests
             string loc = LocOf(sim, node);
             h.Location = loc;
             if (!sim.Player.EnterDelve(loc, node)) { StringAssert.Contains("not strong enough", sim.Player.Message); return; }
-            Assert.IsNull(h.Delve.Dungeon);
+            Assert.AreEqual("mudtooth_outer", h.Delve.Dungeon, "the outer passages are a designed floor too");
             StringAssert.Contains("outer passages", sim.Player.Message);
             Assert.IsFalse(h.Delve.Foes.Any(f => f.Monster == "gutrot_mudking"), "the Mudking stays in his hall");
         }

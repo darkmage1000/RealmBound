@@ -219,8 +219,20 @@ namespace RealmBound.Core.Sim
             float p = GatherChance(n, lvl, toolTier);
             float perTick = p / n.AttemptTicks;
             float xp = ProductXp(n, 0);
+            var spot = SpotRecipe(db, n);
+            if (spot != null && MeetsRecipe(a, spot))
+            {
+                // the haul is worked on the spot between harvests: its xp counts, and so does the time
+                float units = Math.Max(1, n.ProductQty.Count > 0 ? n.ProductQty[0] : 1) / (float)spot.Inputs[0].Qty;
+                return (xp + units * spot.Xp) / (1f / Math.Max(0.0001f, perTick) + units * spot.Ticks) * Simulation.TicksPerHour * 0.8f;
+            }
             return perTick * xp * Simulation.TicksPerHour * 0.8f;
         }
+
+        /// <summary>True for a recipe that only works a node's haul where it's gathered (it's trained by gathering, not on its own).</summary>
+        public static bool IsSpotRecipe(ContentDb db, RecipeDef rc) =>
+            rc.Inputs.Count == 1 && rc.Station == "none" && string.IsNullOrEmpty(rc.Tool)
+            && db.Nodes.Values.Any(n => n.Skill == rc.Skill && n.Products.Count > 0 && n.Products[0] == rc.Inputs[0].Item);
 
         // ---------------- combat ----------------
         public static CombatStyle StyleOf(ContentDb db, Adventurer a)
@@ -554,6 +566,15 @@ namespace RealmBound.Core.Sim
 
         // ---------------- utility spells ----------------
         /// <summary>Has the levels a recipe asks for (its own skill, and a second one if it has one, like superheating).</summary>
+        /// <summary>
+        /// The recipe that works a node's haul where it was gathered, if it has one: the same skill, no station, the node's
+        /// product as its only input (wisp memories are woven into energy on the spot, so they fill the pack and are worked
+        /// between harvests instead of stacking forever).
+        /// </summary>
+        public static RecipeDef SpotRecipe(ContentDb db, ResourceNodeDef n) =>
+            n.Products.Count == 0 || !db.RecipesUsing.TryGetValue(n.Products[0], out var rs) ? null
+            : rs.FirstOrDefault(r => r.Skill == n.Skill && r.Station == "none" && r.Inputs.Count == 1 && string.IsNullOrEmpty(r.Tool));
+
         public static bool MeetsRecipe(Adventurer a, RecipeDef r) => a.Skills.Level(r.Skill) >= r.Level && (string.IsNullOrEmpty(r.Skill2) || a.Skills.Level(r.Skill2) >= r.Level2);
 
         /// <summary>Coins an alchemy spell turns one of these into (0: it can't be). Untradeable things and coins can't.</summary>

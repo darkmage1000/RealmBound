@@ -56,6 +56,7 @@ namespace RealmBound.Core.Social
                 if (!r.Rival && r.Interactions >= 3 && !r.Friend)
                 {
                     r.Rival = r2.Rival = true;
+                    r.RivalSkill = r2.RivalSkill = e.Skill;
                     a.Milestone(_s.Tick, $"Started a rivalry with {o.Name} over {_s.Db.Skills[e.Skill].Name}");
                     o.Milestone(_s.Tick, $"Started a rivalry with {a.Name} over {_s.Db.Skills[e.Skill].Name}");
                     if (a.Ambition.Kind != AmbitionKind.Rival && _s.Rng.Chance(0.3)) { a.Ambition = new Ambition { Kind = AmbitionKind.Rival, RivalId = o.Id, Text = "Overtake " + o.Name }; }

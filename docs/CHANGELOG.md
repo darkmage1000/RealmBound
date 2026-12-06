@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased: deeper AI friendships
+
+Companions stay their own people. Everything below comes from what really happened, and every yes or no comes from their own plans and personality (`Core/Social/Bonds.cs`).
+
+- **Shared history.** A raid boss, a dungeon, a quest or a big fight done together in a party is remembered by both of you. Friends bring it up ("remember when we took down the Frost Giant?"). Ask "remember when…" and they tell you what you've done together and how long ago. The Friends tab shows the latest one.
+- **They reach out when you log in.** A few minutes after you come online, the friend who most wants to play messages you with a real offer: your shared goal, a raid they're planning, "the usual?" for regulars, or training what they're training. "Sure" makes it happen.
+- **Shared goals.** "Let's both get mining to 40 together" or "train fishing to 30 with me": if it suits them (not too far above their level, not a skill they dislike, no promise to someone else) they agree. They make it their goal and keep coming back to it. They tell you how they're getting on and celebrate when you both make it. After a week without finishing, they call it off and say so.
+- **Races and rivalries.** "Race you to 50 fishing" starts a race: the first to the level wins and both remember it. Competitive adventurers at your level may challenge you themselves, or pick a kill-count rivalry on a monster you both hunt. Rivals really train to catch up, tease you when they overtake you, and admit it when you pass them. Rivalries between AI adventurers now have a subject too, and drive them the same way.
+- **Favours remembered.** Hand things over in chat: "here, have 5 trout" moves real items from your pack to theirs, face to face. They remember it. Someone who owes you shares when you ask, even if you're not close, and is readier to join you. Friends standing with you sometimes give you something they really have spare that you need right now: food while you fight, or materials for what you're making. They give only from their own pack, at most once a day.
+- **Their own plans come first.** A friend who promised someone else a shared goal, or is on the way to meet someone, turns you down and says why. One a level away from a goal says "ask me again after?" and messages you when it's done.
+- **Regulars.** Time side by side (in a party, or friends at the same activity) adds up into outings. After three separate outings you're regulars: they ask you along more and say yes more often. AI regulars train together and form their raid groups from each other.
+- The Friends tab shows each friend's outings, shared goal or race, rivalry and latest memory. HeadlessSim prints a "Bonds:" line.
+
 ## Unreleased: AI keep their word
 
 - **A yes means something.** When a friend asks "want to train X together?", answering "sure" puts them in your party, and "nah" lets it go. When someone in World chat calls for a raid ("anyone up for the Barrow? need 2"), "I'm in" gets you a real party invitation to accept.
