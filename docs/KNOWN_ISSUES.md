@@ -48,6 +48,12 @@
 - Ore and bone expansion: there is no item durability, so "repair" isn't a mechanic (armour spikes are the consumable metal sink instead). Necromancy communions give XP only; they don't unlock permanent abilities. The antifire-style emberward draught is a Defence boost, since there's no dragonfire.
 - The XP-pacing tool treats inputs as free, so the high-value Prayer offerings (gilded and forsaken altars, hallowed offerings, the blessed-shard pyre) and remembrance armour were tuned so that no single step beats the skill's 99 target by more than 20%. Their real advantage is more XP per bone or bar, not per hour.
 
+## World and map (what you see)
+- Travelling AI follow the roads between places, so they cross rivers and lakes on the bridges. Inside a place, and when an on-screen AI catches up after falling behind, they still walk in a straight line, so now and then one can cut across a stream or the edge of a pond.
+- AI taking a ferry are shown walking straight across the water between the two landings (no boat is drawn for them). Their travel time is the real crossing time.
+- On the world map, party members are shown where they were when you opened it; close and reopen the map to update them. The minimap updates live. Members who are offline, in another world or delving are listed under the map instead of drawn.
+- In the Azure Spire you can only click and attack monsters on your own floor. The Spire is the only building with several floors, so this rule is written for it alone.
+
 ## Economy
 - Coins still grow, but slowly: 14-day, 500-adventurer runs create ~275–350k coins per week and destroy ~200–270k (net ~+75k, down from ~+130–220k before waystones and fines). Monster drops are now the largest source. `Coins in` / `Coins out` lines in the world report show the breakdown.
 - Herbalism is the slowest new skill to be adopted (top level ~11 after 7 days): herbs are scarce and expensive, so potions are rarely worth brewing yet. Flour and Prayer bones also have unmet buy orders.
