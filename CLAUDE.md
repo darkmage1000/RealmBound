@@ -17,6 +17,41 @@ The [Android build 11 handoff](docs/ANDROID_BUILD_11_HANDOFF.md) covers the rune
   `--econ-days 7,30,90` prints an economy report at each checkpoint (ore/bar/bone/equipment made vs used up, Tradehall orders and waits, watched prices, AI spending by goal, price index, realm XP by skill, AI listings held at the seller's lowest price, what artisans and each archetype bought); compare against a build without the change to judge it, over two or more seeds (one seed is noisy).
 - Scene: `Assets/Scenes/RealmBound.unity` (GameApp also self-boots in any scene).
 
+## Realm population and Galaxy deployment
+
+Population growth landed in `a227e60`. On the Galaxy, open **Launcher → Settings → Realm population** and select a target to grow an existing realm. Up to 10 beginners join per simulated minute until the target is reached. The target survives save and reload. **Stop new arrivals** keeps adventurers who have already joined. New realms support up to 3,000 adventurers and default to 600 on mobile or 1,500 on desktop.
+
+**While you play → Bustling (~500)** draws from the realm’s existing population to start extra sessions in the player’s world. The F10 director dashboard reports which eligible activities have participants. In three fresh realms with 500, 1,500 and 3,000 AI, the first-day hourly samples averaged 27, 65 and 95 activities covered simultaneously, respectively (seed 7, 955 registered activities, no human online). All 64 Unity EditMode checks in the population validation run passed. [Population director and measurements](docs/POPULATION_DIRECTOR.md)
+
+On December 6, 2026, **Android 0.5.0 (build 24)** updated the owner’s Galaxy S26+ (SM-S947U) from build 23 over wireless ADB. The APK includes the population changes and Tradehall buyer changes. The signing certificate matched build 23. Android accepted the in-place install, retained the original install date, and cold-launched the game. Unity logged a release IL2CPP ARM64 startup and Android reported the game activity in the foreground. The phone check covered installation and startup. The save/reload and population-growth checks ran in Unity EditMode.
+
+APK: `Builds/Android/RealmBound-24.apk` (55,561,554 bytes). SHA-256: `3D044A01EAA256503E5355F4103D4F5A2A25F1FE3DD9C04D7135A29A35FB3570`.
+
+The owner uses **wireless debugging only**. Connect to the IP and port currently shown on the Galaxy’s main Wireless debugging screen. Use the pairing screen only if the PC needs pairing again. For updates, use `adb -s <device> install -r <apk>` to preserve the installed realm data.
+
+## Tradehall buyer participation
+
+The owner wants more **distinct adventurers buying**. In **Tradehall → Latest trades**, each AI counts once per game day after its first filled purchase. The open bidder count shows who currently has coins committed to buy offers.
+
+In `116c58a`, AI can restock useful supplies at a bank in a Tradehall town once every six game hours. They use their own coins and recheck affordable listings when they arrive. Ironman restrictions still apply. When several sellers have more than a day of sales on the book, they discount overpriced surplus. Start with `Core/AI/MarketWatch.cs` and `Core/AI/Planner.cs` under `Assets/RealmBound` for buying decisions, and `Core/Economy/Exchange.cs` for seller quotes and filled trades.
+
+| Population and checkpoint | Measure | Seed 7, before → after | Seed 23, before → after |
+|---|---|---:|---:|
+| 1,000 at day 30 | Distinct buyers that day | 554 → 561 | 559 → 578 |
+| 600 at day 90 | Distinct buyers that day | 289 → 324 | 300 → 320 |
+| 600 at day 90 | Top-40 price index (guide/base) | 6.65 → 6.16 | 6.48 → 4.21 |
+
+Volume through day 30 at 1,000 adventurers rose from 2.21M to 2.42M items per realm on average. Late-game inflation remains open. All 58 Unity EditMode checks in the validation run passed. [Economy design](docs/ECONOMY_DESIGN.md) · [Known issues](docs/KNOWN_ISSUES.md)
+
+To repeat the comparison from the repository root, run both seeds with the same content. HeadlessSim resets its buyer ledger at each checkpoint, so the last two checkpoints must be consecutive to measure buyers on the final day.
+
+```powershell
+foreach ($seed in 7, 23) {
+    dotnet run --project Tools/HeadlessSim -c Release -- --pop 1000 --seed $seed --econ-days 1,7,29,30
+    dotnet run --project Tools/HeadlessSim -c Release -- --pop 600 --seed $seed --econ-days 1,7,30,89,90
+}
+```
+
 ## Rules of the road
 - Never let AI bypass rules or fabricate items/coins/xp/news/player counts.
 - New content must be plannable by the AI and registered by the director automatically (it is, if it goes through ContentDb). Check new quests with `--quests` (AI planning only follows quest prerequisite chains about three deep). Every new item needs a use (EveryItemHasAUse test).
