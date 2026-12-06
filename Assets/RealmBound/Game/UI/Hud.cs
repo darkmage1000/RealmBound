@@ -151,6 +151,9 @@ namespace RealmBound.Game.UI
         /// <summary>Things to dot on the minimap this frame (a sailing course's buoys and rocks); whoever owns them refills it.</summary>
         public readonly List<(Vector3 pos, Color col, float size)> MiniMarks = new List<(Vector3, Color, float)>();
         readonly List<Image> _miniMarkDots = new List<Image>();
+        readonly List<(Vector3, Color, float)> _miniAll = new List<(Vector3, Color, float)>();
+        Characters.PopulationPresenter _pres;
+        public static readonly Color PartyGreen = new Color(0.35f, 1f, 0.45f);
         RectTransform _miniMarkLayer;
 
         void UpdateMinimapMarks()
@@ -160,7 +163,17 @@ namespace RealmBound.Game.UI
             float half = r.width * 0.5f, span = _miniCam.orthographicSize * 2;
             var c = _miniCam.transform.position;
             Vector3 right = _miniCam.transform.right, up = _miniCam.transform.up;
-            while (_miniMarkDots.Count < MiniMarks.Count)
+            // party members in your world: green, and pinned to the rim when they're off the minimap so you can find them
+            var marks = _miniAll; marks.Clear(); marks.AddRange(MiniMarks);
+            var party = _sim.Groups.PartyOf(H);
+            if (party != null)
+            {
+                if (_pres == null) _pres = FindFirstObjectByType<Characters.PopulationPresenter>();
+                if (_pres != null)
+                    foreach (var m in _sim.Groups.Members(party))
+                        if (m != H && m.Online && m.World == H.World && m.Delve == null) marks.Add((_pres.EstimatePos(m), PartyGreen, 11f));
+            }
+            while (_miniMarkDots.Count < marks.Count)
             {
                 var dot = UiKit.Panel(_miniMarkLayer, "mark", Color.white, false);
                 dot.sprite = UiKit.Circle; dot.raycastTarget = false;
@@ -170,10 +183,10 @@ namespace RealmBound.Game.UI
             for (int i = 0; i < _miniMarkDots.Count; i++)
             {
                 var dot = _miniMarkDots[i];
-                bool show = i < MiniMarks.Count;
+                bool show = i < marks.Count;
                 if (show)
                 {
-                    var (pos, col, size) = MiniMarks[i];
+                    var (pos, col, size) = marks[i];
                     var d = new Vector3(pos.x - c.x, 0, pos.z - c.z);
                     var local = new Vector2(Vector3.Dot(d, right), Vector3.Dot(d, up)) / span * r.width;
                     show = local.magnitude < half - 6;

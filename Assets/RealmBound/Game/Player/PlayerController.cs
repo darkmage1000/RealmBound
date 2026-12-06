@@ -175,6 +175,7 @@ namespace RealmBound.Game.Player
                 if (it == null) continue;
                 if (it.Kind == InteractKind.Ground) { if (_hits[i].distance < gd) { gd = _hits[i].distance; groundPt = _hits[i].point; ground = true; } continue; }
                 if (it.Kind == InteractKind.Adventurer && it.AdventurerId == H.Id) continue;
+                if (World.TowerZone.OtherFloor(it.transform.position)) continue;   // up (or down) the tower: through the floor, not clickable
                 if (_hits[i].distance < bd) { bd = _hits[i].distance; best = it; point = _hits[i].point; }
             }
             if (best == null && ground) { point = groundPt; return null; }

@@ -470,6 +470,7 @@ namespace RealmBound.Game.Characters
         {
             float reach = style == CombatStyle.Melee ? _meleeReach : WorldLayout.DistanceAttackReach;
             if ((fighter - transform.position).sqrMagnitude > reach * reach) return false;
+            if (TowerZone.FloorsApart(fighter, transform.position)) return false;   // a tower floor between you: no shot through it
             if (style != CombatStyle.Melee) return true;
             return _walker && _walker.isOnNavMesh && !NavMesh.Raycast(transform.position, fighter, out _, NavMesh.AllAreas);
         }

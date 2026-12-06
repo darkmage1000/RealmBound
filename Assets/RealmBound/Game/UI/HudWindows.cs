@@ -543,11 +543,41 @@ namespace RealmBound.Game.UI
                 }
                 // other adventurers in your world, as white specks (real positions)
                 var pres = FindFirstObjectByType<Characters.PopulationPresenter>();
-                foreach (var a in _sim.OnlineIn(H.World).Where(x => !x.IsHuman).Take(400))
+                var party = _sim.Groups.PartyOf(H);
+                var mates = new HashSet<int>(_sim.Groups.Members(party).Where(m => m != H).Select(m => m.Id));
+                foreach (var a in _sim.OnlineIn(H.World).Where(x => !x.IsHuman && !mates.Contains(x.Id)).Take(400))
                 {
                     var sp = UiKit.Panel(dots, "a", new Color(1, 1, 1, 0.6f), false); sp.sprite = UiKit.Circle; sp.raycastTarget = false;
                     var ap = ToMap(pres != null ? pres.EstimatePos(a) : Vector3.zero);
                     sp.rectTransform.anchorMin = sp.rectTransform.anchorMax = ap; sp.rectTransform.sizeDelta = new Vector2(4, 4);
+                }
+                // your party: green markers with their names (those in another world or underground are listed, not drawn)
+                var away = new List<string>();
+                foreach (var m in _sim.Groups.Members(party).Where(m => m != H))
+                {
+                    if (!m.Online) { away.Add($"{m.Name} (offline)"); continue; }
+                    if (m.World != H.World) { away.Add($"{m.Name} (world {m.World})"); continue; }
+                    if (m.Delve != null) { away.Add($"{m.Name} (delving)"); continue; }
+                    if (pres == null) continue;
+                    var mp = ToMap(pres.EstimatePos(m));
+                    var rim = UiKit.Panel(labels, "mate", Color.black, false); rim.sprite = UiKit.Circle;
+                    rim.rectTransform.anchorMin = rim.rectTransform.anchorMax = mp; rim.rectTransform.sizeDelta = new Vector2(16, 16);
+                    var md = UiKit.Panel(rim.transform, "dot", Hud.PartyGreen, false); md.sprite = UiKit.Circle; md.raycastTarget = false; md.rectTransform.Fill(3);
+                    var mate = m;
+                    var mh = rim.gameObject.AddComponent<UiHover>();
+                    mh.Tip = () => $"{mate.Name} (your party)\n<color=#bbbbbb>{(mate.Location != null && Db.Locations.TryGetValue(mate.Location, out var ml) ? ml.Name : "On the road")}</color>";
+                    var nt = UiKit.Label(rim.transform, m.Name, 12, Hud.PartyGreen, TextAnchor.MiddleCenter, FontStyle.Bold); nt.raycastTarget = false;
+                    nt.gameObject.AddComponent<Outline>().effectColor = new Color(0, 0, 0, 0.85f);
+                    nt.horizontalOverflow = HorizontalWrapMode.Overflow;
+                    nt.rectTransform.anchorMin = nt.rectTransform.anchorMax = new Vector2(0.5f, 1f); nt.rectTransform.sizeDelta = new Vector2(160, 16); nt.rectTransform.anchoredPosition = new Vector2(0, 9);
+                }
+                if (party != null && mates.Count > 0)
+                {
+                    var strip = UiKit.Panel(area, "party", new Color(0.08f, 0.065f, 0.05f, 0.85f), false); strip.raycastTarget = false;
+                    strip.rectTransform.Place(new Vector2(0, 0), new Vector2(0, 0), new Vector2(8, 90), new Vector2(640, 24));
+                    var pl = UiKit.Label(strip.transform, "<color=#5aff73>●</color> Your party" + (away.Count > 0 ? ": " + string.Join(", ", away) : ""), 13, UiKit.TextCol, TextAnchor.MiddleLeft);
+                    pl.raycastTarget = false; pl.supportRichText = true;
+                    pl.rectTransform.Fill(); pl.rectTransform.offsetMin = new Vector2(8, 0);
                 }
                 if (destination != null)
                 {

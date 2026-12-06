@@ -364,6 +364,18 @@ namespace RealmBound.Game.World
         /// <summary>Is this point up the tower above the floor the player stands on (so it shouldn't be drawn)?</summary>
         public static bool Hides(Vector3 p) => I != null && I._floor >= 0 && I.Tower.InFootprint(p, 0.3f) && I.Tower.FloorAt(p) > I._floor;
 
+        /// <summary>Is this point inside the tower on a different floor from the player (so it can't be clicked or reached)?</summary>
+        public static bool OtherFloor(Vector3 p) => I != null && I.Tower.InFootprint(p, 0.3f) && I.Tower.FloorAt(p) != Mathf.Max(0, I._floor);
+
+        /// <summary>Are these two points in the tower on different floors (a floor between them)?</summary>
+        public static bool FloorsApart(Vector3 a, Vector3 b)
+        {
+            if (I == null) return false;
+            bool ia = I.Tower.InFootprint(a, 0.3f), ib = I.Tower.InFootprint(b, 0.3f);
+            if (!ia && !ib) return false;
+            return (ia ? I.Tower.FloorAt(a) : 0) != (ib ? I.Tower.FloorAt(b) : 0);
+        }
+
         void LateUpdate()
         {
             if (_player == null)
