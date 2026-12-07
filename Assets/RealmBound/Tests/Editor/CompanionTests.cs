@@ -102,5 +102,51 @@ namespace RealmBound.Tests
             Assert.AreNotEqual(ActionKind.Gather, ai.Action.Kind, "no pickaxe, no mining");
             Assert.IsTrue(ai.Action.Location == loc.Id || sim.Db.Distance(loc.Id, ai.Action.Location) <= ContentDb.BankReach, "they stay close: " + ai.PlanText);
         }
+
+        [Test]
+        public void YourPartyFightsTheSameMonsterAndWhoeverSwungFirstGetsTheKill()
+        {
+            const string loc = "haverley_fields", cow = "cow";
+            var (sim, h, ai) = Setup(loc);
+            var stranger = sim.State.Adventurers.First(a => !a.IsHuman && a != ai);
+            stranger.Online = true; stranger.World = 1; stranger.Location = loc;
+            var mi = sim.Monster(1, loc, cow, 0);
+
+            // a stranger on the cow keeps it to themselves
+            stranger.Action = new ActionState { Kind = ActionKind.Fight, Location = loc, Target = cow, NodeIndex = 0 };
+            mi.EngagedBy = stranger.Id;
+            Assert.IsFalse(sim.Player.StartFight(loc, cow, 0), "someone else's fight");
+            stranger.Action = new ActionState(); mi.EngagedBy = -1;
+
+            // your party member on it: you can join in, and they join yours
+            sim.Groups.Join(ai, sim.Groups.CreateParty(h));
+            ai.Action = new ActionState { Kind = ActionKind.Fight, Location = loc, Target = cow, NodeIndex = 0 };
+            mi.EngagedBy = ai.Id;
+            Assert.IsTrue(sim.Player.StartFight(loc, cow, 0), sim.Player.Message);
+            ai.Action = new ActionState();
+            Assert.AreEqual(0, sim.FindMonster(1, loc, cow, ai.Id), "the follower picks the cow you're on");
+
+            // you swung first, so you tank it: it ignores your party member, and their killing blow still makes the kill yours
+            mi.Tank = h.Id;
+            Assert.AreSame(h, Raids.TankOf(sim, mi, 1, loc, cow, 0));
+            ai.Action = new ActionState { Kind = ActionKind.Fight, Location = loc, Target = cow, NodeIndex = 0, Count = 1 };
+            ai.Hitpoints = ai.MaxHp;
+            mi.Hp = 1;
+            int before = ai.KillCounts.TryGetValue(cow, out var k) ? k : 0;
+            sim.Actions.Step(ai, out _);
+            Assert.IsTrue(mi.RespawnTick > sim.Tick, "the cow is down");
+            Assert.AreEqual(ai.MaxHp, ai.Hitpoints, "it only went for its tank");
+            Assert.AreEqual(1, h.KillCounts[cow], "the kill is yours");
+            Assert.AreEqual(before, ai.KillCounts.TryGetValue(cow, out k) ? k : 0, "they get XP for their hits, not the loot");
+            Assert.AreEqual(-1, mi.Tank);
+            sim.AdvanceTicks(2);
+            Assert.IsFalse(sim.Player.Busy, "your fight ends with the cow");
+
+            // an all-AI party keeps to its own monsters
+            sim.Groups.Leave(ai, "test");
+            var mate = sim.State.Adventurers.First(a => !a.IsHuman && a != ai && a != stranger);
+            sim.Groups.Join(mate, sim.Groups.CreateParty(ai));
+            Assert.IsFalse(Raids.SharesFights(sim, ai, loc));
+        }
     }
 }

@@ -562,10 +562,13 @@ namespace RealmBound.Core.Sim
                 act.Reason = "waiting for the raid party";
                 return 30;
             }
-            int spread = lair ? Raids.Fighters(_s, a, act.Location, act.Target) : 1;   // the boss splits its attacks between everyone on it
+            // an open-world monster the party fights together: whoever swings first tanks it (it attacks only them, the kill is theirs)
+            bool tanked = !delve && !lair && Raids.SharesFights(_s, a, act.Location);
 
             if (delve ? fresh : act.NodeIndex < 0 || _s.Monster(a.World, act.Location, act.Target, act.NodeIndex).RespawnTick > _s.Tick)
             {
+                // the player's own target fell to a party member's blow: this fight is over
+                if (a.IsHuman && act.NodeIndex >= 0 && tanked) { r = StepResult.Completed; return 1; }
                 if (!delve)
                 {
                     int idx = _s.FindMonster(a.World, act.Location, act.Target, a.Id);
@@ -613,6 +616,7 @@ namespace RealmBound.Core.Sim
             }
             var mi = delve ? run.Foes[act.NodeIndex].M : _s.Monster(a.World, act.Location, act.Target, act.NodeIndex);
             mi.EngagedBy = a.Id;
+            int spread = lair ? Raids.Fighters(_s, a, act.Location, act.Target) : 1;   // the boss splits its attacks between everyone on it
             int weaponSpeed = a.Gear.Def(Db, EquipSlot.Weapon)?.AttackSpeed ?? 4;
             if (style == CombatStyle.Magic) weaponSpeed = spell?.Speed ?? 5;
 
@@ -660,6 +664,7 @@ namespace RealmBound.Core.Sim
                         foreach (var rq in spell.Runes) _s.Ledger.Used(rq.Item, rq.Qty);
                         _s.AddXp(a, SkillIds.Magic, spell.Xp);
                     }
+                    if (tanked && mi.Tank != a.Id && Raids.TankOf(_s, mi, a.World, act.Location, act.Target, act.NodeIndex) == null) mi.Tank = a.Id;   // first swing: it turns on you
                     float ph = GameRules.HitChance(GameRules.AttackRoll(Db, a, style, spell), GameRules.MonsterDefenseRoll(md, style));
                     int dmg = _s.Rng.Chance(ph) ? _s.Rng.Range(0, GameRules.MaxHit(Db, a, style, spell) + 1) : 0;
                     dmg = Math.Min(dmg, mi.Hp);
@@ -686,7 +691,10 @@ namespace RealmBound.Core.Sim
                 }
                 if (mi.Hp <= 0) return Killed(a, md, mi, run, fine, t - start, out r);
                 // ---- monster attacks ----
-                if (t >= act.MonsterNextAttackTick && (!fine || InAttackReach?.Invoke(a, md.AttackStyle) != false))
+                // fought together, it only goes for its tank (whoever swung first) while they're still on it
+                bool onMe = !tanked || mi.Tank < 0 || mi.Tank == a.Id || Raids.TankOf(_s, mi, a.World, act.Location, act.Target, act.NodeIndex) == null;
+                if (!onMe && t >= act.MonsterNextAttackTick) act.MonsterNextAttackTick = t + md.AttackSpeed;
+                else if (t >= act.MonsterNextAttackTick && (!fine || InAttackReach?.Invoke(a, md.AttackStyle) != false))
                 {
                     float mh = GameRules.HitChance(GameRules.MonsterAttackRoll(md), GameRules.DefenseRoll(Db, a, md.AttackStyle));
                     int dmg = _s.Rng.Chance(mh) ? _s.Rng.Range(0, md.MaxHit + 1) : 0;
@@ -876,6 +884,16 @@ namespace RealmBound.Core.Sim
                 KillCredit(a, md, loc);
                 // an AI-led raid group breaks up once the boss is down (a human's party stays together)
                 if (party != null && party.Purpose.StartsWith("raid:") && _s.ById.TryGetValue(party.Leader, out var lead) && !lead.IsHuman) _s.Groups.Disband(party);
+                return;
+            }
+            // fought together in the open world: the kill (count, loot, quest and Slaying credit) goes to whoever swung first
+            var tank = Delving.IsDelve(a.Action) ? null : Raids.TankOf(_s, mi, a.World, loc, md.Id, a.Action.NodeIndex);
+            mi.Tank = -1;
+            if (tank != null && tank != a && Raids.FightTogether(_s, a, tank, loc))
+            {
+                KillCredit(tank, md, loc);
+                if (tank.IsHuman) LastMessage = $"{a.Name} finishes off the {md.Name}. You hit it first, so the loot is yours.";
+                else if (a.IsHuman) LastMessage = $"The {md.Name} falls. {tank.Name} hit it first, so the loot is theirs.";
                 return;
             }
             KillCredit(a, md, loc);

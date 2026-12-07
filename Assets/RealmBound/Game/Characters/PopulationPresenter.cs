@@ -541,6 +541,12 @@ namespace RealmBound.Game.Characters
             }
             if (!_delve && mi.EngagedBy >= 0 && _sim.ById.TryGetValue(mi.EngagedBy, out var at) && at.Online && at.World == _world && at.Action.Kind == ActionKind.Fight && at.Action.NodeIndex == _idx && at.Action.Target == _def.Id && at.Action.Location == _loc)
                 attacker = at;
+            // fought together by a party: it faces its tank (whoever swung first) rather than flicking between them
+            if (!_delve && attacker != null && mi.Tank >= 0 && mi.Tank != attacker.Id)
+            {
+                var tank = Raids.TankOf(_sim, mi, _world, _loc, _def.Id, _idx);
+                if (tank != null) attacker = tank;
+            }
             var human = _rig as CharacterRig; var creature = _rig as CreatureRig;
             if (human) { human.Action = dead ? RigAction.Dead : attacker != null ? RigAction.Melee : RigAction.Idle; }
             if (creature) creature.Dead = dead;

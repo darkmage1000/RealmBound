@@ -325,6 +325,7 @@ namespace RealmBound.Core.Sim
             {
                 m.Hp = Db.Monsters[mon].Hitpoints;
                 m.EngagedBy = -1;
+                m.Tank = -1;
                 m.Hits = null;
                 m.RespawnTick = 0;
             }
@@ -334,6 +335,15 @@ namespace RealmBound.Core.Sim
         public int FindMonster(int world, string loc, string mon, int self)
         {
             int count = MonsterCount(loc, mon);
+            ById.TryGetValue(self, out var me);
+            // a party that fights together joins the monster one of them is already on
+            var party = me != null && Raids.SharesFights(this, me, loc) ? Groups.PartyOf(me) : null;
+            if (party != null)
+                foreach (var o in Groups.Members(party))
+                    if (o != me && o.Online && o.World == world && o.Location == loc && o.Action.Kind == ActionKind.Fight && o.Action.Target == mon
+                        && o.Action.Location == loc && o.Action.NodeIndex >= 0 && o.Action.NodeIndex < count && !Delving.IsDelve(o.Action)
+                        && Monster(world, loc, mon, o.Action.NodeIndex).RespawnTick <= Tick)
+                        return o.Action.NodeIndex;
             int start = Rng.Range(0, Math.Max(1, count));
             for (int k = 0; k < count; k++)
             {
@@ -342,7 +352,7 @@ namespace RealmBound.Core.Sim
                 if (m.RespawnTick > Tick) continue;
                 if (m.EngagedBy >= 0 && m.EngagedBy != self && ById.TryGetValue(m.EngagedBy, out var o) && o.Online
                     && o.Action.Kind == ActionKind.Fight && o.Action.NodeIndex == i && o.Action.Target == mon && o.World == world
-                    && !(Db.Locations[loc].MinParty > 0 && o.PartyId > 0 && ById.TryGetValue(self, out var me) && me.PartyId == o.PartyId)) continue;   // a raid boss is fought together
+                    && !Raids.FightTogether(this, me, o, loc)) continue;   // a raid boss, or a party with the player in it, fights together
                 return i;
             }
             return -1;

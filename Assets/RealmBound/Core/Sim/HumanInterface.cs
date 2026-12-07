@@ -210,11 +210,11 @@ namespace RealmBound.Core.Sim
             if (mi.RespawnTick > _s.Tick) { Message = "It's already dead."; return false; }
             if (Raids.IsLair(Db, loc) && !Raids.PartyReady(_s, H, loc, out var notReady)) { Message = notReady; return false; }
             if (mi.EngagedBy >= 0 && mi.EngagedBy != H.Id && _s.ById.TryGetValue(mi.EngagedBy, out var other) && other.Online && other.World == H.World && other.Action.Kind == ActionKind.Fight && other.Action.NodeIndex == idx && other.Action.Target == monster
-                && !(Raids.IsLair(Db, loc) && other.PartyId > 0 && other.PartyId == H.PartyId))
+                && !Raids.FightTogether(_s, H, other, loc))
             { Message = $"{other.Name} is already fighting that."; return false; }
             if (Db.Monsters.TryGetValue(monster, out var md) && !GameRules.CanFight(Db, H, md)) { Message = $"You need Slaying {md.SlayLevel} to fight {md.Name}."; return false; }
             if (!GameRules.CombatReady(Db, H, out _, out _, out Message)) return false;
-            if (mi.EngagedBy < 0 || !Raids.IsLair(Db, loc)) mi.EngagedBy = H.Id;
+            if (mi.EngagedBy < 0 || !Raids.SharesFights(_s, H, loc)) mi.EngagedBy = H.Id;
             Begin(new ActionState { Kind = ActionKind.Fight, Location = loc, Target = monster, NodeIndex = idx, Count = 1, NextAttackTick = _s.Tick + 1, MonsterNextAttackTick = _s.Tick + 2, ActivityId = $"combat:{monster}@{loc}" });
             return true;
         }

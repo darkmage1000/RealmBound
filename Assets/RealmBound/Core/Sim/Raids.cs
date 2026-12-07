@@ -77,6 +77,30 @@ namespace RealmBound.Core.Sim
                                                               && m.Action.Kind == ActionKind.Fight && m.Action.Target == monster && m.Hitpoints > 0));
         }
 
+        /// <summary>Open-world monsters can be fought together by a party with the player in it (an all-AI party keeps to its own
+        /// monsters). Whoever swings first tanks it: it attacks only them, and the kill and its loot are theirs; the others
+        /// get the XP for the damage they deal. Raid lairs are always fought together (attacks split, everyone's share looted).</summary>
+        public static bool SharesFights(Simulation s, Adventurer a, string loc)
+        {
+            if (a.PartyId == 0) return false;
+            if (IsLair(s.Db, loc)) return true;
+            var p = s.Groups.PartyOf(a);
+            return p != null && s.Groups.Members(p).Any(m => m.IsHuman);
+        }
+
+        /// <summary>Two adventurers who may hit the same monster: the same party, and that party shares its fights here.</summary>
+        public static bool FightTogether(Simulation s, Adventurer a, Adventurer b, string loc)
+            => a != null && b != null && a.PartyId > 0 && a.PartyId == b.PartyId && SharesFights(s, a, loc);
+
+        /// <summary>The party member tanking this open-world monster, while they're still on it (else null).</summary>
+        public static Adventurer TankOf(Simulation s, MonsterInstance mi, int world, string loc, string monster, int node)
+        {
+            if (mi.Tank < 0 || !s.ById.TryGetValue(mi.Tank, out var t)) return null;
+            var ta = t.Action;
+            return t.Online && t.Hitpoints > 0 && t.World == world && t.Location == loc && ta.Kind == ActionKind.Fight && ta.Location == loc
+                   && ta.Target == monster && ta.NodeIndex == node && !Delving.IsDelve(ta) ? t : null;
+        }
+
         public static void RecordHit(MonsterInstance mi, Adventurer a, int dmg)
         {
             if (dmg <= 0) return;

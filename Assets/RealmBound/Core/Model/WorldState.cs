@@ -80,6 +80,8 @@ namespace RealmBound.Core.Model
         public int Hp;
         public long RespawnTick;       // >0 while dead
         public int EngagedBy = -1;
+        /// <summary>Open-world monsters a party fights together: whoever swung first. It attacks only them, and the kill is theirs.</summary>
+        public int Tank = -1;
         /// <summary>Raid bosses: damage dealt by each adventurer since it last respawned (everyone who helped gets a share of the loot).</summary>
         public Dictionary<int, int> Hits;
     }
