@@ -13,9 +13,7 @@
 - Abstract gathering resolves one item per wake (cost ~16–50k× real time headless with 200–500 adventurers). World creation with 30 days of history at 500 pop takes ~2.5 minutes on PC; longer on phones.
 
 - Whenever training content changes, rerun `dotnet run -c Release -- --pacing` and adjust `XpRates` so the targets in `XpPacing.TargetHours` still hold (a test checks every skill stays within ±20%). Combat XP depends only on damage dealt, so Mossback ogres (low defence) still edge out the Emberreach monsters for pure XP by a few percent; the new monsters pay off in loot.
-- Every delve now has designed floors, including outer passages for delvers below a delve's level. Those floors draw their foes from the delve's own monster list by strength, so two runs of the same outer floor can face different monsters.
 - AI sailors steer the real course (wind, tacking, current, rocks), but on open water: the player's course is fitted to the coastline, so the two layouts differ slightly. About 1% of expert laps and up to 4% of novice laps on the deep-sea voyage don't finish (a buoy dead upwind in a strong opposing current); an unfinished lap earns no XP.
-- Divination now has the same rhythm as other gathering (wisp memories fill the pack and are woven into energy on the spot). In a 7-day, 500-adventurer run the top diviner reached 54, level with mining (59) and woodcutting (53); before, it was 73.
 - Emberreach content needs levels 60–99, so a fresh 500-adventurer world doesn't use it in its first week; AI adventurers move in as they level.
 - The 0.6 regional quests are mid-level (The Goblin Guise needs combat 15, Fog on the Fen combat 35, A Lesson in Lockwork Thieving 20 plus gold bars), so a fresh 1,000-adventurer world finishes few or none of them in its first week. A test hands every quest to a seasoned AI (level 60, or 25 above the quest's combat level) and checks it finishes using the normal rules.
 - There are three Tradehalls (Highcrown, Corvane and Rimehold) on one order book, but all are a long walk from Brackenford, so AI who start there still pay a lot in waystone fees. New AI adventurers who start in Brackenford buy runes and arrows from NPC shops further away (Highcrown, the Azure Spire, Huntsman's Camp) or get them as monster drops.
@@ -50,9 +48,6 @@
 
 ## World and map (what you see)
 - Travelling AI follow the roads between places, so they cross rivers and lakes on the bridges. Inside a place, and when an on-screen AI catches up after falling behind, they still walk in a straight line, so now and then one can cut across a stream or the edge of a pond.
-- AI taking a ferry are shown walking straight across the water between the two landings (no boat is drawn for them). Their travel time is the real crossing time.
-- On the world map, party members are shown where they were when you opened it; close and reopen the map to update them. The minimap updates live. Members who are offline, in another world or delving are listed under the map instead of drawn.
-- In the Azure Spire you can only click and attack monsters on your own floor. The Spire is the only building with several floors, so this rule is written for it alone.
 
 ## Economy
 - Coins still grow, but slowly: 14-day, 500-adventurer runs create ~275–350k coins per week and destroy ~200–270k (net ~+75k, down from ~+130–220k before waystones and fines). Monster drops are now the largest source. `Coins in` / `Coins out` lines in the world report show the breakdown.

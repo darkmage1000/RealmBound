@@ -551,33 +551,33 @@ namespace RealmBound.Game.UI
                     var ap = ToMap(pres != null ? pres.EstimatePos(a) : Vector3.zero);
                     sp.rectTransform.anchorMin = sp.rectTransform.anchorMax = ap; sp.rectTransform.sizeDelta = new Vector2(4, 4);
                 }
-                // your party: green markers with their names (those in another world or underground are listed, not drawn)
-                var away = new List<string>();
-                foreach (var m in _sim.Groups.Members(party).Where(m => m != H))
+                // your party: green markers with their names, kept up to date while the map is open
+                // (members offline, in another world or delving are listed under the map instead)
+                if (party != null && mates.Count > 0 && pres != null)
                 {
-                    if (!m.Online) { away.Add($"{m.Name} (offline)"); continue; }
-                    if (m.World != H.World) { away.Add($"{m.Name} (world {m.World})"); continue; }
-                    if (m.Delve != null) { away.Add($"{m.Name} (delving)"); continue; }
-                    if (pres == null) continue;
-                    var mp = ToMap(pres.EstimatePos(m));
-                    var rim = UiKit.Panel(labels, "mate", Color.black, false); rim.sprite = UiKit.Circle;
-                    rim.rectTransform.anchorMin = rim.rectTransform.anchorMax = mp; rim.rectTransform.sizeDelta = new Vector2(16, 16);
-                    var md = UiKit.Panel(rim.transform, "dot", Hud.PartyGreen, false); md.sprite = UiKit.Circle; md.raycastTarget = false; md.rectTransform.Fill(3);
-                    var mate = m;
-                    var mh = rim.gameObject.AddComponent<UiHover>();
-                    mh.Tip = () => $"{mate.Name} (your party)\n<color=#bbbbbb>{(mate.Location != null && Db.Locations.TryGetValue(mate.Location, out var ml) ? ml.Name : "On the road")}</color>";
-                    var nt = UiKit.Label(rim.transform, m.Name, 12, Hud.PartyGreen, TextAnchor.MiddleCenter, FontStyle.Bold); nt.raycastTarget = false;
-                    nt.gameObject.AddComponent<Outline>().effectColor = new Color(0, 0, 0, 0.85f);
-                    nt.horizontalOverflow = HorizontalWrapMode.Overflow;
-                    nt.rectTransform.anchorMin = nt.rectTransform.anchorMax = new Vector2(0.5f, 1f); nt.rectTransform.sizeDelta = new Vector2(160, 16); nt.rectTransform.anchoredPosition = new Vector2(0, 9);
-                }
-                if (party != null && mates.Count > 0)
-                {
+                    var live = area.gameObject.AddComponent<MapPartyMarks>();
+                    live.Sim = _sim; live.Pres = pres; live.ToMap = ToMap;
+                    foreach (var m in _sim.Groups.Members(party).Where(m => m != H))
+                    {
+                        var rim = UiKit.Panel(labels, "mate", Color.black, false); rim.sprite = UiKit.Circle;
+                        rim.rectTransform.anchorMin = rim.rectTransform.anchorMax = new Vector2(0.5f, 0.5f); rim.rectTransform.sizeDelta = new Vector2(16, 16);
+                        var md = UiKit.Panel(rim.transform, "dot", Hud.PartyGreen, false); md.sprite = UiKit.Circle; md.raycastTarget = false; md.rectTransform.Fill(3);
+                        var mate = m;
+                        var mh = rim.gameObject.AddComponent<UiHover>();
+                        mh.Tip = () => $"{mate.Name} (your party)\n<color=#bbbbbb>{(mate.Location != null && Db.Locations.TryGetValue(mate.Location, out var ml) ? ml.Name : "On the road")}</color>";
+                        var nt = UiKit.Label(rim.transform, m.Name, 12, Hud.PartyGreen, TextAnchor.MiddleCenter, FontStyle.Bold); nt.raycastTarget = false;
+                        nt.gameObject.AddComponent<Outline>().effectColor = new Color(0, 0, 0, 0.85f);
+                        nt.horizontalOverflow = HorizontalWrapMode.Overflow;
+                        nt.rectTransform.anchorMin = nt.rectTransform.anchorMax = new Vector2(0.5f, 1f); nt.rectTransform.sizeDelta = new Vector2(160, 16); nt.rectTransform.anchoredPosition = new Vector2(0, 9);
+                        live.Marks.Add((m, rim.rectTransform));
+                    }
                     var strip = UiKit.Panel(area, "party", new Color(0.08f, 0.065f, 0.05f, 0.85f), false); strip.raycastTarget = false;
                     strip.rectTransform.Place(new Vector2(0, 0), new Vector2(0, 0), new Vector2(8, 90), new Vector2(640, 24));
-                    var pl = UiKit.Label(strip.transform, "<color=#5aff73>●</color> Your party" + (away.Count > 0 ? ": " + string.Join(", ", away) : ""), 13, UiKit.TextCol, TextAnchor.MiddleLeft);
+                    var pl = UiKit.Label(strip.transform, "", 13, UiKit.TextCol, TextAnchor.MiddleLeft);
                     pl.raycastTarget = false; pl.supportRichText = true;
                     pl.rectTransform.Fill(); pl.rectTransform.offsetMin = new Vector2(8, 0);
+                    live.Line = pl;
+                    live.Refresh();
                 }
                 if (destination != null)
                 {
@@ -585,6 +585,41 @@ namespace RealmBound.Game.UI
                     if (target != null) { Canvas.ForceUpdateCanvases(); mv.FocusOn(target); }
                 }
             });
+        }
+    }
+
+    /// <summary>Keeps the world map's party markers where the party really is while the map is open.</summary>
+    public class MapPartyMarks : MonoBehaviour
+    {
+        public Simulation Sim;
+        public Characters.PopulationPresenter Pres;
+        public System.Func<Vector3, Vector2> ToMap;
+        public readonly List<(Adventurer a, RectTransform mark)> Marks = new List<(Adventurer, RectTransform)>();
+        public Text Line;
+        float _next;
+
+        void Update()
+        {
+            if (Time.unscaledTime < _next) return;
+            _next = Time.unscaledTime + 0.25f;
+            Refresh();
+        }
+
+        public void Refresh()
+        {
+            var h = Sim?.Human;
+            if (h == null || Pres == null) return;
+            var away = new List<string>();
+            foreach (var (a, mark) in Marks)
+            {
+                if (!mark) continue;
+                string why = a.PartyId != h.PartyId || h.PartyId == 0 ? null : !a.Online ? "offline" : a.World != h.World ? $"world {a.World}" : a.Delve != null ? "delving" : "";
+                bool show = why == "";
+                if (show) mark.anchorMin = mark.anchorMax = ToMap(Pres.EstimatePos(a));
+                if (mark.gameObject.activeSelf != show) mark.gameObject.SetActive(show);
+                if (!string.IsNullOrEmpty(why)) away.Add($"{a.Name} ({why})");
+            }
+            if (Line) Line.text = "<color=#5aff73>●</color> Your party" + (away.Count > 0 ? ": " + string.Join(", ", away) : "");
         }
     }
 }

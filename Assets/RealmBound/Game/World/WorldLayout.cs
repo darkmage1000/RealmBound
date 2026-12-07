@@ -304,6 +304,8 @@ namespace RealmBound.Game.World
         }
 
         public bool IsWater(float x, float z) => Height(x, z) < WaterLevel - 0.2f;
+        /// <summary>Open water here (the fast, precomputed version of <see cref="IsWater"/>).</summary>
+        public bool WaterAt(float x, float z) => Sample(x, z) < WaterLevel - 0.2f && !OnBridge(x, z, out _);
 
         /// <summary>Nearest point that is in water, used to put fishing spots on the river/coast.</summary>
         public Vector3 NearestWater(Vector3 from, int seed)
@@ -441,8 +443,12 @@ namespace RealmBound.Game.World
         }
 
         /// <summary>Position along a travel route at fraction t (0..1) of total distance.</summary>
-        public Vector3 AlongRoute(List<string> route, float t, int salt)
+        public Vector3 AlongRoute(List<string> route, float t, int salt) => AlongRoute(route, t, salt, out _);
+
+        /// <summary>Where a traveller is along their route; <paramref name="ferry"/> is true on a ferry crossing (in the boat, not on foot).</summary>
+        public Vector3 AlongRoute(List<string> route, float t, int salt, out bool ferry)
         {
+            ferry = false;
             if (route == null || route.Count == 0) return Vector3.zero;
             if (route.Count == 1) return Center(route[0]);
             var pts = route.Select(Center).ToList();
@@ -454,6 +460,7 @@ namespace RealmBound.Game.World
                 if (acc + seg >= target)
                 {
                     float u = (target - acc) / Mathf.Max(0.01f, seg);
+                    ferry = Db.Locations.TryGetValue(route[i], out var fa) && Db.Locations.TryGetValue(route[i + 1], out var fb) && (fa.Ferry == fb.Id || fb.Ferry == fa.Id);
                     var p = Vector3.Lerp(pts[i], pts[i + 1], u);
                     // keep to the road itself (it bows to one side), so walkers cross water on its bridges, not beside them
                     if (RoadBetween(route[i], route[i + 1], u, out var onRoad)) { p.x = onRoad.x; p.z = onRoad.y; }

@@ -6,7 +6,8 @@
 - **Designed outer passages.** Every delve has a designed floor for delvers below its level ("the outer passages"): an entry hall, a trapped corridor, a side chest, a lever riddle with a key carrier, a locked side vault and a boss hall. Its foes are picked from the delve's own monsters by strength.
 - **Divination memories.** Wisps now give memories, which don't stack. When the pack is full, the diviner weaves them into energy where they stand (2 energy and most of the XP per memory). AI do this between harvests instead of banking. Players get a message telling them to weave in Crafting. The 99 target is unchanged (151 h on `--pacing`, Divination XP rate 0.98). In a 7-day, 500-adventurer run the top diviner reached 54 instead of 73.
 - **AI keep to the bridges.** Travelling AI follow the road as it was laid, so they cross rivers and lakes on its bridges instead of wading beside them.
-- **Party members on the map.** Party members in your world show as green dots with their names on the world map, and as green dots on the minimap (pinned to its rim, pointing the way, when they're out of view). A line on the map lists anyone who is offline, in another world or delving.
+- **Party members on the map.** Party members in your world show as green dots with their names on the world map, and as green dots on the minimap (pinned to its rim, pointing the way, when they're out of view). The world map's party markers move while the map is open. A line on the map lists anyone who is offline, in another world or delving.
+- **AI ride the ferry.** AI crossing by ferry are drawn standing in a rowboat on the water, instead of walking across it.
 - **No more hitting the Azure Spire's boss through the floor.** Monsters on another floor of the tower can't be clicked, and no attack (melee, ranged or magic) reaches through a floor.
 
 ## Unreleased — Tradehall buyers

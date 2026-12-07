@@ -157,6 +157,15 @@ namespace RealmBound.Game.Characters
         public interface IFieldPlacer { bool Place(Adventurer a, out Vector3 stand, out Vector3 face, out long swingTick, out bool down); }
         public static IFieldPlacer Field;
 
+        /// <summary>Is this adventurer crossing on a ferry right now (in the boat)?</summary>
+        public bool OnFerry(Adventurer a)
+        {
+            var act = a.Action;
+            if (act.Kind != ActionKind.Travel || act.Route == null || act.EndTick <= act.StartTick) return false;
+            _L.AlongRoute(act.Route, (Now - act.StartTick) / (act.EndTick - act.StartTick), a.Id, out bool ferry);
+            return ferry;
+        }
+
         /// <summary>Where the simulation says this adventurer is right now.</summary>
         public Vector3 EstimatePos(Adventurer a)
         {
@@ -240,6 +249,7 @@ namespace RealmBound.Game.Characters
         public void Release()
         {
             if (_fieldWalker != null) _fieldWalker.enabled = false;
+            SetBoat(false);
             gameObject.SetActive(false);
         }
 
@@ -267,6 +277,10 @@ namespace RealmBound.Game.Characters
                 next = dist > 30f ? target : Vector3.MoveTowards(pos, target, moveSpeed * Time.deltaTime);
                 next.y = _L.StandHeight(next, dist > 30f ? target.y : pos.y);
             }
+            // on a ferry crossing, out on the water: in a boat, not wading
+            bool afloat = A.Action.Kind == ActionKind.Travel && _L.WaterAt(next.x, next.z) && _P.OnFerry(A);
+            if (afloat) next.y = WorldLayout.WaterLevel + 0.2f;
+            SetBoat(afloat);
             if (next.y < -0.3f) next.y = -0.3f;
             bool hide = TowerZone.Hides(next);   // up the tower, above the floor you're on
             if (_rig.gameObject.activeSelf == hide) { _rig.gameObject.SetActive(!hide); _name.gameObject.SetActive(!hide); _bubble.gameObject.SetActive(!hide); }
@@ -274,7 +288,7 @@ namespace RealmBound.Game.Characters
             float speed = delta.magnitude / Mathf.Max(0.0001f, Time.deltaTime);
             _vel = Vector3.Lerp(_vel, delta / Mathf.Max(0.0001f, Time.deltaTime), 0.2f);
             transform.position = next;
-            _rig.Speed = Mathf.Lerp(_rig.Speed, speed < 0.05f ? 0 : speed, 0.3f);
+            _rig.Speed = Mathf.Lerp(_rig.Speed, speed < 0.05f || afloat ? 0 : speed, 0.3f);   // in the boat they ride, not walk
             // facing
             Vector3 face = _vel.sqrMagnitude > 0.2f ? _vel : FaceTarget() - transform.position;
             face.y = 0;
@@ -288,6 +302,22 @@ namespace RealmBound.Game.Characters
             }
             string sig = string.Join(",", A.Gear.Worn.Values) + A.CombatLevel;
             if (sig != _gearSig) { _gearSig = sig; _rig.ApplyGear(_sim.Db, A.Gear); _name.text = $"{A.Name} <color=#7fd0ff>(lvl {A.CombatLevel})</color>"; }
+        }
+
+        static Mesh _boatMesh;
+        GameObject _boat;
+        void SetBoat(bool on)
+        {
+            if (!on) { if (_boat && _boat.activeSelf) _boat.SetActive(false); return; }
+            if (!_boat)
+            {
+                if (_boatMesh == null) { var bb = new MeshBuilder(); RealmProps.Boat(bb, MeshKit.Hex("#6a4a30"), false); _boatMesh = bb.Build("rowboat"); }
+                _boat = MeshKit.Spawn("boat", _boatMesh, transform, transform.position, null, false);
+                _boat.transform.localPosition = new Vector3(0, -0.37f, 0);
+                _boat.transform.localRotation = Quaternion.identity;
+                _boat.transform.localScale = Vector3.one * 0.6f;
+            }
+            if (!_boat.activeSelf) _boat.SetActive(true);
         }
 
         Vector3 WalkByFence(Vector3 pos, Vector3 target, float speed)
