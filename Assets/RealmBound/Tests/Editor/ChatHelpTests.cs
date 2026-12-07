@@ -76,5 +76,33 @@ namespace RealmBound.Tests
             Assert.AreEqual(human.Location, directions.MapLocation);
             Assert.IsNull(Ask("Where is that?", ChatChannel.Help).MapLocation);
         }
+
+        [Test]
+        public void SmallTalkMovesOnInsteadOfLooping()
+        {
+            friend.Online = true; friend.World = human.World; friend.Location = human.Location;
+            friend.P.Ambition = 1; friend.Chat.Talkativeness = 1;
+            friend.Current = new Goal { Kind = GoalKind.ReachLevel, Skill = SkillIds.Fishing, Target = 20 };
+            string Reply(string said)
+            {
+                int before = sim.State.Chat.Count;
+                sim.Player.Say(ChatChannel.Private, said, friend.Id);
+                for (int i = 0; i < 12; i++) { sim.State.Tick += 10; sim.Chat.Process(); }
+                var m = sim.State.Chat.Skip(before).LastOrDefault(x => x.From == friend.Id);
+                return m?.Text;
+            }
+            var lines = new[] { "so this game is pretty fun", "i like the music", "the weather is nice in here", "what a day" }.Select(Reply).ToList();
+            for (int i = 1; i < lines.Count; i++) Assert.AreNotEqual(lines[i - 1], lines[i], string.Join(" | ", lines));
+            Assert.LessOrEqual(lines.Count(l => l != null && l.Contains("chasing")), 1, string.Join(" | ", lines));
+
+            // once they've asked, your next line is the answer
+            Reply("random chatter here");
+            sim.State.Tick += 31 * Simulation.TicksPerMinute;
+            string ask = null;
+            for (int i = 0; i < 8 && (ask == null || !ask.Contains("chasing")); i++) ask = Reply("blah blah " + i);
+            StringAssert.Contains("chasing", ask);
+            var answer = Reply("mining mostly");
+            StringAssert.Contains("mining", answer.ToLowerInvariant());
+        }
     }
 }

@@ -431,13 +431,95 @@ namespace RealmBound.Core.Social
                         _s.State.Clans.Count > 0 ? $"I'm independent. Look up {_s.State.Clans[0].Name} in Group." : "No clans yet. You can found one from Group.");
                     return true;
                 case IntentKind.Casual:
-                    if (to < 0 && !_s.Rng.Chance(0.25 * r.Chat.Talkativeness)) return false;
-                    if (r.Current != null && r.P.Ambition > 0.5f) Say($"I'm working on {r.Current.Describe(Db)}. What are you chasing?");
-                    else if (r.History.Count > 0) Say(Story(r, out var topic), monster: topic);
-                    else Say($"I'm around {Db.LocName(r.Location ?? Db.SpawnLocation)}. Looking for directions or just keeping me company?");
-                    return true;
+                    {
+                        if (to < 0 && !_s.Rng.Chance(0.25 * r.Chat.Talkativeness)) return false;
+                        var line = CasualReply(r, h, it, out var pin, out var topic);
+                        if (line == null) return false;
+                        Say(line, pin, topic);
+                        return true;
+                    }
             }
             return false;
+        }
+
+        // ---------------- small talk ----------------
+        /// <summary>The last kind of small-talk line each adventurer said to the player, and when (not saved: a fresh chat after a reload is fine).</summary>
+        readonly Dictionary<int, (string kind, long tick)> _smallTalk = new Dictionary<int, (string, long)>();
+        /// <summary>When each adventurer last brought up each topic with the player: a topic waits a while before it comes up again.</summary>
+        readonly Dictionary<string, long> _topicSaid = new Dictionary<string, long>();
+
+        static readonly string[] Shrugs = { " lol ", " lmao ", " haha ", " hah ", " ok ", " okay ", " k ", " kk ", " nice ", " cool ", " yeah ", " yea ", " ya ", " yep ", " true ",
+                                            " same ", " fair ", " gl ", " good luck ", " np ", " sure ", " ah ", " oh ", " hmm ", " wow ", " damn ", " xd ", " gg ", " ikr ", " right " };
+
+        /// <summary>
+        /// A reply to chat that isn't a request: an answer to their own last question if that's what this is, a reaction to
+        /// "lol"/"nice", their own news when asked back, or a line about what they or you are really doing. Never the same
+        /// kind of line twice running, so a conversation moves on instead of looping.
+        /// </summary>
+        string CasualReply(Adventurer r, Adventurer h, Intent it, out string pin, out string monster)
+        {
+            pin = null; monster = null;
+            var t = " " + Regex.Replace((it.Raw ?? "").ToLowerInvariant(), @"[^\w']+", " ").Trim() + " ";
+            int words = t.Trim().Length == 0 ? 0 : t.Trim().Split(' ').Length;
+            _smallTalk.TryGetValue(r.Id, out var last);
+            bool recent = last.kind != null && _s.Tick - last.tick < 15 * Simulation.TicksPerMinute;
+            string said = null;
+            string Topic(string kind) => kind == "asked" ? "goal" : kind;   // "what are you chasing" is about their goal too
+            string Mark(string kind, string line) { _smallTalk[r.Id] = (kind, _s.Tick); _topicSaid[r.Id + ":" + Topic(kind)] = _s.Tick; return line; }
+            bool Fresh(string kind) => !_topicSaid.TryGetValue(r.Id + ":" + Topic(kind), out var at) || _s.Tick - at > 20 * Simulation.TicksPerMinute;
+
+            // 1. they just asked what you're chasing: this is the answer
+            if (recent && last.kind == "asked")
+            {
+                if (it.Skill != null && Db.Skills.ContainsKey(it.Skill))
+                {
+                    int you = h.Skills.Level(it.Skill), me = r.Skills.Level(it.Skill);
+                    string sk = Skill(it.Skill);
+                    string compare = me > you + 2 ? $"I'm {me}, it gets better" : me < you - 2 ? $"you're ahead of me there, I'm only {me}" : "we're about the same lol";
+                    string how = null;
+                    var spot = me > you ? BestSpotFor(it.Skill, h, r.Knowledge, out how) : null;
+                    if (spot != null) { pin = spot; return Mark("answered", $"{you} {sk}, nice. {compare}. {Db.LocName(spot)} is good for you right now{(how != null ? $" ({how})" : "")}"); }
+                    return Mark("answered", ChatStyler.Pick(_s.Rng, new[] { $"{sk} at {you}, nice. {compare}", $"ooh {sk}. {compare}", $"nice, {sk} is a good one. {compare}" }));
+                }
+                if (words > 0 && !Shrugs.Any(s => t == s))
+                    return Mark("answered", ChatStyler.Pick(_s.Rng, new[] { "sounds good, gl with it", "nice, that's a solid plan", "ha, fair enough. gl!", "respect. tell me when you get there" }));
+            }
+
+            // 2. a quick "lol" / "nice" / "ok": a quick reaction back, not a speech (and not every time)
+            if (words <= 3 && Shrugs.Any(s => t.Contains(s)))
+            {
+                if (recent && last.kind == "shrug") return null;   // two shrugs in a row: the conversation's run its course
+                return Mark("shrug", ChatStyler.Pick(_s.Rng, new[] { "haha", "yeah", "ikr", "for real", "true", ":)", "lol yeah" }));
+            }
+
+            // 3. "you?" / "what about you": their own news
+            if (t.Contains(" you ") && (t.Contains(" what about ") || t.Contains(" how about ") || t.Contains(" and you ") || t.Trim() == "you" || t.Contains(" hbu ") || t.Contains(" wbu ") || t.Contains(" u ")))
+                said = "me";
+
+            string storyMonster = null;
+            var options = new List<(string kind, Func<string> line)>();
+            string Doing(Adventurer a) => a.Action.Kind == ActionKind.None ? null : DescribeAction(a);
+            bool asks = r.Current != null && r.P.Ambition > 0.5f && said == null;   // the ambitious ask back about your goal
+            if (r.Current != null && !asks) options.Add(("goal", () => $"I'm working on {r.Current.Describe(Db)}{(r.Action.Kind != ActionKind.None ? ", " + DescribeAction(r) + " for it" : "")}"));
+            if (Doing(r) != null) options.Add(("doing", () => ChatStyler.Pick(_s.Rng, new[] { $"just {DescribeAction(r)} rn", $"{DescribeAction(r)}, the usual", $"been {DescribeAction(r)} for a bit" })));
+            if (said == null)
+            {
+                if (r.History.Count > 0) options.Add(("story", () => Story(r, out storyMonster)));
+                if (Doing(h) != null) options.Add(("you", () => ChatStyler.Pick(_s.Rng, new[] { $"how's the {DescribeAction(h)} going?", $"getting much from the {DescribeAction(h)}?" })));
+                var best = Db.SkillList.Where(s => s.Id != SkillIds.Constitution).OrderByDescending(s => h.Skills.Level(s.Id)).First();
+                options.Add(("you", () => $"your {Skill(best.Id).ToLower()}'s {h.Skills.Level(best.Id)} right? that's your best one"));
+                if (asks)
+                    options.Add(("asked", () => $"I'm working on {r.Current.Describe(Db)}. What are you chasing?"));
+            }
+            if (options.Count == 0) return Mark("place", $"I'm around {Db.LocName(r.Location ?? Db.SpawnLocation)}, not up to much. you?");
+            // nothing they've said lately, and never the same kind of line twice running
+            var pick = options.Where(o => Fresh(o.kind) && (!recent || o.kind != last.kind)).ToList();
+            if (pick.Count == 0) pick = options.Where(o => o.kind != "asked" && o.kind != "goal" && (!recent || o.kind != last.kind)).ToList();   // never the same question again so soon
+            if (pick.Count == 0) return Mark("shrug", ChatStyler.Pick(_s.Rng, new[] { "haha yeah", "true", "mhm", "lol" }));
+            var chosen = pick[_s.Rng.Range(0, pick.Count)];
+            var text = Mark(chosen.kind, chosen.line());
+            monster = storyMonster;
+            return text;
         }
 
         string DescribeAction(Adventurer a)
