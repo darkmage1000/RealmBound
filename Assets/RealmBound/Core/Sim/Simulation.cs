@@ -42,6 +42,8 @@ namespace RealmBound.Core.Sim
         public readonly HumanInterface Player;
         public readonly GroupSystem Groups;
         public readonly ClashSystem Clash;
+        /// <summary>Face-to-face trades between the player and someone nearby.</summary>
+        public readonly TradeSystem Trade;
 
         public event Action<SimEvent> OnEvent;
         public readonly Dictionary<int, Adventurer> ById = new Dictionary<int, Adventurer>();
@@ -92,6 +94,7 @@ namespace RealmBound.Core.Sim
             Groups = new GroupSystem(this);
             Groups.RefreshHalls();
             Clash = new ClashSystem(this);
+            Trade = new TradeSystem(this);
             foreach (var a in state.Adventurers)
             {
                 if (a.IsHuman) continue;
@@ -159,6 +162,7 @@ namespace RealmBound.Core.Sim
 
             Chat.Process();
             Clash.Tick();
+            Trade.Tick();
             long p = Diagnostics.Prof.Begin();
             if (t % State.Settings.DirectorIntervalTicks == 0) { Director.Refresh(); Diagnostics.Prof.End("director", p); p = Diagnostics.Prof.Begin(); }
             if (t % TicksPerMinute == 0)

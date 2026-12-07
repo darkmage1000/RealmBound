@@ -144,13 +144,16 @@ namespace RealmBound.Core.Social
             if (a.IsHuman)
             {
                 var mate = _s.Groups.Members(_s.Groups.PartyOf(a)).Where(m => !m.IsHuman && m.Online && m.World == h.World).OrderBy(_ => _s.Rng.Value()).FirstOrDefault();
-                if (mate == null || !_s.Rng.Chance(0.75)) return;
+                if (mate == null) return;
+                // a big level (every 10th, or 99) or a drop always gets a cheer; an everyday level now and then, not every time
+                bool big = e.Type != SimEventType.LevelUp || e.Level % 10 == 0 || e.Level >= 99;
+                if (!big && (!_s.Rng.Chance(0.2) || !Cooldown("partygz" + a.Id, 20 * Simulation.TicksPerMinute))) return;
                 string line = e.Type == SimEventType.LevelUp
                     ? ChatStyler.Pick(_s.Rng, new[] { $"gz on {e.Level} {Skill(e.Skill)}!", $"nice, {e.Level} {Skill(e.Skill)}", "gz!!", "grats :)" })
                     : ChatStyler.Pick(_s.Rng, new[] { "nice drop!", "ooh gz on the drop", "lucky!" });
                 Post(mate, ChatChannel.Party, line, Delay(mate, 4, 20));
             }
-            else if (e.Type == SimEventType.LevelUp && _s.Rng.Chance(0.6))
+            else if (e.Type == SimEventType.LevelUp && (e.Level % 10 == 0 || _s.Rng.Chance(0.3)))
                 Post(a, ChatChannel.Party, ChatStyler.Pick(_s.Rng, new[] { $"just hit {e.Level} {Skill(e.Skill)}", $"{e.Level} {Skill(e.Skill)} :)", $"yay, {e.Level} {Skill(e.Skill)}" }), Delay(a, 2, 10));
         }
 

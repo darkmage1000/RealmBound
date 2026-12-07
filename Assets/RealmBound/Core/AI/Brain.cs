@@ -25,6 +25,8 @@ namespace RealmBound.Core.AI
                 if (ShouldBeOnline(a, _s.Tick)) Login(a);
                 else return NextLoginTick(a);
             }
+            // trading with the player: they stand still and stay online until it's done
+            if (_s.Trade.Holds(a)) return _s.Tick + 3;
             // a session ends at its time, unless mid-fight or in a raid group (they stay up to 90 minutes more to see it through)
             if (_s.Tick >= a.SessionEndTick && a.Action.Kind != ActionKind.Fight && a.Action.Kind != ActionKind.Duel
                 && !(Raids.Committed(_s, a) && _s.Tick < a.SessionEndTick + Raids.StayForRaid) && !_s.Clash.InMatch(a) && !(_s.Clash.Queued(a) && _s.Tick < a.SessionEndTick + Simulation.TicksPerHour / 2))

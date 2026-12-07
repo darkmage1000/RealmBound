@@ -357,6 +357,7 @@ namespace RealmBound.Game.Player
                     {
                         string lbl = $"<color=#ffffff>{a.Name}</color> <color=#80ff80>(level-{a.CombatLevel})</color>";
                         o.Add(($"Inspect {lbl}", () => _hud.OpenInspect(a.Id)));
+                        if (!a.IsHuman && a.Online) o.Add(($"Trade with {lbl}", () => GoAndDo(it, () => { if (a.World == H.World) H.Location = a.Location; _hud.OpenTrade(a.Id); })));
                         o.Add(($"Message {lbl}", () => _hud.StartPrivate(a.Id)));
                         o.Add(($"Add friend {lbl}", () => { _sim.Social.AddFriend(H, a); _hud.Game($"{a.Name} added to your friends list."); }));
                         o.Add(($"Follow {lbl}", () => _follow = a.Id));

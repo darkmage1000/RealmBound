@@ -305,6 +305,7 @@ namespace RealmBound.Core.Model
         public int ClanId;
         public int ClanHall;                  // the stage of their clan's hall (kept up to date by the clan system)
         public int PartyId;                       // 0 = not in a party
+        public long IdleWithLeaderSince;          // a follower with nothing to join in with has stood around since then (0 = busy)
         public Dictionary<string, int> Points = new Dictionary<string, int>();   // minigame reward points, by minigame id
         public int PvpKills, PvpDeaths, RaidKills;
         public long LastRaidTick;      // when they last helped bring a raid boss down

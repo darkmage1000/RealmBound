@@ -31,7 +31,9 @@ namespace RealmBound.Game.UI
         {
             CloseContextMenu();
             if (_window) Destroy(_window.gameObject);
-            _window = null; _windowRefresh = null; _bankOpen = false; _tradehall = null; _shopOpen = null;
+            // closing the window walks away from an open trade
+            if (_tradeOpen && _sim.Player.Trade != null && _sim.Player.Trade.Open) _sim.Player.TradeClose();
+            _window = null; _windowRefresh = null; _bankOpen = false; _tradehall = null; _shopOpen = null; _tradeOpen = false;
             Tooltip.Hide();
         }
 
@@ -323,6 +325,7 @@ namespace RealmBound.Game.UI
                 var row = UiKit.Row(list, 36);
                 UiKit.Button(row.transform, "Message", () => { CloseAllWindows(); StartPrivate(id); });
                 UiKit.Button(row.transform, "Add friend", () => { _sim.Social.AddFriend(H, a); Game($"{a.Name} added to your friends list."); });
+                if (a.Online && a.World == H.World && a.Location == H.Location && a != H) UiKit.Button(row.transform, "Trade", () => OpenTrade(id));
                 UiKit.Button(row.transform, "AI details (dev)", () => OpenInspector(id));
             });
         }

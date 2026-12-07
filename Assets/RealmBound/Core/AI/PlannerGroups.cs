@@ -4,6 +4,7 @@ using System.Linq;
 using RealmBound.Core.Content;
 using RealmBound.Core.Model;
 using RealmBound.Core.Sim;
+using RealmBound.Core.Social;
 
 namespace RealmBound.Core.AI
 {
@@ -349,7 +350,7 @@ namespace RealmBound.Core.AI
             ActionState Use(ActionState act, string reason, string shared)
             {
                 if (act.Kind == ActionKind.Fight || act.Kind == ActionKind.Gather || act.Kind == ActionKind.Craft) act.Reason = reason;
-                a.Action = act; a.PlanText = string.Join(" → ", trace);
+                a.Action = act; a.PlanText = string.Join(" → ", trace); a.IdleWithLeaderSince = 0;
                 if (shared != null && _s.Rng.Chance(0.08)) _s.Social.Interact(a, lead, 0.02f, shared);
                 return act;
             }
@@ -394,9 +395,47 @@ namespace RealmBound.Core.AI
                 _s.Actions.BeginTravel(a, loc, "following " + lead.Name); a.PlanText = string.Join(" → ", trace);
                 return true;
             }
+            // nothing of yours they can join in with: they get on with something of their own close by, as real players do
+            if (OwnThingNearby(a, lead, loc, trace)) { a.IdleWithLeaderSince = 0; return true; }
+            // nothing for them here at all: they hang about a while, then head off (still friends, and happy to be asked again)
+            if (a.IdleWithLeaderSince == 0) a.IdleWithLeaderSince = _s.Tick;
+            else if (_s.Tick - a.IdleWithLeaderSince > 6 * Simulation.TicksPerMinute)
+            {
+                a.IdleWithLeaderSince = 0;
+                _s.Chat.Post(a, ChatChannel.Party, ChatStyler.Pick(_s.Rng, new[] { "nothing for me to do here, I'll go train. shout if you need me!", "gonna go do my own thing for a bit, invite me again later", "I'll head off, nothing here for me. have fun!" }), 2);
+                _s.Groups.Leave(a, "nothing for them to do there");
+                return false;
+            }
             Wait(a, loc, "keeping " + lead.Name + " company", trace);
             if (_s.Rng.Chance(0.05)) _s.Social.Interact(a, lead, 0.01f, "hung out at " + Db.LocName(loc));
             return true;
+        }
+
+        /// <summary>A follower who can't join in: something of their own at the leader's spot (or a short walk from it), not standing around.</summary>
+        bool OwnThingNearby(Adventurer a, Adventurer lead, string loc, List<string> trace)
+        {
+            var here = Db.Locations[loc];
+            foreach (var id in here.Nodes.Select(n => Db.Nodes[n.Node]).Where(n => a.Skills.Level(n.Skill) >= n.Level && a.Skills.Level(n.Skill) < 99)
+                                         .OrderByDescending(n => n.Level).Select(n => n.Id).Distinct().Take(4))
+            {
+                var t = new List<string>(trace);
+                var act = PlanGather(a, id, loc, 10, t, out bool impossible);
+                if (impossible || act == null || !Nearby(act, loc)) continue;
+                if (act.Kind == ActionKind.Gather || act.Kind == ActionKind.Craft) act.Reason = $"{Db.Skills[Db.Nodes[id].Skill].Name.ToLower()} near {lead.Name}";
+                a.Action = act; a.PlanText = string.Join(" → ", t);
+                return true;
+            }
+            foreach (var m in here.Monsters.Select(x => Db.Monsters[x.Monster]).Where(md => GameRules.CanFight(Db, a, md) && ContentDb.CombatLevelOf(md) <= a.CombatLevel)
+                                         .OrderByDescending(ContentDb.CombatLevelOf).Take(2))
+            {
+                var t = new List<string>(trace);
+                var act = PlanCombat(a, m.Id, loc, 5, t);
+                if (act == null || !Nearby(act, loc)) continue;
+                if (act.Kind == ActionKind.Fight) act.Reason = $"fighting {m.Name}s near {lead.Name}";
+                a.Action = act; a.PlanText = string.Join(" → ", t);
+                return true;
+            }
+            return false;
         }
 
         void Wait(Adventurer a, string loc, string reason, List<string> trace)

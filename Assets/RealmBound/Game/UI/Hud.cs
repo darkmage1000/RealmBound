@@ -368,6 +368,7 @@ namespace RealmBound.Game.UI
             if (idx >= H.Inv.Slots.Count) return;
             var s = H.Inv.Slots[idx]; var d = Db.Item(s.Id);
             if (!right && _bankOpen) { _sim.Player.Deposit(s.Id, d.Stackable ? s.Qty : 1); RefreshWindows(); return; }
+            if (!right && _tradeOpen) { TradeFromPack(s.Id, d.Stackable ? s.Qty : 1); return; }
             if (!right && _shopOpen != null) { SellFromPack(s.Id, 1); return; }
             if (!right && _tradehall != null) { _tradehall.SellFromPack(s.Id); return; }
             var opts = new List<(string, Action)>();
@@ -387,6 +388,12 @@ namespace RealmBound.Game.UI
             if (d.Slot != EquipSlot.None) opts.Add(($"{(d.Slot == EquipSlot.Weapon ? "Wield" : "Wear")} <color=#ff9040>{d.Name}</color>", () => { if (!_sim.Player.Equip(s.Id)) Game(_sim.Player.Message); }));
             var uses = _sim.Player.RecipesAt(null, s.Id);
             if (uses.Count > 0) opts.Add(($"Use <color=#ff9040>{d.Name}</color>", () => OpenCraft(null, H.Location, s.Id)));
+            if (_tradeOpen)
+            {
+                opts.Add(($"Offer 1 <color=#ff9040>{d.Name}</color>", () => TradeFromPack(s.Id, 1)));
+                if (count > 1) opts.Add(($"Offer 10", () => TradeFromPack(s.Id, 10)));
+                if (count > 1) opts.Add(($"Offer all ({count:N0})", () => TradeFromPack(s.Id, count)));
+            }
             if (_bankOpen) opts.Add(($"Deposit-All <color=#ff9040>{d.Name}</color>", () => { _sim.Player.Deposit(s.Id, H.Inv.Count(s.Id)); RefreshWindows(); }));
             if (!right && opts.Count > 0) { opts[0].Item2(); return; }
             opts.Add(($"Examine <color=#ff9040>{d.Name}</color>", () => Game(d.Examine.Length > 0 ? d.Examine : $"It's a {d.Name.ToLower()}.")));

@@ -219,6 +219,26 @@ namespace RealmBound.Core.Sim
             return true;
         }
 
+        // ---------------- trading face to face ----------------
+        /// <summary>The trade you have open (or the one that just ended, so its outcome can be shown).</summary>
+        public RealmBound.Core.Economy.TradeSession Trade => _s.Trade.Current;
+        public Adventurer TradePartner => _s.Trade.Partner;
+
+        public bool RequestTrade(int id)
+        {
+            if (!_s.ById.TryGetValue(id, out var o)) { Message = "They're gone."; return false; }
+            if (Busy && H.Action.Kind != ActionKind.Socialize) Stop();   // you stop what you're doing to trade
+            bool ok = _s.Trade.Request(H, o, out Message);
+            return ok;
+        }
+
+        public int TradeOfferable(string item) => _s.Trade.Offerable(item);
+        public bool TradeOffer(string item, int qty) => _s.Trade.Offer(item, qty, out Message);
+        public void TradeTakeBack(string item, int qty) => _s.Trade.TakeBack(item, qty);
+        public void TradeGift(bool gift) => _s.Trade.SetGift(gift);
+        public void TradeAccept() => _s.Trade.Accept();
+        public void TradeClose() => _s.Trade.Close("You closed the trade.");
+
         /// <summary>Recipes the player could make here (at this station, or anywhere for tool-only recipes).</summary>
         public List<RecipeDef> RecipesAt(string station, string usingItem = null)
         {
