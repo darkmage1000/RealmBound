@@ -727,6 +727,13 @@ namespace RealmBound.Core.AI
             }
             if (a.Hitpoints < a.MaxHp * 0.5f && GameRules.FoodCount(Db, a.Inv) == 0)
             {
+                // Resting where the locals attack you on sight only gets you set upon again: walk to a bank first.
+                if (GameRules.Ambusher(Db, a, a.Location) != null && NearestBank(a) is string safe && safe != a.Location)
+                {
+                    trace.Add("leaving hostile ground to rest");
+                    var away = GoTo(a, safe, "rest somewhere safe");
+                    if (away != null) return away;
+                }
                 trace.Add("resting to recover life points");
                 int mins = Math.Min(6, a.MaxHp - a.Hitpoints);
                 return new ActionState { Kind = ActionKind.Idle, Location = a.Location, EndTick = _s.Tick + mins * Simulation.TicksPerMinute, Reason = "resting (low life points)" };

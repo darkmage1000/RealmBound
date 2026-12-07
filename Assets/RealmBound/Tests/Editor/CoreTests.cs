@@ -247,7 +247,8 @@ namespace RealmBound.Tests
             Assert.IsTrue(sim.Player.StartFight("haverley_fields", "chicken", 0));
             sim.AdvanceTicks(80);
             Assert.Greater(h.Skills.GetXp(skill), 0);
-            foreach (var other in new[] { SkillIds.Attack, SkillIds.Strength, SkillIds.Defense }.Where(s => s != skill))
+            // the other attacking skills get nothing (Defence learns from the chicken's attacks whatever you train)
+            foreach (var other in new[] { SkillIds.Attack, SkillIds.Strength }.Where(s => s != skill))
                 Assert.AreEqual(0, h.Skills.GetXp(other));
         }
 
@@ -338,6 +339,28 @@ namespace RealmBound.Tests
             Assert.Greater(sim.State.EconomyToday.ItemsGathered, 0, "resources were gathered");
             Assert.IsTrue(ai.All(a => a.Inv.UsedSlots <= Inventory.CarrySlots), "inventories never exceed 28 slots");
             Assert.IsTrue(ai.All(a => a.Coins >= 0), "nobody has negative coins");
+        }
+
+        [Test]
+        public void DefenceLearnsFromBeingAttackedInAnyStyle()
+        {
+            var db = Db();
+            var sim = WorldFactory.Create(db, 414, 1, 0);
+            var caster = WorldFactory.CreateHuman(sim, "Caster", new Appearance());
+            caster.Online = true;
+            sim.Player.Unequip(EquipSlot.Weapon);
+            caster.Inv.Add(db, "air_rune", 50);
+            caster.Inv.Add(db, "mind_rune", 50);
+            Assert.IsTrue(sim.Player.SelectSpell("wind_bolt"));
+            sim.Monster(caster.World, "haverley_fields", "cow", 0).Hp = 1000;   // a long fight, so the cow gets its swings in
+            Assert.IsTrue(sim.Player.StartFight("haverley_fields", "cow", 0));
+            var fight = caster.Action;
+            double before = caster.Skills.GetXp(SkillIds.Defense);
+            sim.Actions.InAttackReach = (a, style) => true;
+            for (int i = 0; i < 60 && fight.LastMonsterAttackTick == 0; i++) sim.AdvanceTicks(1);
+            Assert.Greater(fight.LastMonsterAttackTick, 0, "the cow attacked");
+            Assert.Greater(caster.Skills.GetXp(SkillIds.Defense), before, "a mage's Defence still learns from being attacked");
+            Assert.Greater(GameRules.BlockXp(db, db.Monsters["cow"], true), GameRules.BlockXp(db, db.Monsters["cow"], false), "a block teaches more than a hit taken");
         }
     }
 }

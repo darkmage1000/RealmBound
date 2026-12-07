@@ -208,6 +208,13 @@ namespace RealmBound.Core.Diagnostics
             double killTicks = m.Hitpoints / Math.Max(0.001, dpt) + 4;          // + finding the next target
             double xpPerKill = m.Hitpoints * (style == CombatStyle.Magic ? 2 : 4) * db.XpRate(skill)
                                + (style == CombatStyle.Magic ? spell.Xp * (killTicks / speed) : 0);
+            if (skill == SkillIds.Defense)
+            {
+                // the Defence XP for being attacked comes on top of the melee Defence focus
+                float mh = GameRules.HitChance(GameRules.MonsterAttackRoll(m), GameRules.DefenseRoll(db, a, m.AttackStyle));
+                double landed = mh * m.MaxHit / (m.MaxHit + 1.0);
+                xpPerKill += killTicks / Math.Max(1, m.AttackSpeed) * (landed * GameRules.BlockXp(db, m, false) + (1 - landed) * GameRules.BlockXp(db, m, true));
+            }
             double rate = xpPerKill / killTicks * Simulation.TicksPerHour;
             return rate * 0.85;   // eating, banking for food, occasional deaths
         }

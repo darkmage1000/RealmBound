@@ -39,7 +39,10 @@ namespace RealmBound.Core.Sim
             result = StepResult.Continue;
             // hostile ground: anything but fighting gets interrupted by whatever sets on you (the human is jumped by the live monsters in the scene).
             // A quest step there ("find the camp") only needs you to arrive, and changing gear is instant, so neither is interrupted.
-            if (!a.IsHuman && act.Kind != ActionKind.Fight && act.Kind != ActionKind.Travel && act.Kind != ActionKind.None && act.Kind != ActionKind.QuestTalk && act.Kind != ActionKind.Equip && a.Delve == null && a.Voyage == null
+            // Nor is a teleport out (waystone or spell): someone who retreated hurt and foodless has to be able to get away.
+            if (!a.IsHuman && act.Kind != ActionKind.Fight && act.Kind != ActionKind.Travel && act.Kind != ActionKind.None && act.Kind != ActionKind.QuestTalk && act.Kind != ActionKind.Equip
+                && act.Kind != ActionKind.Teleport && !(act.Kind == ActionKind.Cast && Db.UtilitySpells.TryGetValue(act.Target ?? "", out var tp) && tp.Kind == "teleport")
+                && a.Delve == null && a.Voyage == null
                 && a.Location != null && act.Location == a.Location && LiveAmbusher(a) is MonsterDef amb)
             {
                 a.Log(_s.Tick, $"Was set upon by a {amb.Name.ToLower()} at {Db.LocName(a.Location)}");
@@ -699,6 +702,7 @@ namespace RealmBound.Core.Sim
                     float mh = GameRules.HitChance(GameRules.MonsterAttackRoll(md), GameRules.DefenseRoll(Db, a, md.AttackStyle));
                     int dmg = _s.Rng.Chance(mh) ? _s.Rng.Range(0, md.MaxHit + 1) : 0;
                     if (dmg > 0 && GameRules.Protected(Db, a, md.AttackStyle)) dmg = (int)(dmg * 0.4f);   // protection ward
+                    _s.AddXp(a, SkillIds.Defense, GameRules.BlockXp(Db, md, dmg == 0));   // Defence learns from being attacked, whatever your style
                     a.Hitpoints -= dmg;
                     act.MonsterHp = dmg; // last monster hit (client hitsplat)
                     act.LastMonsterAttackTick = t;

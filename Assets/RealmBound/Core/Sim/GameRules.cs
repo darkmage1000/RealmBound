@@ -284,6 +284,10 @@ namespace RealmBound.Core.Sim
         public static string OffenceSkill(Adventurer a, CombatStyle s) =>
             s == CombatStyle.Ranged ? SkillIds.Ranged : s == CombatStyle.Magic ? SkillIds.Magic : SkillIds.Attack;
 
+        /// <summary>Defence XP for a monster's attack on you, in any style: more when you block it or shrug it off than when it lands.
+        /// Harder-hitting monsters teach more.</summary>
+        public static double BlockXp(ContentDb db, MonsterDef m, bool blocked) => (1 + m.MaxHit * 0.6) * (blocked ? 1.0 : 0.5) * db.XpRate(SkillIds.Defense);
+
         public static string CombatXpSkill(Adventurer a, CombatStyle style)
         {
             if (style == CombatStyle.Melee && (a.TrainingFocus == SkillIds.Strength || a.TrainingFocus == SkillIds.Defense)) return a.TrainingFocus;

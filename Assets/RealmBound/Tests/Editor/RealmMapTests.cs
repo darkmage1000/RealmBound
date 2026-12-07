@@ -58,7 +58,8 @@ namespace RealmBound.Tests
                 sim.StepTick();
             }
             why = $"{quest} unfinished at step {(a.Quests.TryGetValue(quest, out var st) ? st.Step : -1)}: "
-                + string.Join(" | ", a.History.Skip(System.Math.Max(0, a.History.Count - 10)).Select(e => e.Text)) + " || " + string.Join(" | ", a.Failures.Skip(System.Math.Max(0, a.Failures.Count - 6)).Select(e => e.Text));
+                + string.Join(" | ", a.History.Skip(System.Math.Max(0, a.History.Count - 10)).Select(e => e.Text)) + " || " + string.Join(" | ", a.Failures.Skip(System.Math.Max(0, a.Failures.Count - 6)).Select(e => e.Text))
+                + " || plan: " + a.PlanText + " || " + string.Join(" | ", a.Decisions.Skip(System.Math.Max(0, a.Decisions.Count - 8)).Select(d => d.Text));
             return Done();
         }
 
