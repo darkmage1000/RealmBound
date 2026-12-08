@@ -89,11 +89,6 @@ namespace RealmBound.Game.UI
             _hpText = UiKit.Label(bar.transform, "", 14, Color.white, TextAnchor.MiddleCenter); _hpText.rectTransform.Fill();
             _worldInfo = UiKit.Label(p, "", 14, UiKit.Dim, TextAnchor.UpperLeft); _worldInfo.rectTransform.Anchor(new Vector2(0, 0), new Vector2(1, 0), new Vector2(10, 30), new Vector2(-10, 58));
             _clock = UiKit.Label(p, "", 14, UiKit.Dim, TextAnchor.UpperLeft); _clock.rectTransform.Anchor(new Vector2(0, 0), new Vector2(1, 0), new Vector2(10, 6), new Vector2(-10, 30));
-            var combat = UiKit.Button(p, "Combat", OpenCombat, null, 16);
-            combat.GetComponent<RectTransform>().Place(Vector2.zero, Vector2.up, new Vector2(0, -5), new Vector2(260, 36));
-            _combatShortcut = combat.GetComponentInChildren<Text>();
-            BuildPrayerShortcut(p);
-            BuildSpellsShortcut(p);
             _leaveBtn = UiKit.Button(_canvas, "Leave", () =>
             {
                 if (H.Voyage != null) _sim.Player.Dock(); else if (H.Delve != null) _sim.Player.LeaveDelve(); else _sim.Player.LeaveClash();
@@ -269,17 +264,44 @@ namespace RealmBound.Game.UI
         // ===================== side panel tabs =====================
         void BuildSide()
         {
-            _side = UiKit.Panel(_canvas, "side").rectTransform.Place(new Vector2(1, 0), new Vector2(1, 0), new Vector2(-10, 10), new Vector2(330, 470));
-            var tabs = UiKit.Rect("tabs", _side).Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(4, -40), new Vector2(-4, -6));
-            var hl = tabs.gameObject.AddComponent<HorizontalLayoutGroup>(); hl.spacing = 1; hl.childControlWidth = true; hl.childForceExpandWidth = true; hl.childControlHeight = true;
-            foreach (var (id, label) in new[] { ("inventory", "Pack"), ("equipment", "Gear"), ("skills", "Skills"), ("quests", "Quests"), ("friends", "Friends"), ("group", "Group"), ("settings", "Settings") })
-            {
-                var b = UiKit.Button(tabs, label, () => { _tab = id; RefreshSide(true); }, null, 12);
-                var bt = b.GetComponentInChildren<Text>(); bt.rectTransform.Fill(0); bt.horizontalOverflow = HorizontalWrapMode.Overflow;   // seven tabs: let the label use the whole button
-                b.gameObject.AddComponent<LayoutElement>().flexibleWidth = id == "settings" ? 1.4f : 1f;   // "Settings" is the longest word
-            }
-            _sideBody = UiKit.Rect("body", _side).Anchor(Vector2.zero, Vector2.one, new Vector2(8, 8), new Vector2(-8, -46));
+            _side = UiKit.Panel(_canvas, "side").rectTransform.Place(new Vector2(1, 0), new Vector2(1, 0), new Vector2(-10, 10), new Vector2(330, 506));
+            // two rows of tabs: what you carry and fight with on top, everything else below
+            _sideTabs.Clear();
+            TabRow(new[] { ("inventory", "Pack"), ("equipment", "Gear"), ("combat", "Combat"), ("prayer", "Prayer"), ("spells", "Spells") }, -40, -6);
+            TabRow(new[] { ("skills", "Skills"), ("quests", "Quests"), ("friends", "Friends"), ("group", "Group"), ("settings", "Settings") }, -76, -42);
+            _combatShortcut = _sideTabs["combat"].GetComponentInChildren<Text>();
+            _prayerShortcut = _sideTabs["prayer"].GetComponentInChildren<Text>();
+            _sideBody = UiKit.Rect("body", _side).Anchor(Vector2.zero, Vector2.one, new Vector2(8, 8), new Vector2(-8, -82));
             RefreshSide(true);
+        }
+
+        readonly Dictionary<string, Button> _sideTabs = new Dictionary<string, Button>();
+
+        void TabRow((string id, string label)[] row, float bottom, float top)
+        {
+            var tabs = UiKit.Rect("tabs", _side).Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(4, bottom), new Vector2(-4, top));
+            var hl = tabs.gameObject.AddComponent<HorizontalLayoutGroup>(); hl.spacing = 2; hl.childControlWidth = true; hl.childForceExpandWidth = true; hl.childControlHeight = true;
+            foreach (var (id, label) in row)
+            {
+                string tab = id;
+                var b = UiKit.Button(tabs, label, () =>
+                {
+                    CloseContextMenu();
+                    _tab = tab; RefreshSide(true);
+                }, tab == "spells" ? new Color(0.2f, 0.17f, 0.3f) : (Color?)null, 13);
+                var bt = b.GetComponentInChildren<Text>(); bt.rectTransform.Fill(0); bt.horizontalOverflow = HorizontalWrapMode.Overflow;
+                _sideTabs[tab] = b;
+            }
+        }
+
+        /// <summary>The open tab's button is lit, so you can see where you are.</summary>
+        void HighlightTabs()
+        {
+            foreach (var pair in _sideTabs)
+            {
+                var col = pair.Key == "spells" ? new Color(0.2f, 0.17f, 0.3f) : UiKit.ButtonCol;
+                pair.Value.image.color = pair.Key == _tab ? UiKit.PlayCol : col;
+            }
         }
 
         readonly List<(Image icon, Text qty, Image bg)> _slots = new List<(Image, Text, Image)>();
@@ -289,7 +311,7 @@ namespace RealmBound.Game.UI
         {
             UpdateCombatShortcut();
             UpdatePrayerShortcut();
-            if (rebuild || _builtTab != _tab) { UiKit.Clear(_sideBody); _slots.Clear(); _builtTab = _tab; }
+            if (rebuild || _builtTab != _tab) { UiKit.Clear(_sideBody); _slots.Clear(); _builtTab = _tab; HighlightTabs(); }
             switch (_tab)
             {
                 case "inventory": InventoryTab(); break;
@@ -423,21 +445,35 @@ namespace RealmBound.Game.UI
         static readonly EquipSlot[] SlotOrder = { EquipSlot.Head, EquipSlot.Cape, EquipSlot.Neck, EquipSlot.Ammo, EquipSlot.Weapon, EquipSlot.Body, EquipSlot.Shield, EquipSlot.Legs, EquipSlot.Hands, EquipSlot.Feet };
         Text _bonusText;
         CombatStyle GearStyle() { GameRules.CombatReady(Db, H, out var st, out _, out _); return st == CombatStyle.None ? CombatStyle.Melee : st; }
+        readonly List<Text> _gearMarks = new List<Text>();
+        readonly Dictionary<EquipSlot, (string item, bool inPack)> _gearUpgrades = new Dictionary<EquipSlot, (string, bool)>();
+        int _gearCheckedFrame = -999;
+
         void EquipmentTab(bool rebuild)
         {
             if (_slots.Count == 0)
             {
-                var grid = UiKit.Rect("grid", _sideBody).Anchor(new Vector2(0, 0.38f), Vector2.one);
-                var gl = grid.gameObject.AddComponent<GridLayoutGroup>(); gl.cellSize = new Vector2(94, 52); gl.spacing = new Vector2(6, 5); gl.constraint = GridLayoutGroup.Constraint.FixedColumnCount; gl.constraintCount = 3;
+                _gearMarks.Clear();
+                var grid = UiKit.Rect("grid", _sideBody).Anchor(Vector2.up, Vector2.one, new Vector2(0, -232), Vector2.zero);
+                var gl = grid.gameObject.AddComponent<GridLayoutGroup>(); gl.cellSize = new Vector2(100, 54); gl.spacing = new Vector2(6, 5); gl.constraint = GridLayoutGroup.Constraint.FixedColumnCount; gl.constraintCount = 3;
                 foreach (var slot in SlotOrder)
                 {
                     var sl = slot;
                     var bg = UiKit.Panel(grid, slot.ToString(), new Color(0.13f, 0.11f, 0.09f, 0.9f), false);
-                    var icon = UiKit.Rect("icon", bg.transform).Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 4), new Vector2(40, 40)).gameObject.AddComponent<Image>(); icon.preserveAspect = true; icon.raycastTarget = false;
+                    var icon = UiKit.Rect("icon", bg.transform).Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 6), new Vector2(36, 36)).gameObject.AddComponent<Image>(); icon.preserveAspect = true; icon.raycastTarget = false;
                     var lab = UiKit.Label(bg.transform, slot.ToString(), 11, UiKit.Dim, TextAnchor.LowerCenter); lab.rectTransform.Fill(1);
+                    lab.horizontalOverflow = HorizontalWrapMode.Wrap; lab.verticalOverflow = VerticalWrapMode.Overflow; lab.raycastTarget = false;
+                    // ▲: something better for this slot is in your pack or bank
+                    var mark = UiKit.Label(bg.transform, "", 15, new Color(0.45f, 1f, 0.45f), TextAnchor.UpperRight, FontStyle.Bold); mark.rectTransform.Fill(2); mark.raycastTarget = false;
+                    _gearMarks.Add(mark);
                     var h = bg.gameObject.AddComponent<UiHover>();
                     // an empty slot says what this character could wear there and where it comes from
-                    h.Tip = () => H.Gear.Get(sl) != null ? ItemTip(H.Gear.Get(sl)) : $"<b>{sl}</b> (empty)\n{GearSlots.Suggest(Db, H, sl, GearStyle())}";
+                    h.Tip = () =>
+                    {
+                        string tip = H.Gear.Get(sl) != null ? ItemTip(H.Gear.Get(sl)) : $"<b>{sl}</b> (empty)\n{GearSlots.Suggest(Db, H, sl, GearStyle())}";
+                        if (_gearUpgrades.TryGetValue(sl, out var up)) tip += $"\n<color=#90ff90>Better: {Db.ItemName(up.item)} in your {(up.inPack ? "pack" : "bank")}</color>";
+                        return tip;
+                    };
                     h.OnLeft = () =>
                     {
                         if (H.Gear.Get(sl) != null) { if (!_sim.Player.Unequip(sl)) Game(_sim.Player.Message); }
@@ -445,23 +481,86 @@ namespace RealmBound.Game.UI
                     };
                     _slots.Add((icon, lab, bg));
                 }
-                _bonusText = UiKit.Label(_sideBody, "", 14, UiKit.TextCol, TextAnchor.UpperLeft);
-                _bonusText.rectTransform.Anchor(Vector2.zero, new Vector2(1, 0.37f), new Vector2(4, 38), new Vector2(-4, 0));
-                var combat = UiKit.Button(_sideBody, "Combat options", OpenCombat);
-                combat.GetComponent<RectTransform>().Anchor(Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, 34));
+                _bonusText = UiKit.Label(_sideBody, "", 15, UiKit.TextCol, TextAnchor.UpperLeft);
+                _bonusText.rectTransform.Anchor(Vector2.zero, Vector2.one, new Vector2(4, 0), new Vector2(-4, -238));
+                _bonusText.verticalOverflow = VerticalWrapMode.Truncate;
+                _gearCheckedFrame = -999;
             }
+            var style = GearStyle();
+            if (rebuild || Time.frameCount - _gearCheckedFrame > 30) { FindGearUpgrades(style); _gearCheckedFrame = Time.frameCount; }
             for (int i = 0; i < SlotOrder.Length; i++)
             {
-                var id = H.Gear.Get(SlotOrder[i]);
+                var sl = SlotOrder[i];
+                var id = H.Gear.Get(sl);
                 _slots[i].icon.enabled = id != null;
                 if (id != null) _slots[i].icon.sprite = Icons.For(Db.Item(id));
-                _slots[i].qty.text = SlotOrder[i] == EquipSlot.Ammo && id != null ? H.Gear.AmmoQty.ToString() : (id == null ? SlotOrder[i].ToString() : "");
+                // the item's name under it (ammo with its count); an empty slot just says which slot it is
+                _slots[i].qty.text = id == null ? sl.ToString() : sl == EquipSlot.Ammo ? $"{ShortName(Db.ItemName(id))} ×{UiKit.Coins(H.Gear.AmmoQty)}" : ShortName(Db.ItemName(id));
+                _slots[i].qty.color = id == null ? UiKit.Dim : UiKit.TextCol;
+                _gearMarks[i].text = _gearUpgrades.ContainsKey(sl) ? "▲" : "";
             }
+            _bonusText.text = GearSummary(style);
+        }
+
+        static string ShortName(string n) => n.Length <= 16 ? n : n.Substring(0, 15) + "…";
+
+        /// <summary>For each slot, the best piece in your pack or bank you can wear that beats what's on (for the style you fight with).</summary>
+        void FindGearUpgrades(CombatStyle style)
+        {
+            _gearUpgrades.Clear();
+            void Look(Inventory inv, bool pack)
+            {
+                foreach (var s in inv.Slots)
+                {
+                    var d = Db.Item(s.Id);
+                    if (d == null || d.Slot == EquipSlot.None || d.Slot == EquipSlot.Ammo || d.Category == "cosmetic" || !GameRules.CanEquip(Db, H, d)) continue;
+                    var worn = H.Gear.Def(Db, d.Slot);
+                    int score = RealmBound.Core.AI.Brain.GearScore(d, style);
+                    if (score <= (worn == null ? 0 : RealmBound.Core.AI.Brain.GearScore(worn, style))) continue;
+                    if (_gearUpgrades.TryGetValue(d.Slot, out var had) && RealmBound.Core.AI.Brain.GearScore(Db.Item(had.item), style) >= score) continue;
+                    _gearUpgrades[d.Slot] = (d.Id, pack);
+                }
+            }
+            Look(H.Bank, false);
+            Look(H.Inv, true);   // the pack wins a tie: it's right there
+        }
+
+        string GearSummary(CombatStyle style)
+        {
             var g = H.Gear;
-            bool ready = GameRules.CombatReady(Db, H, out var style, out var spell, out _);
-            _bonusText.text = $"<b>Style:</b> {style}   <b>Max hit:</b> {(ready ? GameRules.MaxHit(Db, H, style, spell) : 0)}\n" +
-                $"Attack +{g.Sum(Db, d => d.AttackBonus)}   Strength +{g.Sum(Db, d => d.StrengthBonus)}\nRanged +{g.Sum(Db, d => d.RangedBonus)}   Magic +{g.Sum(Db, d => d.MagicBonus)}\n" +
-                $"Defence: melee +{g.Sum(Db, d => d.DefMelee)}  ranged +{g.Sum(Db, d => d.DefRanged)}  magic +{g.Sum(Db, d => d.DefMagic)}";
+            bool ready = GameRules.CombatReady(Db, H, out var st, out var spell, out var why);
+            if (st == CombatStyle.None) st = style;
+            var weapon = g.Def(Db, EquipSlot.Weapon);
+            int speed = st == CombatStyle.Magic && spell != null ? spell.Speed : weapon?.AttackSpeed ?? 4;
+            string gold = "#" + UiKit.Hex(UiKit.Gold), dim = "#" + UiKit.Hex(UiKit.Dim);
+            var sb = new System.Text.StringBuilder();
+            sb.Append($"<color={gold}><b>{st}</b></color>   Max hit <b>{(ready ? GameRules.MaxHit(Db, H, st, spell) : 0)}</b>   ·   a hit every {speed * 0.6f:0.0}s\n");
+            // the bonuses that count for the style you fight with
+            switch (st)
+            {
+                case CombatStyle.Ranged: sb.Append($"Ranged accuracy +{g.Sum(Db, d => d.RangedBonus)}   ·   arrow strength +{g.Def(Db, EquipSlot.Ammo)?.RangedStrength ?? 0}\n"); break;
+                case CombatStyle.Magic: sb.Append($"Magic accuracy +{g.Sum(Db, d => d.MagicBonus)}{(spell != null ? $"   ·   {spell.Name}" : "")}\n"); break;
+                default: sb.Append($"Accuracy +{g.Sum(Db, d => d.AttackBonus)}   ·   Strength +{g.Sum(Db, d => d.StrengthBonus)}\n"); break;
+            }
+            sb.Append($"Defence vs melee +{g.Sum(Db, d => d.DefMelee)}   ranged +{g.Sum(Db, d => d.DefRanged)}   magic +{g.Sum(Db, d => d.DefMagic)}\n");
+            if (!ready && why != null) sb.Append($"<color=#ffac88>{why}</color>\n");
+            // what to do about it: better pieces you already own, else the next thing worth getting
+            if (_gearUpgrades.Count > 0)
+            {
+                var ups = _gearUpgrades.Take(3).Select(u => $"{Db.ItemName(u.Value.item)} ({(u.Value.inPack ? "pack" : "bank")})");
+                sb.Append($"<color=#90ff90>▲ Better gear you own: {string.Join(", ", ups)}{(_gearUpgrades.Count > 3 ? "…" : "")}</color>\n");
+            }
+            var empty = new[] { EquipSlot.Weapon, EquipSlot.Body, EquipSlot.Legs, EquipSlot.Head, EquipSlot.Shield, EquipSlot.Feet, EquipSlot.Hands }
+                .Where(sl => g.Get(sl) == null && !_gearUpgrades.ContainsKey(sl) && !(sl == EquipSlot.Shield && weapon != null && weapon.TwoHanded)).ToList();
+            if (empty.Count > 0)
+                sb.Append($"<color={dim}>Empty {empty[0]}: {GearSlots.Suggest(Db, H, empty[0], st)}</color>");
+            else
+            {
+                string next = GearSlots.Suggest(Db, H, EquipSlot.Weapon, st);
+                int at = next.IndexOf("Next:", System.StringComparison.Ordinal);
+                if (at >= 0) sb.Append($"<color={dim}>Weapon {next.Substring(at)}</color>");
+            }
+            return sb.ToString();
         }
 
         // ---- skills ----

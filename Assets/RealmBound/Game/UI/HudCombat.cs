@@ -26,10 +26,11 @@ namespace RealmBound.Game.UI
 
         void UpdateCombatShortcut()
         {
-            var style = GameRules.StyleOf(Db, H);
-            var focus = Db.Skills[GameRules.CombatXpSkill(H, style)].Name;
-            string detail = style == CombatStyle.Melee ? $"Melee / {focus}" : style.ToString();
-            _combatShortcut.text = $"Combat   ·   {detail}";
+            if (_combatShortcut == null) return;
+            // in a fight the tab says so, in red: one tap shows how it's going
+            bool fighting = H.Action.Kind == ActionKind.Fight;
+            _combatShortcut.text = "Combat";
+            _combatShortcut.color = fighting ? new Color(1f, 0.55f, 0.45f) : UiKit.TextCol;
         }
 
         void BuildCombatTab()
@@ -52,7 +53,7 @@ namespace RealmBound.Game.UI
             _combatHeading = UiKit.Label(_sideBody, "", 16, UiKit.Gold, TextAnchor.MiddleLeft, FontStyle.Bold);
             _combatHeading.rectTransform.Anchor(Vector2.up, Vector2.one, new Vector2(4, -118), new Vector2(-4, -92));
 
-            _meleeChoices = UiKit.Rect("melee stances", _sideBody).Anchor(Vector2.zero, Vector2.one, new Vector2(0, 82), new Vector2(0, -123));
+            _meleeChoices = UiKit.Rect("melee stances", _sideBody).Anchor(Vector2.zero, Vector2.one, new Vector2(0, 150), new Vector2(0, -123));
             var stances = _meleeChoices.gameObject.AddComponent<VerticalLayoutGroup>();
             stances.spacing = 5; stances.childControlWidth = stances.childControlHeight = true; stances.childForceExpandHeight = false;
             foreach (var (skill, stance) in new[] { (SkillIds.Attack, "Accurate"), (SkillIds.Strength, "Aggressive"), (SkillIds.Defense, "Defensive") })
@@ -63,7 +64,7 @@ namespace RealmBound.Game.UI
             }
 
             var spells = UiKit.ScrollList(_sideBody, out var scroll, 4);
-            _spellChoices = scroll.viewport.Anchor(Vector2.zero, Vector2.one, new Vector2(0, 82), new Vector2(0, -123));
+            _spellChoices = scroll.viewport.Anchor(Vector2.zero, Vector2.one, new Vector2(0, 150), new Vector2(0, -123));
             foreach (var spell in Db.SpellList)
             {
                 var b = UiKit.Button(spells, spell.Name, () =>
@@ -78,16 +79,17 @@ namespace RealmBound.Game.UI
                 _spellButtons.Add((spell, b, label));
             }
 
-            _rangedDetails = UiKit.Rect("ranged equipment", _sideBody).Anchor(Vector2.zero, Vector2.one, new Vector2(4, 82), new Vector2(-4, -123));
+            _rangedDetails = UiKit.Rect("ranged equipment", _sideBody).Anchor(Vector2.zero, Vector2.one, new Vector2(4, 150), new Vector2(-4, -123));
             _rangedGear = UiKit.Label(_rangedDetails, "", 16, UiKit.TextCol, TextAnchor.UpperLeft);
             _rangedGear.rectTransform.Fill(4);
 
             var footer = UiKit.Panel(_sideBody, "combat readiness", UiKit.Bg, false).rectTransform;
-            footer.Anchor(Vector2.zero, Vector2.right, Vector2.zero, new Vector2(0, 74));
+            footer.Anchor(Vector2.zero, Vector2.right, Vector2.zero, new Vector2(0, 144));
             _combatSummary = UiKit.Label(footer, "", 15, UiKit.Gold, TextAnchor.MiddleLeft, FontStyle.Bold);
-            _combatSummary.rectTransform.Anchor(Vector2.up, Vector2.one, new Vector2(8, -29), new Vector2(-8, -3));
-            _combatStatus = UiKit.Label(footer, "", 14);
-            _combatStatus.rectTransform.Anchor(Vector2.zero, Vector2.one, new Vector2(8, 4), new Vector2(-8, -30));
+            _combatSummary.rectTransform.Anchor(Vector2.up, Vector2.one, new Vector2(8, -26), new Vector2(-8, -3));
+            _combatStatus = UiKit.Label(footer, "", 14, UiKit.TextCol, TextAnchor.UpperLeft);
+            _combatStatus.rectTransform.Anchor(Vector2.zero, Vector2.one, new Vector2(8, 4), new Vector2(-8, -27));
+            _combatStatus.verticalOverflow = VerticalWrapMode.Truncate;
         }
 
         void ChooseStyle(CombatStyle style)
@@ -145,9 +147,57 @@ namespace RealmBound.Game.UI
                     _rangedGear.text = $"Weapon   {weapon}\n\nAmmunition   {(ammo == null ? "None" : $"{ammo.Name} ×{H.Gear.AmmoQty:N0}")}" + (recover > GameRules.BaseArrowPickupPct ? $"\n\nQuiver recovers {recover}% of arrows" : $"\n\nYou pick up {recover}% of your arrows (a quiver catches more)");
                     break;
             }
-            _combatSummary.text = $"Training {Db.Skills[focus].Name}" + (ready ? $"   ·   Max hit {GameRules.MaxHit(Db, H, style, spell)}" : "");
-            _combatStatus.text = reason ?? (style == CombatStyle.Magic ? $"Casting {spell.Name}" : weapon);
-            _combatStatus.color = ready ? UiKit.TextCol : new Color(1f, 0.67f, 0.52f);
+            _combatSummary.text = $"Combat {H.CombatLevel}   ·   Training {Db.Skills[focus].Name}";
+            _combatStatus.text = CombatReport(ready, style, spell, reason, weapon);
+        }
+
+        /// <summary>
+        /// What you'd want to know mid-fight: your hit, speed, life and food, then how you match up against what you're
+        /// fighting (or, out of a fight, the monsters here): how often you hit, how hard it hits back, how long a kill takes.
+        /// Same sums the game fights by.
+        /// </summary>
+        string CombatReport(bool ready, CombatStyle style, SpellDef spell, string reason, string weapon)
+        {
+            var sb = new System.Text.StringBuilder();
+            int speed = style == CombatStyle.Magic && spell != null ? spell.Speed : H.Gear.Def(Db, EquipSlot.Weapon)?.AttackSpeed ?? 4;
+            if (ready) sb.Append($"Max hit <b>{GameRules.MaxHit(Db, H, style, spell)}</b>  ·  every {speed * 0.6f:0.0}s  ·  {(style == CombatStyle.Magic && spell != null ? spell.Name : weapon)}\n");
+            else sb.Append($"<color=#ffac88>{reason}</color>\n");
+            int food = GameRules.FoodCount(Db, H.Inv);
+            int heal = H.Inv.Slots.Sum(sl => (Db.Item(sl.Id)?.Heal ?? 0) * sl.Qty);
+            string hpCol = H.Hitpoints * 3 < H.MaxHp ? "#ff8070" : "#c8c0a8";
+            sb.Append($"Life <color={hpCol}><b>{H.Hitpoints}/{H.MaxHp}</b></color>  ·  Food {(food > 0 ? $"{food} (heals {heal})" : "<color=#ffac88>none</color>")}\n");
+            // the monster you're on, else what lives here
+            MonsterDef foe = null;
+            if (H.Action.Kind == ActionKind.Fight && H.Action.Target != null) Db.Monsters.TryGetValue(H.Action.Target, out foe);
+            if (foe != null)
+            {
+                sb.Append($"<color=#{UiKit.Hex(UiKit.Gold)}>vs {foe.Name}</color> (lvl {ContentDb.CombatLevelOf(foe)})  {Mathf.Max(0, H.Action.MonsterHp)}/{foe.Hitpoints} life\n");
+                sb.Append(Matchup(foe, style, spell, speed));
+            }
+            else if (Db.Locations.TryGetValue(H.Location ?? "", out var loc) && loc.Monsters.Count > 0)
+            {
+                var here = loc.Monsters.Select(m => Db.Monsters.TryGetValue(m.Monster, out var md) ? md : null).Where(m => m != null).Distinct().Take(3).ToList();
+                foreach (var m in here) sb.Append($"<color=#{UiKit.Hex(UiKit.Gold)}>{m.Name}</color> (lvl {ContentDb.CombatLevelOf(m)}): {Verdict(m)}\n");
+            }
+            else sb.Append($"<color=#{UiKit.Hex(UiKit.Dim)}>No monsters here. Out of a fight this shows how you'd do against the ones nearby.</color>");
+            return sb.ToString().TrimEnd('\n');
+        }
+
+        string Matchup(MonsterDef m, CombatStyle style, SpellDef spell, int speed)
+        {
+            float you = GameRules.HitChance(GameRules.AttackRoll(Db, H, style, spell), GameRules.MonsterDefenseRoll(m, style));
+            float it = GameRules.HitChance(GameRules.MonsterAttackRoll(m), GameRules.DefenseRoll(Db, H, m.AttackStyle));
+            GameRules.EstimateFight(Db, H, m, out float ticks, out float dmg);
+            return $"You hit {you * 100:0}%  ·  it hits {it * 100:0}% for up to {m.MaxHit} ({m.AttackStyle.ToString().ToLower()})\n" +
+                   $"~{ticks * 0.6f:0}s a kill, costing you ~{dmg:0} life";
+        }
+
+        /// <summary>One line on how a fight with this monster would go: kill time, life lost, and whether that's wise.</summary>
+        string Verdict(MonsterDef m)
+        {
+            GameRules.EstimateFight(Db, H, m, out float ticks, out float dmg);
+            string how = dmg > H.MaxHp ? "<color=#ff8070>too strong</color>" : dmg > H.MaxHp * 0.4f ? "<color=#ffc070>risky</color>" : "<color=#90e890>fine</color>";
+            return $"{how}, ~{ticks * 0.6f:0}s a kill, ~{dmg:0} life";
         }
     }
 }

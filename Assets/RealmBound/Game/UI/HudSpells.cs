@@ -18,12 +18,6 @@ namespace RealmBound.Game.UI
     {
         string _alchSpell;   // the alchemy spell picked: the tab lists what it can turn into coins
 
-        void BuildSpellsShortcut(RectTransform statusPanel)
-        {
-            var b = UiKit.Button(statusPanel, "Spells", OpenSpells, new Color(0.2f, 0.17f, 0.3f), 16);
-            b.GetComponent<RectTransform>().Place(Vector2.zero, Vector2.up, new Vector2(266, -5), new Vector2(114, 36));
-        }
-
         void OpenSpells()
         {
             CloseContextMenu();

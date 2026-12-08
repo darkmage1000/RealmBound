@@ -19,13 +19,6 @@ namespace RealmBound.Game.UI
         static readonly Color PrayerOff = new Color(0.16f, 0.14f, 0.11f, 0.95f);
         static readonly Color PrayerLocked = new Color(0.09f, 0.08f, 0.07f, 0.9f);
 
-        void BuildPrayerShortcut(RectTransform statusPanel)
-        {
-            var b = UiKit.Button(statusPanel, "Prayer", OpenPrayer, null, 16);
-            b.GetComponent<RectTransform>().Place(Vector2.zero, Vector2.up, new Vector2(0, -45), new Vector2(260, 36));
-            _prayerShortcut = b.GetComponentInChildren<Text>();
-        }
-
         void OpenPrayer()
         {
             CloseContextMenu();
@@ -37,8 +30,8 @@ namespace RealmBound.Game.UI
         {
             if (_prayerShortcut == null) return;
             int max = GameRules.MaxPrayer(H);
-            string on = H.ActivePrayers.Count > 0 ? $"   ·   {H.ActivePrayers.Count} active" : "";
-            _prayerShortcut.text = $"Prayer   {Mathf.CeilToInt(H.PrayerPoints)} / {max}{on}";
+            // the tab shows your points; gold while prayers are on
+            _prayerShortcut.text = max > 0 ? $"Prayer {Mathf.CeilToInt(H.PrayerPoints)}" : "Prayer";
             _prayerShortcut.color = H.ActivePrayers.Count > 0 ? UiKit.Gold : UiKit.TextCol;
         }
 
