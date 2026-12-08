@@ -254,6 +254,19 @@ namespace RealmBound.Game.UI
             _typingText.text = $"<color=#{UiKit.Hex(UiKit.Gold)}>{ChatDestination()}:</color>  {Escape(_chatInput.text ?? "")}{caret}";
         }
 
+        /// <summary>
+        /// Send a line. With smarter chat on, a line the game's keyword reading doesn't understand is read by the chat model
+        /// first, so "could you whip up something tasty" gets the same answer as "can you cook me some food". Your line shows
+        /// straight away; the answer comes once it's read.
+        /// </summary>
+        void SayToThem(ChatChannel ch, string text, int to)
+        {
+            var sim = _sim;
+            if (!RealmBound.Game.App.ChatVoice.CanRead || !sim.Player.NeedsReading(ch, text, to)) { sim.Player.Say(ch, text, to); return; }
+            if (!sim.Player.Post(ch, text, to)) return;
+            RealmBound.Game.App.ChatVoice.I.Read(text, meant => { if (_sim == sim) sim.Player.SayMeant(ch, text, to, meant); });
+        }
+
         void Send(string text)
         {
             text = text?.Trim();
@@ -268,14 +281,14 @@ namespace RealmBound.Game.UI
                 _pmTarget = who.Id; text = sp > 0 ? text.Substring(sp + 1) : "";
                 if (text.Length == 0) return;
             }
-            if (_pmTarget >= 0) _sim.Player.Say(ChatChannel.Private, text, _pmTarget);
+            if (_pmTarget >= 0) SayToThem(ChatChannel.Private, text, _pmTarget);
             else
             {
                 var ch = _chatTab == "Local" ? ChatChannel.Local : _chatTab == "Trade" ? ChatChannel.Trade : _chatTab == "Help" ? ChatChannel.Help
                        : _chatTab == "Clan" ? ChatChannel.Clan : _chatTab == "Party" ? ChatChannel.Party : ChatChannel.World;
                 if (ch == ChatChannel.Clan && H.ClanId == 0) { Game("You aren't in a clan. Join one from the Group tab."); return; }
                 if (ch == ChatChannel.Party && H.PartyId == 0) { Game("You aren't in a party."); return; }
-                _sim.Player.Say(ch, text);
+                SayToThem(ch, text, -1);
             }
             if (Application.isMobilePlatform) { _chatInput.DeactivateInputField(); UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null); }
             else _chatInput.ActivateInputField();   // keep typing on a PC

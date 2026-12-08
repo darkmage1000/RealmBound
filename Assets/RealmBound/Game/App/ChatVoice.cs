@@ -28,6 +28,7 @@ namespace RealmBound.Game.App
         public const string ModelUrl = "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-Q4_K_M.gguf";
         public const long ModelBytes = 1280835840;
         const float MaxWait = 12f;          // a held line shows as written if the model hasn't finished by then
+        const float MaxWaitForYou = 40f;    // a reply to you is worth a longer wait: slow and right beats fast and canned
         const int MaxQueue = 2;            // busier than this, lines go out as written
 
         public enum State { Off, NotDownloaded, Downloading, Loading, Ready, Failed }
@@ -50,25 +51,42 @@ namespace RealmBound.Game.App
         readonly Dictionary<ChatMessage, string> _shown = new Dictionary<ChatMessage, string>();
         readonly Queue<ChatMessage> _shownOrder = new Queue<ChatMessage>();
         readonly Dictionary<ChatMessage, float> _held = new Dictionary<ChatMessage, float>();
-        readonly Queue<(ChatMessage m, string prompt, string speaker)> _queue = new Queue<(ChatMessage, string, string)>();
+        readonly Dictionary<ChatMessage, float> _wait = new Dictionary<ChatMessage, float>();
+        readonly Queue<(ChatMessage m, string prompt, string speaker, VoiceBrief brief)> _queue = new Queue<(ChatMessage, string, string, VoiceBrief)>();
         bool _busy;
 
         const string SystemPrompt =
-            "You reword chat messages in an online fantasy game, in the player's own style. " +
-            "Keep the exact meaning: the same errand, question, offer or claim. Copy every name and number exactly. " +
-            "Never add items, places, prices, numbers, people, events or feelings. Keep questions as questions. " +
-            "Never answer the message. Reply with only the reworded message: one short line, no quotes.";
+            "You write one chat message for a character in an online fantasy game, in that character's own voice. " +
+            "You get who they are, true facts about them, the chat so far, and the gist of what they want to say. " +
+            "Say that gist naturally, the way they would type it, and answer what was said to them using the facts. " +
+            "Never invent items, places, levels, prices, plans, people or events, and never promise anything the gist doesn't. " +
+            "Reply with only the message: one short line, no quotes, no name in front.";
 
         // worked examples, given to the model as earlier turns of the conversation (small models copy these far better than rules)
         static readonly string[][] Examples =
         {
-            new[] { "Style: casual, lowercase, slang | Message: I'm heading to the bank now.", "omw to the bank rn" },
-            new[] { "Style: polite, full sentences | Message: selling Iron ore 40 each", "I'm selling Iron ore at 40 each, if anyone needs some." },
-            new[] { "Style: terse | Message: hey, how's it going?", "hey. how goes?" },
-            new[] { "Style: boastful | Message: just got 30 Fishing", "just got 30 Fishing, too easy" },
-            new[] { "Style: friendly, jokey | Message: anyone know where to find Coal?", "anyone know where to find Coal? asking for a friend lol" },
-            new[] { "Style: grumpy, short | Message: Silverpine Wood has good willow trees.", "Silverpine Wood. good willow trees. go there." },
-            new[] { "Style: polite, full sentences | Message: nice, see you around", "Nice, I'll see you around." },
+            new[] { "Character: Bramble (chatty and friendly, jokes a lot; types in lowercase with gamer slang; dreams of maxing Mining)\n" +
+                    "Facts:\n- Bramble is combat level 31, total level 402, at Gullcliff Quarry.\n- Doing right now: mining iron rocks at Gullcliff Quarry.\n" +
+                    "- Best skills: Mining 47, Smithing 30, Fishing 22.\n- Kira is a friend, combat level 25.\n- Mining: Bramble 47, Kira 12.\n" +
+                    "Chat so far:\nKira: hey whats your mining level\n" +
+                    "Gist of Bramble's next message (to Kira): 47 mining. you're 12, right? it gets better",
+                    "47 mining rn, been smacking iron rocks all day lol. you're 12 right? it gets way better trust me" },
+            new[] { "Character: Hollis (quiet, says little; keeps messages very short; wants to finish every quest)\n" +
+                    "Facts:\n- Hollis is combat level 18, total level 210, at Brackenford.\n- Working on: doing The Runaway Familiar.\n" +
+                    "- Kira is someone you don't know well, combat level 9.\n" +
+                    "Chat so far:\nKira: wanna team up?\n" +
+                    "Gist of Hollis's next message (to Kira): can't right now, doing my own thing",
+                    "nah, busy with The Runaway Familiar. another time" },
+            new[] { "Character: Wren (patient and calm; writes in polite full sentences; loves exploring)\n" +
+                    "Facts:\n- Wren is combat level 40, total level 655, at Silverpine Wood.\n- Doing right now: woodcutting willow trees at Silverpine Wood.\n" +
+                    "Gist of Wren's next message (nearby chat): willow trees at Silverpine Wood, peaceful",
+                    "The willow trees at Silverpine Wood are lovely and peaceful today." },
+            new[] { "Character: Tamsin (competitive, likes to brag; types casually; wants to be a top fighter)\n" +
+                    "Facts:\n- Tamsin is combat level 52, total level 820, at Brackenford.\n- Working on: getting cooking to 20 like you asked, 17 now.\n" +
+                    "- Kira is in your party, combat level 30.\n" +
+                    "Chat so far:\nKira: can you lvl cooking for me\nTamsin: sure, getting cooking to 20. back soon\nKira: how's it going\n" +
+                    "Gist of Tamsin's next message (to Kira): getting cooking to 20 like you asked, 17 now",
+                    "17 cooking already, 20 in no time. told you I'm quick" },
         };
 
         public static void Ensure()
@@ -175,7 +193,7 @@ namespace RealmBound.Game.App
             _agent = go.AddComponent<LLMAgent>();
             _agent.llm = _llm;
             _agent.systemPrompt = SystemPrompt;
-            _agent.temperature = 0.4f;               // low: stay close to the original line
+            _agent.temperature = 0.7f;               // some life in it: the guard keeps it to the facts (Prime sets it per kind of request)
             _agent.numPredict = 64;
             go.SetActive(true);
             var ready = _llm.WaitUntilReady();
@@ -189,7 +207,8 @@ namespace RealmBound.Game.App
         {
             if (_agent != null) _agent.CancelRequests();
             if (_llm != null) Destroy(_llm.gameObject);
-            _llm = null; _agent = null; _busy = false; _queue.Clear();
+            _llm = null; _agent = null; _busy = false; _queue.Clear(); _mode = null;
+            while (_reads.Count > 0) _reads.Dequeue().done(null);
         }
 
         void Fail(string why)
@@ -209,7 +228,7 @@ namespace RealmBound.Game.App
                 case State.NotDownloaded: return $"Needs a one-time download of the chat model ({ModelBytes / 1048576} MB). After that it works offline.";
                 case State.Downloading: return $"Downloading the chat model... {Progress * 100:0}%";
                 case State.Loading: return "Loading the chat model...";
-                case State.Ready: return $"On. Replies to you and nearby chat are reworded on this device ({Reworded} reworded, {Kept} kept as written).";
+                case State.Ready: return $"On. Adventurers near you and those talking to you speak in their own words, written on this device from what's true about them ({Reworded} voiced, {Kept} kept as written).";
                 default: return "Couldn't start: " + Error;
             }
         }
@@ -230,8 +249,13 @@ namespace RealmBound.Game.App
             if (v._shown.ContainsKey(m) || !Worth(m, me) || v._queue.Count >= MaxQueue) return false;
             if (!sim.ById.TryGetValue(m.From, out var who)) return false;
             if (v._checkFor != sim) { v._check = new ChatRewriteCheck(sim.Db, sim.State.Adventurers.Select(a => a.Name)); v._checkFor = sim; }
+            var listener = m.To == me.Id || m.ReplyTo == me.Id ? me : null;
+            VoiceBrief brief;
+            try { brief = sim.Chat.Brief(who, listener, m); }
+            catch (Exception e) { Debug.LogWarning("[chat voice] " + e.Message); return false; }
             v._held[m] = Time.unscaledTime;
-            v._queue.Enqueue((m, Prompt(m, who), who.Name));
+            v._wait[m] = listener != null ? MaxWaitForYou : MaxWait;
+            v._queue.Enqueue((m, Prompt(m, brief), who.Name, brief));
             v.Pump();
             return true;
         }
@@ -247,40 +271,92 @@ namespace RealmBound.Game.App
             return m.Channel == ChatChannel.Local && m.Location == me.Location;
         }
 
-        // Only the line itself goes to the model, never what it answers: given the question, a small model answers it
-        // itself and promises things the speaker never agreed to.
-        static string Prompt(ChatMessage m, Adventurer who) => Line(Persona(who), m.Text);
-
-        static string Line(string style, string text, string ctx = "") => $"Style: {style}{ctx} | Message: {text}";
-
-        static string Persona(Adventurer a)
+        // The model gets the speaker's true facts and the conversation, and the gist the simulation decided on. It writes the
+        // line in their voice; AcceptVoiced throws it away if it adds any name or number that isn't in the brief, drops what
+        // was decided, or promises something the simulation didn't agree to.
+        static string Prompt(ChatMessage m, VoiceBrief b)
         {
-            var bits = new List<string>();
-            var c = a.Chat; var p = a.P;
-            if (c.Formal) bits.Add("polite, full sentences");
-            else if (c.Lowercase || c.Abbreviations) bits.Add("casual, lowercase, slang");
-            if (c.Humor > 0.6f) bits.Add("jokey");
-            if (p.Sociability > 0.7f) bits.Add("friendly");
-            else if (p.Sociability < 0.3f) bits.Add("terse");
-            if (p.Competitiveness > 0.7f) bits.Add("boastful");
-            if (p.FrustrationTolerance < 0.3f) bits.Add("grumpy");
-            if (c.ShortMessages && !bits.Contains("terse")) bits.Add("short");
-            if (bits.Count == 0) bits.Add("relaxed");
-            return string.Join(", ", bits);
+            var sb = new System.Text.StringBuilder();
+            sb.Append($"Character: {b.Name} ({b.Persona})\nFacts:\n");
+            foreach (var f in b.Facts) sb.Append("- ").Append(f).Append('\n');
+            if (b.Chat.Count > 0) { sb.Append("Chat so far:\n"); foreach (var c in b.Chat) sb.Append(c).Append('\n'); }
+            sb.Append($"Gist of {b.Name}'s next message ({(b.Listener != null ? "to " + b.Listener : "nearby chat")}): {m.Text}");
+            return sb.ToString();
         }
 
-        /// <summary>Put the worked examples in the agent's history (the agent clears its history while it starts up, so this runs before each request).</summary>
-        async System.Threading.Tasks.Task Prime()
+        // ---------------- reading what the player meant ----------------
+        const string ReadPrompt =
+            "You read chat messages a player sends to another character in an online fantasy game, and say which request it is. " +
+            "Answer with exactly one of these, filling in the part in angle brackets from the message, or with chat if none fits:\n" +
+            "what's your <skill> level | can you level your <skill> | can you level your cooking and then supply food | can you cook me some food | " +
+            "join my party | meet me at <place> | wait for me | what are you doing | give me some food | how do i train <skill> | " +
+            "where do i get <item> | how much is <item> | leave the party | tell me a story | chat\n" +
+            "Only use a skill, item or place the message itself talks about. Reply with only the answer.";
+
+        static readonly string[][] ReadExamples =
         {
+            new[] { "i want you to get better at fishing", "can you level your fishing" },
+            new[] { "yo hows ur smithing coming along", "what's your smithing level" },
+            new[] { "come hang out with me and do stuff", "join my party" },
+            new[] { "honestly the weather in this game is so nice", "chat" },
+            new[] { "im starving got anything to eat", "give me some food" },
+            new[] { "could you whip up something tasty for me", "can you cook me some food" },
+        };
+
+        string _mode;
+        readonly Queue<(string text, Action<string> done)> _reads = new Queue<(string, Action<string>)>();
+
+        /// <summary>Put the worked examples for a kind of request in the agent's history (the agent also clears its history while it starts up).</summary>
+        async System.Threading.Tasks.Task Prime(string mode = "voice")
+        {
+            var examples = mode == "read" ? ReadExamples : Examples;
             var inner = _agent.llmAgent;
-            if (inner != null && inner.GetHistory().Count == Examples.Length * 2) return;
+            if (_mode == mode && inner != null && inner.GetHistory().Count == examples.Length * 2) return;
+            _agent.systemPrompt = mode == "read" ? ReadPrompt : SystemPrompt;
+            _agent.temperature = mode == "read" ? 0.1f : 0.7f;
             await _agent.ClearHistory();
-            foreach (var ex in Examples) { await _agent.AddUserMessage(ex[0]); await _agent.AddAssistantMessage(ex[1]); }
+            foreach (var ex in examples) { await _agent.AddUserMessage(ex[0]); await _agent.AddAssistantMessage(ex[1]); }
+            _mode = mode;
         }
+
+        /// <summary>True when the model can read the player's chat (it's on and loaded).</summary>
+        public static bool CanRead => I != null && I.Status == State.Ready;
+
+        /// <summary>
+        /// Read what the player meant by a line the game's keyword reading didn't understand: <paramref name="done"/> gets the
+        /// model's plain version of it ("can you level your cooking", "chat"), or null if it failed or took too long.
+        /// The simulation checks the answer before acting on it.
+        /// </summary>
+        public void Read(string text, Action<string> done)
+        {
+            if (!CanRead) { done(null); return; }
+            bool answered = false;
+            void Once(string r) { if (answered) return; answered = true; done(r); }
+            _reads.Enqueue((text, Once));
+            StartCoroutine(GiveUpOn(Once, MaxWaitForYou));
+            Pump();
+        }
+
+        IEnumerator GiveUpOn(Action<string> done, float after) { yield return new WaitForSecondsRealtime(after); done(null); }
 
         async void Pump()
         {
             if (_busy || _agent == null) return;
+            if (_reads.Count > 0)
+            {
+                var read = _reads.Dequeue();
+                _busy = true;
+                string meant = null;
+                try { await Prime("read"); meant = await _agent.Chat(read.text, null, null, false); }
+                catch (Exception e) { Debug.LogWarning("[chat voice] " + e.Message); }
+                _busy = false;
+                if (this == null) return;
+                meant = ChatRewriteCheck.Clean(meant);
+                if (Debug.isDebugBuild) Debug.Log($"[chat voice] read \"{read.text}\" as \"{meant}\"");
+                read.done(meant);
+                if (Status == State.Ready) Pump();
+                return;
+            }
             while (_queue.Count > 0 && !_held.ContainsKey(_queue.Peek().m)) _queue.Dequeue();   // timed out while waiting
             if (_queue.Count == 0) return;
             var job = _queue.Dequeue();
@@ -290,27 +366,30 @@ namespace RealmBound.Game.App
             catch (Exception e) { Debug.LogWarning("[chat voice] " + e.Message); }
             _busy = false;
             if (this == null) return;
+            _wait.Remove(job.m);
             if (_held.Remove(job.m))
             {
                 var line = ChatRewriteCheck.Clean(reply, job.speaker);
                 string why = null;
-                if (_check != null && _check.Accept(job.m.Text, line, out why)) { Remember(job.m, line); Reworded++; }
+                if (_check != null && _check.AcceptVoiced(job.m.Text, line, job.brief, out why)) { Remember(job.m, line); Reworded++; }
                 else { Kept++; if (Debug.isDebugBuild) Debug.Log($"[chat voice] kept \"{job.m.Text}\" ({why ?? "no reply"}): \"{line}\""); }
                 Released?.Invoke(job.m);
             }
             if (Status == State.Ready) Pump();
         }
 
-        /// <summary>Development check: reword one line for a described speaker, and say whether the guard lets it through.</summary>
-        public async System.Threading.Tasks.Task<string> Try(Simulation sim, string persona, string text)
+        /// <summary>Development check: voice one line an adventurer says (to the human if <paramref name="toHuman"/>), and say whether the guard lets it through.</summary>
+        public async System.Threading.Tasks.Task<string> Try(Simulation sim, Adventurer who, string text, bool toHuman = true)
         {
             if (_agent == null) return "not ready";
             if (_checkFor != sim) { _check = new ChatRewriteCheck(sim.Db, sim.State.Adventurers.Select(a => a.Name)); _checkFor = sim; }
+            var m = new ChatMessage { From = who.Id, FromName = who.Name, Text = text, To = toHuman && sim.Human != null ? sim.Human.Id : -1, Channel = toHuman ? ChatChannel.Private : ChatChannel.Local };
+            var brief = sim.Chat.Brief(who, toHuman ? sim.Human : null, m);
             var t0 = Time.realtimeSinceStartup;
             await Prime();
-            var raw = await _agent.Chat(Line(persona, text), null, null, false);
-            var line = ChatRewriteCheck.Clean(raw, "Tester");
-            bool ok = _check.Accept(text, line, out var why);
+            var raw = await _agent.Chat(Prompt(m, brief), null, null, false);
+            var line = ChatRewriteCheck.Clean(raw, who.Name);
+            bool ok = _check.AcceptVoiced(text, line, brief, out var why);
             return $"{(Time.realtimeSinceStartup - t0):0.0}s {(ok ? "OK" : "KEPT (" + why + ")")}: {line}";
         }
 
@@ -324,9 +403,9 @@ namespace RealmBound.Game.App
         {
             if (_held.Count == 0) return;
             float now = Time.unscaledTime;
-            foreach (var m in _held.Where(kv => now - kv.Value > MaxWait).Select(kv => kv.Key).ToList())
+            foreach (var m in _held.Where(kv => now - kv.Value > (_wait.TryGetValue(kv.Key, out var w) ? w : MaxWait)).Select(kv => kv.Key).ToList())
             {
-                _held.Remove(m); Kept++;
+                _held.Remove(m); _wait.Remove(m); Kept++;
                 Released?.Invoke(m);
             }
         }
@@ -334,7 +413,9 @@ namespace RealmBound.Game.App
         void ReleaseAll()
         {
             foreach (var m in _held.Keys.ToList()) { _held.Remove(m); Released?.Invoke(m); }
+            _wait.Clear();
             _queue.Clear();
+            while (_reads.Count > 0) _reads.Dequeue().done(null);
         }
 
         void OnDestroy() { if (I == this) I = null; }

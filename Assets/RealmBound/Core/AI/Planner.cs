@@ -1050,6 +1050,14 @@ namespace RealmBound.Core.AI
             finally { _obtainDepth--; _obtaining.Remove(item); }
         }
 
+        string _waitingOnBid;
+
+        /// <summary>How long an adventurer leaves a bid on the book before coming back to raise it.</summary>
+        long BidPatience(Adventurer a) => (long)(Simulation.TicksPerHour * (0.5f + a.P.Patience));
+
+        bool WaitingOnOwnBid(Adventurer a, string item) =>
+            _s.Exchange.OrdersOf(a.Id).Any(o => o.Buy && o.Item == item && _s.Tick - o.Tick < BidPatience(a));
+
         ActionState ObtainInner(Adventurer a, string item, int qty, int depth, List<string> trace, out bool impossible)
         {
             impossible = false;
@@ -1124,6 +1132,14 @@ namespace RealmBound.Core.AI
                     opts.Add(("loot", m.Id + "@" + loc, (qty / p * (ttk + 10) + Db.Distance(a.Location, loc) / 3f) * DetourFactor(a, depth, "combat")));
                 }
             if (opts.Count == 0) { impossible = true; trace.Add("can't obtain " + d.Name); return null; }
+            // their bid for it is already on the book: no standing at the Tradehall waiting for it, they go and do
+            // something else and come back when it fills (or once it's gone stale, to bid again a little higher)
+            if (!a.IsHuman && !Raids.Committed(_s, a) && WaitingOnOwnBid(a, item))
+            {
+                trace.Add("waiting on their Tradehall bid for " + d.Name);
+                _waitingOnBid = item;
+                return null;
+            }
             long needCoins = 0;
 
             foreach (var o in opts.OrderBy(o => o.cost * (0.7f + 0.6f * Noise(a.Id, o.kind + item, a.Knowledge))))

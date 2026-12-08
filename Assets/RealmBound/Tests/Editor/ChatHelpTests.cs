@@ -93,14 +93,15 @@ namespace RealmBound.Tests
             }
             var lines = new[] { "so this game is pretty fun", "i like the music", "the weather is nice in here", "what a day" }.Select(Reply).ToList();
             for (int i = 1; i < lines.Count; i++) Assert.AreNotEqual(lines[i - 1], lines[i], string.Join(" | ", lines));
-            Assert.LessOrEqual(lines.Count(l => l != null && l.Contains("chasing")), 1, string.Join(" | ", lines));
+            bool Asked(string l) => l != null && (l.Contains("working on?") || l.Contains("these days?") || l.Contains("lately?"));
+            Assert.LessOrEqual(lines.Count(Asked), 1, string.Join(" | ", lines));
 
             // once they've asked, your next line is the answer
             Reply("random chatter here");
             sim.State.Tick += 31 * Simulation.TicksPerMinute;
             string ask = null;
-            for (int i = 0; i < 8 && (ask == null || !ask.Contains("chasing")); i++) ask = Reply("blah blah " + i);
-            StringAssert.Contains("chasing", ask);
+            for (int i = 0; i < 8 && !Asked(ask); i++) ask = Reply("blah blah " + i);
+            Assert.IsTrue(Asked(ask), ask);
             var answer = Reply("mining mostly");
             StringAssert.Contains("mining", answer.ToLowerInvariant());
         }

@@ -116,7 +116,7 @@ namespace RealmBound.Core.Social
             monster = null;
             var memories = a.History.Skip(Math.Max(0, a.History.Count - 5)).Select(m => m.Text).Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().ToList();
             if (memories.Count == 0)
-                return a.Current != null ? $"Ask me again after this one. Today's plan is {a.Current.Describe(Db)}." : $"Quiet day for me in {Db.LocName(a.Location ?? Db.SpawnLocation)}. What's happening your way?";
+                return a.Current != null ? $"Ask me again after this one. Right now I'm on this: {GoalTalk(a)}." : $"Quiet day for me in {Db.LocName(a.Location ?? Db.SpawnLocation)}. What's happening your way?";
             if (memories.Count > 1 && _lastStory.TryGetValue(a.Id, out var previous)) memories.Remove(previous);
             var entry = _s.Rng.Pick(memories);
             _lastStory[a.Id] = entry;

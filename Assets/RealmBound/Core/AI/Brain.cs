@@ -295,6 +295,7 @@ namespace RealmBound.Core.AI
             }
             // promises made in chat are kept: walk to the meeting place and wait
             if (a.PendingMeetWith != 0 && a.PendingMeetLocation != null && KeepMeeting(a)) return;
+            if (KeepFavours(a)) return;    // something the player asked of them comes first
             if (FollowLeader(a)) return;   // in the human's party: go where they go
             if (NeedsReconsider(a)) ChooseGoal(a);
             for (int attempt = 0; attempt < 4; attempt++)
@@ -302,8 +303,18 @@ namespace RealmBound.Core.AI
                 if (a.Current == null) ChooseGoal(a);
                 if (a.Current == null) break;
                 var trace = new List<string>();
+                _waitingOnBid = null;
                 var act = Plan(a, a.Current, trace);
                 a.PlanText = string.Join(" → ", trace);
+                if (_waitingOnBid != null && a.Current.ForWhom == 0 && !IsComplete(a, a.Current))
+                {
+                    // the goods are on order: train something else meanwhile instead of standing about at the Tradehall
+                    // (whatever the rest of the plan came up with assumed it had them: a quest hand-in, a pot for the cages...)
+                    a.Current.WaitFor = _waitingOnBid;
+                    a.Current.WaitUntil = _s.Tick + BidPatience(a);
+                    Abandon(a, $"waiting for their Tradehall bid for {Db.ItemName(_waitingOnBid)} to fill", soft: true);
+                    continue;
+                }
                 if (act != null)
                 {
                     // loop guard: the same instantaneous action over and over means the plan isn't progressing
@@ -345,10 +356,14 @@ namespace RealmBound.Core.AI
             a.Action = new ActionState { Kind = ActionKind.Socialize, Location = social, EndTick = _s.Tick + _s.Rng.Range(600, 2400), Reason = "idle", ActivityId = "social@" + social };
         }
 
+        bool Waiting(Adventurer a, Goal g) => g.WaitFor != null && g.WaitUntil > _s.Tick
+            && _s.Exchange.OrdersOf(a.Id).Any(o => o.Buy && o.Item == g.WaitFor);
+
         bool NeedsReconsider(Adventurer a)
         {
             if (a.Current == null) return true;
             if (IsComplete(a, a.Current)) return true;
+            if (a.Current.ForWhom != 0) return false;   // a favour isn't dropped out of boredom
             if (Raids.Committed(_s, a)) return false;   // the group is counting on them: no wandering off mid-raid
             if (_s.Clash.InMatch(a)) return false;      // nor mid-match
             string cat = GoalCategory(a.Current);
@@ -366,7 +381,7 @@ namespace RealmBound.Core.AI
             if (a.Current.Kind == GoalKind.Raid && a.PartyId > 0) Diagnostics.RaidDiag.Note("raid: abandoned in a party: " + why);
             a.Log(_s.Tick, $"{(soft ? "Set aside" : "Abandoned")} goal '{a.Current.Describe(Db)}': {why}");
             _s.Publish(new SimEvent { Type = SimEventType.GoalAbandoned, Actor = a.Id, Text = why, World = a.World });
-            if (!soft) a.Goals.Remove(a.Current);
+            if (!soft) { FavourFailed(a, a.Current, why); a.Goals.Remove(a.Current); }
             a.Current = null;
         }
 
@@ -424,9 +439,12 @@ namespace RealmBound.Core.AI
             if (a.NaturalStyle != CombatStyle.None && a.PreferredStyle != a.NaturalStyle && a.Coins > 300 && _s.Rng.Chance(0.4))
             { a.PreferredStyle = a.NaturalStyle; a.NaturalStyle = CombatStyle.None; }
             var cands = new List<(Goal g, float score, string why)>();
+            // goals set aside while a Tradehall bid fills stay aside until the goods arrive (or the bid goes stale)
+            var waiting = new HashSet<string>(a.Goals.Where(g => Waiting(a, g)).Select(g => g.Describe(Db)));
             void Add(Goal g, float score, string why)
             {
                 if (IsComplete(a, g)) return;
+                if (waiting.Count > 0 && waiting.Contains(g.Describe(Db))) return;
                 string cat = GoalCategory(g);
                 score *= 1f - Math.Min(0.9f, Bored(a, cat) * 0.8f);
                 if (a.Frustration > 0.4f && cat == "combat") score *= 0.4f;
@@ -454,10 +472,14 @@ namespace RealmBound.Core.AI
                 int lvl = a.Skills.Level(sk.Id);
                 if (lvl >= 99) continue;
                 if (sk.Category == SkillCategory.Combat) continue; // combat handled as combat level
-                int step = lvl < 10 ? 5 : lvl < 40 ? 3 + (int)(a.P.Ambition * 5) : 2 + (int)(a.P.Ambition * 4);
+                // aim for the next thing the skill opens up (a new tree, a recipe, gear), not an arbitrary few levels
+                var (target, what) = Milestones.Next(Db, sk.Id, lvl, lvl < 10 ? 2 : 3, lvl < 20 ? 10 : 8 + (int)(a.P.Ambition * 6), a.Id);
+                // either they like the skill, or it's something they can really do now (not a far-off grind they can't pay for)
+                if (Like(a, sk.Id) < 0.45f && !Realistic(a, sk.Id, target)) continue;
                 float s = 0.5f + Like(a, sk.Id) * 1.6f;
-                s += _s.Director.SkillNeed(sk.Id, a) * 1.2f;           // coverage: someone should be doing this
-                Add(new Goal { Kind = GoalKind.ReachLevel, Skill = sk.Id, Target = Math.Min(99, lvl + step) }, s, "trains " + sk.Name);
+                // coverage: someone should be doing this. It sways those who like the skill more than those who don't care for it
+                s += _s.Director.SkillNeed(sk.Id, a) * 1.2f * Math.Min(1f, 0.15f + Like(a, sk.Id) * 1.2f);
+                Add(new Goal { Kind = GoalKind.ReachLevel, Skill = sk.Id, Target = target, For = what }, s, what != null ? $"trains {sk.Name} for {what}" : "trains " + sk.Name);
             }
             int cb = a.CombatLevel;
             Add(new Goal { Kind = GoalKind.CombatLevel, Target = cb + (cb < 20 ? 3 : 2) }, 0.9f + Like(a, "combat") * 1.9f + _s.Director.CombatNeed(a) * 1.2f, "wants to get stronger");
@@ -546,7 +568,8 @@ namespace RealmBound.Core.AI
             foreach (var g in a.Goals.ToList())
             {
                 if (IsComplete(a, g)) { a.Goals.Remove(g); continue; }
-                cands.Add((g, 1.0f + a.P.Persistence * 0.8f, "resuming"));
+                if (Waiting(a, g)) continue;
+                cands.Add((g, 1.0f + a.P.Persistence * 0.8f, g.WaitFor != null ? $"their {Db.ItemName(g.WaitFor)} came in" : "resuming"));
             }
             if (cands.Count == 0) { a.Current = null; return; }
 
@@ -575,12 +598,18 @@ namespace RealmBound.Core.AI
             switch (am.Kind)
             {
                 case AmbitionKind.MasterSkill:
-                    add(new Goal { Kind = GoalKind.ReachLevel, Skill = am.Skill, Target = Math.Min(99, a.Skills.Level(am.Skill) + 4) }, W + a.P.Ambition, "ambition: master " + Db.Skills[am.Skill].Name);
+                    {
+                        var (t, what) = Milestones.Next(Db, am.Skill, a.Skills.Level(am.Skill), 2, 8, a.Id);
+                        add(new Goal { Kind = GoalKind.ReachLevel, Skill = am.Skill, Target = t, For = what }, W + a.P.Ambition, "ambition: master " + Db.Skills[am.Skill].Name);
+                    }
                     break;
                 case AmbitionKind.TotalLevel:
                 case AmbitionKind.IronmanSelfMade:
                     var low = Db.SkillList.Where(s => s.Category != SkillCategory.Combat).OrderBy(s => a.Skills.Level(s.Id)).First();
-                    add(new Goal { Kind = GoalKind.ReachLevel, Skill = low.Id, Target = a.Skills.Level(low.Id) + 3 }, W, "ambition: raise total level");
+                    {
+                        var (t, what) = Milestones.Next(Db, low.Id, a.Skills.Level(low.Id), 2, 6, a.Id);
+                        add(new Goal { Kind = GoalKind.ReachLevel, Skill = low.Id, Target = t, For = what }, W, "ambition: raise total level");
+                    }
                     break;
                 case AmbitionKind.Wealth:
                 case AmbitionKind.Fashion:

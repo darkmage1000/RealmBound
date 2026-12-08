@@ -334,6 +334,7 @@ namespace RealmBound.Core.AI
         {
             var p = _s.Groups.PartyOf(a);
             if (p == null || p.Leader == a.Id || !_s.ById.TryGetValue(p.Leader, out var lead) || !lead.IsHuman || !lead.Online) return false;
+            if (FavourFor(a, lead.Id) != null) return false;   // off doing what you asked; back with you once it's done
             if (lead.World != a.World)
             {
                 // follow them to their world when they hop

@@ -96,6 +96,12 @@ namespace RealmBound.Core.Model
         public long ProgressValue;
         public string Method;              // chosen activity id (sticky until it fails)
         public int Cycles;                 // completed work cycles toward this goal
+        public string For;                 // what reaching it opens up ("Oak shortbow"): what they say they're after
+        public int ForWhom;                // a favour asked by this adventurer (the human): kept until done, then reported or handed over
+        public int Gift;                   // a favour that makes things: how many go to ForWhom
+        public string Then;                // a favour with a second part: "food" = cook some for ForWhom once this is done
+        public string WaitFor;             // set aside while their Tradehall bid for this item fills (they train something else meanwhile)
+        public long WaitUntil;
         public string Describe(ContentDb db)
         {
             switch (Kind)

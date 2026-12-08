@@ -56,5 +56,45 @@ namespace RealmBound.Tests
             Assert.AreEqual("on my way", ChatRewriteCheck.Clean("Bramble: on my way", "Bramble"));
             Assert.AreEqual("omw rn", ChatRewriteCheck.Clean("New: omw rn | Style: terse"));
         }
+
+        [Test]
+        public void VoicedLinesMayUseTheFactsButInventNothing()
+        {
+            var c = new ChatRewriteCheck(Db(), new[] { "Bramble", "Kira" });
+            var brief = new VoiceBrief { Name = "Bramble", Persona = "jokes a lot" };
+            brief.Facts.Add("Bramble is combat level 31, at Silverpine Wood.");
+            brief.Facts.Add("Best skills: Mining 47, Smithing 30.");
+            brief.Chat.Add("Kira: whats your mining level");
+            Assert.IsTrue(c.AcceptVoiced("47 mining", "47 mining rn, smithing's only 30 lol", brief, out var why), why);
+            Assert.IsFalse(c.AcceptVoiced("47 mining", "47 mining, and 60 fishing", brief, out why), "a level that isn't true");
+            Assert.IsFalse(c.AcceptVoiced("47 mining", "47 mining, just got Dragon bones", brief, out why), "an item from nowhere");
+            Assert.IsFalse(c.AcceptVoiced("ok, heading to Silverpine Wood", "ok, on my way", brief, out why), "dropped where they're going");
+            Assert.IsFalse(c.AcceptVoiced("busy rn, maybe later", "sure, I'll come help you", brief, out why), "a promise the game didn't make");
+            StringAssert.Contains("promised", why);
+            brief.RecentOwn.Add("haha yeah");
+            Assert.IsFalse(c.AcceptVoiced("lol", "haha yeah", brief, out why), "saying the same thing again");
+        }
+
+        [Test]
+        public void EmojiAreStrippedFromModelLines()
+        {
+            Assert.AreEqual("nice one lol", ChatRewriteCheck.Clean("nice one 😂 lol ✨"));
+        }
+
+        [Test]
+        public void TheModelsReadingOfChatMustPointAtWhatWasSaid()
+        {
+            var db = Db();
+            var sim = RealmBound.Core.Sim.WorldFactory.Create(db, 3, 2, 0);
+            var chat = sim.Chat;
+            Assert.IsTrue(chat.NeedsReading(RealmBound.Core.Model.ChatChannel.Private, "could you whip up something tasty for me", 5));
+            Assert.IsFalse(chat.NeedsReading(RealmBound.Core.Model.ChatChannel.Private, "whats your mining level", 5), "the game already understands that");
+            Assert.IsFalse(chat.NeedsReading(RealmBound.Core.Model.ChatChannel.World, "could you whip up something tasty for me", -1), "only lines said to someone");
+            Assert.AreEqual("can you cook me some food", chat.AcceptMeaning("could you whip up something tasty for me", "can you cook me some food"));
+            Assert.AreEqual("can you level your fishing", chat.AcceptMeaning("i want you to get better at fishing", "Can you level your fishing."));
+            Assert.IsNull(chat.AcceptMeaning("the weather is nice", "chat"));
+            Assert.IsNull(chat.AcceptMeaning("the weather is nice", "can you level your fishing"), "fishing was never mentioned");
+            Assert.IsNull(chat.AcceptMeaning("hows it going today", "where do i get iron ore"), "nor iron ore");
+        }
     }
 }

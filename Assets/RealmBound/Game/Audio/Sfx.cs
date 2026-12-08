@@ -165,16 +165,20 @@ namespace RealmBound.Game.Audio
 
         static AudioClip Birds()
         {
-            int n = Rate * 12; var d = new float[n]; var rnd = new System.Random(7); float lp = 0;
+            // a long, sparse loop: an occasional call over the breeze (a few a minute), not constant chirping
+            int n = Rate * 45; var d = new float[n]; var rnd = new System.Random(7); float lp = 0;
             for (int i = 0; i < n; i++) { lp = Mathf.Lerp(lp, (float)rnd.NextDouble() - 0.5f, 0.02f); d[i] = lp * 0.3f; }  // breeze
-            for (int k = 0; k < 14; k++)
+            const int calls = 5;
+            for (int k = 0; k < calls; k++)
             {
-                int s = rnd.Next(0, n - Rate); float f = 2500 + (float)rnd.NextDouble() * 2000;
-                for (int c = 0; c < 3; c++)
+                // spread through the loop with some jitter, so calls never bunch up
+                int slot = n / calls, s = k * slot + rnd.Next(0, slot - Rate); float f = 2500 + (float)rnd.NextDouble() * 2000;
+                int chirps = 2 + rnd.Next(0, 2);
+                for (int c = 0; c < chirps; c++)
                     for (int i = 0; i < Rate / 10; i++)
                     {
                         float t = i / (float)Rate; int idx = s + c * Rate / 7 + i; if (idx >= n) break;
-                        d[idx] += Mathf.Sin(t * (f + Mathf.Sin(t * 60) * 400) * 6.283f) * Mathf.Sin(t / 0.1f * Mathf.PI) * 0.12f;
+                        d[idx] += Mathf.Sin(t * (f + Mathf.Sin(t * 60) * 400) * 6.283f) * Mathf.Sin(t / 0.1f * Mathf.PI) * 0.08f;
                     }
             }
             return Make("birds", d);

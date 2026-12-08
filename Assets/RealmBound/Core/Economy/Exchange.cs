@@ -389,6 +389,27 @@ namespace RealmBound.Core.Economy
             if (act.NodeIndex <= 0 || (existing == null && act.Done == 0 && act.Fails == 0 && act.StartTick == 0))
             {
                 act.StartTick = _s.Tick;
+                // back at the Tradehall with an older bid for the same goods still open: replace it, a little higher
+                // (within reason: a bid nobody fills at half again the going rate is given up on)
+                if (!a.IsHuman)
+                {
+                    var olds = OrdersOf(a.Id).Where(x => x.Buy && x.Item == act.Item).ToList();
+                    if (olds.Count > 0)
+                    {
+                        int top = olds.Max(x => x.Price);
+                        int cap = Math.Max(act.Price, (int)(FairValue(act.Item) * 1.5f));
+                        int raised = a.P.Spending > 0.2f ? (int)Math.Ceiling(top * (1.08 + 0.1 * (1 - a.P.Patience))) : top;
+                        foreach (var x in olds) Cancel(x);
+                        if (Math.Max(act.Price, Math.Min(raised, cap)) <= top && act.Price <= top)
+                        {
+                            r = StepResult.Failed;
+                            a.Fail(_s.Tick, $"Nobody sold {_s.Db.ItemName(act.Item)} at {top}");
+                            return 5;
+                        }
+                        act.Price = Math.Max(act.Price, Math.Min(raised, cap));
+                        if (act.Price > top) a.Log(_s.Tick, $"Raised bid for {_s.Db.ItemName(act.Item)} to {act.Price}");
+                    }
+                }
                 var o = Place(a, act.Item, true, act.Count, act.Price, out var msg);
                 if (o == null) { r = StepResult.Failed; a.Fail(_s.Tick, "buy " + act.Item + ": " + msg); return 1; }
                 act.NodeIndex = o.Id;
@@ -401,6 +422,14 @@ namespace RealmBound.Core.Economy
             long patience = (long)(400 + 2600 * a.P.Patience);
             bool hurry = Raids.Committed(_s, a);   // a raid group is waiting: one short bid, then go with what they have
             if (hurry) patience = Math.Min(patience, 300);
+            // nobody filled it straight away: leave the bid on the book and go and do something else (the goods go to
+            // their bank when it fills) rather than standing about at the Tradehall
+            else if (!a.IsHuman && _s.Tick - act.StartTick > 300 + 300 * a.P.Patience)
+            {
+                a.Log(_s.Tick, $"Left a bid for {existing.Remaining}x {_s.Db.ItemName(act.Item)} at {existing.Price}; off to do something else while it fills");
+                r = StepResult.Completed;
+                return 5;
+            }
             if (_s.Tick - act.StartTick > patience)
             {
                 if (act.Fails < (hurry ? 1 : 3) && a.P.Spending > 0.2f)

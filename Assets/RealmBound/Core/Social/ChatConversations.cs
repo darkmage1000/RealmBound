@@ -2,13 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using RealmBound.Core.AI;
 using RealmBound.Core.Content;
 using RealmBound.Core.Model;
 using RealmBound.Core.Sim;
 
 namespace RealmBound.Core.Social
 {
-    public enum IntentKind { None, Greeting, Directions, Advice, Price, Buy, Sell, Quest, Activity, Recruit, Duel, Clan, Thanks, Casual, ItemUse, Make, Story, KillCount, Dismiss, Give, Wait, Meet, Pact, Present, Recall }
+    public enum IntentKind { None, Greeting, Directions, Advice, Price, Buy, Sell, Quest, Activity, Recruit, Duel, Clan, Thanks, Casual, ItemUse, Make, Story, KillCount, Dismiss, Give, Wait, Meet, Pact, Present, Recall, Level, Favour }
 
     public class Intent
     {
@@ -19,6 +20,8 @@ namespace RealmBound.Core.Social
         public string Raw;
         public bool Food;   // "food" with no particular item
         public bool Race;   // a shared goal as a race ("race you to 40")
+        public bool Cook;   // a favour: cook something for the asker ("make me some food", "you supply food")
+        public bool Good;   // "good food", "better food": more than beginner fare
     }
 
     /// <summary>Something an AI asked the player (or anyone) in chat that a "yes" should make happen.</summary>
@@ -189,11 +192,64 @@ namespace RealmBound.Core.Social
         // ===================== the human talks =====================
         public void HumanSays(ChatChannel ch, string text, int toId = -1)
         {
+            if (HumanPosts(ch, text, toId)) HumanMeans(ch, text, toId, null);
+        }
+
+        /// <summary>The player's line goes into chat (what it leads to comes from <see cref="HumanMeans"/>).</summary>
+        public bool HumanPosts(ChatChannel ch, string text, int toId = -1)
+        {
+            var h = _s.Human;
+            if (h == null || string.IsNullOrWhiteSpace(text)) return false;
+            Post(h, ch, text.Trim(), 0, toId, styled: false);
+            return true;
+        }
+
+        /// <summary>
+        /// Whether a line to an adventurer is worth the chat model's reading before anyone answers: it's said to someone
+        /// (privately, to the party, or nearby), it isn't a yes/no to something they asked, and the keyword reading found
+        /// no request in it.
+        /// </summary>
+        public bool NeedsReading(ChatChannel ch, string text, int toId)
+        {
+            if (string.IsNullOrWhiteSpace(text) || !(toId >= 0 || ch == ChatChannel.Party || ch == ChatChannel.Local)) return false;
+            var t = " " + Regex.Replace(text.ToLowerInvariant(), @"[^\w']+", " ").Trim() + " ";
+            if (t.Trim().Split(' ').Length < 3) return false;
+            if (t.Trim().Split(' ').Length <= 6 && (YesWords.Any(t.Contains) || NoWords.Any(t.Contains))) return false;
+            return Parse(text).Kind == IntentKind.Casual;
+        }
+
+        /// <summary>
+        /// The chat model's reading of a line, as one of the plain requests the game understands ("can you level your
+        /// cooking"), or null. Accepted only if it is a real request and everything it names (a skill, an item, a place)
+        /// is something the player's own words point at, so the model can't put words in the player's mouth.
+        /// </summary>
+        public string AcceptMeaning(string original, string meaning)
+        {
+            if (string.IsNullOrWhiteSpace(meaning)) return null;
+            meaning = meaning.Trim().Trim('"', '\'', '.').ToLowerInvariant();
+            if (meaning == "chat" || meaning.Length > 80) return null;
+            var it = Parse(meaning);
+            if (it.Kind == IntentKind.Casual || it.Kind == IntentKind.Pact || it.Kind == IntentKind.Present || it.Kind == IntentKind.Buy || it.Kind == IntentKind.Sell) return null;
+            var said = Parse(original);
+            var low = " " + Regex.Replace(original.ToLowerInvariant(), @"[^\w']+", " ") + " ";
+            bool Mentioned(string name) => name.ToLowerInvariant().Split(' ').Where(w => w.Length >= 4 && w != "raw").Any(w => low.Contains(" " + w.Substring(0, Math.Min(w.Length, 5))));
+            // "cook me some food" names Cooking only in passing; "level your cooking" must come from their words
+            bool justCooking = it.Cook && it.Skill == SkillIds.Cooking && !meaning.Contains("level");
+            if (it.Skill != null && !justCooking && said.Skill != it.Skill && !Mentioned(Skill(it.Skill)) && !(it.Cook && it.Skill == SkillIds.Cooking && (low.Contains(" cook") || low.Contains(" food")))) return null;
+            if (it.Item != null && said.Item != it.Item && !Mentioned(Db.ItemName(it.Item))) return null;
+            if (it.Location != null && said.Location != it.Location && !Mentioned(Db.LocName(it.Location))) return null;
+            if (it.Monster != null && said.Monster != it.Monster && !Mentioned(Db.Monsters[it.Monster].Name)) return null;
+            return meaning;
+        }
+
+        /// <summary>What the player's line leads to: answers, favours, invitations. <paramref name="meaning"/> is the chat model's plain reading of it, if any.</summary>
+        public void HumanMeans(ChatChannel ch, string text, int toId, string meaning)
+        {
             var h = _s.Human;
             if (h == null || string.IsNullOrWhiteSpace(text)) return;
-            Post(h, ch, text.Trim(), 0, toId, styled: false);
             if (AnswerProposal(h, ch, toId, text)) return;
-            var intent = Parse(text);
+            var intent = Parse(meaning ?? text);
+            if (meaning != null) intent.Raw = text;
             if (intent.Kind == IntentKind.Directions && intent.Location == null && intent.Item == null && intent.Monster == null && intent.Skill == null &&
                 (intent.Station == null || intent.Station == "altar"))
             {
@@ -251,7 +307,7 @@ namespace RealmBound.Core.Social
                 score = o => (o.Inv.Count(intent.Item) + o.Bank.Count(intent.Item) > 0 && !_s.Brain.KeepList(o).Contains(intent.Item) ? 2f : 0f) + o.P.Spending * 0.2f + _s.Rng.Value();
             if (intent.Kind == IntentKind.Sell && intent.Item != null)
                 score = o => (o.Likes.Get0("merchant") + (o.PlanText.Contains(Db.ItemName(intent.Item)) ? 2f : 0f)) + _s.Rng.Value() * 0.5f;
-            if (intent.Kind == IntentKind.Recruit)   // friends first, then whoever likes company
+            if (intent.Kind == IntentKind.Recruit || intent.Kind == IntentKind.Favour)   // friends first, then whoever likes company
                 score = o => (o.Rel(h.Id).Friend ? 1f : 0f) + o.Rel(h.Id).Affinity + o.P.Cooperation * 0.5f + o.P.Sociability * 0.3f + _s.Rng.Value() * 0.4f;
             if (intent.Kind == IntentKind.Dismiss)
                 score = o => o.PartyId > 0 && o.PartyId == h.PartyId ? 1f : 0f;
@@ -274,7 +330,7 @@ namespace RealmBound.Core.Social
                     if (to < 0) return false;
                     Say(ChatStyler.Pick(_s.Rng, new[] { "np", "anytime", "no problem!", "gl!" })); return true;
                 case IntentKind.Activity:
-                    Say(r.Current != null ? $"{DescribeAction(r)}. {r.Current.Describe(Db).ToLower()} is the plan" : DescribeAction(r)); return true;
+                    Say(r.Current != null || r.PartyId > 0 && r.PartyId == h.PartyId ? $"{DescribeAction(r)}. {GoalTalk(r, h)}" : DescribeAction(r)); return true;
                 case IntentKind.Story:
                     Say(Story(r, out var subject), monster: subject); return true;
                 case IntentKind.KillCount:
@@ -362,6 +418,19 @@ namespace RealmBound.Core.Social
                     }
                 case IntentKind.Give:
                     return GiveTo(r, h, it, ch, to, Say, delay);
+                case IntentKind.Level:
+                    {
+                        if (to < 0 && ch != ChatChannel.Local && ch != ChatChannel.Party) return false;
+                        int me = r.Skills.Level(it.Skill), you = h.Skills.Level(it.Skill);
+                        string sk = Skill(it.Skill).ToLower();
+                        var g = r.Current;
+                        string extra = g != null && g.Kind == GoalKind.ReachLevel && g.Skill == it.Skill ? $", going for {g.Target}{(g.For != null ? " for " + g.For.ToLower() : "")}"
+                            : me > you + 4 ? $". you're {you}, right? it gets better" : me < you - 4 ? $". you're way ahead of me, {you}" : you > 1 ? $", about the same as you" : "";
+                        Say((me <= 5 ? ChatStyler.Pick(_s.Rng, new[] { $"only {me} {sk} lol", $"{sk}? {me}, barely touched it" }) : ChatStyler.Pick(_s.Rng, new[] { $"{me} {sk}", $"{sk}'s {me}", $"{me} in {sk}" })) + extra);
+                        return true;
+                    }
+                case IntentKind.Favour:
+                    return DoFavour(r, h, it, ch, to, s2 => Say(s2));
                 case IntentKind.Pact:
                     {
                         if (to < 0 && ch != ChatChannel.Local && ch != ChatChannel.Party && !(r.Rel(h.Id).Friend || r.Rel(h.Id).Outings >= BondSystem.RegularOutings)) return false;
@@ -442,6 +511,66 @@ namespace RealmBound.Core.Social
             return false;
         }
 
+        // ---------------- favours ----------------
+        /// <summary>
+        /// The player asks them to do something: get a skill up ("lvl your cooking"), cook for them, or both. Party members
+        /// and friends say yes (it becomes their goal and their own plans wait); strangers mostly don't.
+        /// </summary>
+        bool DoFavour(Adventurer r, Adventurer h, Intent it, ChatChannel ch, int to, Action<string> Say)
+        {
+            if (to < 0 && ch != ChatChannel.Local && ch != ChatChannel.Party) return false;
+            bool together = r.PartyId > 0 && r.PartyId == h.PartyId;
+            var rel = r.Rel(h.Id);
+            if (rel.Ignored || rel.Rival) { if (to < 0) return false; Say("lol no"); return true; }
+            if (!together && !rel.Friend && rel.Affinity < 0.25f && !_s.Rng.Chance(0.15 + r.P.Cooperation * 0.35 + r.P.Generosity * 0.3))
+            { if (to < 0) return false; Say(ChatStyler.Pick(_s.Rng, new[] { "nah sorry, got my own stuff going", "maybe if we team up some time", "can't right now, doing my own thing" })); return true; }
+            if (!together && _s.Bonds.Obligation(r, h, out var promised)) { Say(promised); return true; }
+            string cookId = SkillIds.Cooking;
+            if (it.Cook && h.Ironman) { Say("you're an ironman, you'd have to cook your own lol"); return true; }
+            string sk = it.Skill;
+            if (sk != null && Db.Skills.TryGetValue(sk, out var sd))
+            {
+                string name = sd.Name.ToLower();
+                if (sd.Category == SkillCategory.Combat)
+                {
+                    var cg = new Goal { Kind = GoalKind.CombatLevel, Target = r.CombatLevel + 3, Reason = "asked by " + h.Name };
+                    _s.Brain.TakeFavour(r, cg, h, $"Agreed to get stronger for {h.Name}");
+                    Say($"ok, I'll get some combat levels in. combat {r.CombatLevel} now, back at {cg.Target}");
+                    return true;
+                }
+                int lv = r.Skills.Level(sk);
+                if (lv >= 99) { Say($"already 99 {name} lol"); return true; }
+                var (target, what) = Milestones.Next(Db, sk, lv, 2, 10, r.Id);
+                if (it.Qty > lv && it.Qty <= 99 && it.Qty - lv <= 30) { target = it.Qty; what = null; }
+                var g = new Goal { Kind = GoalKind.ReachLevel, Skill = sk, Target = target, For = what, Then = it.Cook ? "food" : null };
+                _s.Brain.TakeFavour(r, g, h, $"Agreed to get {sd.Name} to {target} for {h.Name}");
+                Say(ChatStyler.Pick(_s.Rng, new[] { $"ok! {name} {lv} now, I'll get it to {target}", $"sure, getting {name} to {target}", $"deal, {target} {name} coming up" })
+                    + (it.Cook ? ", then I'll cook for you" : "") + (together ? ". back soon" : ""));
+                _s.Social.Interact(r, h, 0.08f, "");
+                return true;
+            }
+            if (it.Cook)
+            {
+                var food = _s.Brain.FoodTheyCanCook(r);
+                int lv = r.Skills.Level(cookId);
+                if (food == null || it.Good && lv < 20)
+                {
+                    Say(food == null ? $"my cooking's only {lv}, can't make anything good yet. want me to train it up first?"
+                                     : $"my cooking's only {lv}, best I can do is {Item(food).ToLower()}. want me to train it up first?");
+                    Propose(r, h.Id, to >= 0 ? ChatChannel.Private : ch, "trainfor", cookId);
+                    return true;
+                }
+                int have = r.Inv.Count(food) + r.Bank.Count(food);
+                _s.Brain.TakeFavour(r, new Goal { Kind = GoalKind.AcquireItem, Item = food, Target = have + Brain.FoodFavourQty, Gift = Brain.FoodFavourQty, Reason = "cooking for " + h.Name },
+                                    h, $"Cooking {Brain.FoodFavourQty} {Item(food)} for {h.Name}");
+                Say(ChatStyler.Pick(_s.Rng, new[] { $"sure, I'll cook you {Brain.FoodFavourQty} {Item(food).ToLower()}", $"ok, {Brain.FoodFavourQty} {Item(food).ToLower()} coming up", $"I can do {Item(food).ToLower()}, give me a bit" })
+                    + (together ? "" : ", I'll bring them to you"));
+                _s.Social.Interact(r, h, 0.08f, "");
+                return true;
+            }
+            return false;
+        }
+
         // ---------------- small talk ----------------
         /// <summary>The last kind of small-talk line each adventurer said to the player, and when (not saved: a fresh chat after a reload is fine).</summary>
         readonly Dictionary<int, (string kind, long tick)> _smallTalk = new Dictionary<int, (string, long)>();
@@ -500,7 +629,7 @@ namespace RealmBound.Core.Social
             var options = new List<(string kind, Func<string> line)>();
             string Doing(Adventurer a) => a.Action.Kind == ActionKind.None ? null : DescribeAction(a);
             bool asks = r.Current != null && r.P.Ambition > 0.5f && said == null;   // the ambitious ask back about your goal
-            if (r.Current != null && !asks) options.Add(("goal", () => $"I'm working on {r.Current.Describe(Db)}{(r.Action.Kind != ActionKind.None ? ", " + DescribeAction(r) + " for it" : "")}"));
+            if (r.Current != null && !asks) options.Add(("goal", () => GoalTalk(r, h)));
             if (Doing(r) != null) options.Add(("doing", () => ChatStyler.Pick(_s.Rng, new[] { $"just {DescribeAction(r)} rn", $"{DescribeAction(r)}, the usual", $"been {DescribeAction(r)} for a bit" })));
             if (said == null)
             {
@@ -509,7 +638,7 @@ namespace RealmBound.Core.Social
                 var best = Db.SkillList.Where(s => s.Id != SkillIds.Constitution).OrderByDescending(s => h.Skills.Level(s.Id)).First();
                 options.Add(("you", () => $"your {Skill(best.Id).ToLower()}'s {h.Skills.Level(best.Id)} right? that's your best one"));
                 if (asks)
-                    options.Add(("asked", () => $"I'm working on {r.Current.Describe(Db)}. What are you chasing?"));
+                    options.Add(("asked", () => $"{GoalTalk(r, h)}. " + ChatStyler.Pick(_s.Rng, new[] { "what are you working on?", "what are you training these days?", "what are you up to lately?" })));
             }
             if (options.Count == 0) return Mark("place", $"I'm around {Db.LocName(r.Location ?? Db.SpawnLocation)}, not up to much. you?");
             // nothing they've said lately, and never the same kind of line twice running
@@ -623,6 +752,13 @@ namespace RealmBound.Core.Social
                         var bits = (prop.Target ?? "").Split(':');
                         if (bits.Length != 2 || !int.TryParse(bits[1], out int goal)) return true;
                         Reply(_s.Bonds.AskPact(ai, h, bits[0], goal, race: true, direct: true, theyAsked: true));
+                        return true;
+                    }
+                case "trainfor":
+                    {
+                        var (target, what) = Milestones.Next(Db, prop.Target, ai.Skills.Level(prop.Target), 2, 10, ai.Id);
+                        _s.Brain.TakeFavour(ai, new Goal { Kind = GoalKind.ReachLevel, Skill = prop.Target, Target = target, For = what, Then = "food" }, h, $"Agreed to get {Skill(prop.Target)} to {target} for {h.Name}");
+                        Reply($"ok, {Skill(prop.Target).ToLower()} to {target} first, then I'll cook for you");
                         return true;
                     }
                 case "train":
@@ -815,6 +951,30 @@ namespace RealmBound.Core.Social
         }
 
         // ===================== intent recognition (local, no LLM) =====================
+        /// <summary>A skill named with a typo ("cokking", "fishng"): one letter off for short names, two for long ones.</summary>
+        string FuzzySkill(string t)
+        {
+            foreach (var w in t.Split(' ').Where(w => w.Length >= 5))
+                foreach (var s in Db.SkillList)
+                {
+                    var n = s.Name.ToLowerInvariant();
+                    if (Math.Abs(n.Length - w.Length) > 2 || n[0] != w[0]) continue;
+                    if (Edits(w, n) <= (n.Length >= 8 ? 2 : 1)) return s.Id;
+                }
+            return null;
+        }
+
+        static int Edits(string a, string b)
+        {
+            var d = new int[a.Length + 1, b.Length + 1];
+            for (int i = 0; i <= a.Length; i++) d[i, 0] = i;
+            for (int j = 0; j <= b.Length; j++) d[0, j] = j;
+            for (int i = 1; i <= a.Length; i++)
+                for (int j = 1; j <= b.Length; j++)
+                    d[i, j] = Math.Min(Math.Min(d[i - 1, j] + 1, d[i, j - 1] + 1), d[i - 1, j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1));
+            return d[a.Length, b.Length];
+        }
+
         static readonly Regex Num = new Regex(@"(\d+)\s*(k|m)?\b", RegexOptions.Compiled);
 
         public Intent Parse(string raw)
@@ -855,6 +1015,7 @@ namespace RealmBound.Core.Social
                 else if (t.Contains(" sail") || t.Contains(" boat")) it.Skill = "sailing";
                 else if (t.Contains(" rc ") || t.Contains(" runecraft")) it.Skill = "runebinding";
                 else if (t.Contains(" herb")) it.Skill = "herbalism";
+                else it.Skill = FuzzySkill(t);
             }
             // "mine iron", "chop maples", "catch lobster": a skill verb plus a material names the gathered item
             if (it.Item == null && it.Skill != null)
@@ -880,6 +1041,15 @@ namespace RealmBound.Core.Social
             { it.Kind = IntentKind.Pact; it.Race = true; }
             else if (aimed && Has(" both ", " together", " with me", " pact ", " same time", " goal ", " lets get", " let's get", " we get "))
                 it.Kind = IntentKind.Pact;
+            // asking them to do something for you: train a skill, cook for you
+            else if (Has(" make me", " cook me", " cook for me", " cook us", " make us", " can you cook", " could you cook", " supply food", " supply me", " you supply", " bring me food", " make some food", " cook some food")
+                     && (Has(" food", " cook", " eat", " fish ", " meat ") || it.Item != null && (Db.Item(it.Item)?.Heal ?? 0) > 0))
+            { it.Kind = IntentKind.Favour; it.Cook = true; it.Good = Has(" good ", " better ", " decent ", " best ", " real "); if (Has(" lvl ", " level ", " train ", " get your ")) it.Skill = it.Skill ?? SkillIds.Cooking; }
+            else if (it.Skill != null && Has(" you to lvl", " you to level", " you to train", " u to lvl", " u to level", " u to train", " can you lvl", " can you level", " can you train", " could you train",
+                                            " could you level", " can u lvl", " can u level", " can u train", " go train", " go level", " go lvl", " get your", " level your", " lvl your", " train your", " work on your", " raise your"))
+            { it.Kind = IntentKind.Favour; it.Cook = Has(" food", " supply", " cook for", " feed "); }
+            else if (it.Skill != null && Has(" your ", " ur ", " u ") && Has(" lvl", " level", " what is", " what's", " whats", " how high", " how good", " at?", " at "))
+                it.Kind = IntentKind.Level;
             else if (Has(" stop following", " stop follow", " dont follow", " don't follow", " you can go", " go do your own", " do your own thing",
                     " leave the party", " leave my party", " leave the group", " go solo", " dismissed ")) it.Kind = IntentKind.Dismiss;
             else if (Has(" follow me", " party up", " group up", " join my party", " join my group", " join the party", " tag along", " come along",

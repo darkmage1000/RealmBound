@@ -423,6 +423,12 @@ namespace RealmBound.Core.Sim
         }
 
         public void Say(Model.ChatChannel ch, string text, int to = -1) => _s.Chat.HumanSays(ch, text, to);
+        /// <summary>Whether this line should wait for the chat model's reading before anyone answers.</summary>
+        public bool NeedsReading(Model.ChatChannel ch, string text, int to = -1) => _s.Chat.NeedsReading(ch, text, to);
+        /// <summary>Post the line now; answers come when <see cref="SayMeant"/> is called with the model's reading.</summary>
+        public bool Post(Model.ChatChannel ch, string text, int to = -1) => _s.Chat.HumanPosts(ch, text, to);
+        /// <summary>Answer a posted line, using the model's reading of it if it passes the check (null: as written).</summary>
+        public void SayMeant(Model.ChatChannel ch, string text, int to, string meaning) => _s.Chat.HumanMeans(ch, text, to, _s.Chat.AcceptMeaning(text, meaning));
 
         // ---------------- parties, clans, PvP, minigames ----------------
         Adventurer ById(int id) => _s.ById.TryGetValue(id, out var a) ? a : null;

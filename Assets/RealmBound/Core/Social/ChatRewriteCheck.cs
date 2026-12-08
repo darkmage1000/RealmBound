@@ -62,6 +62,9 @@ namespace RealmBound.Core.Social
             if (bar >= 0) s = s.Substring(0, bar).Trim();
             foreach (var label in new[] { "Line:", "New:" })
                 if (s.StartsWith(label, StringComparison.OrdinalIgnoreCase)) s = s.Substring(label.Length).Trim();
+            // emoji and other pictographs: the game's font has none of them (they'd show as boxes)
+            s = new string(s.Where(ch => !char.IsSurrogate(ch) && ch != '️' && ch != '‍' && !(ch >= '☀' && ch <= '➿')).ToArray());
+            s = Regex.Replace(s, @"\s{2,}", " ");
             s = s.Trim('"', '\'', '“', '”', ' ');
             return s;
         }
@@ -98,6 +101,45 @@ namespace RealmBound.Core.Social
 
         static HashSet<string> NumbersIn(string text) =>
             new HashSet<string>(Number.Matches(text).Cast<Match>().Select(m => m.Value.TrimEnd('.', ',').Replace(",", "")));
+
+        // promises: "on my way", "I'll do it". Only a line where the simulation agreed to something may make one
+        static readonly string[] Commits = { "i'll ", "ill ", "i will", "omw", "on my way", "coming", "be there", "i'm in", "im in", "deal", "will do", "count me in", "heading to", "here you go", "take these" };
+
+        static bool Commits_(string text) { var low = " " + text.ToLowerInvariant().Replace("’", "'") + " "; return Commits.Any(c => low.Contains(" " + c)); }
+
+        /// <summary>
+        /// Whether a line the model wrote in the speaker's own voice may be shown instead of what the simulation decided they
+        /// say. It must keep what was decided (every name and number of the decided line, a question stays a question, buying
+        /// stays buying) and may add only names and numbers from the brief (true facts and the conversation so far). It may
+        /// not promise anything the decided line doesn't, and may not repeat something they just said.
+        /// </summary>
+        public bool AcceptVoiced(string decided, string reply, VoiceBrief brief, out string why)
+        {
+            why = null;
+            if (string.IsNullOrWhiteSpace(reply)) { why = "empty"; return false; }
+            if (reply.Length > Math.Max(170, decided.Length * 2 + 40)) { why = "too long"; return false; }
+            var low = " " + reply.ToLowerInvariant();
+            foreach (var b in Banned) if (low.Contains(b)) { why = "out of character: " + b.Trim(); return false; }
+            if (brief != null && brief.Name != null && low.Contains(" as " + brief.Name.ToLowerInvariant())) { why = "out of character"; return false; }
+            string grounds = (brief?.Grounds ?? "") + "\n" + decided;
+            var n0 = NumbersIn(decided); var n1 = NumbersIn(reply); var nOk = NumbersIn(grounds);
+            var lostN = n0.Where(x => !n1.Contains(x)).ToList();
+            if (lostN.Count > 0) { why = "dropped " + string.Join(", ", lostN); return false; }
+            var newN = n1.Where(x => !nOk.Contains(x)).ToList();
+            if (newN.Count > 0) { why = "made up " + string.Join(", ", newN); return false; }
+            var a = NamesIn(decided); var b2 = NamesIn(reply); var ok = NamesIn(grounds);
+            var lost = a.Where(x => !b2.Contains(x)).ToList();
+            if (lost.Count > 0) { why = "dropped " + string.Join(", ", lost); return false; }
+            var added = b2.Where(x => !ok.Contains(x)).ToList();
+            if (added.Count > 0) { why = "made up " + string.Join(", ", added); return false; }
+            if (decided.Contains("?") && !reply.Contains("?")) { why = "no longer a question"; return false; }
+            foreach (var sense in Senses)
+                if (Has(decided, sense) != Has(reply, sense)) { why = "changed " + sense[0]; return false; }
+            if (!Commits_(decided) && Commits_(reply)) { why = "promised something"; return false; }
+            string Norm(string t) => string.Join(" ", Words(t));
+            if (brief != null && brief.RecentOwn.Any(o => Norm(o) == Norm(reply))) { why = "repeated itself"; return false; }
+            return true;
+        }
 
         /// <summary>Whether a rewrite may be shown in place of the original.</summary>
         public bool Accept(string original, string rewrite, out string why)
