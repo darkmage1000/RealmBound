@@ -124,7 +124,8 @@ namespace RealmBound.Game.UI
             _miniCam.backgroundColor = MeshKit.Hex("#2a4a6a"); _miniCam.farClipPlane = 200; _miniCam.depth = -10;
             _minimap.texture = _miniRt;
             var hover = _minimap.gameObject.AddComponent<UiHover>();
-            hover.OnLeft = MinimapClick;
+            hover.Tip = () => "Tap to open the map";
+            hover.OnLeft = () => OpenMap();
             BuildMinimapIcons(mask);
             _miniMarkLayer = UiKit.Rect("marks", mask).Fill();
             var dot = UiKit.Panel(mask, "you", Color.white, false); dot.sprite = UiKit.Circle; dot.raycastTarget = false; dot.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10, 10));
@@ -137,7 +138,6 @@ namespace RealmBound.Game.UI
             zIn.GetComponent<RectTransform>().Place(new Vector2(1, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(36, 36));
             var row = UiKit.Rect("mapbtns", _canvas).Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-10, -266), new Vector2(250, 34));
             var hl = row.gameObject.AddComponent<HorizontalLayoutGroup>(); hl.spacing = 4; hl.childForceExpandWidth = true; hl.childControlWidth = true; hl.childControlHeight = true;
-            UiKit.Button(row, "Map", () => OpenMap(), null, 14);
             UiKit.Button(row, "Inspector", () => OpenInspector(), null, 14);
             UiKit.Button(row, "Population", () => OpenDashboard(), null, 14);
             _miniBtnsGo = row.gameObject;
@@ -203,7 +203,7 @@ namespace RealmBound.Game.UI
             PlayerPrefs.SetFloat(MiniZoomKey, _miniCam.orthographicSize);
         }
 
-        // location icons on the minimap: tap one to walk there
+        // location icons on the minimap: hover for what is there; a tap, like anywhere on the minimap, opens the map
         readonly List<(LocationDef loc, RectTransform icon)> _miniIcons = new List<(LocationDef, RectTransform)>();
         readonly List<Vector2> _miniPlaced = new List<Vector2>();
 
@@ -220,7 +220,7 @@ namespace RealmBound.Game.UI
                 img.rectTransform.sizeDelta = new Vector2(24, 24);
                 var hv = img.gameObject.AddComponent<UiHover>();
                 hv.Tip = () => MapIcons.Describe(Db, loc, H, H.KnownLocations.Contains(loc.Id));
-                hv.OnLeft = () => { _player.WalkTo(new Vector3(loc.X, 0, loc.Z), Mathf.Max(8f, loc.Radius)); };
+                hv.OnLeft = () => OpenMap();
                 img.gameObject.SetActive(false);
                 _miniIcons.Add((l, img.rectTransform));
             }
@@ -251,27 +251,17 @@ namespace RealmBound.Game.UI
             }
         }
 
-        void MinimapClick()
-        {
-            var m = Pointer.current.position.ReadValue();
-            var r = _minimap.rectTransform;
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(r, m, null, out var local);
-            var uv = new Vector2(local.x / r.rect.width, local.y / r.rect.height);  // -0.5..0.5
-            var world = _miniCam.transform.position + _miniCam.transform.right * uv.x * _miniCam.orthographicSize * 2 + _miniCam.transform.up * uv.y * _miniCam.orthographicSize * 2;
-            _player.WalkTo(new Vector3(world.x, 0, world.z));
-        }
-
         // ===================== side panel tabs =====================
         void BuildSide()
         {
-            _side = UiKit.Panel(_canvas, "side").rectTransform.Place(new Vector2(1, 0), new Vector2(1, 0), new Vector2(-10, 10), new Vector2(330, 506));
+            _side = UiKit.Panel(_canvas, "side").rectTransform.Place(new Vector2(1, 0), new Vector2(1, 0), new Vector2(-10, 10), new Vector2(330, 470));
             // two rows of tabs: what you carry and fight with on top, everything else below
             _sideTabs.Clear();
-            TabRow(new[] { ("inventory", "Pack"), ("equipment", "Gear"), ("combat", "Combat"), ("prayer", "Prayer"), ("spells", "Spells") }, -40, -6);
-            TabRow(new[] { ("skills", "Skills"), ("quests", "Quests"), ("friends", "Friends"), ("group", "Group"), ("settings", "Settings") }, -76, -42);
+            TabRow(new[] { ("inventory", "Pack"), ("equipment", "Gear"), ("combat", "Combat"), ("prayer", "Prayer"), ("spells", "Spells") }, -34, -4);
+            TabRow(new[] { ("skills", "Skills"), ("quests", "Quests"), ("friends", "Friends"), ("group", "Group"), ("settings", "Settings") }, -66, -36);
             _combatShortcut = _sideTabs["combat"].GetComponentInChildren<Text>();
             _prayerShortcut = _sideTabs["prayer"].GetComponentInChildren<Text>();
-            _sideBody = UiKit.Rect("body", _side).Anchor(Vector2.zero, Vector2.one, new Vector2(8, 8), new Vector2(-8, -82));
+            _sideBody = UiKit.Rect("body", _side).Anchor(Vector2.zero, Vector2.one, new Vector2(8, 8), new Vector2(-8, -72));
             RefreshSide(true);
         }
 
@@ -454,8 +444,8 @@ namespace RealmBound.Game.UI
             if (_slots.Count == 0)
             {
                 _gearMarks.Clear();
-                var grid = UiKit.Rect("grid", _sideBody).Anchor(Vector2.up, Vector2.one, new Vector2(0, -232), Vector2.zero);
-                var gl = grid.gameObject.AddComponent<GridLayoutGroup>(); gl.cellSize = new Vector2(100, 54); gl.spacing = new Vector2(6, 5); gl.constraint = GridLayoutGroup.Constraint.FixedColumnCount; gl.constraintCount = 3;
+                var grid = UiKit.Rect("grid", _sideBody).Anchor(Vector2.up, Vector2.one, new Vector2(0, -216), Vector2.zero);
+                var gl = grid.gameObject.AddComponent<GridLayoutGroup>(); gl.cellSize = new Vector2(100, 50); gl.spacing = new Vector2(6, 5); gl.constraint = GridLayoutGroup.Constraint.FixedColumnCount; gl.constraintCount = 3;
                 foreach (var slot in SlotOrder)
                 {
                     var sl = slot;
@@ -482,7 +472,7 @@ namespace RealmBound.Game.UI
                     _slots.Add((icon, lab, bg));
                 }
                 _bonusText = UiKit.Label(_sideBody, "", 15, UiKit.TextCol, TextAnchor.UpperLeft);
-                _bonusText.rectTransform.Anchor(Vector2.zero, Vector2.one, new Vector2(4, 0), new Vector2(-4, -238));
+                _bonusText.rectTransform.Anchor(Vector2.zero, Vector2.one, new Vector2(4, 0), new Vector2(-4, -222));
                 _bonusText.verticalOverflow = VerticalWrapMode.Truncate;
                 _gearCheckedFrame = -999;
             }

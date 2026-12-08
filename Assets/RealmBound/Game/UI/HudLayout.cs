@@ -20,8 +20,8 @@ namespace RealmBound.Game.UI
         {
             ("chat", "Chat box", "messages and the chat line"),
             ("side", "Side panel", "pack, gear, skills, quests and these settings"),
-            ("map", "Minimap", "with the Map, Inspector and Population buttons"),
-            ("status", "Status box", "life points, coins, Combat and Prayer"),
+            ("map", "Minimap", "tap it for the full map; with the Inspector and Population buttons"),
+            ("status", "Status box", "life points, world, place, time and coins"),
         };
 
         static bool HudShown(string part) => PlayerPrefs.GetInt("rb.hud." + part, 1) == 1;

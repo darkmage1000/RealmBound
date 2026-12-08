@@ -40,10 +40,10 @@ namespace RealmBound.Game.UI
             _spellButtons.Clear();
 
             var title = UiKit.Label(_sideBody, "Combat style", 20, UiKit.Gold, TextAnchor.MiddleLeft, FontStyle.Bold);
-            title.rectTransform.Anchor(Vector2.up, Vector2.one, new Vector2(4, -32), new Vector2(-112, 0));
+            title.rectTransform.Anchor(Vector2.up, Vector2.one, new Vector2(4, -30), new Vector2(-112, 0));
             _autoStyle = UiKit.Button(_sideBody, "Follow weapon", () => ChooseStyle(CombatStyle.None), null, 14);
-            _autoStyle.GetComponent<RectTransform>().Place(Vector2.one, Vector2.one, Vector2.zero, new Vector2(110, 32));
-            var modes = UiKit.Rect("combat modes", _sideBody).Anchor(Vector2.up, Vector2.one, new Vector2(0, -82), new Vector2(0, -40));
+            _autoStyle.GetComponent<RectTransform>().Place(Vector2.one, Vector2.one, Vector2.zero, new Vector2(110, 30));
+            var modes = UiKit.Rect("combat modes", _sideBody).Anchor(Vector2.up, Vector2.one, new Vector2(0, -70), new Vector2(0, -34));
             var row = modes.gameObject.AddComponent<HorizontalLayoutGroup>();
             row.spacing = 4; row.childControlWidth = row.childControlHeight = true; row.childForceExpandWidth = true;
             foreach (var style in new[] { CombatStyle.Melee, CombatStyle.Magic, CombatStyle.Ranged })
@@ -51,9 +51,9 @@ namespace RealmBound.Game.UI
             _defenseStyle = UiKit.Button(modes, "Defense", () => ChooseStance(SkillIds.Defense), null, 15);
 
             _combatHeading = UiKit.Label(_sideBody, "", 16, UiKit.Gold, TextAnchor.MiddleLeft, FontStyle.Bold);
-            _combatHeading.rectTransform.Anchor(Vector2.up, Vector2.one, new Vector2(4, -118), new Vector2(-4, -92));
+            _combatHeading.rectTransform.Anchor(Vector2.up, Vector2.one, new Vector2(4, -98), new Vector2(-4, -74));
 
-            _meleeChoices = UiKit.Rect("melee stances", _sideBody).Anchor(Vector2.zero, Vector2.one, new Vector2(0, 150), new Vector2(0, -123));
+            _meleeChoices = UiKit.Rect("melee stances", _sideBody).Anchor(Vector2.zero, Vector2.one, new Vector2(0, 150), new Vector2(0, -101));
             var stances = _meleeChoices.gameObject.AddComponent<VerticalLayoutGroup>();
             stances.spacing = 5; stances.childControlWidth = stances.childControlHeight = true; stances.childForceExpandHeight = false;
             foreach (var (skill, stance) in new[] { (SkillIds.Attack, "Accurate"), (SkillIds.Strength, "Aggressive"), (SkillIds.Defense, "Defensive") })
@@ -64,7 +64,7 @@ namespace RealmBound.Game.UI
             }
 
             var spells = UiKit.ScrollList(_sideBody, out var scroll, 4);
-            _spellChoices = scroll.viewport.Anchor(Vector2.zero, Vector2.one, new Vector2(0, 150), new Vector2(0, -123));
+            _spellChoices = scroll.viewport.Anchor(Vector2.zero, Vector2.one, new Vector2(0, 150), new Vector2(0, -101));
             foreach (var spell in Db.SpellList)
             {
                 var b = UiKit.Button(spells, spell.Name, () =>
@@ -79,7 +79,7 @@ namespace RealmBound.Game.UI
                 _spellButtons.Add((spell, b, label));
             }
 
-            _rangedDetails = UiKit.Rect("ranged equipment", _sideBody).Anchor(Vector2.zero, Vector2.one, new Vector2(4, 150), new Vector2(-4, -123));
+            _rangedDetails = UiKit.Rect("ranged equipment", _sideBody).Anchor(Vector2.zero, Vector2.one, new Vector2(4, 150), new Vector2(-4, -101));
             _rangedGear = UiKit.Label(_rangedDetails, "", 16, UiKit.TextCol, TextAnchor.UpperLeft);
             _rangedGear.rectTransform.Fill(4);
 

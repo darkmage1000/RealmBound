@@ -205,11 +205,37 @@ namespace RealmBound.Game.UI
             close.GetComponent<RectTransform>().Place(new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-4, 0), new Vector2(30, 28));
             var body = Rect("body", w);
             body.Anchor(Vector2.zero, Vector2.one, new Vector2(8, 8), new Vector2(-8, -44));
+            // never bigger than the screen and never dragged off it, so the X is always there (phones, any interface scale)
+            var keep = w.gameObject.AddComponent<KeepOnScreen>(); keep.Wanted = size; keep.Apply();
             return body;
         }
 
         public static string Hex(Color c) => ColorUtility.ToHtmlStringRGB(c);
         public static string Coins(long n) => n >= 10_000_000 ? $"{n / 1_000_000}M" : n >= 100_000 ? $"{n / 1000}K" : n.ToString("N0");
+    }
+
+    /// <summary>Shrinks a centred window to fit its canvas and keeps it inside it, every frame (the screen or interface scale can change).</summary>
+    public class KeepOnScreen : MonoBehaviour
+    {
+        public Vector2 Wanted;
+        const float Margin = 6f;
+
+        void LateUpdate() => Apply();
+
+        public void Apply()
+        {
+            var r = (RectTransform)transform;
+            var p = r.parent as RectTransform;
+            if (p == null) return;
+            var room = p.rect.size - new Vector2(Margin * 2, Margin * 2);
+            if (room.x <= 0 || room.y <= 0) return;
+            var size = new Vector2(Mathf.Min(Wanted.x, room.x), Mathf.Min(Wanted.y, room.y));
+            if (r.sizeDelta != size) r.sizeDelta = size;
+            var max = Vector2.Max(Vector2.zero, (room - size) * 0.5f);
+            var at = r.anchoredPosition;
+            var kept = new Vector2(Mathf.Clamp(at.x, -max.x, max.x), Mathf.Clamp(at.y, -max.y, max.y));
+            if (kept != at) r.anchoredPosition = kept;
+        }
     }
 
     public class DragWindow : MonoBehaviour, IDragHandler

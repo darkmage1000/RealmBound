@@ -1048,7 +1048,8 @@ namespace RealmBound.Core.Social
             else if (it.Skill != null && Has(" you to lvl", " you to level", " you to train", " u to lvl", " u to level", " u to train", " can you lvl", " can you level", " can you train", " could you train",
                                             " could you level", " can u lvl", " can u level", " can u train", " go train", " go level", " go lvl", " get your", " level your", " lvl your", " train your", " work on your", " raise your"))
             { it.Kind = IntentKind.Favour; it.Cook = Has(" food", " supply", " cook for", " feed "); }
-            else if (it.Skill != null && Has(" your ", " ur ", " u ") && Has(" lvl", " level", " what is", " what's", " whats", " how high", " how good", " at?", " at "))
+            else if (it.Skill != null && Has(" your ", " ur ", " u ") && Has(" lvl", " level", " what is", " what's", " whats", " how high", " how good", " at?", " at ")
+                     && !Has(" how do u", " how do you", " how would u", " how would you", " how should i", " how can i", " how do i", " how to "))
                 it.Kind = IntentKind.Level;
             else if (Has(" stop following", " stop follow", " dont follow", " don't follow", " you can go", " go do your own", " do your own thing",
                     " leave the party", " leave my party", " leave the group", " go solo", " dismissed ")) it.Kind = IntentKind.Dismiss;
@@ -1084,8 +1085,13 @@ namespace RealmBound.Core.Social
             else if (Has(" wtb ", " buying ", " looking for ", " anyone selling ", " selling any", " want to buy ", " i need ", " need some ")) it.Kind = IntentKind.Buy;
             else if (Has(" wts ", " selling ", " want to sell ", " anyone buying ")) it.Kind = IntentKind.Sell;
             else if (Has(" price", " how much", " worth ", " cost ")) it.Kind = IntentKind.Price;
-            else if (Has(" quest", " unlock", " how do i start", " how do i get into ", " access ")) it.Kind = IntentKind.Quest;
-            else if (Has(" how do i train", " how to train", " best way", " fastest", " how do i level", " how to level", " good xp", " where should i train", " what should i train", " tips ")) it.Kind = it.Skill != null ? IntentKind.Advice : IntentKind.Casual;
+            // "how do i start thieving" is about the skill, not a quest
+            else if (Has(" quest", " unlock", " how do i start", " how do i get into ", " access ") && !(it.Skill != null && it.Quest == null && !Has(" quest", " unlock", " access "))) it.Kind = IntentKind.Quest;
+            else if (Has(" how do i train", " how to train", " best way", " fastest", " how do i level", " how to level", " good xp", " where should i train", " what should i train", " tips ")
+                     // "how to lvl thieving", "how do you level cooking?", "best place for thieving xp", "any tips for thieving?"
+                     || it.Skill != null && Has(" lvl", " level", " train", " xp ", " exp ", " better at", " improve", " tip", " guide", " get into ", " start ")
+                        && (Has(" how ", " where ", " what ", " best ", " any ", " quickest", " should ", " good ") || (raw ?? "").Contains("?")))
+                it.Kind = it.Skill != null ? IntentKind.Advice : IntentKind.Casual;
             else if (Has(" where ", " how do i get", " how to get", " how do i find", " where's ", " wheres ", "how do i get there", "show me on the map")) it.Kind = IntentKind.Directions;
             else if (Has(" wanna ", " want to ", " join me", " come ", " with me", " anyone up for", " party ", " together")) it.Kind = IntentKind.Recruit;
             else if (Has(" duel", " pvp ", " fight me")) it.Kind = IntentKind.Duel;

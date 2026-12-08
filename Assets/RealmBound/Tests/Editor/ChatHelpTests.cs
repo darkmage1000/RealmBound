@@ -2,6 +2,7 @@ using System.Linq;
 using NUnit.Framework;
 using RealmBound.Core.Content;
 using RealmBound.Core.Model;
+using RealmBound.Core.Social;
 using RealmBound.Core.Sim;
 using UnityEngine;
 
@@ -50,6 +51,21 @@ namespace RealmBound.Tests
             StringAssert.Contains("Runebinding 14", specific.Text);
             human.Location = "dawnmere_quarry";
             Assert.AreEqual(human.Location, Ask("Where can I mine rune essence?").MapLocation);
+        }
+
+        [Test]
+        public void HelpAnswersHowToTrainASkillHoweverItIsAsked()
+        {
+            foreach (var q in new[] { "how to lvl thieving", "how do i lvl thieving?", "whats the best way to level thieving", "how do you level thieving?",
+                                      "any tips for thieving?", "where do i get thieving xp", "how do i start thieving", "thieving training?" })
+            {
+                Assert.AreEqual(IntentKind.Advice, sim.Chat.Parse(q).Kind, q);
+                var answer = Ask(q);
+                StringAssert.Contains("Thieving", answer.Text, q);
+                Assert.IsNotNull(answer.MapLocation, q + " -> " + answer.Text);
+            }
+            // asking someone their level is still that
+            Assert.AreEqual(IntentKind.Level, sim.Chat.Parse("what's your thieving level?").Kind);
         }
 
         [Test]
