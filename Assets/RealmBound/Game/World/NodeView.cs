@@ -42,13 +42,14 @@ namespace RealmBound.Game.World
             var full = new MeshBuilder(); var empty = new MeshBuilder();
             if (def.Model == "rock")
             {
-                Props.Rock(full, ore, seed, false);
+                string what = def.Products.Count > 0 ? def.Products[0] : def.Id;
+                Props.OreRock(full, what, ore, seed, false);
                 if (def.Products.Contains("rune_essence"))
                 {
                     full.M = Matrix4x4.TRS(Vector3.up * 0.5f, Quaternion.identity, Vector3.one * 0.68f);
                     Props.Crystal(full, seed, ore);
                 }
-                Props.Rock(empty, ore, seed, true);
+                Props.OreRock(empty, what, ore, seed, true);
             }
             else if (def.Model == "patch") { Props.Patch(full, ore, true, seed); Props.Patch(empty, ore, false, seed); }
             else if (def.Model == "trap") { Props.Trap(full, ore, true); Props.Trap(empty, ore, false); }

@@ -90,6 +90,111 @@ namespace RealmBound.Game.World
                 d => (!depleted && Mathf.PerlinNoise(d.x * 3 + seed % 97, d.z * 3 + d.y * 2) > 0.58f) ? ore : stone * (0.9f + d.y * 0.15f), 0.18f, seed);
         }
 
+        /// <summary>
+        /// A mining rock that looks like what it gives, not just a grey boulder with coloured patches: copper's orange veins and green
+        /// patina, tin's silver nuggets, a wet mound of clay, rust-red iron, a black heap of coal, layered limestone, crystal-topped
+        /// quartz, yellow brimstone crust, gold nuggets, green verdite spikes, coloured gem points, glowing emberite cracks, starmetal
+        /// glints. Mined out, the same shape is left bare.
+        /// </summary>
+        public static void OreRock(MeshBuilder b, string product, Color ore, int seed, bool depleted)
+        {
+            var r = new System.Random(seed);
+            float s = depleted ? 0.75f : 1f;
+            var centre = new Vector3(0, 0.45f * s, 0);
+            var rad = new Vector3(1.3f, 0.95f, 1.15f) * s;
+            // a point on the boulder's skin, for nuggets, crystals and spikes
+            Vector3 Skin(float yawDeg, float up) { var d = Quaternion.Euler(-up, yawDeg, 0) * Vector3.forward; return centre + Vector3.Scale(d, rad) * 0.9f; }
+            void Spike(Vector3 at, Vector3 dir, float w, float h, Color c)
+            {
+                var old = b.M; b.M = old * Matrix4x4.TRS(at, Quaternion.FromToRotation(Vector3.up, dir.normalized), Vector3.one);
+                b.Cone(Vector3.zero, w, h, 5, c); b.M = old;
+            }
+            void Nugget(Vector3 at, float size, Color c) => b.Sphere(at, Vector3.one * size, 3, 5, c, null, 0.25f, seed);
+            Color Dark(Color c, float k) => Color.Lerp(c, Color.black, k);
+            Color Boulder(Color baseCol, Color vein, float veinCut, float scale = 3f)
+            {
+                b.Sphere(centre, rad, 5, 8, baseCol, d => (!depleted && Mathf.PerlinNoise(d.x * scale + seed % 97, d.z * scale + d.y * 2) > veinCut) ? vein : baseCol * (0.9f + d.y * 0.15f), 0.18f, seed);
+                return baseCol;
+            }
+            switch (product)
+            {
+                case "copper_ore":   // warm brown stone, bold orange veins, green patina
+                    Boulder(C("#7a6a5a"), C("#e07a2a"), 0.48f, 4f);
+                    if (!depleted) for (int i = 0; i < 5; i++) Nugget(Skin(i * 72 + r.Next(30), 15 + r.Next(40)), 0.12f, i % 2 == 0 ? C("#3fae8c") : C("#e08a3a"));
+                    break;
+                case "tin_ore":      // pale grey stone studded with bright silver nuggets
+                    Boulder(C("#9a9c9e"), C("#b8bcc0"), 0.6f);
+                    if (!depleted) for (int i = 0; i < 7; i++) Nugget(Skin(i * 51 + r.Next(20), 10 + r.Next(55)), 0.13f + (float)r.NextDouble() * 0.06f, C("#eef2f6"));
+                    break;
+                case "clay":         // not a rock: a low, smooth, wet mound of red-brown clay with a puddle at its foot
+                    b.Sphere(new Vector3(0, 0.1f, 0), new Vector3(1.5f, 0.45f, 1.3f) * s, 5, 10, C("#a0603a"), d => d.y > 0.55f ? C("#b8744a") : d.y < 0.1f ? C("#7a4428") : C("#9a5a36"), 0.06f, seed);
+                    if (!depleted)
+                    {
+                        b.Sphere(new Vector3(-0.35f, 0.42f, 0.1f), new Vector3(0.5f, 0.25f, 0.45f), 4, 8, C("#c07a50"), null, 0.04f, seed + 1);
+                        b.Cylinder(new Vector3(1.15f, 0.02f, 0.55f), 0.55f, 0.55f, 0.03f, 10, C("#6a7a84"), true, C("#7a8e9a"));   // puddle
+                        b.Box(new Vector3(0.5f, 0.38f, -0.4f), new Vector3(0.3f, 0.06f, 0.06f), C("#7a4428"));   // a scoop mark
+                    }
+                    break;
+                case "iron_ore":     // dark, rust-streaked rock with heavy grey metal lumps
+                    Boulder(C("#463a36"), C("#7a2e1c"), 0.56f, 4.5f);
+                    if (!depleted) for (int i = 0; i < 5; i++) b.Box(Skin(i * 72 + r.Next(30), 20 + r.Next(40)), Vector3.one * (0.26f + (float)r.NextDouble() * 0.1f), C("#3c3e46"), C("#6a6e78"));
+                    break;
+                case "coal":         // a black, blocky heap
+                    for (int i = 0; i < (depleted ? 3 : 7); i++)
+                    {
+                        var old = b.M;
+                        b.M = old * Matrix4x4.TRS(new Vector3((float)(r.NextDouble() - 0.5) * 1.6f, 0.25f + (float)r.NextDouble() * 0.35f + (i == 0 ? 0.4f : 0), (float)(r.NextDouble() - 0.5) * 1.4f) * s,
+                                                  Quaternion.Euler(r.Next(40) - 20, r.Next(360), r.Next(40) - 20), Vector3.one * s);
+                        float k = 0.55f + (float)r.NextDouble() * 0.4f;
+                        b.Box(Vector3.zero, new Vector3(k, k * 0.75f, k * 0.9f), depleted ? C("#4a4846") : i % 3 == 0 ? C("#1e1e1e") : C("#0c0c0c"), depleted ? C("#555350") : C("#202022"));
+                        b.M = old;
+                    }
+                    break;
+                case "limestone":    // stacked pale slabs
+                    for (int i = 0; i < (depleted ? 2 : 4); i++)
+                    {
+                        var old = b.M;
+                        b.M = old * Matrix4x4.TRS(new Vector3((float)(r.NextDouble() - 0.5) * 0.3f, 0.18f + i * 0.34f, (float)(r.NextDouble() - 0.5) * 0.3f), Quaternion.Euler(0, r.Next(30) - 15, 0), Vector3.one);
+                        b.Box(Vector3.zero, new Vector3(2.2f - i * 0.35f, 0.34f, 1.7f - i * 0.25f), i % 2 == 0 ? C("#e0d8c0") : C("#cfc5a8"), C("#ece6d4"));
+                        b.M = old;
+                    }
+                    break;
+                case "spirit_quartz": // grey rock crowned with clear pale-blue crystals
+                    Boulder(C("#86888c"), C("#b8d8ec"), 0.7f);
+                    if (!depleted) for (int i = 0; i < 6; i++) { var at = Skin(i * 60 + r.Next(25), 35 + r.Next(40)); Spike(at, at - centre + Vector3.up, 0.13f, 0.6f + (float)r.NextDouble() * 0.4f, i % 2 == 0 ? C("#d8eefa") : C("#a8d0ee")); }
+                    break;
+                case "brimstone":    // dark rock under a crust of yellow sulphur
+                    Boulder(C("#5a5048"), C("#e8c820"), 0.45f, 3.5f);
+                    if (!depleted) for (int i = 0; i < 6; i++) Nugget(Skin(i * 60 + r.Next(30), 30 + r.Next(45)), 0.18f, C("#f0d830"));
+                    break;
+                case "gold_ore":     // pale rock with gleaming gold nuggets
+                    Boulder(C("#a89c88"), C("#e8c040"), 0.62f, 4f);
+                    if (!depleted) for (int i = 0; i < 6; i++) Nugget(Skin(i * 60 + r.Next(30), 15 + r.Next(50)), 0.15f, i % 2 == 0 ? C("#ffd84a") : C("#e8b030"));
+                    break;
+                case "verdite_ore":  // dark rock bristling with green spikes
+                    Boulder(C("#3e4440"), C("#2e8b57"), 0.6f);
+                    if (!depleted) for (int i = 0; i < 7; i++) { var at = Skin(i * 51 + r.Next(25), 10 + r.Next(60)); Spike(at, at - centre, 0.12f, 0.45f + (float)r.NextDouble() * 0.3f, i % 2 == 0 ? C("#3ad07a") : C("#2e9a5e")); }
+                    break;
+                case "sapphire": case "ruby": case "diamond":   // gem rocks: coloured points poking out
+                    bool deep = product != "sapphire";
+                    Boulder(deep ? C("#3a3640") : C("#7a7480"), deep ? C("#5a5068") : C("#9a3ad0"), 0.62f);
+                    var gems = deep ? new[] { C("#f4faff"), C("#e0304a"), C("#d8f0ff") } : new[] { C("#3a6aff"), C("#2ec46a"), C("#e0304a") };
+                    if (!depleted) for (int i = 0; i < 8; i++) { var at = Skin(i * 45 + r.Next(20), 10 + r.Next(60)); Spike(at, at - centre, 0.16f, 0.46f, gems[i % 3]); }
+                    break;
+                case "emberite_ore": // black basalt split by glowing orange cracks
+                    Boulder(C("#2a2422"), C("#ff6a1a"), 0.6f, 6f);
+                    if (!depleted) for (int i = 0; i < 4; i++) Nugget(Skin(i * 90 + r.Next(40), 20 + r.Next(40)), 0.12f, C("#ffb04a"));
+                    break;
+                case "starmetal_ore": // deep blue-black rock with pale blue glints
+                    Boulder(C("#262a3e"), C("#3a4468"), 0.55f);
+                    if (!depleted) for (int i = 0; i < 9; i++) { var at = Skin(i * 40 + r.Next(20), 5 + r.Next(70)); Spike(at, at - centre, 0.1f, 0.32f, C("#c8dcff")); }
+                    break;
+                default:
+                    Rock(b, ore, seed, depleted);
+                    break;
+            }
+        }
+
         public static void Bush(MeshBuilder b, int seed)
         {
             var r = new System.Random(seed);
