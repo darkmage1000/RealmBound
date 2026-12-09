@@ -611,13 +611,16 @@ namespace RealmBound.Game.Player
             if (H.Deaths != _deaths)
             {
                 _deaths = H.Deaths;
-                var sp = _L.IdleSpot(_sim.Db.SpawnLocation, H.Id);
+                if (H.Grave != null) { _hud.GravePos = transform.position; ClearGraveView(); }   // the grave lies where you fell
+                var sp = _L.IdleSpot(H.Location ?? _sim.Db.SpawnLocation, H.Id);   // you wake by the nearest waystone
                 if (NavMesh.SamplePosition(sp, out var hit, 8, NavMesh.AllAreas)) _agent.Warp(hit.position);
                 Sfx.Play("death");
                 _hud.Banner("Oh dear, you are dead!", UiKit.Red);
             }
             var msg = _sim.Actions.LastMessage;
             if (!string.IsNullOrEmpty(msg)) { _hud.Game(msg); _sim.Actions.LastMessage = null; }
+            GhostLook(H.Ghost);
+            UpdateGraveView();
         }
 
         void Animate()
@@ -636,7 +639,7 @@ namespace RealmBound.Game.Player
                     ra = ActivityAnim.ForNode(nd, out tool, out bool laps);
                     if (laps) Rig.Speed = 5f;   // running the course
                     Rig.ActionRate = 1f / (nd.AttemptTicks * Simulation.TickSeconds);
-                    if (act.Done != _lastDone) { _lastDone = act.Done; Sfx.Play(nd.Skill == "mining" ? "mine" : nd.Skill == "woodcutting" ? "chop" : "splash", 0.7f); }
+                    if (act.Done != _lastDone) { _lastDone = act.Done; Sfx.Play(nd.Skill == "mining" ? "mine" : nd.Skill == "woodcutting" ? "chop" : nd.Skill == "fishing" ? "splash" : nd.Skill == "thieving" ? "coins" : "click", 0.7f); }
                     break;
                 case ActionKind.Craft:
                     var rc = db.Recipes[act.Target];
@@ -669,6 +672,72 @@ namespace RealmBound.Game.Player
             string sig = string.Join(",", H.Gear.Worn.Values);
             if (sig != _gearSig) { _gearSig = sig; Rig.ApplyGear(db, H.Gear); }
             if (_nameTag) _nameTag.transform.localPosition = new Vector3(0, 2.3f, 0);
+        }
+
+        // ===================== ghost and grave =====================
+        readonly Dictionary<Renderer, Material[]> _livingMats = new Dictionary<Renderer, Material[]>();
+        bool _ghostLook; float _ghostCheck;
+
+        /// <summary>A ghost is see-through; checked now and then so gear changed while dead turns ghostly too.</summary>
+        void GhostLook(bool on)
+        {
+            if (on == _ghostLook && (!on || Time.time < _ghostCheck)) return;
+            _ghostCheck = Time.time + 0.5f;
+            if (on)
+            {
+                foreach (var r in Rig.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (r.GetComponent<TextMesh>() != null) continue;
+                    if (!_livingMats.ContainsKey(r)) _livingMats[r] = r.sharedMaterials;
+                    var mats = new Material[r.sharedMaterials.Length];
+                    for (int i = 0; i < mats.Length; i++) mats[i] = MeshKit.GlassPane;
+                    r.sharedMaterials = mats;
+                }
+            }
+            else
+            {
+                foreach (var kv in _livingMats) if (kv.Key) kv.Key.sharedMaterials = kv.Value;
+                _livingMats.Clear();
+            }
+            _ghostLook = on;
+        }
+
+        GameObject _graveGo; TextMesh _graveLabel; Grave _graveShown;
+
+        void ClearGraveView() { if (_graveGo) Destroy(_graveGo); _graveGo = null; _graveShown = null; }
+
+        /// <summary>Your grave where you fell: a headstone with a pale light above it and the time it has left.</summary>
+        void UpdateGraveView()
+        {
+            var g = H.Grave;
+            if (g == null || g.World != H.World) { if (_graveGo) ClearGraveView(); return; }
+            if (_graveShown != g || !_graveGo)
+            {
+                ClearGraveView();
+                _graveShown = g;
+                var pos = _hud.GravePos ?? _L.IdleSpot(g.Location, H.Id);
+                if (NavMesh.SamplePosition(pos, out var hit, 6, NavMesh.AllAreas)) pos = hit.position;
+                _graveGo = new GameObject("your grave");
+                _graveGo.transform.position = pos;
+                var b = new MeshBuilder();
+                var stone = MeshKit.Hex("#8c8c94");
+                b.Box(new Vector3(0, 0.08f, 0), new Vector3(1.2f, 0.16f, 1.9f), MeshKit.Hex("#5a4632"));   // the mound
+                b.Box(new Vector3(0, 0.6f, -0.85f), new Vector3(0.85f, 1.1f, 0.2f), stone);                 // headstone
+                b.Box(new Vector3(0, 1.2f, -0.85f), new Vector3(0.55f, 0.18f, 0.2f), stone);
+                var stoneGo = new GameObject("headstone");
+                stoneGo.transform.SetParent(_graveGo.transform, false);
+                stoneGo.AddComponent<MeshFilter>().sharedMesh = b.Build("grave");
+                stoneGo.AddComponent<MeshRenderer>().sharedMaterial = MeshKit.Lit;
+                var beam = new GameObject("grave light");
+                beam.transform.SetParent(_graveGo.transform, false);
+                var bb = new MeshBuilder(); bb.Box(new Vector3(0, 4f, -0.85f), new Vector3(0.12f, 6f, 0.12f), Hud.GhostCol);
+                beam.AddComponent<MeshFilter>().sharedMesh = bb.Build("grave light");
+                beam.AddComponent<MeshRenderer>().sharedMaterial = MeshKit.Glow(Hud.GhostCol);
+                _graveLabel = WorldBuilder.Label("", pos + Vector3.up * 2.2f, 0.4f, _graveGo.transform, Hud.GhostCol);
+            }
+            long left = Math.Max(0, g.ExpireTick - _sim.Tick);
+            int secs = (int)(left * Simulation.TickSeconds);
+            _graveLabel.text = $"Your grave  {secs / 60}:{secs % 60:00}";
         }
     }
 }

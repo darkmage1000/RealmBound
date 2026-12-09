@@ -158,7 +158,7 @@ namespace RealmBound.Core.Sim
                 Schedule(a, next);
             }
             var h = Human;
-            if (h != null && h.Online) { Brain.Regen(h); Actions.StepHuman(h); }
+            if (h != null && h.Online) { Brain.Regen(h); Actions.ExpireGrave(h); Actions.StepHuman(h); }
 
             Chat.Process();
             Clash.Tick();

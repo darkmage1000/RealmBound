@@ -70,6 +70,7 @@ namespace RealmBound.Game.World
             BuildGrid();
             BuildRoads();
             foreach (var l in db.LocationList) Place(l);
+            FlattenPads();
             PlanTower();
         }
 
@@ -179,6 +180,41 @@ namespace RealmBound.Game.World
             for (int i = 0; i < w; i++)
                 for (int j = 0; j < h; j++)
                     _grid[i, j] = Height(Bounds.xMin + i * Cell, Bounds.yMin + j * Cell);
+        }
+
+        /// <summary>
+        /// Level the ground under every town building (bank, shops, halls, inns) to its floor, easing out over a few metres,
+        /// so none is half sunk into a slope or perched over a drop. Whatever stood on the old ground nearby is re-seated.
+        /// </summary>
+        void FlattenPads()
+        {
+            var seated = new[] { _nodePos, _monsterPos, _npcPos, _stationPos };
+            var old = seated.Select(d => d.ToDictionary(kv => kv.Key, kv => Ground(kv.Value.x, kv.Value.z).y)).ToArray();
+            const float Margin = 1.2f, Blend = 3.5f;
+            int gw = _grid.GetLength(0), gh = _grid.GetLength(1);
+            foreach (var (pos, yaw, size) in Buildings.Values)
+            {
+                var inv = Quaternion.Inverse(Quaternion.Euler(0, yaw, 0));
+                float hx = size.x / 2 + Margin, hz = size.y / 2 + Margin;
+                float reach = Mathf.Sqrt((hx + Blend) * (hx + Blend) + (hz + Blend) * (hz + Blend));
+                int i0 = Mathf.Max(0, Mathf.FloorToInt((pos.x - reach - Bounds.xMin) / Cell)), i1 = Mathf.Min(gw - 1, Mathf.CeilToInt((pos.x + reach - Bounds.xMin) / Cell));
+                int j0 = Mathf.Max(0, Mathf.FloorToInt((pos.z - reach - Bounds.yMin) / Cell)), j1 = Mathf.Min(gh - 1, Mathf.CeilToInt((pos.z + reach - Bounds.yMin) / Cell));
+                for (int i = i0; i <= i1; i++)
+                    for (int j = j0; j <= j1; j++)
+                    {
+                        var q = inv * new Vector3(Bounds.xMin + i * Cell - pos.x, 0, Bounds.yMin + j * Cell - pos.z);
+                        float dx = Mathf.Max(0, Mathf.Abs(q.x) - hx), dz = Mathf.Max(0, Mathf.Abs(q.z) - hz);
+                        float d = Mathf.Sqrt(dx * dx + dz * dz);
+                        if (d >= Blend) continue;
+                        _grid[i, j] = Mathf.Lerp(_grid[i, j], pos.y, Mathf.SmoothStep(0, 1, 1 - d / Blend));
+                    }
+            }
+            for (int s = 0; s < seated.Length; s++)
+                foreach (var k in seated[s].Keys.ToList())
+                {
+                    var p = seated[s][k];
+                    if (Mathf.Abs(p.y - old[s][k]) < 0.05f) seated[s][k] = Ground(p.x, p.z);   // stood on the ground: still does
+                }
         }
 
         /// <summary>Fast bilinear height lookup (precomputed).</summary>

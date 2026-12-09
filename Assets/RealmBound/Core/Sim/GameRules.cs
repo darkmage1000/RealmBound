@@ -27,7 +27,7 @@ namespace RealmBound.Core.Sim
 
         /// <summary>A hostile or aggressive monster goes for anyone under twice its combat level, unless they wear its disguise.</summary>
         public static bool WillAggro(ContentDb db, Adventurer a, MonsterDef m) =>
-            m != null && (m.Hostile || m.Aggressive) && a.CombatLevel < ContentDb.CombatLevelOf(m) * 2 && !Wearing(a, m.PeaceItem);
+            m != null && !a.Ghost && (m.Hostile || m.Aggressive) && a.CombatLevel < ContentDb.CombatLevelOf(m) * 2 && !Wearing(a, m.PeaceItem);
 
         /// <summary>How long you must stay in one place before its wild beasts stop setting on you.</summary>
         public const int ToleranceTicks = 10 * Simulation.TicksPerMinute;
@@ -655,9 +655,48 @@ namespace RealmBound.Core.Sim
         /// <summary>Coins the waystone keeper charges to send you from one stone to another: a base fee plus distance.</summary>
         public static int WaystoneFee(ContentDb db, string from, string to) => from == HouseLocation || to == HouseLocation ? 0 : 25 + (int)Math.Round(db.Distance(from, to) * 0.6f);
 
-        /// <summary>A thief caught in the act pays a fine (up to what they carry).</summary>
-        public static int PickpocketFine(ResourceNodeDef n) => 3 + n.Level / 3;
+        /// <summary>A thief caught in the act pays a fine (up to what they carry), is roughed up and stunned, and hands back what they stole from that stall or pocket.</summary>
+        public static int PickpocketFine(ResourceNodeDef n) => 5 + n.Level / 2;
         public const float CaughtChance = 0.12f;
+        public const int CaughtStunTicks = 8;   // about 5 seconds before you can try again
+        public static int CaughtDamage(ResourceNodeDef n, RealmBound.Core.Util.Rng rng) => rng.Range(1, 3 + n.Level / 8);
+
+        /// <summary>What you see when you start working a rock, tree, stall or spot.</summary>
+        public static string StartGatherText(ResourceNodeDef n)
+        {
+            string name = n.Name.ToLower();
+            switch (n.Skill)
+            {
+                case "mining": return "You swing your pickaxe at the rock.";
+                case "woodcutting": return "You swing your axe at the tree.";
+                case "fishing": return "You attempt to catch a fish.";
+                case "thieving": return n.Model == "npc" ? $"You try to pick the {name}'s pocket." : $"You reach for the {name} while no one's looking.";
+                case "farming": return $"You tend the {name}.";
+                case "hunter": return $"You set to work at the {name}.";
+                case "agility": return $"You start the {name}.";
+                default: return $"You start on the {name}.";
+            }
+        }
+
+        /// <summary>The most of one product a victim takes back when they catch you: what you could have just lifted from them.</summary>
+        public static int TakenBackCap(ResourceNodeDef n, int productIndex) => Math.Max(1, productIndex < n.ProductQty.Count ? n.ProductQty[productIndex] : 1);
+
+        /// <summary>How many of this item in the pack are stolen (marked until banked).</summary>
+        public static int StolenIn(Adventurer a, string id) => a.Stolen.TryGetValue(id, out var n) ? Math.Min(n, a.Inv.Count(id)) : 0;
+
+        public static void MarkStolen(Adventurer a, string id, int qty)
+        {
+            if (qty <= 0) return;
+            a.Stolen[id] = StolenIn(a, id) + qty;
+        }
+
+        /// <summary>Banking cleans stolen goods: the stolen ones go in first.</summary>
+        public static void Banked(Adventurer a, string id, int qty)
+        {
+            if (qty <= 0 || !a.Stolen.TryGetValue(id, out var n)) return;
+            n = Math.Min(n, a.Inv.Count(id) + qty) - qty;
+            if (n > 0) a.Stolen[id] = n; else a.Stolen.Remove(id);
+        }
 
         /// <summary>Chance (0..1) that a fired arrow is recovered: the best quiver worn counts (they don't stack).</summary>
         /// <summary>Share of arrows anyone picks back up after a fight; quivers catch more.</summary>

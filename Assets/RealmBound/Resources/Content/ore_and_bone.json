@@ -861,22 +861,22 @@
       "Inputs": [
         {
           "Item": "copper_ore",
-          "Qty": 14
+          "Qty": 13
         },
         {
           "Item": "tin_ore",
-          "Qty": 14
+          "Qty": 13
         }
       ],
       "Outputs": [
         {
           "Item": "bronze_bar",
-          "Qty": 14
+          "Qty": 13
         }
       ],
-      "Xp": 112,
+      "Xp": 104,
       "Ticks": 44,
-      "CoinCost": 10
+      "CoinCost": 9
     },
     {
       "Id": "bloom_iron",
@@ -909,22 +909,22 @@
       "Inputs": [
         {
           "Item": "iron_ore",
-          "Qty": 14
+          "Qty": 13
         },
         {
           "Item": "coal",
-          "Qty": 14
+          "Qty": 13
         }
       ],
       "Outputs": [
         {
           "Item": "steel_bar",
-          "Qty": 14
+          "Qty": 13
         }
       ],
-      "Xp": 280,
+      "Xp": 260,
       "Ticks": 44,
-      "CoinCost": 30
+      "CoinCost": 28
     },
     {
       "Id": "bloom_gold",
@@ -957,22 +957,22 @@
       "Inputs": [
         {
           "Item": "verdite_ore",
-          "Qty": 14
+          "Qty": 9
         },
         {
           "Item": "coal",
-          "Qty": 28
+          "Qty": 18
         }
       ],
       "Outputs": [
         {
           "Item": "verdite_bar",
-          "Qty": 14
+          "Qty": 9
         }
       ],
-      "Xp": 490,
+      "Xp": 315,
       "Ticks": 44,
-      "CoinCost": 60
+      "CoinCost": 39
     },
     {
       "Id": "transmute_iron_ore",

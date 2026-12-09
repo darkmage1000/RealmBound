@@ -110,7 +110,7 @@ namespace RealmBound.Game.World
         public static void House(MeshBuilder b, float w, float d, float h, Color wall, Color roof, int seed, bool timber = true)
         {
             var r = new System.Random(seed);
-            b.Box(new Vector3(0, 0.3f, 0), new Vector3(w + 0.4f, 0.6f, d + 0.4f), Stone);     // foundation
+            b.Box(new Vector3(0, -0.9f, 0), new Vector3(w + 0.4f, 3f, d + 0.4f), Stone);     // foundation, deep enough to meet the ground on a slope
             b.Box(new Vector3(0, 0.6f + h / 2, 0), new Vector3(w, h, d), wall);
             if (timber)
             {
@@ -135,7 +135,7 @@ namespace RealmBound.Game.World
         public static void Bank(MeshBuilder b, float w, float d)
         {
             var stone = C("#cfc8b8");
-            b.Box(new Vector3(0, 0.4f, 0), new Vector3(w + 1, 0.8f, d + 1.4f), Stone);
+            b.Box(new Vector3(0, -0.8f, 0), new Vector3(w + 1, 3.2f, d + 1.4f), Stone);
             b.Box(new Vector3(0, 0.8f + 2.6f, -0.5f), new Vector3(w, 5.2f, d - 1f), stone);
             for (int i = 0; i < 4; i++)
                 b.Cylinder(new Vector3(-w / 2 + 1 + i * (w - 2) / 3f, 0.8f, d / 2), 0.38f, 0.34f, 4.6f, 10, C("#ece6d8"));
@@ -147,7 +147,7 @@ namespace RealmBound.Game.World
 
         public static void Hall(MeshBuilder b, float w, float d)
         {
-            b.Box(new Vector3(0, 0.3f, 0), new Vector3(w + 0.6f, 0.6f, d + 0.6f), Stone);
+            b.Box(new Vector3(0, -0.9f, 0), new Vector3(w + 0.6f, 3f, d + 0.6f), Stone);
             b.Box(new Vector3(0, 0.6f + 2.8f, 0), new Vector3(w, 5.6f, d), C("#d8c9a6"));
             foreach (var x in new[] { -w / 2, -w / 6, w / 6, w / 2 }) b.Box(new Vector3(x, 3.4f, d / 2), new Vector3(0.5f, 5.6f, 0.5f), Timber);
             b.Roof(new Vector3(0, 6.2f, 0), w, d, 3.2f, 0.6f, RoofBlue);
@@ -211,6 +211,113 @@ namespace RealmBound.Game.World
             foreach (var x in new[] { -1.25f, 1.25f }) b.Box(new Vector3(x, 1.4f, -0.45f), new Vector3(0.12f, 2.8f, 0.12f), Timber);
             b.Box(new Vector3(0, 2.8f, 0), new Vector3(2.9f, 0.1f, 1.6f), cloth);
             for (int i = 0; i < 5; i++) b.Box(new Vector3(-1f + i * 0.5f, 1.1f, 0.1f), Vector3.one * 0.25f, MeshKit.Vary(C("#c8a050"), r, 0.4f));
+        }
+
+        /// <summary>
+        /// A thieving stall that shows what it sells: loaves and cakes on a baker's stall, bolts and drapes of cloth on a silk stall,
+        /// gems on stands on a jeweller's velvet. A sign above the counter says the same. Emptied (just robbed), the counter is bare.
+        /// </summary>
+        public static void ThiefStall(MeshBuilder b, System.Collections.Generic.IList<string> goods, Color cloth, int seed, bool stocked)
+        {
+            var r = new System.Random(seed);
+            string kind = goods.Contains("bread") || goods.Contains("cake") ? "bakery" : goods.Contains("silk") ? "silk"
+                        : goods.Contains("sapphire") || goods.Contains("ruby") || goods.Contains("emerald") ? "gems" : "other";
+            var cream = C("#efe6d0");
+            Color top = kind == "gems" ? C("#3a1f4a") : kind == "silk" ? C("#d8d0e0") : C("#a07a4a");
+            b.Box(new Vector3(0, 0.5f, 0), new Vector3(2.6f, 1, 1.1f), Timber, top);                       // counter
+            b.Box(new Vector3(0, 0.98f, 0.56f), new Vector3(2.62f, 0.06f, 0.02f), kind == "gems" ? Gold : Timber);   // front trim
+            foreach (var x in new[] { -1.25f, 1.25f })
+            {
+                b.Box(new Vector3(x, 1.4f, -0.45f), new Vector3(0.12f, 2.8f, 0.12f), Timber);
+                b.Box(new Vector3(x, 1.25f, 0.5f), new Vector3(0.1f, 2.5f, 0.1f), Timber);
+            }
+            // striped awning, sloping down to the front
+            var old = b.M;
+            b.M = old * Matrix4x4.TRS(new Vector3(0, 2.68f, 0.05f), Quaternion.Euler(-14, 0, 0), Vector3.one);
+            for (int i = 0; i < 6; i++) b.Box(new Vector3(-1.21f + i * 0.484f, 0, 0), new Vector3(0.484f, 0.08f, 1.7f), i % 2 == 0 ? cloth : cream);
+            for (int i = 0; i < 6; i++) b.Box(new Vector3(-1.21f + i * 0.484f, -0.12f, 0.83f), new Vector3(0.44f, 0.22f, 0.03f), i % 2 == 0 ? cloth : cream);   // valance
+            b.M = old;
+            // hanging sign with a picture of the goods
+            b.Box(new Vector3(0, 2.18f, 0.6f), new Vector3(0.95f, 0.5f, 0.06f), C("#5a3d22"));
+            b.Box(new Vector3(-0.3f, 2.5f, 0.6f), new Vector3(0.03f, 0.2f, 0.03f), C("#2e2e30"));
+            b.Box(new Vector3(0.3f, 2.5f, 0.6f), new Vector3(0.03f, 0.2f, 0.03f), C("#2e2e30"));
+            var face = new Vector3(0, 2.18f, 0.65f);
+            switch (kind)
+            {
+                case "bakery":
+                    b.Sphere(face, new Vector3(0.3f, 0.13f, 0.05f), 4, 8, C("#c88a3e"));
+                    for (int i = -1; i <= 1; i++) b.Box(face + new Vector3(i * 0.12f, 0.06f, 0.04f), new Vector3(0.03f, 0.1f, 0.02f), C("#f0d8a0"));
+                    break;
+                case "silk":
+                    b.Box(face + new Vector3(0, 0, 0.02f), new Vector3(0.14f, 0.36f, 0.04f), C("#b85ac8"));
+                    b.Box(face + new Vector3(0, 0.17f, 0.03f), new Vector3(0.3f, 0.05f, 0.05f), C("#8a6a4a"));
+                    b.Box(face + new Vector3(0, -0.17f, 0.03f), new Vector3(0.3f, 0.05f, 0.05f), C("#8a6a4a"));
+                    break;
+                case "gems":
+                    var gb = b.M;
+                    b.M = gb * Matrix4x4.TRS(face + new Vector3(0, 0, 0.03f), Quaternion.Euler(90, 0, 0), new Vector3(1, 1, 0.3f));
+                    b.Cone(Vector3.zero, 0.2f, 0.18f, 6, C("#4a8aff"));
+                    b.M = gb * Matrix4x4.TRS(face + new Vector3(0, 0, 0.03f), Quaternion.Euler(-90, 0, 0), new Vector3(1, 1, 0.3f));
+                    b.Cone(Vector3.zero, 0.2f, 0.12f, 6, C("#7ab0ff"));
+                    b.M = gb;
+                    break;
+            }
+            if (!stocked) return;
+            switch (kind)
+            {
+                case "bakery":
+                    for (int i = 0; i < 5; i++)   // loaves along the front
+                    {
+                        var lp = new Vector3(-0.95f + i * 0.47f, 1.1f, 0.22f);
+                        b.Sphere(lp, new Vector3(0.2f, 0.11f, 0.12f), 4, 8, MeshKit.Vary(C("#b8782e"), r, 0.15f));
+                        b.Box(lp + new Vector3(0, 0.09f, 0), new Vector3(0.02f, 0.03f, 0.16f), C("#e8c890"));
+                    }
+                    for (int i = 0; i < 3; i++)   // cakes at the back, iced, a cherry on top
+                    {
+                        var cp = new Vector3(-0.7f + i * 0.7f, 1.0f, -0.25f);
+                        b.Cylinder(cp, 0.2f, 0.2f, 0.18f, 10, C("#f2e6c8"), true, i == 1 ? C("#7a4a2a") : C("#f0a0b8"));
+                        b.Sphere(cp + new Vector3(0, 0.22f, 0), Vector3.one * 0.045f, 3, 5, C("#c0202a"));
+                    }
+                    b.Cylinder(new Vector3(1.05f, 1.0f, -0.25f), 0.18f, 0.22f, 0.2f, 8, C("#8a6a3a"));   // basket of rolls
+                    for (int i = 0; i < 3; i++) b.Sphere(new Vector3(1.0f + i * 0.05f, 1.22f, -0.3f + i * 0.06f), Vector3.one * 0.08f, 3, 6, C("#c88a3e"));
+                    break;
+                case "silk":
+                    var bolt = new[] { "#b85ac8", "#3aa8a8", "#e07a9a", "#e8c050", "#6a7ad8" };
+                    var ob = b.M;
+                    for (int i = 0; i < 5; i++)   // bolts of cloth lying on the counter
+                    {
+                        b.M = ob * Matrix4x4.TRS(new Vector3(-1.0f + i * 0.5f, 1.12f, 0.1f), Quaternion.Euler(90, 0, 0), Vector3.one);
+                        b.Cylinder(new Vector3(0, -0.4f, 0), 0.12f, 0.12f, 0.8f, 8, C(bolt[i]), true, C("#f0ecf4"));
+                        b.M = ob;
+                    }
+                    b.Box(new Vector3(0, 2.2f, -0.45f), new Vector3(2.5f, 0.05f, 0.05f), Timber);   // rail with drapes behind
+                    for (int i = 0; i < 6; i++)
+                    {
+                        float x = -1.05f + i * 0.42f;
+                        b.Box(new Vector3(x, 1.65f, -0.42f + (i % 2) * 0.04f), new Vector3(0.36f, 1.1f, 0.03f), C(bolt[(i + 2) % bolt.Length]));
+                    }
+                    break;
+                case "gems":
+                    var gem = new[] { "#3a6aff", "#2ec46a", "#e0304a" };
+                    for (int i = 0; i < 6; i++)   // gems on little gold stands
+                    {
+                        var sp = new Vector3(-1.0f + i * 0.4f, 1.0f, 0.15f - (i % 2) * 0.3f);
+                        b.Cylinder(sp, 0.08f, 0.05f, 0.14f, 6, Gold);
+                        var gg = b.M;
+                        b.M = gg * Matrix4x4.TRS(sp + new Vector3(0, 0.3f, 0), Quaternion.identity, Vector3.one);
+                        b.Cone(Vector3.zero, 0.15f, 0.17f, 6, C(gem[i % 3]));
+                        b.M = gg * Matrix4x4.TRS(sp + new Vector3(0, 0.3f, 0), Quaternion.Euler(180, 0, 0), Vector3.one);
+                        b.Cone(Vector3.zero, 0.15f, 0.15f, 6, Color.Lerp(C(gem[i % 3]), Color.black, 0.25f));
+                        b.M = gg;
+                    }
+                    b.Box(new Vector3(1.05f, 1.12f, -0.3f), new Vector3(0.4f, 0.24f, 0.28f), C("#6a4422"));   // strongbox
+                    b.Box(new Vector3(1.05f, 1.25f, -0.3f), new Vector3(0.42f, 0.04f, 0.3f), Gold);
+                    b.Box(new Vector3(1.05f, 1.12f, -0.155f), new Vector3(0.06f, 0.08f, 0.02f), Gold);
+                    break;
+                default:
+                    for (int i = 0; i < 5; i++) b.Box(new Vector3(-1f + i * 0.5f, 1.1f, 0.1f), Vector3.one * 0.25f, MeshKit.Vary(C("#c8a050"), r, 0.4f));
+                    break;
+            }
         }
 
         public static void Fountain(MeshBuilder b)

@@ -92,6 +92,7 @@ namespace RealmBound.Game.World
             }
             int want = pz.City ? 40 : market ? 14 : pz.Region == "dawnmere" ? 5 : 11;
             float rMin = pz.City ? 24f : market ? 40f : pz.Radius + 6f, rMax = pz.City ? reach - 8f : reach;
+            var ring = pz.City ? CityWallRing(pz) : ((Vector2, float)?)null;
             int placed = 0;
             for (int i = 0; i < want * 8 && placed < want; i++)
             {
@@ -100,10 +101,23 @@ namespace RealmBound.Game.World
                 float w = 6 + (float)rnd.NextDouble() * 3, d = 5 + (float)rnd.NextDouble() * 2;
                 if (RoadDist(p.x, p.z) < 6.5f || _L.IsWater(p.x, p.z) || _L.Sample(p.x, p.z) < 0.6f || NearAnyLocation(p, 6f) || _L.OnBridge(p.x, p.z, out _)) continue;
                 if (_houses.Any(h => (h - p).sqrMagnitude < 100f) || NearTownBuilding(p, Mathf.Sqrt(w * w + d * d) / 2 + 1.2f)) continue;
+                // inside the city walls, clear of them
+                if (ring.HasValue && Vector2.Distance(ring.Value.Item1, new Vector2(p.x, p.z)) + Mathf.Sqrt(w * w + d * d) / 2 + 3f > ring.Value.Item2) continue;
+                float yaw = Mathf.Atan2(pz.X - p.x, pz.Z - p.z) * Mathf.Rad2Deg;
+                // sit on the highest corner, so no wall is buried in the hillside; the plinth reaches down on the low side
+                var pos = _L.Ground(p.x, p.z);
+                float low = pos.y;
+                var rot = Quaternion.Euler(0, yaw, 0);
+                foreach (var cx in new[] { -w / 2, w / 2 })
+                    foreach (var cz in new[] { -d / 2, d / 2 })
+                    {
+                        var cp = p + rot * new Vector3(cx, 0, cz);
+                        float gy = _L.Ground(cp.x, cp.z).y;
+                        pos.y = Mathf.Max(pos.y, gy); low = Mathf.Min(low, gy);
+                    }
+                if (pos.y - low > 2.2f) continue;   // too steep to build on
                 var hb = new MeshBuilder();
                 Props.House(hb, w, d, pz.City && rnd.NextDouble() < 0.4 ? 4.4f : 3f, walls[rnd.Next(walls.Length)], roofs[rnd.Next(roofs.Length)], i + 300, pz.Region != "northreach");
-                var pos = _L.Ground(p.x, p.z);
-                float yaw = Mathf.Atan2(pz.X - p.x, pz.Z - p.z) * Mathf.Rad2Deg;
                 var h = MeshKit.Spawn("house", hb.Build("house"), g, pos);
                 h.transform.rotation = Quaternion.Euler(0, yaw, 0);
                 AddCollider(h.transform, pos + Vector3.up * 2, new Vector3(w, 4, d), yaw);
@@ -127,12 +141,30 @@ namespace RealmBound.Game.World
 
         bool NearStation(Vector3 p) => _L.Stations().Any(s => (s.pos - p).sqrMagnitude < 9f);
 
-        /// <summary>A ring wall round a city, with towers, and gates wherever a road passes through.</summary>
-        void BuildCityWalls(LocationDef pz, Transform parent)
+        /// <summary>Where a city's ring wall runs: round all its places, and clear of every building's far corners.</summary>
+        (Vector2, float) CityWallRing(LocationDef pz)
         {
             var members = _db.LocationList.Where(l => l.Town == pz.Id).ToList();
             var centre = new Vector2(members.Average(l => l.X), members.Average(l => l.Z));
             float radius = members.Max(l => Vector2.Distance(centre, new Vector2(l.X, l.Z)) + l.Radius) + 9f;
+            foreach (var l in members)
+                if (_L.Buildings.TryGetValue(l.Id, out var b))
+                {
+                    var rot = Quaternion.Euler(0, b.yaw, 0);
+                    foreach (var cx in new[] { -b.size.x / 2, b.size.x / 2 })
+                        foreach (var cz in new[] { -b.size.y / 2, b.size.y / 2 })
+                        {
+                            var c = b.pos + rot * new Vector3(cx, 0, cz);
+                            radius = Mathf.Max(radius, Vector2.Distance(centre, new Vector2(c.x, c.z)) + 4f);
+                        }
+                }
+            return (centre, radius);
+        }
+
+        /// <summary>A ring wall round a city, with towers, and gates wherever a road passes through.</summary>
+        void BuildCityWalls(LocationDef pz, Transform parent)
+        {
+            var (centre, radius) = CityWallRing(pz);
             var g = new GameObject(pz.Name + " walls").transform; g.SetParent(parent, false);
             var mb = new MeshBuilder();
             const int N = 60; const float H = 5.5f;

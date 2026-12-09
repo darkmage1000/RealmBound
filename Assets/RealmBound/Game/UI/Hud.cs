@@ -44,6 +44,7 @@ namespace RealmBound.Game.UI
             BuildChat();
             BuildMobileControls();
             BuildHudToggles();
+            BuildGhost();
             _banner = UiKit.Label(_canvas, "", 40, UiKit.Gold, TextAnchor.MiddleCenter, FontStyle.Bold);
             _banner.rectTransform.Place(new Vector2(0.5f, 0.78f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1200, 80));
             _xpDrops = UiKit.Rect("xpdrops", _canvas).Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-300, -40), new Vector2(160, 300));
@@ -160,6 +161,7 @@ namespace RealmBound.Game.UI
             Vector3 right = _miniCam.transform.right, up = _miniCam.transform.up;
             // party members in your world: green, and pinned to the rim when they're off the minimap so you can find them
             var marks = _miniAll; marks.Clear(); marks.AddRange(MiniMarks);
+            GraveMark(marks);
             var party = _sim.Groups.PartyOf(H);
             if (party != null)
             {
@@ -329,7 +331,7 @@ namespace RealmBound.Game.UI
                 for (int i = 0; i < Inventory.CarrySlots; i++)
                 {
                     int idx = i;
-                    var bg = UiKit.Panel(grid, "slot", new Color(0.13f, 0.11f, 0.09f, 0.9f), false);
+                    var bg = UiKit.Panel(grid, "slot", SlotCol, false);
                     var icon = UiKit.Rect("icon", bg.transform).Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(46, 46)).gameObject.AddComponent<Image>();
                     icon.preserveAspect = true; icon.raycastTarget = false;
                     var qty = UiKit.Label(bg.transform, "", 13, new Color(1f, 1f, 0.4f), TextAnchor.UpperLeft); qty.rectTransform.Fill(3);
@@ -340,18 +342,28 @@ namespace RealmBound.Game.UI
                     _slots.Add((icon, qty, bg));
                 }
             }
+            // stolen goods (until banked) sit on a red slot
+            _stolenLeft.Clear();
             for (int i = 0; i < _slots.Count; i++)
             {
-                var (icon, qty, _) = _slots[i];
+                var (icon, qty, bg) = _slots[i];
+                bool stolen = false;
                 if (i < H.Inv.Slots.Count)
                 {
                     var s = H.Inv.Slots[i];
                     icon.sprite = Icons.For(Db.Item(s.Id)); icon.enabled = true;
                     qty.text = s.Qty > 1 || Db.Item(s.Id).Stackable ? UiKit.Coins(s.Qty) : "";
+                    if (!_stolenLeft.TryGetValue(s.Id, out int left)) left = GameRules.StolenIn(H, s.Id);
+                    stolen = left > 0;
+                    _stolenLeft[s.Id] = left - s.Qty;
                 }
                 else { icon.enabled = false; qty.text = ""; }
+                bg.color = stolen ? StolenSlot : SlotCol;
             }
         }
+
+        readonly Dictionary<string, int> _stolenLeft = new Dictionary<string, int>();
+        static readonly Color SlotCol = new Color(0.13f, 0.11f, 0.09f, 0.9f), StolenSlot = new Color(0.42f, 0.09f, 0.08f, 0.95f);
 
         string ItemTip(string id)
         {
@@ -371,6 +383,8 @@ namespace RealmBound.Game.UI
                 if (d.EquipReqs.Count > 0) s += "\nRequires " + string.Join(", ", d.EquipReqs.Select(r => $"{r.Level} {Db.Skills[r.Skill].Name}"));
             }
             if (d.Tradeable && id != "coins") s += $"\nTradehall ~{_sim.Exchange.Guide(id):N0} coins";
+            int stolen = GameRules.StolenIn(H, id);
+            if (stolen > 0) s += $"\n<color=#ff7a6a>Stolen: {stolen:N0}. Bank them to keep them; if you're caught at that stall or pocket again, they're taken back.</color>";
             return s;
         }
 
@@ -883,6 +897,7 @@ namespace RealmBound.Game.UI
             Hotkeys();
             UpdateTypingBar();
             GroupFrame();
+            UpdateGhost();
             if (Time.time >= _nextRefresh)
             {
                 _nextRefresh = Time.time + 0.25f;

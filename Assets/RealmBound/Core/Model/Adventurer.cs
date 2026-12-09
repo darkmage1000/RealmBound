@@ -81,6 +81,17 @@ namespace RealmBound.Core.Model
         Explore, KillMonster, TotalLevel, CollectItems, Restock, BuyHouse, Raid, HuntPlayers, Minigame
     }
 
+    /// <summary>What an adventurer was carrying when they died: it lies where they fell for ten minutes.</summary>
+    public class Grave
+    {
+        public string Location;
+        public int World;
+        public long DiedTick, ExpireTick;
+        public long Value;
+        public string Cause;
+        public List<ItemStack> Items = new List<ItemStack>();
+    }
+
     public class Goal
     {
         public GoalKind Kind;
@@ -322,6 +333,11 @@ namespace RealmBound.Core.Model
         public List<LogEntry> Failures = new List<LogEntry>();
         public Dictionary<string, int> KillCounts = new Dictionary<string, int>();
         public HashSet<string> CollectionLog = new HashSet<string>();
+        /// <summary>Goods taken by thieving and not yet banked, by item (counts are capped at what's still in the pack). Caught again, the owner takes them back.</summary>
+        public Dictionary<string, int> Stolen = new Dictionary<string, int>();
+        /// <summary>Dead and not yet back: a ghost can walk but not work, fight or trade. Back to life at a waystone, or at the grave by recovering it.</summary>
+        public bool Ghost;
+        public Grave Grave;
         public int Deaths;
         public long CoinsEarned, CoinsSpent;
         public long LastChatTick;

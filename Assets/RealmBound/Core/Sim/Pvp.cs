@@ -26,6 +26,8 @@ namespace RealmBound.Core.Sim
             if (!IsLawless(s.Db, a.World, a.Location)) { why = WorldRules.Def(s.Db, a.World)?.Pvp == true ? "You can't fight other adventurers in towns, buildings, lairs or arenas." : "You can only attack other adventurers in lawless places like the Reaving Grounds, or on a PvP world."; return false; }
             if (!b.Online || b.World != a.World || b.Location != a.Location) { why = $"{b.Name} isn't here."; return false; }
             if (b.Delve != null || b.Voyage != null) { why = $"{b.Name} is out of reach."; return false; }
+            if (a.Ghost) { why = "Ghosts can't fight."; return false; }
+            if (b.Ghost) { why = $"{b.Name} is a ghost."; return false; }
             if (Math.Abs(a.CombatLevel - b.CombatLevel) > LevelRange) { why = $"{b.Name} is outside your combat range (±{LevelRange} levels)."; return false; }
             if (a.PartyId > 0 && a.PartyId == b.PartyId) { why = $"{b.Name} is in your party."; return false; }
             if (a.ClanId > 0 && a.ClanId == b.ClanId) { why = $"{b.Name} is in your clan."; return false; }

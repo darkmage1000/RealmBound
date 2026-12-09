@@ -46,6 +46,7 @@ namespace RealmBound.Core.AI
                 if (r == StepResult.Continue) return _s.Tick + Math.Max(1, wait);
                 OnActionDone(a, r);
             }
+            if (a.Ghost) return _s.Tick + Math.Max(1, _s.Actions.GhostThinks(a));   // dead: get the grave back or live again first
             long p1 = Diagnostics.Prof.Begin();
             Decide(a);
             Diagnostics.Prof.End("decide", p1);

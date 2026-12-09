@@ -12,7 +12,7 @@ namespace RealmBound.Core.Sim
     /// Executes actions one unit at a time. Rendered ("materialized") adventurers and the human advance
     /// per swing/attack; abstract adventurers resolve whole units at once with identical odds, costs and rewards.
     /// </summary>
-    public class ActionRunner
+    public partial class ActionRunner
     {
         readonly Simulation _s;
         ContentDb Db => _s.Db;
@@ -37,6 +37,12 @@ namespace RealmBound.Core.Sim
             bool fine = a.IsHuman || _s.Materialized.Contains(a.Id);
             var act = a.Action;
             result = StepResult.Continue;
+            if (a.Ghost && act.Kind != ActionKind.Travel && act.Kind != ActionKind.None)
+            {
+                result = StepResult.Failed;
+                if (a.IsHuman) LastMessage = "You're a ghost. Come back to life at a waystone, or recover your grave first.";
+                return 1;
+            }
             // hostile ground: anything but fighting gets interrupted by whatever sets on you (the human is jumped by the live monsters in the scene).
             // A quest step there ("find the camp") only needs you to arrive, and changing gear is instant, so neither is interrupted.
             // Nor is a teleport out (waystone or spell): someone who retreated hurt and foodless has to be able to get away.
@@ -285,11 +291,30 @@ namespace RealmBound.Core.Sim
             else if (a.IsHuman && a.SlayLeft % 5 == 0) LastMessage = $"{a.SlayLeft} {md.Name} left on your slaying task.";
         }
 
+        /// <summary>Caught stealing: the owner takes back what you stole from them, you're roughed up and stunned, and you pay a fine.</summary>
         void Caught(Adventurer a, ResourceNodeDef n)
         {
+            var back = new List<string>();
+            for (int pi = 0; pi < n.Products.Count; pi++)
+            {
+                var prod = n.Products[pi];
+                // they take back what you just lifted from them (one haul of each of their goods); bank often to keep the rest
+                int q = Math.Min(GameRules.StolenIn(a, prod), GameRules.TakenBackCap(n, pi));
+                if (q <= 0) continue;
+                q = a.Inv.Remove(prod, q);
+                if (a.Stolen.TryGetValue(prod, out var left)) { left -= q; if (left > 0) a.Stolen[prod] = left; else a.Stolen.Remove(prod); }
+                if (prod == "coins") _s.CoinsDestroyed(q, "stolen coins taken back");
+                else { _s.State.EconomyToday.ItemsConsumed += q; _s.Ledger.Used(prod, q); }
+                back.Add(prod == "coins" ? $"{q} coins" : $"{q} {Db.ItemName(prod).ToLower()}");
+            }
             int fine = Math.Min(a.Inv.Count("coins"), GameRules.PickpocketFine(n));
             if (fine > 0) { a.Inv.Remove("coins", fine); _s.CoinsDestroyed(fine, "pickpocket fines"); a.CoinsSpent += fine; }
-            if (a.IsHuman) LastMessage = fine > 0 ? $"You're caught! You pay a {fine}-coin fine." : "You're caught! Luckily you have no coins to be fined.";
+            int hurt = Math.Min(Math.Max(0, a.Hitpoints - 1), GameRules.CaughtDamage(n, _s.Rng));   // a beating, not a death sentence
+            a.Hitpoints -= hurt;
+            if (a.IsHuman)
+                LastMessage = "You're caught!" + (back.Count > 0 ? $" They take back the stolen {string.Join(" and ", back)}." : "")
+                            + (hurt > 0 ? $" You take {hurt} damage" : "") + (fine > 0 ? $"{(hurt > 0 ? " and" : " You")} pay a {fine}-coin fine." : hurt > 0 ? "." : "")
+                            + " Bank stolen goods to keep them.";
         }
 
         long Travel(Adventurer a, out StepResult r)
@@ -360,7 +385,7 @@ namespace RealmBound.Core.Sim
             {
                 if (!_s.Rng.Chance(p))
                 {
-                    if (n.Skill == "thieving" && _s.Rng.Chance(GameRules.CaughtChance)) { Caught(a, n); return n.AttemptTicks + 4; }
+                    if (n.Skill == "thieving" && _s.Rng.Chance(GameRules.CaughtChance)) { Caught(a, n); return n.AttemptTicks + GameRules.CaughtStunTicks; }
                     return n.AttemptTicks;
                 }
                 ticks = n.AttemptTicks;
@@ -371,7 +396,7 @@ namespace RealmBound.Core.Sim
                 ticks = attempts * n.AttemptTicks;
                 if (n.Skill == "thieving")
                     for (long f = 0; f < Math.Min(attempts - 1, 40); f++)
-                        if (_s.Rng.Chance(GameRules.CaughtChance)) { Caught(a, n); ticks += 4; }
+                        if (_s.Rng.Chance(GameRules.CaughtChance)) { Caught(a, n); ticks += GameRules.CaughtStunTicks; }
             }
 
             int pi = GameRules.ProductIndexFor(n, lvl, _s.Rng);
@@ -382,6 +407,7 @@ namespace RealmBound.Core.Sim
                 int qty = pi < n.ProductQty.Count ? Math.Max(1, n.ProductQty[pi]) : 1;
                 if (prod == "coins") qty = _s.Rng.Range(Math.Max(1, qty / 2), qty + 1);
                 int got = a.Inv.Add(Db, prod, qty);
+                if (n.Skill == "thieving") GameRules.MarkStolen(a, prod, got);
                 if (prod == "coins") { _s.CoinsCreated(got, "pickpocketing"); a.CoinsEarned += got; }   // pickpocketing brings new coins into the realm
                 else { a.CollectionLog.Add(prod); _s.State.EconomyToday.ItemsGathered += got; _s.Ledger.Made(prod, got); }
             }
@@ -396,7 +422,8 @@ namespace RealmBound.Core.Sim
             if ((act.Count > 0 && act.Done >= act.Count) || (prod != null && !a.Inv.CanAdd(Db, n.Products[0], 1))) r = StepResult.Completed;
             if (prod == null && act.Count == 0 && act.Done >= 12 && !act.HumanDriven) r = StepResult.Completed;  // a session of laps, then reconsider
             if (act.HumanDriven && act.NodeIndex < 0) r = StepResult.Completed;
-            if (a.IsHuman) LastMessage = prod == null ? $"You complete the {n.Name.ToLower()}." : prod == "coins" ? "You steal some coins." : $"You get some {Db.ItemName(prod).ToLower()}.";
+            if (a.IsHuman) LastMessage = prod == null ? $"You complete the {n.Name.ToLower()}." : prod == "coins" ? "You steal some coins. (Stolen until banked.)"
+                                       : n.Skill == "thieving" ? $"You steal some {Db.ItemName(prod).ToLower()}. (Stolen until banked.)" : $"You get some {Db.ItemName(prod).ToLower()}.";
             if (a.IsHuman && prod != null && r == StepResult.Completed && !a.Inv.CanAdd(Db, n.Products[0], 1) && GameRules.SpotRecipe(Db, n) is RecipeDef spot)
                 LastMessage = $"Your pack is full. Weave your {Db.ItemName(spot.Inputs[0].Item).ToLower()} into {Db.ItemName(spot.Outputs[0].Item).ToLower()} (Crafting) to make room.";
             return ticks;
@@ -968,18 +995,16 @@ namespace RealmBound.Core.Sim
             ReleaseNode(a);
             long lost = 0;
             foreach (var s in a.Inv.Slots) { lost += (long)(Db.Item(s.Id)?.Value ?? 0) * s.Qty; }
-            int coinsLost = a.Inv.Count("coins");
-            _s.CoinsDestroyed(coinsLost, "lost on death");
-            _s.State.EconomyToday.ItemsDestroyed += a.Inv.Slots.Where(s => s.Id != "coins").Sum(s => s.Qty);
-            a.Inv.Slots.Clear();
+            string fell = a.Delve != null ? a.Location : a.Action.Location ?? a.Location;
             a.Delve = null;   // dying in a dungeon ends the run (the Delving XP from cleared rooms is kept)
             a.Deaths++;
-            a.Hitpoints = a.MaxHp;
-            a.Location = Db.SpawnLocation;
+            Bury(a, fell, md.Name);   // the pack lies in a grave where they fell; they wake as a ghost at the nearest waystone
             a.Frustration = Math.Min(1f, a.Frustration + 0.35f * (1.2f - a.P.FrustrationTolerance));
-            a.Log(_s.Tick, $"Died to {md.Name}, lost items worth ~{lost:N0}");
+            a.Log(_s.Tick, a.Grave != null ? $"Died to {md.Name}; their pack (~{lost:N0}) lies in a grave at {Db.LocName(a.Grave.Location)}" : $"Died to {md.Name}");
             a.Milestone(_s.Tick, $"Died to {md.Name}");
-            if (a.IsHuman) LastMessage = $"Oh dear, you are dead! The {md.Name} got the better of you.";
+            if (a.IsHuman) LastMessage = $"Oh dear, you are dead! The {md.Name} got the better of you. " + (a.Grave != null
+                ? $"Your things lie in a grave at {Db.LocName(a.Grave.Location)} for 10 minutes. You're a ghost at the {Db.LocName(a.Location)} waystone."
+                : $"You wake at the {Db.LocName(a.Location)} waystone.");
             _s.Publish(new SimEvent { Type = SimEventType.Died, Actor = a.Id, Monster = md.Id, Value = lost, World = a.World, Location = a.Action.Location });
         }
 
@@ -1020,10 +1045,13 @@ namespace RealmBound.Core.Sim
             {
                 var d = Db.Item(s.Id);
                 if (d != null && !d.Tradeable && !d.QuestItem && d.Value <= 0 && s.Id != "coins") { a.Inv.Remove(s.Id, s.Qty); continue; } // drop unsellable junk
+                int hot = GameRules.StolenIn(a, s.Id);
+                if (hot > 0) { int qh = a.Inv.Remove(s.Id, hot); a.Bank.Add(Db, s.Id, qh); GameRules.Banked(a, s.Id, qh); if (a.Inv.Count(s.Id) == 0) continue; }   // stolen goods are banked to keep them
                 if (d?.ToolType != null && bestTools.ContainsValue(s.Id) && keptOnce.Add(s.Id)) continue;
                 if (keep.Contains(s.Id) && d?.ToolType == null) continue;
                 int q = a.Inv.Remove(s.Id, s.Qty);
                 a.Bank.Add(Db, s.Id, q);
+                GameRules.Banked(a, s.Id, q);
             }
             foreach (var junk in a.Bank.Slots.Where(x => { var d = Db.Item(x.Id); return d != null && !d.Tradeable && !d.QuestItem && d.Value <= 0 && x.Id != "coins"; }).ToList())
                 a.Bank.Remove(junk.Id, junk.Qty);
@@ -1066,13 +1094,16 @@ namespace RealmBound.Core.Sim
 
         public bool Deposit(Adventurer a, string id, int qty)
         {
+            if (a.Ghost) return false;
             int q = a.Inv.Remove(id, qty);
             a.Bank.Add(Db, id, q);
+            GameRules.Banked(a, id, q);
             return q > 0;
         }
 
         public bool Withdraw(Adventurer a, string id, int qty)
         {
+            if (a.Ghost) return false;
             int canFit = Math.Min(qty, a.Inv.SpaceFor(Db, id));
             int took = a.Bank.Remove(id, Math.Min(canFit, a.Bank.Count(id)));
             a.Inv.Add(Db, id, took);

@@ -53,7 +53,7 @@ namespace RealmBound.Core.Sim
             if (!_s.NodeAvailable(H.World, loc, node, idx)) { Message = nd.Model == "rock" ? "There is no ore currently available in this rock." : "Nothing to gather here right now."; return false; }
             Begin(new ActionState { Kind = ActionKind.Gather, Location = loc, Target = node, NodeIndex = idx, ActivityId = $"gather:{node}@{loc}" });
             _s.NodeUsers[Simulation.NodeKey(H.World, loc, node, idx)] = H.Id;
-            Message = nd.Skill == "mining" ? "You swing your pickaxe at the rock." : nd.Skill == "woodcutting" ? "You swing your axe at the tree." : "You attempt to catch a fish.";
+            Message = GameRules.StartGatherText(nd);
             return true;
         }
 
@@ -330,6 +330,12 @@ namespace RealmBound.Core.Sim
         }
 
         public bool Deposit(string item, int qty) => _s.Actions.Deposit(H, item, qty);
+
+        /// <summary>A ghost at a waystone comes back to life there; the grave is left behind.</summary>
+        public bool ReviveHere() { bool ok = _s.Actions.ReviveAtWaystone(H, out var m); Message = m; return ok; }
+
+        /// <summary>A ghost at their grave pays the gravedigger, takes back their things and lives again right here.</summary>
+        public bool RecoverGrave() { bool ok = _s.Actions.RecoverGrave(H, out var m); Message = m; return ok; }
         public bool Withdraw(string item, int qty) => _s.Actions.Withdraw(H, item, qty);
         public void DepositAll() { foreach (var s in H.Inv.Slots.ToList()) _s.Actions.Deposit(H, s.Id, s.Qty); }
 

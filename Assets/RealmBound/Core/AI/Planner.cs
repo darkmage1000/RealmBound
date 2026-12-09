@@ -583,6 +583,9 @@ namespace RealmBound.Core.AI
             }
             // how many units fit in one inventory?
             int slotsPerUnit = rc.Inputs.Sum(i => Db.Item(i.Item).Stackable ? 0 : i.Qty);
+            // a batch that can't fit in one pack beside its fee and tool (a bloomery load of ore and coal) can never be carried: use another way
+            int extra = rc.Inputs.Count(i => Db.Item(i.Item).Stackable) + (rc.CoinCost > 0 ? 1 : 0) + (string.IsNullOrEmpty(rc.Tool) ? 0 : 1);
+            if (slotsPerUnit + extra > a.Inv.Capacity) { impossible = true; trace.Add("too much to carry at once"); return null; }
             int free = a.Inv.FreeSlots + rc.Inputs.Sum(i => Db.Item(i.Item).Stackable ? 0 : a.Inv.Count(i.Item));
             int batch = slotsPerUnit == 0 ? 28 : Math.Max(1, (free - 1) / slotsPerUnit);
             if (count > 0) batch = Math.Min(batch, count);
@@ -1304,7 +1307,10 @@ namespace RealmBound.Core.AI
                     if (tool == null && !string.IsNullOrEmpty(n.ToolType)) continue;
                     float p = GameRules.GatherChance(n, a.Skills.Level(n.Skill), tool?.ToolTier ?? 1);
                     if (n.Products.Count == 0) continue;
-                    rate = p / n.AttemptTicks * SaleValue(a, n.Products[0]) * (n.ProductQty.Count > 0 ? Math.Max(1, n.ProductQty[0]) : 1) - (n.Bait != null ? p / n.AttemptTicks * _s.Exchange.Guide(n.Bait) : 0);
+                    // time per haul includes waiting for an emptied rock or stall to come back (shared over the spot's nodes)
+                    float perHaul = n.AttemptTicks / Math.Max(0.01f, p) + n.DepleteChance * n.RespawnTicks / Math.Max(1, _s.NodeCount(act.Location, n.Id));
+                    rate = (SaleValue(a, n.Products[0]) * (n.ProductQty.Count > 0 ? Math.Max(1, n.ProductQty[0]) : 1) - (n.Bait != null ? _s.Exchange.Guide(n.Bait) : 0)) / perHaul;
+                    rate /= 1f + _s.Director.Demand.Contested(act.Id, a.World);   // others keep finding it all taken
                     if (Artisans.Is(a) && Artisans.IsGatherSkill(n.Skill)) rate *= 0.15f;   // they'd rather pick pockets, fight or trade than mine for money
                 }
                 else if (act.Kind == ActivityKind.Combat)
