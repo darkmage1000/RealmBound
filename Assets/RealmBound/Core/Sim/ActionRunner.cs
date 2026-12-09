@@ -347,6 +347,13 @@ namespace RealmBound.Core.Sim
             if (a.Location != act.Location) { r = StepResult.Failed; Fail(a, "not at location"); return 1; }
             if (!CanGather(a, n, out var why)) { r = act.Done > 0 ? StepResult.Completed : StepResult.Failed; if (r == StepResult.Failed) Fail(a, why); return 1; }
 
+            if (act.HumanDriven && act.NodeIndex >= 0 && !_s.NodeAvailable(a.World, act.Location, act.Target, act.NodeIndex) && n.Model == "stall")
+            {
+                // a robbed stall is restocked in a few moments: the thief lingers and carries on, rather than walking off after every item
+                if (act.Fails++ == 0) LastMessage = "The stall is bare. You wait for it to be restocked.";
+                return 2;
+            }
+            act.Fails = act.HumanDriven && act.Fails > 0 && n.Model == "stall" ? 0 : act.Fails;
             if (act.HumanDriven && act.NodeIndex >= 0 && !_s.NodeAvailable(a.World, act.Location, act.Target, act.NodeIndex))
             {
                 // the player chose this rock/tree: when it's gone, they stop (like any MMO)

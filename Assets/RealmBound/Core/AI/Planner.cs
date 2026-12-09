@@ -1137,7 +1137,8 @@ namespace RealmBound.Core.AI
             if (opts.Count == 0) { impossible = true; trace.Add("can't obtain " + d.Name); return null; }
             // their bid for it is already on the book: no standing at the Tradehall waiting for it, they go and do
             // something else and come back when it fills (or once it's gone stale, to bid again a little higher)
-            if (!a.IsHuman && !Raids.Committed(_s, a) && WaitingOnOwnBid(a, item))
+            // (unless they can quickly make or gather it themselves: a dozen rivets from one bar beats waiting on a bid nobody fills)
+            if (!a.IsHuman && !Raids.Committed(_s, a) && WaitingOnOwnBid(a, item) && !opts.Any(o => o.kind != "exchange" && o.cost < 600))
             {
                 trace.Add("waiting on their Tradehall bid for " + d.Name);
                 _waitingOnBid = item;

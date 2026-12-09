@@ -36,6 +36,22 @@ namespace RealmBound.Tests
         }
 
         [Test]
+        public void AThiefWaitsAtARobbedStallInsteadOfWalkingOff()
+        {
+            var loc = db.LocationList.First(l => l.Nodes.Any(n => n.Node == "bakery_stall")).Id;
+            human.World = 1; human.Location = loc; human.Hitpoints = human.MaxHp; human.Inv.Slots.Clear();
+            Assert.IsTrue(sim.Player.StartGather(loc, "bakery_stall", 0), sim.Player.Message);
+            string key = Simulation.NodeKey(human.World, loc, "bakery_stall", 0);
+            sim.State.DepletedUntil[key] = sim.Tick + 20;   // just robbed bare
+            for (int t = 0; t < 10; t++) sim.StepTick();
+            Assert.AreEqual(ActionKind.Gather, human.Action.Kind, "still at the stall, waiting");
+            Assert.AreEqual(0, human.Inv.Count("bread") + human.Inv.Count("cake"));
+            for (int t = 0; t < 600 && human.Inv.Count("bread") + human.Inv.Count("cake") < 3; t++) sim.StepTick();
+            Assert.GreaterOrEqual(human.Inv.Count("bread") + human.Inv.Count("cake"), 3, "carries on stealing once it's restocked, without another click");
+            Assert.AreEqual(ActionKind.Gather, human.Action.Kind);
+        }
+
+        [Test]
         public void StolenGoodsAreMarkedUntilBankedAndTakenBackWhenCaught()
         {
             var stall = db.Nodes["bakery_stall"];

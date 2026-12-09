@@ -396,11 +396,58 @@ namespace RealmBound.Game.Characters
                 case "wizardhat": b.Cone(new Vector3(0, 0.22f, 0), 0.2f, 0.45f, 10, c); b.Cylinder(new Vector3(0, 0.2f, 0), 0.28f, 0.28f, 0.03f, 12, c); break;
                 case "cap": b.Sphere(new Vector3(0, 0.25f, 0), new Vector3(0.28f, 0.14f, 0.28f), 4, 10, c); b.Box(new Vector3(0.12f, 0.36f, -0.05f), new Vector3(0.03f, 0.22f, 0.03f), MeshKit.Hex("#f2f2f2")); break;
                 case "circlet": for (int i = 0; i < 10; i++) { float a = i * Mathf.PI / 5; b.Box(new Vector3(Mathf.Cos(a) * 0.135f, 0.22f, Mathf.Sin(a) * 0.135f), new Vector3(0.05f, 0.04f, 0.05f), c); } break;
-                case "cowl": b.Sphere(new Vector3(0, 0.16f, -0.02f), new Vector3(0.3f, 0.32f, 0.3f), 5, 10, c); break;
-                default: b.Sphere(new Vector3(0, 0.18f, 0), new Vector3(0.3f, 0.3f, 0.3f), 5, 10, c); b.Box(new Vector3(0, 0.13f, 0.13f), new Vector3(0.04f, 0.14f, 0.04f), c * 0.8f); break;
+                case "cowl": Hood(b, c); break;
+                default: MetalHelm(b, c); break;
             }
             _helm = MeshKit.Part("helm", Head, b.Build("helm"), Vector3.zero, Vector3.one);
             if (_hair) _hair.SetActive(model == "circlet");
+        }
+
+        /// <summary>An open-faced metal helm sized to the head: skull cap, brow band, nose guard, cheek and neck guards, a ridge on top.</summary>
+        static void MetalHelm(MeshBuilder b, Color c)
+        {
+            var dark = Color.Lerp(c, Color.black, 0.3f); var shine = Color.Lerp(c, Color.white, 0.18f);
+            b.Sphere(new Vector3(0, 0.215f, -0.012f), new Vector3(0.152f, 0.105f, 0.158f), 6, 12, c, d => d.y > 0.6f ? shine : c);   // skull cap
+            b.Cylinder(new Vector3(0, 0.168f, -0.012f), 0.16f, 0.158f, 0.04f, 14, dark, false);                                       // brow band
+            b.Box(new Vector3(0, 0.15f, 0.158f), new Vector3(0.026f, 0.085f, 0.016f), dark);                                          // nose guard
+            foreach (var x in new[] { -1f, 1f })
+            {
+                var old = b.M;
+                b.M = old * Matrix4x4.TRS(new Vector3(x * 0.128f, 0.105f, 0.05f), Quaternion.Euler(0, x * 14, x * -5), Vector3.one);
+                b.Box(Vector3.zero, new Vector3(0.018f, 0.12f, 0.09f), c);                                                            // cheek guard, hugging the jaw
+                b.M = old;
+            }
+            var o2 = b.M;
+            b.M = o2 * Matrix4x4.TRS(new Vector3(0, 0.1f, -0.135f), Quaternion.Euler(-14, 0, 0), Vector3.one);
+            b.Box(Vector3.zero, new Vector3(0.27f, 0.12f, 0.025f), c);                                                                // neck guard
+            b.M = o2;
+            for (int i = -3; i <= 3; i++)   // a low comb following the curve of the cap
+            {
+                float a = i * 0.36f;
+                var at = new Vector3(0, 0.215f + 0.105f * Mathf.Cos(a), -0.012f + 0.158f * Mathf.Sin(a));
+                var o3 = b.M; b.M = o3 * Matrix4x4.TRS(at, Quaternion.Euler(a * Mathf.Rad2Deg, 0, 0), Vector3.one);
+                b.Box(new Vector3(0, 0.012f, 0), new Vector3(0.02f, 0.03f, 0.06f), dark);
+                b.M = o3;
+            }
+            foreach (var a in new[] { -0.9f, -0.45f, 0.45f, 0.9f, 2.2f, -2.2f, 3.14f })   // rivets on the brow band
+                b.Sphere(new Vector3(Mathf.Sin(a) * 0.162f, 0.188f, -0.012f + Mathf.Cos(a) * 0.162f), Vector3.one * 0.011f, 2, 4, shine);
+        }
+
+        /// <summary>A hood or coif: a crown over the head, flaps beside the face, and a collar draped to the shoulders.</summary>
+        static void Hood(MeshBuilder b, Color c)
+        {
+            var rim = Color.Lerp(c, Color.black, 0.22f);
+            b.Sphere(new Vector3(0, 0.19f, -0.04f), new Vector3(0.162f, 0.15f, 0.16f), 6, 12, c);                                    // crown, set back from the face
+            foreach (var x in new[] { -1f, 1f })
+            {
+                var old = b.M;
+                b.M = old * Matrix4x4.TRS(new Vector3(x * 0.142f, 0.1f, 0.03f), Quaternion.Euler(0, x * -10, 0), Vector3.one);
+                b.Box(Vector3.zero, new Vector3(0.03f, 0.2f, 0.17f), c);                                                              // side flap
+                b.Box(new Vector3(-x * 0.002f, 0, 0.088f), new Vector3(0.034f, 0.2f, 0.014f), rim);                                  // its edge
+                b.M = old;
+            }
+            b.Cylinder(new Vector3(0, -0.04f, -0.01f), 0.17f, 0.2f, 0.08f, 12, c, false);                                             // collar
+            b.Box(new Vector3(0, 0.03f, -0.13f), new Vector3(0.27f, 0.2f, 0.06f), c);                                                // back drape
         }
 
         public void SetShield(Color c)
