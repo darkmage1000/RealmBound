@@ -18,12 +18,20 @@ namespace RealmBound.Game.World
             float s = scale * (0.85f + (float)r.NextDouble() * 0.35f);
             switch (kind)
             {
-                case "oak":
-                    b.Cylinder(Vector3.zero, 0.42f * s, 0.3f * s, 3.2f * s, 7, Bark);
-                    for (int i = 0; i < 4; i++)
+                case "oak":   // short, thick trunk with heavy limbs and a broad, dark, spreading crown
+                    b.Cylinder(Vector3.zero, 0.55f * s, 0.4f * s, 2.6f * s, 8, Bark);
+                    for (int i = 0; i < 3; i++)
                     {
-                        var o = new Vector3((float)(r.NextDouble() - 0.5) * 2.4f, 3.6f + (float)r.NextDouble() * 1.4f, (float)(r.NextDouble() - 0.5) * 2.4f) * s;
-                        b.Sphere(o, new Vector3(2.1f, 1.6f, 2.1f) * s, 5, 8, MeshKit.Vary(OakLeaf, r, 0.1f), null, 0.12f, seed + i);
+                        float a = i * 2.1f + (float)r.NextDouble() * 0.5f;
+                        var old = b.M; b.M = old * Matrix4x4.TRS(new Vector3(0, 2.3f, 0) * s, Quaternion.Euler(0, -a * Mathf.Rad2Deg, -50), Vector3.one * s);
+                        b.Cylinder(Vector3.zero, 0.22f, 0.14f, 1.8f, 6, Bark); b.M = old;
+                    }
+                    b.Sphere(new Vector3(0, 3.9f, 0) * s, new Vector3(2.4f, 1.1f, 2.4f) * s, 5, 9, MeshKit.Vary(OakLeaf, r, 0.08f), null, 0.12f, seed);
+                    for (int i = 0; i < 5; i++)
+                    {
+                        float a = i * 1.257f + (float)r.NextDouble() * 0.4f;
+                        var o = new Vector3(Mathf.Cos(a) * 2.2f, 3.5f + (float)r.NextDouble() * 0.5f, Mathf.Sin(a) * 2.2f) * s;
+                        b.Sphere(o, new Vector3(1.5f, 1.0f, 1.5f) * s, 5, 8, MeshKit.Vary(OakLeaf * 0.92f, r, 0.1f), null, 0.12f, seed + i);
                     }
                     break;
                 case "willow":
@@ -76,9 +84,30 @@ namespace RealmBound.Game.World
             }
         }
 
-        public static void Stump(MeshBuilder b, int seed)
+        /// <summary>What's left of a felled tree: its own bark, size and wood colour, with a few fallen leaves of its kind.</summary>
+        public static void Stump(MeshBuilder b, int seed, string kind = "normal")
         {
-            b.Cylinder(Vector3.zero, 0.42f, 0.38f, 0.5f, 7, Bark, true, C("#c9a473"));
+            var r = new System.Random(seed);
+            Color bark = Bark, wood = C("#c9a473"), leaf = Leaf; float rad = 0.42f, h = 0.5f;
+            switch (kind)
+            {
+                case "oak": rad = 0.6f; h = 0.6f; wood = C("#b8925a"); leaf = OakLeaf; break;
+                case "willow": rad = 0.45f; h = 0.45f; wood = C("#d8c098"); leaf = WillowLeaf; break;
+                case "maple": rad = 0.4f; bark = DarkBark; wood = C("#d8a878"); leaf = MapleLeaf; break;
+                case "elder": rad = 0.7f; h = 0.75f; bark = DarkBark; wood = C("#8a5a4a"); leaf = C("#2f5a4a"); break;
+                case "spiritbark": rad = 0.5f; h = 0.6f; bark = C("#d8dce8"); wood = C("#e8e4f8"); leaf = C("#8a9ae8"); break;
+            }
+            b.Cylinder(Vector3.zero, rad, rad * 0.9f, h, 8, bark, true, wood);
+            b.Cylinder(new Vector3(0, h, 0), rad * 0.45f, rad * 0.45f, 0.005f, 8, Color.Lerp(wood, Color.black, 0.2f), true, Color.Lerp(wood, Color.black, 0.2f));   // growth rings
+            for (int i = 0; i < 3; i++)
+            {
+                float a = i * 2.1f + (float)r.NextDouble();
+                var old = b.M; b.M = old * Matrix4x4.TRS(new Vector3(Mathf.Cos(a) * rad, 0.08f, Mathf.Sin(a) * rad), Quaternion.Euler(0, -a * Mathf.Rad2Deg, 0), Vector3.one);
+                b.Box(new Vector3(0.2f, 0, 0), new Vector3(0.4f, 0.14f, 0.16f), bark); b.M = old;   // roots
+            }
+            if (kind == "spiritbark") for (int i = 0; i < 4; i++) b.Box(new Vector3(0, 0.1f + i * 0.12f, rad * 0.95f), new Vector3(0.14f, 0.03f, 0.02f), C("#3a3a48"));   // dark bands on pale bark
+            for (int i = 0; i < 6; i++)
+                b.Sphere(new Vector3((float)(r.NextDouble() - 0.5) * 2.2f, 0.02f, (float)(r.NextDouble() - 0.5) * 2.2f), new Vector3(0.12f, 0.02f, 0.09f), 2, 5, MeshKit.Vary(leaf, r, 0.1f));
         }
 
         public static void Rock(MeshBuilder b, Color ore, int seed, bool depleted, float scale = 1f)
