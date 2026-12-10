@@ -671,6 +671,36 @@ namespace RealmBound.Game.World
             b.Cone(new Vector3(0, 1.86f, 0), 0.32f, 0.3f, 8, C("#c9a45c"));
         }
 
+        /// <summary>A city guard standing watch: mail shirt under a tabard in the city's colour, an open helm, a spear and a round shield.</summary>
+        public static void Guard(MeshBuilder b, Color tabard)
+        {
+            var mail = C("#8a8d91"); var steel = C("#b4b8be"); var dark = C("#3a3a3e");
+            foreach (var x in new[] { -0.11f, 0.11f }) b.Box(new Vector3(x, 0.45f, 0), new Vector3(0.17f, 0.9f, 0.22f), C("#3c3a40"));   // legs
+            foreach (var x in new[] { -0.11f, 0.11f }) b.Box(new Vector3(x, 0.08f, 0.04f), new Vector3(0.19f, 0.16f, 0.3f), C("#2a2018"));   // boots
+            b.Box(new Vector3(0, 1.2f, 0), new Vector3(0.5f, 0.66f, 0.28f), mail);                                                      // mail shirt
+            b.Box(new Vector3(0, 1.12f, 0.16f), new Vector3(0.34f, 0.78f, 0.03f), tabard);                                              // tabard front
+            b.Box(new Vector3(0, 1.12f, -0.16f), new Vector3(0.34f, 0.78f, 0.03f), tabard);                                             // and back
+            b.Box(new Vector3(0, 1.18f, 0.18f), new Vector3(0.1f, 0.1f, 0.01f), Gold);                                                  // badge
+            b.Box(new Vector3(0, 0.88f, 0), new Vector3(0.54f, 0.07f, 0.32f), C("#4a3220"));                                            // belt
+            foreach (var x in new[] { -0.35f, 0.35f })
+            {
+                b.Box(new Vector3(x, 1.3f, 0), new Vector3(0.13f, 0.36f, 0.15f), C("#5a5e66"));                                       // sleeves
+                b.Box(new Vector3(x, 0.98f, 0), new Vector3(0.11f, 0.3f, 0.13f), C("#4a3220"));                                        // gloves
+                b.Box(new Vector3(x * 0.98f, 1.5f, 0), new Vector3(0.17f, 0.08f, 0.2f), steel);                                        // pauldrons
+            }
+            b.Sphere(new Vector3(0, 1.74f, 0.01f), new Vector3(0.14f, 0.16f, 0.15f), 5, 8, C("#e0ac84"));                               // head
+            b.Sphere(new Vector3(0, 1.8f, -0.005f), new Vector3(0.165f, 0.12f, 0.17f), 5, 10, steel);                                    // helm
+            b.Cylinder(new Vector3(0, 1.74f, -0.005f), 0.172f, 0.17f, 0.035f, 12, dark, false);                                          // helm rim
+            b.Box(new Vector3(0, 1.74f, 0.165f), new Vector3(0.03f, 0.1f, 0.02f), steel);                                                // nose guard
+            b.Box(new Vector3(0.36f, 1.2f, 0.1f), new Vector3(0.05f, 2.4f, 0.05f), C("#6b4a2f"));                                      // spear shaft
+            b.Cone(new Vector3(0.36f, 2.4f, 0.1f), 0.07f, 0.28f, 4, steel);                                                             // spear head
+            var old = b.M;
+            b.M = old * Matrix4x4.TRS(new Vector3(-0.36f, 1.12f, 0.12f), Quaternion.Euler(90, 0, 0), Vector3.one);
+            b.Cylinder(new Vector3(0, -0.03f, 0), 0.26f, 0.26f, 0.06f, 12, tabard, true, tabard);                                         // shield
+            b.Cylinder(new Vector3(0, 0.03f, 0), 0.07f, 0.05f, 0.05f, 8, steel);                                                         // boss
+            b.M = old;
+        }
+
         public static void Altar(MeshBuilder b, Color glow)
         {
             b.Box(new Vector3(0, 0.15f, 0), new Vector3(2.4f, 0.3f, 1.6f), Stone);

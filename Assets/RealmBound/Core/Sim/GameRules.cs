@@ -670,7 +670,7 @@ namespace RealmBound.Core.Sim
                 case "mining": return "You swing your pickaxe at the rock.";
                 case "woodcutting": return "You swing your axe at the tree.";
                 case "fishing": return "You attempt to catch a fish.";
-                case "thieving": return n.Model == "npc" ? $"You try to pick the {name}'s pocket." : $"You reach for the {name} while no one's looking.";
+                case "thieving": return n.Model == "npc" || n.Model == "guard" ? $"You try to pick the {name}'s pocket." : $"You reach for the {name} while no one's looking.";
                 case "farming": return $"You tend the {name}.";
                 case "hunter": return $"You set to work at the {name}.";
                 case "agility": return $"You start the {name}.";

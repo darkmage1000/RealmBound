@@ -37,13 +37,24 @@ namespace RealmBound.Game.Characters
             FarmGate = farmGate;
             _sim.Actions.InAttackReach = InAttackReach;
             _sim.Chat.OnMessage += OnChat;
+            _sim.OnEvent += OnSimEvent;
             if (ChatVoice.I != null) ChatVoice.I.Released += OnVoiceReleased;
+        }
+
+        /// <summary>Sparks round anyone in sight who gains a skill level (you included), so levelling shows on others too.</summary>
+        void OnSimEvent(SimEvent e)
+        {
+            if (e.Type != SimEventType.LevelUp || !_sim.ById.TryGetValue(e.Actor, out var a) || _sim.Human == null || a.World != _sim.Human.World) return;
+            var who = Fighter(a);
+            if (!who || (_player && (who.position - _player.position).sqrMagnitude > Radius * Radius)) return;
+            LevelSparks.Burst(who, _sim.Db.Skills.TryGetValue(e.Skill ?? "", out var sk) ? MeshKit.Hex(sk.Color) : Color.white);
         }
 
         void OnDestroy()
         {
             if (_sim == null) return;
             _sim.Chat.OnMessage -= OnChat;
+            _sim.OnEvent -= OnSimEvent;
             if (ChatVoice.I != null) ChatVoice.I.Released -= OnVoiceReleased;
             if (_sim.Actions.InAttackReach == InAttackReach) _sim.Actions.InAttackReach = null;
         }

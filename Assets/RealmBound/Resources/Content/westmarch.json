@@ -34,6 +34,22 @@
   ],
   "Nodes": [
     {
+      "Id": "guard_pocket",
+      "Name": "City guard",
+      "Skill": "thieving",
+      "Level": 40,
+      "Products": [ "coins", "iron_rivets" ],
+      "ProductLevels": [ 40, 45 ],
+      "ProductXp": [ 54, 62 ],
+      "ProductQty": [ 45, 6 ],
+      "BaseChance": 0.3,
+      "AttemptTicks": 5,
+      "DepleteChance": 0.12,
+      "RespawnTicks": 24,
+      "Color": "#7a8a9a",
+      "Model": "guard"
+    },
+    {
       "Id": "noble_mark",
       "Name": "Noble",
       "Skill": "thieving",
@@ -481,7 +497,16 @@
         "crossroads_inn",
         "gullhaven"
       ],
-      "Nodes": [],
+      "Nodes": [
+        {
+          "Node": "bakery_stall",
+          "Count": 2
+        },
+        {
+          "Node": "silk_stall",
+          "Count": 2
+        }
+      ],
       "Monsters": [],
       "Stations": [
         "range",
@@ -715,7 +740,7 @@
       ],
       "Nodes": [
         {
-          "Node": "silk_stall",
+          "Node": "guard_pocket",
           "Count": 3
         },
         {

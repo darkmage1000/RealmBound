@@ -15,7 +15,7 @@ namespace RealmBound.Game.Characters
                 case "fishing": tool = nd.ToolType == "net" ? "net" : nd.ToolType == "harpoon" ? "spear" : "rod"; return RigAction.Fish;
                 case "farming": tool = "hammer"; return RigAction.Craft;
                 case "hunter": tool = null; return RigAction.Craft;
-                case "thieving": tool = null; return nd.Model == "npc" ? RigAction.Wave : RigAction.Craft;
+                case "thieving": tool = null; return (nd.Model == "npc" || nd.Model == "guard") ? RigAction.Wave : RigAction.Craft;
                 case "agility": tool = null; running = true; return RigAction.Idle;
                 case "delving": tool = null; running = true; return RigAction.Idle;
                 case "divination": tool = null; return RigAction.Cast;
@@ -44,7 +44,7 @@ namespace RealmBound.Game.Characters
                 case "woodcutting": return "Chop down";
                 case "farming": return "Harvest";
                 case "hunter": return "Set trap at";
-                case "thieving": return nd.Model == "npc" ? "Pickpocket" : "Steal from";
+                case "thieving": return (nd.Model == "npc" || nd.Model == "guard") ? "Pickpocket" : "Steal from";
                 case "agility": return "Run";
                 case "fishing": return nd.ToolType == "net" ? "Net" : nd.ToolType == "flyrod" ? "Lure" : nd.ToolType == "pot" ? "Cage" : "Harpoon";
                 case "divination": return "Harvest";

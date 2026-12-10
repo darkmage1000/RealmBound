@@ -1532,7 +1532,12 @@
         }
       ],
       "Description": "The heart of Brackenford, where every adventurer's journey begins.",
-      "Nodes": [],
+      "Nodes": [
+        {
+          "Node": "bakery_stall",
+          "Count": 2
+        }
+      ],
       "Town": "brackenford_square"
     },
     {

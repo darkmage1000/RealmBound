@@ -1146,16 +1146,12 @@
           "Count": 2
         },
         {
-          "Node": "silk_stall",
-          "Count": 2
+          "Node": "guard_pocket",
+          "Count": 3
         },
         {
           "Node": "noble_mark",
           "Count": 3
-        },
-        {
-          "Node": "bakery_stall",
-          "Count": 2
         }
       ],
       "Stations": [
@@ -1364,6 +1360,12 @@
       "X": 575,
       "Z": 292,
       "Radius": 12,
+      "Nodes": [
+        {
+          "Node": "silk_stall",
+          "Count": 2
+        }
+      ],
       "Ground": "rock",
       "Links": [
         "kettlewick",

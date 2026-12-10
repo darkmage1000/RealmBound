@@ -985,16 +985,12 @@
           "Count": 3
         },
         {
-          "Node": "silk_stall",
-          "Count": 2
+          "Node": "guard_pocket",
+          "Count": 3
         },
         {
           "Node": "noble_mark",
           "Count": 4
-        },
-        {
-          "Node": "bakery_stall",
-          "Count": 2
         }
       ],
       "Stations": [
@@ -1326,6 +1322,12 @@
       "X": 560,
       "Z": 170,
       "Radius": 13,
+      "Nodes": [
+        {
+          "Node": "silk_stall",
+          "Count": 2
+        }
+      ],
       "Ground": "rock",
       "Links": [
         "drovers_rest",
