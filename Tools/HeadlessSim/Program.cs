@@ -71,6 +71,7 @@ namespace RealmBound.Headless
             }
             RealmBound.Core.Diagnostics.Prof.Enabled = args.Contains("--prof");
             RealmBound.Core.Diagnostics.RaidDiag.Enabled = args.Contains("--raid-diag");
+            RealmBound.Core.Diagnostics.XpSource.Enabled = args.Contains("--xp-why");
             var sw = Stopwatch.StartNew();
             // create with no history, then run the requested days in report chunks
             var sim = WorldFactory.Create(db, seed, pop, 0);
@@ -121,6 +122,26 @@ namespace RealmBound.Headless
                     sim.Ledger.Reset();
                     prevDay = d;
                 }
+                { var ai = sim.State.Adventurers.Where(x => !x.IsHuman).Select(x => x.Coins).OrderBy(c => c).ToList();
+                  Console.WriteLine($"Savings: median {ai[ai.Count / 2]:N0}, p75 {ai[ai.Count * 3 / 4]:N0}, p90 {ai[ai.Count * 9 / 10]:N0}, max {ai[^1]:N0}; holding 5k+ {ai.Count(c => c >= 5000)}, 10k+ {ai.Count(c => c >= 10000)}; waystone trips {sim.Brain.WaystonesTaken:N0}; Tradehall buys rounded up to a lot {sim.Brain.LotsRounded:N0}"); }
+                { var tr = sim.State.RecentTrades;
+                  if (tr.Count > 0) Console.WriteLine($"Latest trades ({tr.Count}): one item {tr.Count(t => t.Qty == 1) * 100 / tr.Count}%, 2-9 {tr.Count(t => t.Qty > 1 && t.Qty < 10) * 100 / tr.Count}%, 10+ {tr.Count(t => t.Qty >= 10) * 100 / tr.Count}%; median qty {tr.Select(t => t.Qty).OrderBy(q => q).ElementAt(tr.Count / 2)}; one-item by category: "
+                      + string.Join(", ", tr.Where(t => t.Qty == 1).GroupBy(t => sim.Db.Item(t.Item)?.Category ?? "?").OrderByDescending(g => g.Count()).Take(6).Select(g => g.Key + " " + g.Count()))
+                      + $"; one-item trades that are part of a bigger fill (same buyer, item, tick) {tr.Count(t => t.Qty == 1 && tr.Count(u => u.Buyer == t.Buyer && u.Item == t.Item && u.Tick == t.Tick) > 1)}"
+                      + $"; buyer is human {tr.Count(t => t.Qty == 1 && sim.State.Adventurers.Any(x => x.Id == t.Buyer && x.IsHuman))}"
+                      + $"; sell orders of 1 on the book {sim.State.Orders.Where(o => o.Remaining > 0).Count(o => !o.Buy && o.Remaining == 1)} of {sim.State.Orders.Where(o => o.Remaining > 0).Count(o => !o.Buy)}, buy orders of 1 {sim.State.Orders.Where(o => o.Remaining > 0).Count(o => o.Buy && o.Remaining == 1)} of {sim.State.Orders.Where(o => o.Remaining > 0).Count(o => o.Buy)}"
+                      + "; e.g. " + string.Join(", ", tr.Where(t => t.Qty == 1).GroupBy(t => t.Item).OrderByDescending(g => g.Count()).Take(8).Select(g => g.Key + " " + g.Count()))); }
+                if (sim.Brain.OneBids.Count > 0) Console.WriteLine("One-item bids: " + string.Join(", ", sim.Brain.OneBids.OrderByDescending(kv => kv.Value).Take(14).Select(kv => kv.Key + " " + kv.Value)));
+                if (sim.Shops.BoughtCoins.Count > 0) Console.WriteLine("AI shop spending by item: " + string.Join(", ", sim.Shops.BoughtCoins.OrderByDescending(kv => kv.Value).Take(16).Select(kv => kv.Key + " " + kv.Value.ToString("N0"))));
+                Console.WriteLine($"Haul work: offered {sim.Brain.HaulOffered:N0} times, chosen {sim.Brain.HaulChosen:N0} of {sim.Brain.GoalsChosen:N0} goals");
+                if (args.Contains("--haul-diag"))
+                    foreach (var x in sim.State.Adventurers.Where(x => !x.IsHuman && sim.Brain.HaulWork(x).Count > 0).Take(8))
+                        Console.WriteLine($"  {x.Name}: haul {string.Join(",", sim.Brain.HaulWork(x).Select(h => h.skill + " x" + h.crafts))}; goal {x.Current?.Describe(sim.Db)} ({x.Current?.Reason}); top: {string.Join(" | ", x.LastUtility.OrderByDescending(kv => kv.Value).Take(7).Select(kv => kv.Key + " " + kv.Value))}");
+                if (args.Contains("--xp-why")) { Console.WriteLine("--- XP by the goal it was earned under ---"); foreach (var l in RealmBound.Core.Diagnostics.XpSource.Report()) Console.WriteLine(l); }
+                { var e = sim.Events;
+                  Console.WriteLine($"Realm events: {e.Held} held, {e.Won} won (prizes common {e.Prizes[0]}, uncommon {e.Prizes[1]}, rare {e.Prizes[2]}, legendary {e.Prizes[3]}); {e.Entered} AI entries");
+                  Console.WriteLine("  prizes on the Tradehall (sold / listed now / wanted now / guide): " + string.Join("; ", sim.Db.Wheels.Values.SelectMany(w => w.Slots).Select(p => { var m = sim.Exchange.Market(p.Item);
+                      return $"{sim.Db.ItemName(p.Item)} {m.TotalVolume}/{sim.Exchange.OrdersFor(p.Item, false).Sum(o => o.Remaining)}/{sim.Exchange.OrdersFor(p.Item, true).Sum(o => o.Remaining)}/{sim.Exchange.Guide(p.Item):N0}"; }))); }
                 return 0;
             }
             long total = (long)(days * Simulation.TicksPerDay);
@@ -226,6 +247,12 @@ namespace RealmBound.Headless
                       + $"{c.PointsPaid:N0} points paid; {waiting} queued now, {sim.State.Clashes.Count(m => !m.Over)} live; capes {sim.State.Adventurers.Count(x => x.Gear.Worn.ContainsValue("clash_banner_cape") || x.Bank.Has("clash_banner_cape") || x.Inv.Has("clash_banner_cape"))}; "
                       + $"herald calls {c.HeraldCallsMade} ({c.HeraldInvited} answered), joins {c.Joins}, biggest queue {c.MaxQueue}, dropped from queue {c.Dropped}; gave up waiting {sim.State.Adventurers.Sum(x => x.History.Count(h => h.Text.StartsWith("Gave up waiting for Banner Clash")))} (recent logs)");
                   if (c.LeftWhy.Count > 0) Console.WriteLine("  left mid-match: " + string.Join(" | ", c.LeftWhy.OrderByDescending(kv => kv.Value).Take(6).Select(kv => $"{kv.Value}x {kv.Key}"))); }
+                { var e = sim.Events;
+                  Console.WriteLine($"Realm events: {e.Held} held, {e.Won} won (prizes common {e.Prizes[0]}, uncommon {e.Prizes[1]}, rare {e.Prizes[2]}, legendary {e.Prizes[3]}); "
+                      + $"{e.Entered} AI entries, avg {(e.Held > 0 ? e.Scorers / (double)e.Held : 0):0.0} scorers an event; cosmetics worn now {sim.State.Adventurers.Count(x => x.Gear.Worn.Values.Any(i => sim.Db.Rarity(i) != null))}");
+                  var prizes = sim.Db.Wheels.Values.SelectMany(w => w.Slots).ToList();
+                  Console.WriteLine("  prizes on the Tradehall (sold / listed now / wanted now / guide): " + string.Join("; ", prizes.Select(p => { var m = sim.Exchange.Market(p.Item);
+                      return $"{sim.Db.ItemName(p.Item)} {m.TotalVolume}/{sim.Exchange.OrdersFor(p.Item, false).Sum(o => o.Remaining)}/{sim.Exchange.OrdersFor(p.Item, true).Sum(o => o.Remaining)}/{sim.Exchange.Guide(p.Item):N0}"; }))); }
                 Console.WriteLine("Spells cast by AI: " + (sim.AiCasts.Count == 0 ? "none" : string.Join(", ", sim.AiCasts.OrderByDescending(kv => kv.Value).Select(kv => $"{kv.Key} {kv.Value:N0}")))
                     + $"; magic 21+ {sim.State.Adventurers.Count(x => !x.IsHuman && x.Skills.Level("magic") >= 21)}, 43+ {sim.State.Adventurers.Count(x => !x.IsHuman && x.Skills.Level("magic") >= 43)}");
                 foreach (var line in sim.Director.Market.Report()) Console.WriteLine(line);
@@ -249,6 +276,7 @@ namespace RealmBound.Headless
                 foreach (var a in sim.State.Adventurers.Where(a => (a.Current?.Describe(sim.Db) ?? "").Contains(who) || a.Failures.Any(f => f.Text.Contains(who))).Take(3))
                     Console.WriteLine(WorldReport.Inspect(sim, a));
             }
+            if (args.Contains("--xp-why")) { Console.WriteLine("--- XP by the goal it was earned under ---"); foreach (var l in RealmBound.Core.Diagnostics.XpSource.Report()) Console.WriteLine(l); }
             if (args.Contains("--raid-diag")) Console.WriteLine("--- raid parties ---" + Environment.NewLine + RealmBound.Core.Diagnostics.RaidDiag.Report());
             if (args.Contains("--stuck"))
             {

@@ -101,12 +101,12 @@ namespace RealmBound.Game.UI
         {
             var shop = Db.Shops[shopId];
             RectTransform list = null;
-            OpenWindow(shop.Name, new Vector2(560, 520), body =>
+            OpenWindow(shop.Name, new Vector2(680, 600), body =>
             {
                 _shopOpen = shopId;
                 var hint = UiKit.Label(body, shop.BuysAnything ? "Select a tradeable item in your pack to sell it for at least 1 coin." : "Select a stocked item in your pack to sell it back.", 13, UiKit.Dim);
                 hint.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -22), Vector2.zero);
-                list = UiKit.ScrollList(body, out _);
+                list = UiKit.ScrollList(body, out _, 10);   // well apart: a tap meant for one item can't land on the next
                 ((RectTransform)list.parent).Anchor(Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -26));
             }, () =>
             {
@@ -120,15 +120,17 @@ namespace RealmBound.Game.UI
                     var item = st; var d = Db.Item(item);
                     int stock = _sim.Shops.Stock(shopId, item);
                     int price = _sim.Shops.SellPrice(shop, item);
-                    var row = UiKit.Row(list, 44, 6);
-                    var icon = UiKit.Rect("i", row.transform).gameObject.AddComponent<Image>(); icon.sprite = Icons.For(d); icon.preserveAspect = true; icon.Size(40, 40);
-                    var lbl = UiKit.Label(row.transform, $"{d.Name}  <color=#{UiKit.Hex(UiKit.Dim)}>x{stock}</color>\n<color=#ffd060>{price:N0} coins</color>", 14);
+                    var row = UiKit.Row(list, 68, 12);
+                    row.padding = new RectOffset(6, 6, 4, 4);
+                    row.gameObject.AddComponent<Image>().color = new Color(1, 1, 1, 0.05f);   // each item on its own band
+                    var icon = UiKit.Rect("i", row.transform).gameObject.AddComponent<Image>(); icon.sprite = Icons.For(d); icon.preserveAspect = true; icon.Size(56, 56);
+                    var lbl = UiKit.Label(row.transform, $"{d.Name}  <color=#{UiKit.Hex(UiKit.Dim)}>x{stock}</color>\n<color=#ffd060>{price:N0} coins</color>", 17);
                     lbl.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
                     lbl.raycastTarget = true; lbl.gameObject.AddComponent<UiHover>().Tip = () => ItemTip(item);
                     foreach (var n in new[] { 1, 10 })
                     {
                         int nn = n;
-                        UiKit.Button(row.transform, $"Buy {n}", () => { if (_sim.Player.Buy(shopId, item, nn) > 0) Sfx.Play("coins"); else Game(_sim.Player.Message); list.name = ""; }, null, 13).Size(40, 70);
+                        UiKit.Button(row.transform, $"Buy {n}", () => { if (_sim.Player.Buy(shopId, item, nn) > 0) Sfx.Play("coins"); else Game(_sim.Player.Message); list.name = ""; }, null, 18).Size(60, 104);
                     }
                 }
             });

@@ -326,13 +326,13 @@ namespace RealmBound.Game.Characters
             var h = gear.Def(db, EquipSlot.Head);
             bool goblin = h != null && h.Model == "goblin";
             SetGoblin(goblin, goblin ? MeshKit.Hex(h.Color) : _skin);
-            if (h != null && !goblin) SetHelm(h.Model, MeshKit.Hex(h.Color));
+            if (h != null && !goblin) SetHelm(h.Model, MeshKit.Hex(h.Color), string.IsNullOrEmpty(h.Trim) ? (Color?)null : MeshKit.Hex(h.Trim), h.Glow);
             var body = gear.Def(db, EquipSlot.Body);
             SetArmour(body != null ? MeshKit.Hex(body.Color) : _shirt, body != null && body.Model == "platebody");
             var legs = gear.Def(db, EquipSlot.Legs);
             SetLegs(legs != null ? MeshKit.Hex(legs.Color) : _pants);
             var cape = gear.Def(db, EquipSlot.Cape);
-            if (cape != null) SetCape(MeshKit.Hex(cape.Color));
+            if (cape != null) SetCape(cape);
         }
 
         public void SetArmour(Color c, bool plate)
@@ -387,20 +387,76 @@ namespace RealmBound.Game.Characters
             _shinR.GetComponent<MeshFilter>().sharedMesh = ShinMesh(c * 0.92f);
         }
 
-        public void SetHelm(string model, Color c)
+        public void SetHelm(string model, Color c, Color? trim = null, bool glow = false)
         {
             if (_helm) Destroy(_helm);
             var b = new MeshBuilder();
+            var tr = trim ?? MeshKit.Hex("#d9b44a");
             switch (model)
             {
+                case "sunhat":
+                    b.Cylinder(new Vector3(0, 0.235f, 0), 0.34f, 0.32f, 0.02f, 18, c);
+                    b.Cylinder(new Vector3(0, 0.24f, -0.01f), 0.165f, 0.135f, 0.13f, 14, c);
+                    b.Cylinder(new Vector3(0, 0.255f, -0.01f), 0.168f, 0.162f, 0.035f, 14, tr, false);
+                    break;
+                case "jester":
+                    b.Cylinder(new Vector3(0, 0.19f, -0.01f), 0.168f, 0.165f, 0.06f, 14, tr);
+                    b.Sphere(new Vector3(0, 0.245f, -0.01f), new Vector3(0.16f, 0.09f, 0.16f), 4, 10, c);
+                    foreach (var sx in new[] { -1f, 1f })
+                    {
+                        var old = b.M;
+                        b.M = old * Matrix4x4.TRS(new Vector3(sx * 0.07f, 0.26f, -0.01f), Quaternion.Euler(0, 0, -sx * 58), Vector3.one);
+                        b.Cone(Vector3.zero, 0.075f, 0.3f, 7, sx < 0 ? c : Color.Lerp(c, Color.white, 0.35f));
+                        b.Sphere(new Vector3(0, 0.31f, 0), Vector3.one * 0.04f, 3, 6, tr);
+                        b.M = old;
+                    }
+                    break;
+                case "garland":
+                    for (int i = 0; i < 14; i++)
+                    {
+                        float a = i * Mathf.PI * 2 / 14;
+                        var p = new Vector3(Mathf.Cos(a) * 0.15f, 0.225f, Mathf.Sin(a) * 0.15f - 0.01f);
+                        b.Box(p, new Vector3(0.045f, 0.02f, 0.045f), MeshKit.Hex("#3f8a3a"));
+                        b.Sphere(p + Vector3.up * 0.018f, Vector3.one * 0.032f, 3, 6, i % 2 == 0 ? c : tr);
+                    }
+                    break;
+                case "antlers":
+                    Hood(b, c);
+                    foreach (var sx in new[] { -1f, 1f })
+                    {
+                        var old = b.M;
+                        b.M = old * Matrix4x4.TRS(new Vector3(sx * 0.09f, 0.3f, -0.03f), Quaternion.Euler(0, 0, -sx * 28), Vector3.one);
+                        b.Box(new Vector3(0, 0.1f, 0), new Vector3(0.026f, 0.2f, 0.026f), tr);
+                        var o2 = b.M;
+                        b.M = o2 * Matrix4x4.TRS(new Vector3(0, 0.09f, 0), Quaternion.Euler(0, 0, -sx * 50), Vector3.one); b.Box(new Vector3(0, 0.05f, 0), new Vector3(0.02f, 0.1f, 0.02f), tr); b.M = o2;
+                        b.M = o2 * Matrix4x4.TRS(new Vector3(0, 0.19f, 0), Quaternion.Euler(0, 0, sx * 35), Vector3.one); b.Box(new Vector3(0, 0.05f, 0), new Vector3(0.02f, 0.1f, 0.02f), tr); b.M = o2;
+                        b.M = o2 * Matrix4x4.TRS(new Vector3(0, 0.19f, 0), Quaternion.Euler(0, 0, -sx * 30), Vector3.one); b.Box(new Vector3(0, 0.06f, 0), new Vector3(0.018f, 0.12f, 0.018f), tr); b.M = o2;
+                        b.M = old;
+                    }
+                    break;
+                case "spikecrown":
+                    b.Cylinder(new Vector3(0, 0.2f, -0.01f), 0.165f, 0.162f, 0.05f, 16, c);
+                    for (int i = 0; i < 10; i++)
+                    {
+                        float a = i * Mathf.PI / 5;
+                        b.Cone(new Vector3(Mathf.Cos(a) * 0.155f, 0.245f, Mathf.Sin(a) * 0.155f - 0.01f), 0.028f, i % 2 == 0 ? 0.14f : 0.08f, 5, i % 2 == 0 ? Color.Lerp(c, Color.white, 0.4f) : c);
+                    }
+                    break;
+                case "halo":
+                    for (int i = 0; i < 20; i++)
+                    {
+                        float a = i * Mathf.PI / 10;
+                        b.Sphere(new Vector3(Mathf.Cos(a) * 0.18f, 0.4f, Mathf.Sin(a) * 0.18f - 0.01f), new Vector3(0.045f, 0.026f, 0.045f), 3, 6, c);
+                    }
+                    break;
                 case "wizardhat": b.Cone(new Vector3(0, 0.22f, 0), 0.2f, 0.45f, 10, c); b.Cylinder(new Vector3(0, 0.2f, 0), 0.28f, 0.28f, 0.03f, 12, c); break;
                 case "cap": b.Sphere(new Vector3(0, 0.25f, 0), new Vector3(0.28f, 0.14f, 0.28f), 4, 10, c); b.Box(new Vector3(0.12f, 0.36f, -0.05f), new Vector3(0.03f, 0.22f, 0.03f), MeshKit.Hex("#f2f2f2")); break;
                 case "circlet": for (int i = 0; i < 10; i++) { float a = i * Mathf.PI / 5; b.Box(new Vector3(Mathf.Cos(a) * 0.135f, 0.22f, Mathf.Sin(a) * 0.135f), new Vector3(0.05f, 0.04f, 0.05f), c); } break;
                 case "cowl": Hood(b, c); break;
                 default: MetalHelm(b, c); break;
             }
-            _helm = MeshKit.Part("helm", Head, b.Build("helm"), Vector3.zero, Vector3.one);
-            if (_hair) _hair.SetActive(model == "circlet");
+            _helm = MeshKit.Part("helm", Head, b.Build("helm"), Vector3.zero, Vector3.one, null, glow ? MeshKit.Glow(c * 0.35f) : null);
+            if (_hair) _hair.SetActive(model == "circlet" || model == "garland" || model == "halo");
         }
 
         /// <summary>An open-faced metal helm sized to the head: skull cap, brow band, nose guard, cheek and neck guards, a ridge on top.</summary>
@@ -457,6 +513,58 @@ namespace RealmBound.Game.Characters
             b.Box(Vector3.zero, new Vector3(0.06f, 0.5f, 0.4f), c);
             b.Box(new Vector3(-0.035f, 0, 0), new Vector3(0.02f, 0.1f, 0.1f), MeshKit.Hex("#d9b44a"));
             _shield = MeshKit.Part("shield", ElbowL, b.Build("shield"), new Vector3(-0.08f, -0.14f, 0), Vector3.one);
+        }
+
+        /// <summary>A worn cape: plain, or a cosmetic one with a hem, patches, stars or wings (glowing, for the rarest).</summary>
+        public void SetCape(ItemDef d)
+        {
+            var c = MeshKit.Hex(d.Color);
+            if (string.IsNullOrEmpty(d.Trim) && d.Model != "wings" && d.Model != "phoenix" && d.Model != "patchwork" && d.Model != "starcape" && !d.Glow) { SetCape(c); return; }
+            if (_cape) Destroy(_cape);
+            var tr = string.IsNullOrEmpty(d.Trim) ? MeshKit.Hex("#d9b44a") : MeshKit.Hex(d.Trim);
+            var b = new MeshBuilder();
+            float w = 0.44f * _wide;
+            b.M = Matrix4x4.TRS(new Vector3(0, 0.12f, -0.168f), Quaternion.Euler(8, 0, 0), Vector3.one);
+            if (d.Model == "wings" || d.Model == "phoenix")
+            {
+                var root = b.M;
+                bool ph = d.Model == "phoenix";
+                var mid = Color.Lerp(c, tr, 0.5f);
+                foreach (var sx in new[] { -1f, 1f })
+                {
+                    b.M = root * Matrix4x4.TRS(new Vector3(sx * 0.06f, ph ? 0.3f : 0.22f, -0.02f), Quaternion.Euler(0, sx * (ph ? 20 : 28), sx * (ph ? -18 : 14)), Vector3.one * (ph ? 1.3f : 1f));
+                    if (ph)   // flames: a fan of long feathers, red at the root, gold at the tips
+                        for (int f = 0; f < 6; f++)
+                        {
+                            var o2 = b.M;
+                            b.M = o2 * Matrix4x4.TRS(new Vector3(sx * 0.05f, -0.05f, -0.01f), Quaternion.Euler(0, 0, sx * (20 + f * 14)), Vector3.one);
+                            b.Box(new Vector3(0, -0.28f, 0), new Vector3(0.07f, 0.42f, 0.02f), c);
+                            b.Box(new Vector3(0, -0.56f, -0.002f), new Vector3(0.06f, 0.18f, 0.024f), f % 2 == 0 ? tr : mid);
+                            b.M = o2;
+                        }
+                    b.Box(new Vector3(sx * 0.2f, -0.2f, 0), new Vector3(0.4f, 0.62f, 0.025f), c);
+                    for (int f = 0; f < 4; f++)   // long feathers below
+                        b.Box(new Vector3(sx * (0.06f + f * 0.1f), -0.55f + f * 0.06f, -0.005f), new Vector3(0.08f, 0.22f, 0.03f), f % 2 == 0 ? tr : c);
+                    b.Box(new Vector3(sx * 0.2f, 0.1f, -0.004f), new Vector3(0.42f, 0.05f, 0.03f), tr);
+                }
+                b.M = root;
+            }
+            else
+            {
+                b.Box(Vector3.zero, new Vector3(w, 0.8f, 0.03f), c);
+                b.Box(new Vector3(0, -0.38f, -0.002f), new Vector3(w + 0.006f, 0.05f, 0.034f), tr);   // hem
+                b.Box(new Vector3(0, 0.39f, 0), new Vector3(w + 0.02f, 0.04f, 0.04f), tr);           // collar
+                if (d.Model == "patchwork")
+                    foreach (var (x, y, i) in new[] { (-0.1f, 0.2f, 0), (0.09f, 0.05f, 1), (-0.06f, -0.15f, 2), (0.11f, -0.26f, 0), (0.02f, 0.3f, 1) })
+                        b.Box(new Vector3(x * _wide, y, -0.017f), new Vector3(0.12f, 0.12f, 0.005f), i == 0 ? tr : i == 1 ? c * 0.7f : Color.Lerp(c, Color.white, 0.25f));
+                if (d.Model == "starcape")
+                    for (int i = 0; i < 14; i++)
+                    {
+                        float x = Mathf.Sin(i * 2.4f) * 0.17f * _wide, y = 0.3f - i * 0.045f;
+                        b.Box(new Vector3(x, y, -0.017f), new Vector3(0.026f, 0.026f, 0.005f), tr);
+                    }
+            }
+            _cape = MeshKit.Part("cape", Torso, b.Build("cape:" + d.Id), Vector3.zero, Vector3.one, null, d.Glow ? MeshKit.Glow(c * 0.28f) : null);
         }
 
         public void SetCape(Color c)

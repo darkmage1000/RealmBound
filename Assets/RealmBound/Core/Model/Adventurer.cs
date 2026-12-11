@@ -72,6 +72,7 @@ namespace RealmBound.Core.Model
         public long NextAttackTick, MonsterNextAttackTick;
         [NonSerialized] public long LastAttackTick, LastMonsterAttackTick;
         public bool HumanDriven;
+        public bool Arrest;               // a guard who caught you stealing: he beats you down, then lets you go (never kills)
         public string DelveNode;          // fighting inside this delve entrance's dungeon (Delving)
     }
 
@@ -91,6 +92,9 @@ namespace RealmBound.Core.Model
         public string Cause;
         public List<ItemStack> Items = new List<ItemStack>();
     }
+
+    /// <summary>A won spin of a prize wheel: the slot it landed on was rolled (and the prize given) when the event ended.</summary>
+    public class PrizeSpin { public string Wheel, Event, Item; public int Slot; public long Tick; }
 
     public class Goal
     {
@@ -342,6 +346,9 @@ namespace RealmBound.Core.Model
         public long CoinsEarned, CoinsSpent;
         public long LastChatTick;
         public int PendingMeetWith;            // adventurer id they agreed to meet
+        public string AskedFight;              // the party leader asked them to go and kill these (monster id)
+        public PrizeSpin Spin;                 // a prize wheel spin the player has won and not watched yet
+        public long AskedFightUntil;
         public string PendingMeetLocation;
         public long PendingMeetUntil;          // a meet-up agreed in chat: wait there until then (0 = only while a trade is pending)
         public int LaterFor;                   // told someone "after this goal": message them when it's done

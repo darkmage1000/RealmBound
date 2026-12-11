@@ -170,7 +170,7 @@ namespace RealmBound.Tests
             int meekAsk = sim.Exchange.AiAskPrice(meek, ore);
             Assert.Less(meekAsk, ask, "a generous seller lets it go cheaper");
             Assert.GreaterOrEqual(meekAsk, sim.Exchange.Reservation(meek, ore), "but not under their own lowest price");
-            Assert.Greater(sim.Exchange.Reservation(meek, ore), (int)(value * sim.Shops.GeneralStore().BuyMultiplier), "and never under what the store pays");
+            Assert.Greater(sim.Exchange.Reservation(meek, ore), (int)(value * sim.Shops.PayRate(sim.Shops.GeneralStore())), "and never under what the store pays");
 
             var merchant = Trader(sim, 3, 0.7f, 1f);
             merchant.Bank.Add(sim.Db, "coins", 100000);

@@ -70,6 +70,8 @@ namespace RealmBound.Core.Content
         public int RestorePrayerPercent;
         public string Color = "#a0a0a0";
         public string Model = "";             // visual archetype used by the client
+        public string Trim;                   // a second colour (a cosmetic's edging, stars or patches)
+        public bool Glow;                     // cosmetics: shines in the dark
     }
 
     public class ResourceNodeDef
@@ -198,7 +200,7 @@ namespace RealmBound.Core.Content
     }
 
     public class NodePlacement { public string Node; public int Count = 1; }
-    public class MonsterPlacement { public string Monster; public int Count = 1; }
+    public class MonsterPlacement { public string Monster; public int Count = 1; public string Tint; }   // Tint: this place's colours (a city's guard tabards)
     public class NpcDef
     {
         public string Id; public string Name; public string Role = ""; public string Greeting = "";
@@ -334,6 +336,39 @@ namespace RealmBound.Core.Content
 
     /// <summary>One JSON file. Packs are merged; any array may be omitted.</summary>
     /// <summary>A minigame: waves of real monsters in an arena (a delve entrance with this id), paying points spent on rewards.</summary>
+    /// <summary>
+    /// A timed contest on a world: whoever earns the most XP in a skill (or kills the most monsters) while it runs wins a spin
+    /// of its prize wheel. Runs at set clock hours on set worlds (Schedule).
+    /// </summary>
+    public class RealmEventDef
+    {
+        public string Id;
+        public string Name;
+        public string Description = "";
+        public string Skill;                  // score: XP earned in this skill
+        public bool Kills;                    // or: monsters killed
+        public int Minutes = 20;              // how long it runs
+        public int MinScore = 1;              // a winner needs at least this much
+        public string Wheel = "festival_wheel";
+        public List<EventTimes> Schedule = new List<EventTimes>();
+    }
+
+    /// <summary>When an event starts: on these worlds (none = every world), at Minute past each of these clock hours.</summary>
+    public class EventTimes { public List<int> Worlds = new List<int>(); public List<int> Hours = new List<int>(); public int Minute; }
+
+    /// <summary>Slot sizes on a prize wheel. The smaller the slot, the rarer what's on it.</summary>
+    public enum WheelSize { Big, Medium, Small, Tiny }
+
+    public class WheelSlot { public string Item; public WheelSize Size; }
+
+    /// <summary>A prize wheel: each slot's share of the wheel (and of the odds) follows its size (see <see cref="ContentDb.SlotWeight"/>).</summary>
+    public class PrizeWheelDef
+    {
+        public string Id;
+        public string Name;
+        public List<WheelSlot> Slots = new List<WheelSlot>();
+    }
+
     public class MinigameDef
     {
         public string Id;
@@ -425,6 +460,8 @@ namespace RealmBound.Core.Content
         public List<QuestDef> Quests = new List<QuestDef>();
         public List<WorldDef> Worlds = new List<WorldDef>();
         public List<MinigameDef> Minigames = new List<MinigameDef>();
+        public List<RealmEventDef> Events = new List<RealmEventDef>();
+        public List<PrizeWheelDef> Wheels = new List<PrizeWheelDef>();
         public List<DungeonDef> Dungeons = new List<DungeonDef>();
         public List<ClanHallTierDef> ClanHallTiers = new List<ClanHallTierDef>();
         public List<ItemFamily> Families = new List<ItemFamily>();

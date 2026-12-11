@@ -197,14 +197,19 @@ namespace RealmBound.Game.UI
             var w = Panel(parent, "window:" + title, Bg).rectTransform;
             w.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, size);
             var bar = Panel(w, "titlebar", Bg2, false).rectTransform;
-            bar.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(4, -38), new Vector2(-4, -4));
+            bar.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(4, -48), new Vector2(-4, -4));
             bar.gameObject.AddComponent<DragWindow>().Target = w;
             titleText = Label(bar, title, 20, Gold, TextAnchor.MiddleCenter, FontStyle.Bold);
             titleText.rectTransform.Fill(2);
-            var close = Button(bar, "X", () => onClose?.Invoke(), new Color(0.45f, 0.15f, 0.12f), 16);
-            close.GetComponent<RectTransform>().Place(new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-4, 0), new Vector2(30, 28));
+            // a big X with a wider invisible pad round it, easy to hit with a thumb
+            var pad = Rect("closepad", w);
+            pad.Place(new Vector2(1, 1), new Vector2(1, 1), Vector2.zero, new Vector2(84, 60));
+            var padImg = pad.gameObject.AddComponent<Image>(); padImg.color = new Color(0, 0, 0, 0.001f);
+            pad.gameObject.AddComponent<Button>().onClick.AddListener(() => onClose?.Invoke());
+            var close = Button(pad, "X", () => onClose?.Invoke(), new Color(0.55f, 0.16f, 0.12f), 24);
+            close.GetComponent<RectTransform>().Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-6, -6), new Vector2(60, 40));
             var body = Rect("body", w);
-            body.Anchor(Vector2.zero, Vector2.one, new Vector2(8, 8), new Vector2(-8, -44));
+            body.Anchor(Vector2.zero, Vector2.one, new Vector2(8, 8), new Vector2(-8, -54));
             // never bigger than the screen and never dragged off it, so the X is always there (phones, any interface scale)
             var keep = w.gameObject.AddComponent<KeepOnScreen>(); keep.Wanted = size; keep.Apply();
             return body;

@@ -36,6 +36,20 @@ namespace RealmBound.Core.Social
 
     public partial class ChatSystem
     {
+        /// <summary>
+        /// The party leader asks a friend to kill something with them: geared and levelled for it, they go and start (Brain.FollowLeader);
+        /// otherwise they say so and join in once the leader's fighting.
+        /// </summary>
+        string AskToFight(Adventurer r, string monster)
+        {
+            var md = Db.Monsters[monster];
+            string them = md.Name.ToLowerInvariant().EndsWith("man") ? md.Name.ToLowerInvariant().Substring(0, md.Name.Length - 3) + "men" : md.Name.ToLowerInvariant() + "s";
+            r.AskedFight = monster; r.AskedFightUntil = _s.Tick + 30 * Simulation.TicksPerMinute;
+            if (GameRules.ReadyToStart(Db, r, md)) return ChatStyler.Pick(_s.Rng, new[] { $"on it, I'll start on the {them}", $"let's go, I'll pull the first {md.Name.ToLowerInvariant()}", $"sure, {them} it is. I'll get started" });
+            if (!GameRules.CanFight(Db, r, md)) return $"I can't fight {them} yet (Slaying {md.SlayLevel}). I'll keep you company";
+            return ChatStyler.Pick(_s.Rng, new[] { $"I'm not geared for {them} yet. you start, I'll jump in", $"{them} are a bit much for me, I'll join once you've got one on you", $"you tank, I'll help. not ready to take {them} on alone" });
+        }
+
         // ===================== ambient conversations =====================
         public void Ambient()
         {
@@ -370,7 +384,11 @@ namespace RealmBound.Core.Social
                 case IntentKind.Recruit:
                     {
                         // asked along: join the human's party, then follow them and join in with what they do (Brain.FollowLeader)
-                        if (r.PartyId > 0 && r.PartyId == h.PartyId) { Say(ChatStyler.Pick(_s.Rng, new[] { "already with you!", "I'm right here lol", "already in your party" })); return true; }
+                        if (r.PartyId > 0 && r.PartyId == h.PartyId)
+                        {
+                            if (it.Monster != null) { Say(AskToFight(r, it.Monster)); return true; }
+                            Say(ChatStyler.Pick(_s.Rng, new[] { "already with you!", "I'm right here lol", "already in your party" })); return true;
+                        }
                         var hp = _s.Groups.PartyOf(h);
                         if ((hp == null || hp.Leader == h.Id) && r.World == h.World)
                         {
@@ -387,6 +405,7 @@ namespace RealmBound.Core.Social
                                 ? ChatStyler.Pick(_s.Rng, new[] { "sure, I'm in", "ok, lead the way", "sounds good, coming" })
                                 : ChatStyler.Pick(_s.Rng, new[] { "sure, I'll tag along", "ok, lead the way", "I'm in, coming", "sure, omw" }));
                             _s.Groups.Join(r, hp ?? _s.Groups.CreateParty(h));
+                            if (it.Monster != null) Say(AskToFight(r, it.Monster));
                             r.Log(_s.Tick, $"Went along with {h.Name}");
                             _s.Social.Interact(r, h, 0.06f, "");
                             return true;
@@ -1027,7 +1046,11 @@ namespace RealmBound.Core.Social
                     }
             foreach (var l in Db.LocationList.OrderByDescending(x => x.Name.Length)) if (t.Contains(" " + l.Name.ToLowerInvariant())) { it.Location = l.Id; break; }
             foreach (var q in Db.QuestList) if (t.Contains(q.Name.ToLowerInvariant())) { it.Quest = q.Id; break; }
-            foreach (var m in Db.Monsters.Values) if (t.Contains(" " + m.Name.ToLowerInvariant())) { it.Monster = m.Id; break; }
+            foreach (var m in Db.Monsters.Values.OrderByDescending(x => x.Name.Length))
+            {
+                string nm = m.Name.ToLowerInvariant();
+                if (t.Contains(" " + nm) || nm.EndsWith("man") && t.Contains(" " + nm.Substring(0, nm.Length - 3) + "men")) { it.Monster = m.Id; break; }   // "highwaymen" too
+            }
             var nums = Num.Matches(t).Cast<Match>().Select(m => (int)(int.Parse(m.Groups[1].Value) * (m.Groups[2].Value == "k" ? 1000 : m.Groups[2].Value == "m" ? 1000000 : 1))).ToList();
             bool each = t.Contains(" ea ") || t.Contains(" each") || t.Contains("ea ") || t.Contains(" per ");
             if (nums.Count >= 2) { it.Qty = nums[0]; it.Price = nums[1]; }

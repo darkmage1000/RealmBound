@@ -360,6 +360,15 @@ namespace RealmBound.Game.World
 
         public bool IsWater(float x, float z) => Height(x, z) < WaterLevel - 0.2f;
         /// <summary>Open water here (the fast, precomputed version of <see cref="IsWater"/>).</summary>
+        /// <summary>Does walking straight from a to b go through water (not over a bridge)?</summary>
+        public bool CrossesWater(Vector3 a, Vector3 b)
+        {
+            float d = Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));
+            int n = Mathf.CeilToInt(d / 1.2f);
+            for (int i = 1; i < n; i++) { var p = Vector3.Lerp(a, b, i / (float)n); if (WaterAt(p.x, p.z)) return true; }
+            return false;
+        }
+
         public bool WaterAt(float x, float z) => Sample(x, z) < WaterLevel - 0.2f && !OnBridge(x, z, out _);
 
         /// <summary>Nearest point that is in water, used to put fishing spots on the river/coast.</summary>

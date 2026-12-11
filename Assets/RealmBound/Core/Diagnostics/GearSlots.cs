@@ -64,7 +64,9 @@ namespace RealmBound.Core.Diagnostics
             var q = db.QuestList.FirstOrDefault(x => x.Reward.Items.Any(i => i.Item == item) || x.Steps.Any(st => st.Gives.Any(i => i.Item == item)));
             if (q != null) return "from the quest " + q.Name;
             var mg = db.Minigames.Values.FirstOrDefault(m => m.Rewards.Any(r => r.Item == item));
-            return mg != null ? "a " + mg.Name + " reward" : "";
+            if (mg != null) return "a " + mg.Name + " reward";
+            var wh = db.Wheels.Values.FirstOrDefault(w => w.Slots.Any(s => s.Item == item));
+            return wh != null ? $"a {ContentDb.RarityName(db.Rarity(item).Value).ToLower()} prize on the {wh.Name} (win a realm event)" : "";
         }
 
         /// <summary>

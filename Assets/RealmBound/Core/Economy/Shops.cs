@@ -53,22 +53,32 @@ namespace RealmBound.Core.Economy
             return Math.Max(1, (int)Math.Round(d.Value * shop.SellMultiplier * scarcity));
         }
 
+        /// <summary>Shops pay a tenth of what a thing is worth: anything worth having goes to the Tradehall, the shop is a last resort.</summary>
+        public const float ShopPayShare = 0.1f;
+        public float PayRate(ShopDef shop) => shop.BuyMultiplier > 0 ? Math.Min(shop.BuyMultiplier, ShopPayShare) : 0f;
+
         public int BuyPrice(ShopDef shop, string item)
         {
             var d = _s.Db.Item(item);
             int stock = Stock(shop.Id, item);
             float glut = 1f / (1f + stock * 0.05f);
             // no one-coin floor: cheap or glutted goods are worth nothing to a shopkeeper, so they go to players instead
-            return Math.Max(0, (int)Math.Floor(d.Value * shop.BuyMultiplier * glut));
+            return Math.Max(0, (int)Math.Floor(d.Value * PayRate(shop) * glut));
         }
 
         /// <summary>The shop takes this item and would pay at least a coin for the next one.</summary>
         public bool WillPay(ShopDef shop, string item) => WillBuy(shop, item) && BuyPrice(shop, item) > 0;
 
+        /// <summary>Something a recipe makes (a bar, a bow, a cooked fish...): the only kind of thing a shop will buy.</summary>
+        /// <summary>Diagnostics (with --xp-why): coins AI spent at shops, by item.</summary>
+        public readonly System.Collections.Generic.Dictionary<string, long> BoughtCoins = new System.Collections.Generic.Dictionary<string, long>();
+        public bool IsCrafted(string item) => _s.Db.RecipesProducing.TryGetValue(item, out var rs) && rs.Count > 0;
+
         public bool WillBuy(ShopDef shop, string item)
         {
             var d = _s.Db.Item(item);
-            if (d == null || !d.Tradeable || d.QuestItem || item == "coins") return false;
+            if (d == null || !d.Tradeable || d.QuestItem || item == "coins" || _s.Db.IsPrize(item)) return false;   // wheel prizes are traded between players only
+            if (!IsCrafted(item)) return false;   // shops buy made goods only: ore, logs, fish, crops, hides and loot go to the Tradehall (or get worked)
             return shop.BuysAnything || shop.Stock.Any(x => x.Item == item);
         }
 
@@ -85,6 +95,7 @@ namespace RealmBound.Core.Economy
                 if (!a.Inv.CanAdd(_s.Db, item, 1)) { msg = "Your inventory is full."; break; }
                 if (!_s.PayCoins(a, price, false)) { msg = "You don't have enough coins."; break; }
                 _s.CoinsDestroyed(price, "NPC shop purchases"); _s.Ledger.Spent(a, price);
+                if (Diagnostics.XpSource.Enabled && !a.IsHuman) BoughtCoins[item] = (BoughtCoins.TryGetValue(item, out var bc) ? bc : 0) + price;
                 _s.State.ShopStock[shopId][item]--;
                 a.Inv.Add(_s.Db, item, 1);
                 bought++;

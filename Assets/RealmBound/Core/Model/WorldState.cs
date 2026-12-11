@@ -23,6 +23,20 @@ namespace RealmBound.Core.Model
         public int Party;              // party chat: the party it was said in
     }
 
+    /// <summary>One running (or just finished) realm event on one world: who's scored what.</summary>
+    public class EventRun
+    {
+        public string Event;
+        public int World;
+        public long StartTick, EndTick;
+        public Dictionary<int, long> Scores = new Dictionary<int, long>();
+        public List<int> Entrants = new List<int>();   // AI who signed up for it (their goal ends with it)
+        public bool Over;
+        public int Winner = -1;
+        public string Prize;
+        public int Slot = -1;
+    }
+
     public class NewsItem
     {
         public long Tick;
@@ -189,6 +203,7 @@ namespace RealmBound.Core.Model
         public List<ClashQueue> ClashQueues = new List<ClashQueue>();   // Banner Clash: who's waiting at the field, per world
         public List<ClashMatch> Clashes = new List<ClashMatch>();       // matches being played (and just finished)
         public int NextClashId = 1;
+        public List<EventRun> EventRuns = new List<EventRun>();   // realm events running now and lately finished
         /// <summary>Set once the realm has its share of artisans (older saves get them on first load).</summary>
         public bool PvpersChecked;   // a realm from before PvP-lovers existed gets its share on load
         public bool ArtisansChecked;

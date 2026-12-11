@@ -1140,7 +1140,7 @@
       "Town": "rimehold_plaza",
       "City": true,
       "Social": true,
-      "Monsters": [{"Monster": "city_guard", "Count": 3}],
+      "Monsters": [{"Monster": "city_guard", "Count": 3, "Tint": "#e4e8ee"}],
       "Nodes": [
         {
           "Node": "gem_stall",

@@ -423,6 +423,8 @@ namespace RealmBound.Core.AI
         }
 
         float Like(Adventurer a, string key) => a.Likes.TryGetValue(key, out var v) ? v : 0.2f;
+        /// <summary>Diagnostics (not saved): haul-work goals offered and chosen, out of all goals chosen.</summary>
+        public long HaulOffered, HaulChosen, GoalsChosen;
 
         /// <summary>About half the population would like a house some day; builders and the ambitious most of all. (Noise runs 0..1.6.)</summary>
         bool WantsHouse(Adventurer a) => Db.Locations.ContainsKey(GameRules.HouseLocation)
@@ -481,6 +483,26 @@ namespace RealmBound.Core.AI
                 // coverage: someone should be doing this. It sways those who like the skill more than those who don't care for it
                 s += _s.Director.SkillNeed(sk.Id, a) * 1.2f * Math.Min(1f, 0.15f + Like(a, sk.Id) * 1.2f);
                 Add(new Goal { Kind = GoalKind.ReachLevel, Skill = sk.Id, Target = target, For = what }, s, what != null ? $"trains {sk.Name} for {what}" : "trains " + sk.Name);
+            }
+            // ---- work the haul: ore in the bank wants smelting, logs fletching, hides tanning, fish cooking ----
+            foreach (var (skill, act, crafts, xp) in HaulWork(a))
+            {
+                HaulOffered++;
+                int lvl = a.Skills.Level(skill);
+                int target = Math.Max(lvl + 1, Math.Min(99, XpTable.LevelForXp(a.Skills.GetXp(skill) + (long)(xp * 0.8))));
+                var r = Db.Recipes[act.Target];
+                float s = 2.1f + Like(a, skill) * 1.0f + Math.Min(1.2f, crafts / 100f) + a.P.Efficiency * 0.4f;   // a bank full of makings is a strong pull, like any player
+                Add(new Goal { Kind = GoalKind.ReachLevel, Skill = skill, Target = target, Method = act.Id }, s,
+                    r.Outputs.Count > 0 ? $"has the makings of {crafts} {Db.ItemName(r.Outputs[0].Item).ToLower()} in the bank" : $"has {crafts} {Db.ItemName(r.Inputs[0].Item).ToLower()} to work in {Db.Skills[skill].Name}");
+            }
+            foreach (var (skill, act, crafts, _) in HaulToGrowInto(a))
+            {
+                if (HaulWork(a).Any(h => h.skill == skill)) continue;   // already has something to work in it
+                var r = Db.Recipes[act.Target];
+                HaulOffered++;
+                float s = 1.8f + Like(a, skill) * 1.0f + Math.Min(1f, crafts / 120f) + a.P.Ambition * 0.3f;
+                Add(new Goal { Kind = GoalKind.ReachLevel, Skill = skill, Target = r.Level, For = r.Outputs.Count > 0 ? Db.ItemName(r.Outputs[0].Item) : r.Name }, s,
+                    $"has {crafts} {Db.ItemName(r.Inputs[0].Item).ToLower()} waiting for {Db.Skills[skill].Name} {r.Level}");
             }
             int cb = a.CombatLevel;
             Add(new Goal { Kind = GoalKind.CombatLevel, Target = cb + (cb < 20 ? 3 : 2) }, 0.9f + Like(a, "combat") * 1.9f + _s.Director.CombatNeed(a) * 1.2f, "wants to get stronger");
@@ -582,6 +604,8 @@ namespace RealmBound.Core.AI
             foreach (var c in cands.OrderByDescending(c => c.score).Take(10)) a.LastUtility[c.g.Describe(Db)] = (float)Math.Round(c.score, 2);
             a.Current = chosen.g;
             if (chosen.g.Kind == GoalKind.Raid) Diagnostics.RaidDiag.Note("chose raid goal");
+            if (chosen.why.StartsWith("has ")) HaulChosen++;
+            GoalsChosen++;
             if (chosen.g.Kind == GoalKind.AcquireItem && chosen.g.Method == "buy") _s.Director.Market.Nudged++;
             _s.Director.Demand.Chosen(chosen.g);
             if (!a.Goals.Contains(chosen.g)) { a.Goals.Add(chosen.g); if (a.Goals.Count > 8) a.Goals.RemoveAt(0); }
@@ -680,9 +704,23 @@ namespace RealmBound.Core.AI
             if (a.Ironman || a.IsHuman) return null;
             long reach = a.Coins * 4 + 3000;
             string best = null; long bestPrice = long.MaxValue;
+            string prize = null; long prizePrice = 0;
             foreach (var d in Db.Items.Values)
             {
-                if (d.Category != "cosmetic" || d.Value < 5000 || !Db.ShopsSelling.ContainsKey(d.Id) || Owns(a, d.Id)) continue;
+                if (d.Category != "cosmetic" || Owns(a, d.Id)) continue;
+                if (Db.IsPrize(d.Id))
+                {
+                    // a wheel prize someone's selling: the vain and the well-off want it (the asking price, never more than they have)
+                    var ask = _s.Exchange.OrdersFor(d.Id, false).Where(o => o.Owner != a.Id).OrderBy(o => o.Price).FirstOrDefault();
+                    if (ask == null || !Db.ExchangeLocations.Any(a.KnownLocations.Contains)) continue;
+                    bool vain = a.Ambition.Kind == AmbitionKind.Fashion || a.Ambition.Kind == AmbitionKind.Wealth || a.P.Spending > 0.6f;
+                    if (!vain && Noise(a.Id, "prize:" + d.Id, 0) > 0.5f) continue;
+                    // the finest one they can pay for now; failing that, the cheapest one worth saving up for
+                    bool now = ask.Price * 2 <= a.Coins, had = prize != null && prizePrice * 2 <= a.Coins;   // with coins to spare
+                    if (ask.Price <= reach && (prize == null || now && (!had || ask.Price > prizePrice) || !now && !had && ask.Price < prizePrice)) { prize = d.Id; prizePrice = ask.Price; }
+                    continue;
+                }
+                if (d.Value < 5000 || !Db.ShopsSelling.ContainsKey(d.Id)) continue;
                 if (d.Value <= reach && d.Value < bestPrice) { best = d.Id; bestPrice = d.Value; }
             }
             if (Like(a, "combat") > 0.35f && Db.ExchangeLocations.Any(a.KnownLocations.Contains))
@@ -699,6 +737,8 @@ namespace RealmBound.Core.AI
                     if (p >= 3000 && p <= reach && p < bestPrice) { best = id; bestPrice = p; }
                 }
             }
+            // a wheel prize they want beats regalia or gear that costs less (the vain and the rich want to be seen in it)
+            if (prize != null && (best == null || prizePrice >= bestPrice)) { best = prize; bestPrice = prizePrice; }
             if (best != null) price = bestPrice;
             return best;
         }

@@ -265,7 +265,7 @@ namespace RealmBound.Core.Economy
             var d = _s.Db.Item(item);
             if (d == null || a == null) return MinPrice;
             var store = _s.Shops.GeneralStore();
-            int shop = store != null && _s.Shops.WillBuy(store, item) ? (int)Math.Floor(d.Value * store.BuyMultiplier) : 0;
+            int shop = store != null && _s.Shops.WillBuy(store, item) ? (int)Math.Floor(d.Value * _s.Shops.PayRate(store)) : 0;
             float greed = Math.Max(0f, Math.Min(1f, 0.45f * a.P.Competitiveness + 0.3f * (1 - a.P.Generosity) + 0.25f * a.Knowledge));
             float keep = (0.55f + 0.35f * greed) * (urgent ? 0.8f : 1f);
             return Math.Max(MinPrice, Math.Max(shop + 1, (int)Math.Round(d.Value * keep)));
@@ -286,7 +286,7 @@ namespace RealmBound.Core.Economy
             {
                 ListedCareless++;
                 var store = _s.Shops.GeneralStore();
-                int shop = store != null && _s.Shops.WillBuy(store, item) ? (int)Math.Floor((_s.Db.Item(item)?.Value ?? 0) * store.BuyMultiplier) : 0;
+                int shop = store != null && _s.Shops.WillBuy(store, item) ? (int)Math.Floor((_s.Db.Item(item)?.Value ?? 0) * _s.Shops.PayRate(store)) : 0;
                 return Math.Max(MinPrice, Math.Max(shop + 1, (int)Math.Round(guide * _s.Rng.Range(0.3f, 0.75f))));
             }
             float hurry = Math.Min(1f, (1 - a.P.Patience) + (urgent ? 0.45f : 0f));    // 0 = can wait, 1 = wants it gone now

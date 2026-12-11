@@ -648,9 +648,96 @@ namespace RealmBound.Game.UI
                     p.Poly(c, 20, 17, 28, 17, 24, 27); p.Poly(C("#6ab0ff"), 22, 19, 26, 19, 24, 24);
                     break;
                 case "cape":
-                    p.Poly(c, 15, 38, 33, 38, 39, 7, 31, 5, 24, 7, 17, 5, 9, 7);
-                    p.Line(19, 34, 16, 9, 0.5f, D(c, 0.75f)); p.Line(29, 34, 32, 9, 0.5f, D(c, 0.75f)); p.Line(24, 34, 24, 8, 0.5f, D(c, 0.75f));
-                    p.Ell(24, 38, 9, 2, L(c, 0.2f)); p.Dot(24, 37.5f, 2, gold);
+                case "patchwork":
+                case "starcape":
+                    {
+                        var trim = string.IsNullOrEmpty(d.Trim) ? gold : C(d.Trim);
+                        p.Poly(c, 15, 38, 33, 38, 39, 7, 31, 5, 24, 7, 17, 5, 9, 7);
+                        if (kind == "patchwork")
+                        {
+                            p.Poly(trim, 15, 30, 22, 30, 22, 23, 15, 23); p.Poly(D(c, 0.7f), 26, 26, 33, 26, 33, 18, 26, 18);
+                            p.Poly(L(c, 0.25f), 18, 17, 25, 17, 25, 10, 18, 10); p.Poly(trim, 29, 13, 35, 13, 36, 7, 29, 7);
+                        }
+                        else if (kind == "starcape")
+                            foreach (var (x, y, r) in new[] { (19f, 30f, 1.6f), (28f, 33f, 1.2f), (24f, 24f, 2f), (16f, 16f, 1.3f), (31f, 19f, 1.7f), (22f, 11f, 1.2f), (34f, 10f, 1.3f) })
+                            { p.Dot(x, y, r, trim); p.Line(x - r * 1.8f, y, x + r * 1.8f, y, 0.35f, trim); p.Line(x, y - r * 1.8f, x, y + r * 1.8f, 0.35f, trim); }
+                        else { p.Line(19, 34, 16, 9, 0.5f, D(c, 0.75f)); p.Line(29, 34, 32, 9, 0.5f, D(c, 0.75f)); p.Line(24, 34, 24, 8, 0.5f, D(c, 0.75f)); }
+                        if (!string.IsNullOrEmpty(d.Trim)) p.Poly(trim, 9, 7, 17, 5, 24, 7, 31, 5, 39, 7, 38.5f, 10, 31, 8.2f, 24, 10, 17, 8.2f, 9.5f, 10);   // the hem
+                        p.Ell(24, 38, 9, 2, L(c, 0.2f)); p.Dot(24, 37.5f, 2, trim);
+                    }
+                    break;
+                case "wings":
+                case "phoenix":
+                    {
+                        var trim = string.IsNullOrEmpty(d.Trim) ? gold : C(d.Trim);
+                        if (kind == "phoenix")
+                            foreach (var sx in new[] { -1f, 1f })
+                                for (int f = 0; f < 5; f++)
+                                {
+                                    float ang = (25 + f * 22) * Mathf.Deg2Rad;
+                                    p.Line(24 + sx * 2, 34, 24 + sx * (2 + Mathf.Sin(ang) * 21), 34 - Mathf.Cos(ang) * 21 + 8, 3.2f, f % 2 == 0 ? c : trim);
+                                }
+                        foreach (var sx in new[] { -1f, 1f })
+                        {
+                            float X(float x) => 24 + sx * x;
+                            p.Poly(c, X(1), 36, X(9), 40, X(19), 38, X(21), 26, X(18), 14, X(14), 6, X(10), 12, X(6), 8, X(4), 18, X(1), 14);
+                            for (int f = 0; f < 4; f++) p.Line(X(3 + f * 1.5f), 33 - f, X(8 + f * 3.5f), 13 - f * 1.2f, 0.7f, trim);
+                            p.Poly(trim, X(9), 40, X(19), 38, X(17), 35, X(9), 37);
+                        }
+                        p.Dot(24, 37, 2.2f, trim);
+                    }
+                    break;
+                case "sunhat":
+                    {
+                        var band = string.IsNullOrEmpty(d.Trim) ? D(c, 0.6f) : C(d.Trim);
+                        p.Ell(24, 15, 21, 6, D(c, 0.85f));
+                        p.ClipBottom = 15; p.Ell(24, 16, 10.5f, 13, c); p.ClipBottom = -99;
+                        p.Line(13.6f, 19, 34.4f, 19, 2.6f, band);
+                        for (int i = 0; i < 5; i++) p.Line(8 + i * 8, 13, 10 + i * 8, 17, 0.4f, D(c, 0.7f));
+                    }
+                    break;
+                case "jester":
+                    {
+                        var other = string.IsNullOrEmpty(d.Trim) ? gold : C(d.Trim);
+                        p.Poly(c, 13, 14, 24, 14, 24, 26, 15, 34, 6, 38, 10, 30);
+                        p.Poly(L(c, 0.35f), 24, 14, 35, 14, 38, 30, 42, 38, 33, 34, 24, 26);
+                        p.Ell(24, 12, 12, 3.6f, D(c, 0.6f));
+                        p.Dot(6, 38, 3, other); p.Dot(42, 38, 3, other); p.Hi(5, 39.5f, 0.8f, 0.8f); p.Hi(41, 39.5f, 0.8f, 0.8f);
+                    }
+                    break;
+                case "garland":
+                    {
+                        var leaf = C("#3f8a3a"); var other = string.IsNullOrEmpty(d.Trim) ? C("#ffffff") : C(d.Trim);
+                        p.Ring(24, 22, 14, 7, 2.2f, leaf);
+                        for (int i = 0; i < 10; i++)
+                        {
+                            float a = i * Mathf.PI / 5; float x = 24 + Mathf.Cos(a) * 14, y = 22 + Mathf.Sin(a) * 7;
+                            p.Dot(x, y, 2.8f, i % 2 == 0 ? c : other); p.Dot(x, y, 1, C("#f5c542"));
+                        }
+                    }
+                    break;
+                case "antlers":
+                    {
+                        var horn = string.IsNullOrEmpty(d.Trim) ? bone : C(d.Trim);
+                        p.Poly(c, 11, 6, 37, 6, 35, 22, 30, 31, 24, 33, 18, 31, 13, 22);
+                        p.Ell(24, 18, 6, 8, C("#1a1816"));
+                        foreach (var sx in new[] { -1f, 1f })
+                        {
+                            float X(float x) => 24 + sx * x;
+                            p.Line(X(7), 30, X(13), 40, 1.6f, horn); p.Line(X(13), 40, X(19), 42, 1.3f, horn);
+                            p.Line(X(10), 35, X(5), 42, 1.1f, horn); p.Line(X(13), 40, X(14), 43, 1.1f, horn); p.Line(X(16), 41, X(21), 38, 1, horn);
+                        }
+                    }
+                    break;
+                case "spikecrown":
+                    p.Poly(c, 10, 10, 38, 10, 38, 17, 10, 17);
+                    for (int i = 0; i < 5; i++) { float x = 11 + i * 6.5f; p.Poly(i % 2 == 0 ? L(c, 0.3f) : c, x - 3, 16, x + 3, 16, x, i % 2 == 0 ? 36 : 28); }
+                    p.Line(10, 13.5f, 38, 13.5f, 1, L(c, 0.5f)); p.Dot(24, 13.5f, 2, C("#6ab0ff"));
+                    break;
+                case "halo":
+                    p.Ring(24, 24, 16, 7, 3.2f, L(c, 0.1f));
+                    p.Ring(24, 24, 16, 7, 1.2f, Color.white);
+                    p.Ring(24, 24, 19, 9.5f, 0.6f, new Color(c.r, c.g, c.b, 0.45f));
                     break;
                 case "amulet":
                     p.Ring(24, 30, 11, 12, 0.6f, gold, 0, 0, 180);

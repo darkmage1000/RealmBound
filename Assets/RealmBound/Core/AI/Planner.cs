@@ -363,6 +363,15 @@ namespace RealmBound.Core.AI
 
         // ===================== primitives =====================
         List<string> _waystones;
+        /// <summary>Diagnostics (not saved): waystone trips the AI chose.</summary>
+        public long WaystonesTaken;
+
+        /// <summary>
+        /// Coins an adventurer keeps back from conveniences (waystones and the like): enough for a big batch of supplies or a
+        /// prize off the Tradehall. Grows with their level; the thrifty keep more, free spenders less.
+        /// </summary>
+        public long SavingsReserve(Adventurer a) =>
+            (long)((300 + a.Skills.Total(Db.Skills.Keys) * 6 + a.CombatLevel * 10) * (0.5f + 1.0f * (1 - a.P.Spending) + 0.3f * a.P.Ambition));
 
         /// <summary>For long trips, efficient adventurers with coins to spare pay for a waystone (a coin sink that scales with wealth).</summary>
         ActionState WaystonePlan(Adventurer a, string dest, string reason)
@@ -376,9 +385,11 @@ namespace RealmBound.Core.AI
             string from = Db.NearestOf(here, _waystones), to = Db.NearestOf(dest, _waystones);
             if (from == null || to == null || from == to) return null;
             float saved = walk - (Db.Distance(here, from) + Db.Distance(to, dest));
-            if (saved < 100) return null;
+            if (saved < 150) return null;
             int fee = GameRules.WaystoneFee(Db, from, to);
-            if (a.Coins < fee * 4 || !_s.Rng.Chance(0.35f + a.P.Efficiency * 0.5f)) return null;
+            // a convenience, paid for only out of what's left over their savings (thrifty ones mostly walk)
+            if (a.Coins - fee < SavingsReserve(a) + fee * 2 || !_s.Rng.Chance(0.15f + a.P.Efficiency * 0.35f + a.P.Spending * 0.1f)) return null;
+            WaystonesTaken++;
             if (here != from)
             {
                 _s.Actions.BeginTravel(a, from, "walking to the waystone");
@@ -458,8 +469,8 @@ namespace RealmBound.Core.AI
             {
                 var d = Db.Item(s.Id);
                 if (d == null) continue;
-                if (d.QuestItem || d.Category == "cosmetic" || d.AutoBuryPct > 0) keep.Add(s.Id);
-                if (d.Category == "rune" && a.PreferredStyle == CombatStyle.Magic) keep.Add(s.Id);
+                if (d.QuestItem || d.Category == "cosmetic" && !(Db.IsPrize(d.Id) && !GameRules.KeepsPrizes(a)) || d.AutoBuryPct > 0) keep.Add(s.Id);
+                if (d.Category == "rune" && (a.PreferredStyle == CombatStyle.Magic || a.Skills.Level(SkillIds.Magic) >= 10)) keep.Add(s.Id);
                 if (GameRules.IsPotion(d) && Like(a, "combat") > 0.5f) keep.Add(s.Id);
                 if (d.Category == "ammo" && d.AmmoClass != null && a.PreferredStyle == CombatStyle.Ranged) keep.Add(s.Id);
                 if (d.Slot != EquipSlot.None && GameRules.CanEquip(Db, a, d) && Brain.GearScore(d, a.PreferredStyle) > Brain.GearScore(a.Gear.Def(Db, d.Slot), a.PreferredStyle)) keep.Add(s.Id);
@@ -656,12 +667,51 @@ namespace RealmBound.Core.AI
             return null;
         }
 
+        /// <summary>
+        /// Nobody goes to the Tradehall for one ore or one rune. Supplies they use up steadily (runes, arrows, potions, materials
+        /// for a craft they work) are bought by the stack: a fair share of their spare coins, up to what's listed at that price.
+        /// </summary>
+        int TradeLot(Adventurer a, string item, int qty, int price)
+        {
+            var d = Db.Item(item);
+            if (d == null || price <= 0 || a.Ironman || a.IsHuman) return qty;
+            if (!d.Stackable)
+            {
+                // food for a fighter comes by the pack-load, not a single trout
+                if (d.Heal <= 0 || !Fights(a)) return qty;
+                int room = a.Inv.FreeSlots - 4, foodLot = (int)Math.Min(Math.Min(15, room), Math.Max(120, a.Coins / 6) / price);
+                foodLot = Math.Min(foodLot, _s.Exchange.AskQtyAtOrBelow(item, price * 6 / 5 + 1, a.Id));
+                if (foodLot > qty) LotsRounded++;
+                return Math.Max(qty, foodLot);
+            }
+            bool usesUp = d.Category == "rune" && (a.PreferredStyle == CombatStyle.Magic || a.Skills.Level(SkillIds.Magic) >= 10)
+                || d.Category == "ammo" && a.PreferredStyle == CombatStyle.Ranged
+                || GameRules.IsPotion(d) && Like(a, "combat") > 0.5f
+                || d.Heal > 0 && Fights(a)
+                || Db.RecipesUsing.TryGetValue(item, out var uses) && uses.Any(r => r.Xp > 0 && GameRules.MeetsRecipe(a, r) && Db.Skills.TryGetValue(r.Skill, out var rs) && rs.Category == SkillCategory.Production);
+            if (!usesUp) return qty;
+            long spare = Math.Max(0, a.Coins - SavingsReserve(a) / 2);
+            long budget = Math.Min(4000, Math.Max(120, spare / 4));
+            int lot = (int)Math.Min(budget / price, price <= 5 ? 500 : 200);
+            lot = Math.Min(lot, _s.Exchange.AskQtyAtOrBelow(item, price * 6 / 5 + 1, a.Id));   // a little over the cheapest ask for a proper stack
+            if (lot > qty) LotsRounded++;
+            return Math.Max(qty, lot);
+        }
+        public long LotsRounded;
+        /// <summary>Diagnostics: why AI bid for a single item (with --xp-why).</summary>
+        public readonly Dictionary<string, int> OneBids = new Dictionary<string, int>();
+        bool Fights(Adventurer a) => Like(a, "combat") > 0.3f || a.CombatLevel >= 15;
+
         /// <summary>How many working batches of a recipe's inputs an artisan buys at once: as many as 60% of their coins cover, up to six.</summary>
         int BulkBatches(Adventurer a, RecipeDef rc, int batch)
         {
-            if (!Artisans.Is(a) || a.Ironman) return 1;
+            if (a.Ironman) return 1;
+            // training the skill without having gathered for it: buy a big load at once, like a player stocking up for a session
+            bool training = a.Current != null && a.Current.Kind == GoalKind.ReachLevel && a.Current.Skill == rc.Skill;
+            if (!Artisans.Is(a) && !training) return 1;
             float perBatch = (rc.Inputs.Sum(i => Math.Max(1, _s.Exchange.Guide(i.Item)) * (float)i.Qty) + rc.CoinCost) * Math.Max(1, batch);
-            return Math.Max(1, Math.Min(Artisans.MaxBatches, (int)(a.Coins * 0.6f / Math.Max(1f, perBatch))));
+            int most = Artisans.Is(a) ? Artisans.MaxBatches : 4;
+            return Math.Max(1, Math.Min(most, (int)(a.Coins * (Artisans.Is(a) ? 0.6f : 0.5f) / Math.Max(1f, perBatch))));
         }
 
         bool NoMoreInputsAnywhere(Adventurer a, RecipeDef rc, int carried) =>
@@ -1177,13 +1227,18 @@ namespace RealmBound.Core.AI
                     case "exchange":
                         {
                             int price = ExchangeBuyPrice(a, item, qty);
-                            int maxQty = (int)Math.Min(qty, a.Coins / Math.Max(1, price));
-                            int minLot = Artisans.Is(a) ? Math.Min(qty, 14) : 1;   // an artisan earns enough for a proper lot first
+                            int lot = TradeLot(a, item, qty, price);
+                            if (lot > qty) price = Math.Max(price, ExchangeBuyPrice(a, item, lot));
+                            int maxQty = (int)Math.Min(lot, a.Coins / Math.Max(1, price));
+                            // nobody walks to the Tradehall for a single cheap thing they need several of: earn enough for a proper lot first
+                            // (an artisan for a full one)
+                            int minLot = Artisans.Is(a) ? Math.Min(qty, 14) : Math.Min(qty, price <= 100 ? 5 : price <= 1000 ? 2 : 1);
                             if (maxQty < minLot) { needCoins = Math.Max(needCoins, (long)price * qty); break; }
                             var hall = ExchangeFor(a);
                             var go = GoTo(a, hall, "buying " + d.Name);
                             if (go != null) { trace.Add("go to Tradehall"); return go; }
                             trace.Add($"bid {maxQty}x {d.Name} @ {price}");
+                            if (maxQty == 1 && Diagnostics.XpSource.Enabled) { var k = (a.Current?.Kind.ToString() ?? "none") + (qty == 1 ? " needs 1" : " can afford 1") + " " + (d.Category ?? "?"); OneBids[k] = OneBids.TryGetValue(k, out var c) ? c + 1 : 1; }
                             return new ActionState { Kind = ActionKind.Exchange, Target = "buy", Item = item, Count = maxQty, Price = price, Location = a.Location, Reason = trace[0], ActivityId = "trade@" + hall };
                         }
                     case "gather":
@@ -1385,7 +1440,7 @@ namespace RealmBound.Core.AI
         int StoreFloor(string item)
         {
             var gs = _s.Shops.GeneralStore();
-            return gs == null || !_s.Shops.WillBuy(gs, item) ? 0 : Math.Max(0, (int)Math.Floor(Db.Item(item).Value * gs.BuyMultiplier));
+            return gs == null || !_s.Shops.WillBuy(gs, item) ? 0 : Math.Max(0, (int)Math.Floor(Db.Item(item).Value * _s.Shops.PayRate(gs)));
         }
 
         int SaleValue(Adventurer a, string item)
@@ -1413,6 +1468,10 @@ namespace RealmBound.Core.AI
                 // kept equipment/tools: hold on to one, the rest are spares
                 .Select(s => (id: s.id, qty: !keep.Contains(s.id) ? s.qty : (Db.Item(s.id).Slot != EquipSlot.None || Db.Item(s.id).ToolType != null ? s.qty - 1 : 0)))
                 .Where(s => s.qty > 0).ToList();
+            // fighters keep a stock of food (up to 20 of each kind) for the next trip out
+            if (Fights(a))
+                for (int i = 0; i < surplus.Count; i++)
+                    if (Db.Item(surplus[i].id).Heal > 0) surplus[i] = (surplus[i].id, Math.Max(0, surplus[i].qty - 20));
             // keep a working stock of materials for skills we enjoy; sell the excess
             for (int i = 0; i < surplus.Count; i++)
             {
@@ -1420,6 +1479,10 @@ namespace RealmBound.Core.AI
                 if (a.Current?.Kind == GoalKind.EarnCoins && a.Current.Item == s.id) continue;   // made to fill a shortage: sell it all
                 if (Db.RecipesUsing.TryGetValue(s.id, out var uses) && uses.Any(r => Like(a, r.Skill) > 0.5f && GameRules.MeetsRecipe(a, r)))
                     surplus[i] = (s.id, Math.Max(0, s.qty - (Db.Item(s.id).Stackable ? 600 : 56)));
+                // and a batch's worth for anything they can make from it (they'll work their own haul before buying)
+                else if (uses != null && uses.Any(r => r.Xp > 0 && GameRules.MeetsRecipe(a, r) && Db.Skills.TryGetValue(r.Skill, out var rs) && rs.Category == SkillCategory.Production)
+                         && Noise(a.Id, "works:" + s.id, 0) < 0.7f)
+                    surplus[i] = (s.id, Math.Max(0, s.qty - (Db.Item(s.id).Stackable ? 300 : 120)));
             }
             surplus = surplus.Where(s => s.qty > 0 && SaleValue(a, s.id) > 0).ToList();
             long value = surplus.Sum(s => (long)SaleValue(a, s.id) * s.qty);

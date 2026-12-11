@@ -1,0 +1,487 @@
+{
+ "Items": [
+  {
+   "Id": "ribboned_cape",
+   "Name": "Ribboned cape",
+   "Value": 350,
+   "Tradeable": true,
+   "Category": "cosmetic",
+   "Slot": "Cape",
+   "Color": "#b3261e",
+   "Model": "cape",
+   "Examine": "A festival cape hemmed with gold ribbon. A Festival Wheel prize; only ever traded between players.",
+   "Trim": "#f2c14e"
+  },
+  {
+   "Id": "harvest_sunhat",
+   "Name": "Harvest sunhat",
+   "Value": 420,
+   "Tradeable": true,
+   "Category": "cosmetic",
+   "Slot": "Head",
+   "Color": "#d9b56a",
+   "Model": "sunhat",
+   "Examine": "Wide straw brim, red band. A Festival Wheel prize; only ever traded between players.",
+   "Trim": "#8a3b2a"
+  },
+  {
+   "Id": "jesters_cap",
+   "Name": "Jester's cap",
+   "Value": 500,
+   "Tradeable": true,
+   "Category": "cosmetic",
+   "Slot": "Head",
+   "Color": "#6a2a8a",
+   "Model": "jester",
+   "Examine": "Two floppy points, two little bells. A Festival Wheel prize; only ever traded between players.",
+   "Trim": "#f2c14e"
+  },
+  {
+   "Id": "patchwork_cloak",
+   "Name": "Patchwork cloak",
+   "Value": 380,
+   "Tradeable": true,
+   "Category": "cosmetic",
+   "Slot": "Cape",
+   "Color": "#6b8e4e",
+   "Model": "patchwork",
+   "Examine": "Sewn from a dozen old cloaks. A Festival Wheel prize; only ever traded between players.",
+   "Trim": "#a8623a"
+  },
+  {
+   "Id": "flower_garland",
+   "Name": "Flower garland",
+   "Value": 1400,
+   "Tradeable": true,
+   "Category": "cosmetic",
+   "Slot": "Head",
+   "Color": "#e86a9a",
+   "Model": "garland",
+   "Examine": "A ring of meadow flowers that never wilts. A Festival Wheel prize; only ever traded between players.",
+   "Trim": "#f5e663"
+  },
+  {
+   "Id": "starlit_cape",
+   "Name": "Starlit cape",
+   "Value": 2000,
+   "Tradeable": true,
+   "Category": "cosmetic",
+   "Slot": "Cape",
+   "Color": "#1b2350",
+   "Model": "starcape",
+   "Examine": "Midnight blue, sewn with silver stars. A Festival Wheel prize; only ever traded between players.",
+   "Trim": "#f4f1c8"
+  },
+  {
+   "Id": "antlered_hood",
+   "Name": "Antlered hood",
+   "Value": 1700,
+   "Tradeable": true,
+   "Category": "cosmetic",
+   "Slot": "Head",
+   "Color": "#5a4632",
+   "Model": "antlers",
+   "Examine": "A forester's hood crowned with antlers. A Festival Wheel prize; only ever traded between players.",
+   "Trim": "#e8dcc0"
+  },
+  {
+   "Id": "tidecaller_mantle",
+   "Name": "Tidecaller mantle",
+   "Value": 1800,
+   "Tradeable": true,
+   "Category": "cosmetic",
+   "Slot": "Cape",
+   "Color": "#1f7a72",
+   "Model": "cape",
+   "Examine": "Sea-green with a foam-white hem. A Festival Wheel prize; only ever traded between players.",
+   "Trim": "#bfe8e0"
+  },
+  {
+   "Id": "emberwing_cape",
+   "Name": "Emberwing cape",
+   "Value": 6000,
+   "Tradeable": true,
+   "Category": "cosmetic",
+   "Slot": "Cape",
+   "Color": "#d2521c",
+   "Model": "wings",
+   "Examine": "Wings of glowing ember-silk. A Festival Wheel prize; only ever traded between players.",
+   "Trim": "#ffcf5a",
+   "Glow": true
+  },
+  {
+   "Id": "frost_crown",
+   "Name": "Frost crown",
+   "Value": 8000,
+   "Tradeable": true,
+   "Category": "cosmetic",
+   "Slot": "Head",
+   "Color": "#bfe6ff",
+   "Model": "spikecrown",
+   "Examine": "Ice that never melts, shaped into a crown. A Festival Wheel prize; only ever traded between players.",
+   "Trim": "#ffffff",
+   "Glow": true
+  },
+  {
+   "Id": "moonlit_halo",
+   "Name": "Moonlit halo",
+   "Value": 5500,
+   "Tradeable": true,
+   "Category": "cosmetic",
+   "Slot": "Head",
+   "Color": "#e6ecff",
+   "Model": "halo",
+   "Examine": "A ring of soft moonlight above your head. A Festival Wheel prize; only ever traded between players.",
+   "Glow": true
+  },
+  {
+   "Id": "phoenix_mantle",
+   "Name": "Phoenix mantle",
+   "Value": 35000,
+   "Tradeable": true,
+   "Category": "cosmetic",
+   "Slot": "Cape",
+   "Color": "#e0401a",
+   "Model": "phoenix",
+   "Examine": "Feathers of living flame. Hardly anyone has ever spun it. A Festival Wheel prize; only ever traded between players.",
+   "Trim": "#ffd23a",
+   "Glow": true
+  }
+ ],
+ "Events": [
+  {
+   "Id": "fishing_derby",
+   "Name": "Fishing Derby",
+   "Description": "Most Fishing XP wins.",
+   "Skill": "fishing",
+   "MinScore": 100,
+   "Schedule": [
+    {
+     "Worlds": [
+      1,
+      3,
+      5,
+      7,
+      9
+     ],
+     "Hours": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20
+     ],
+     "Minute": 0
+    },
+    {
+     "Worlds": [
+      2,
+      4,
+      6,
+      8,
+      10
+     ],
+     "Hours": [
+      2,
+      6,
+      10,
+      14,
+      18,
+      22
+     ],
+     "Minute": 0
+    }
+   ]
+  },
+  {
+   "Id": "timber_race",
+   "Name": "Timber Race",
+   "Description": "Most Woodcutting XP wins.",
+   "Skill": "woodcutting",
+   "MinScore": 100,
+   "Schedule": [
+    {
+     "Worlds": [
+      1,
+      3,
+      5,
+      7,
+      9
+     ],
+     "Hours": [
+      1,
+      5,
+      9,
+      13,
+      17,
+      21
+     ],
+     "Minute": 0
+    },
+    {
+     "Worlds": [
+      2,
+      4,
+      6,
+      8,
+      10
+     ],
+     "Hours": [
+      3,
+      7,
+      11,
+      15,
+      19,
+      23
+     ],
+     "Minute": 0
+    }
+   ]
+  },
+  {
+   "Id": "ore_rush",
+   "Name": "Ore Rush",
+   "Description": "Most Mining XP wins.",
+   "Skill": "mining",
+   "MinScore": 100,
+   "Schedule": [
+    {
+     "Worlds": [
+      1,
+      3,
+      5,
+      7,
+      9
+     ],
+     "Hours": [
+      2,
+      6,
+      10,
+      14,
+      18,
+      22
+     ],
+     "Minute": 0
+    },
+    {
+     "Worlds": [
+      2,
+      4,
+      6,
+      8,
+      10
+     ],
+     "Hours": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20
+     ],
+     "Minute": 0
+    }
+   ]
+  },
+  {
+   "Id": "cook_off",
+   "Name": "Cook-off",
+   "Description": "Most Cooking XP wins.",
+   "Skill": "cooking",
+   "MinScore": 100,
+   "Schedule": [
+    {
+     "Worlds": [
+      1,
+      3,
+      5,
+      7,
+      9
+     ],
+     "Hours": [
+      3,
+      7,
+      11,
+      15,
+      19,
+      23
+     ],
+     "Minute": 0
+    },
+    {
+     "Worlds": [
+      2,
+      4,
+      6,
+      8,
+      10
+     ],
+     "Hours": [
+      1,
+      5,
+      9,
+      13,
+      17,
+      21
+     ],
+     "Minute": 0
+    }
+   ]
+  },
+  {
+   "Id": "monster_cull",
+   "Name": "Monster Cull",
+   "Description": "Most monsters killed wins.",
+   "Kills": true,
+   "MinScore": 3,
+   "Schedule": [
+    {
+     "Worlds": [
+      1,
+      3,
+      5,
+      7,
+      9
+     ],
+     "Hours": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      22
+     ],
+     "Minute": 30
+    },
+    {
+     "Worlds": [
+      2,
+      4,
+      6,
+      8,
+      10
+     ],
+     "Hours": [
+      1,
+      3,
+      5,
+      7,
+      9,
+      11,
+      13,
+      15,
+      17,
+      19,
+      21,
+      23
+     ],
+     "Minute": 30
+    }
+   ]
+  },
+  {
+   "Id": "thieves_night",
+   "Name": "Thieves' Night",
+   "Description": "Most Thieving XP wins. Mind the guards.",
+   "Skill": "thieving",
+   "MinScore": 100,
+   "Schedule": [
+    {
+     "Worlds": [
+      1,
+      3,
+      5,
+      7,
+      9
+     ],
+     "Hours": [
+      21,
+      23,
+      1,
+      3
+     ],
+     "Minute": 30
+    },
+    {
+     "Worlds": [
+      2,
+      4,
+      6,
+      8,
+      10
+     ],
+     "Hours": [
+      20,
+      22,
+      0,
+      2
+     ],
+     "Minute": 30
+    }
+   ]
+  }
+ ],
+ "Wheels": [
+  {
+   "Id": "festival_wheel",
+   "Name": "Festival Wheel",
+   "Slots": [
+    {
+     "Item": "ribboned_cape",
+     "Size": "Big"
+    },
+    {
+     "Item": "flower_garland",
+     "Size": "Medium"
+    },
+    {
+     "Item": "emberwing_cape",
+     "Size": "Small"
+    },
+    {
+     "Item": "harvest_sunhat",
+     "Size": "Big"
+    },
+    {
+     "Item": "starlit_cape",
+     "Size": "Medium"
+    },
+    {
+     "Item": "phoenix_mantle",
+     "Size": "Tiny"
+    },
+    {
+     "Item": "jesters_cap",
+     "Size": "Big"
+    },
+    {
+     "Item": "antlered_hood",
+     "Size": "Medium"
+    },
+    {
+     "Item": "frost_crown",
+     "Size": "Small"
+    },
+    {
+     "Item": "patchwork_cloak",
+     "Size": "Big"
+    },
+    {
+     "Item": "tidecaller_mantle",
+     "Size": "Medium"
+    },
+    {
+     "Item": "moonlit_halo",
+     "Size": "Small"
+    }
+   ]
+  }
+ ]
+}

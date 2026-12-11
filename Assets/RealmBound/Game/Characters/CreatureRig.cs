@@ -17,9 +17,9 @@ namespace RealmBound.Game.Characters
 
         public void Strike() => _strike = 1f;
 
-        public static MonoBehaviour BuildMonster(Transform parent, MonsterDef m)
+        public static MonoBehaviour BuildMonster(Transform parent, MonsterDef m, string tint = null)
         {
-            var col = MeshKit.Hex(m.Color);
+            var col = MeshKit.Hex(string.IsNullOrEmpty(tint) ? m.Color : tint);   // a city dresses its guards in its own colours
             if (m.Model == "quadruped" || m.Model == "bird")
                 return Build(parent, m.Model == "bird", col, m.Scale, m.Id);
             // humanoid monsters reuse the character rig with their own palette

@@ -42,6 +42,8 @@ namespace RealmBound.Core.Sim
         public readonly HumanInterface Player;
         public readonly GroupSystem Groups;
         public readonly ClashSystem Clash;
+        /// <summary>Timed contests on each world, and their prize wheels.</summary>
+        public readonly RealmEvents Events;
         /// <summary>Face-to-face trades between the player and someone nearby.</summary>
         public readonly TradeSystem Trade;
 
@@ -94,6 +96,7 @@ namespace RealmBound.Core.Sim
             Groups = new GroupSystem(this);
             Groups.RefreshHalls();
             Clash = new ClashSystem(this);
+            Events = new RealmEvents(this);
             Trade = new TradeSystem(this);
             foreach (var a in state.Adventurers)
             {
@@ -170,6 +173,7 @@ namespace RealmBound.Core.Sim
                 if (State.Settings.PopulationTarget > 0) WorldFactory.AdmitNewcomers(this);
                 Brain.PrimeTime();
                 Bonds.Minute();
+                Events.Minute();
             }
             if (t % 100 == 0) { Shops.Restock(); Exchange.Housekeeping(); Social.Decay(); Diagnostics.Prof.End("periodic100", p); p = Diagnostics.Prof.Begin(); }
             if (t % 500 == 0) { Chat.Ambient(); Diagnostics.Prof.End("chatAmbient", p); }
@@ -262,6 +266,8 @@ namespace RealmBound.Core.Sim
         {
             if (a.ClanHall > 0) amount *= 1 + GameRules.ClanHallXpBonus(Db, a);   // the clan's trophy hall
             int gained = a.Skills.AddXp(skill, (long)Math.Round(amount));
+            Events.OnXp(a, skill, (long)Math.Round(amount));
+            Diagnostics.XpSource.Note(a, skill, amount);
             Groups.OnXp(a, Math.Round(amount));
             if (gained > 0)
             {

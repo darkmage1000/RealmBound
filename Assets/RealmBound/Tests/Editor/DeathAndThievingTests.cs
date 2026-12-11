@@ -86,6 +86,30 @@ namespace RealmBound.Tests
         }
 
         [Test]
+        public void CaughtInACityAGuardBeatsYouDownButNeverKillsYou()
+        {
+            const string loc = "highcrown_plaza";
+            human.World = 1; human.Location = loc; human.Hitpoints = human.MaxHp; human.Inv.Slots.Clear();
+            human.Action = new ActionState { Kind = ActionKind.Gather, Location = loc, Target = "gem_stall", NodeIndex = 0, HumanDriven = true };
+            Invoke("Caught", human, db.Nodes["gem_stall"]);
+            Assert.AreEqual(ActionKind.Fight, human.Action.Kind, "a guard on his beat comes for you");
+            Assert.IsTrue(human.Action.Arrest);
+            Assert.IsTrue(db.Monsters[human.Action.Target].Patrol);
+            for (int t = 0; t < 4000 && human.Action.Kind == ActionKind.Fight; t++) sim.StepTick();
+            Assert.AreNotEqual(ActionKind.Fight, human.Action.Kind, "he lets you go");
+            Assert.AreEqual(0, human.Deaths, "a beating, never a death");
+            Assert.GreaterOrEqual(human.Hitpoints, 1);
+            Assert.LessOrEqual(human.Hitpoints, GameRules.ArrestFloor(human));
+
+            // at a village stall there's no guard: just the knock and the fine
+            var village = db.LocationList.First(l => l.Nodes.Any(n => n.Node == "bakery_stall") && !l.Monsters.Any(m => db.Monsters[m.Monster].Patrol)).Id;
+            human.Location = village; human.Hitpoints = human.MaxHp;
+            human.Action = new ActionState { Kind = ActionKind.Gather, Location = village, Target = "bakery_stall", NodeIndex = 0, HumanDriven = true };
+            Invoke("Caught", human, db.Nodes["bakery_stall"]);
+            Assert.AreEqual(ActionKind.Gather, human.Action.Kind);
+        }
+
+        [Test]
         public void DeathLeavesAGraveAndAGhostAtTheNearestWaystone()
         {
             var mob = db.Monsters.Values.First();

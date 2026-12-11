@@ -255,7 +255,8 @@ namespace RealmBound.Game.Characters
         Vector3 _vel;
         Interactable _it;
         NavMeshAgent _fieldWalker;
-        float _nextPath;
+        float _nextPath, _nextWaterCheck;
+        bool _wet;
         CompanionView _companions;
 
         /// <summary>Adventurers on screen right now (doors check who's walking through).</summary>
@@ -308,7 +309,13 @@ namespace RealmBound.Game.Characters
             float maxSpeed = A.Action.Kind == ActionKind.Travel ? 7.5f : 3f;
             Vector3 next;
             float moveSpeed = maxSpeed * (dist > 3 ? 1.6f : 1f);
-            bool byNav = _P.FarmGate != null && _P.FarmGate.CrossesFence(pos, target) || dist <= 30f && _L.CrossesWalls(pos, target);
+            if (Time.time > _nextWaterCheck)
+            {
+                // a straight line through a stream or pond (inside a town, or catching up): walk round by the navmesh and its bridges instead
+                _nextWaterCheck = Time.time + 0.5f;
+                _wet = dist > 1f && dist <= 30f && !_P.OnFerry(A) && _L.CrossesWater(pos, target);
+            }
+            bool byNav = _P.FarmGate != null && _P.FarmGate.CrossesFence(pos, target) || dist <= 30f && _L.CrossesWalls(pos, target) || _wet;
             if (byNav)
                 next = WalkByFence(pos, target, moveSpeed);   // fences, building walls and tower ramps: walk by the navmesh (gates, doors, stairs)
             else
@@ -523,7 +530,9 @@ namespace RealmBound.Game.Characters
             _home = home;
             transform.position = _home; _wander = _home;
             TryAttachWalker();
-            _rig = CreatureRig.BuildMonster(transform, def);
+            string tint = null;
+            if (!_delve && _sim.Db.Locations.TryGetValue(_loc ?? "", out var here)) tint = here.Monsters.FirstOrDefault(m => m.Monster == def.Id)?.Tint;
+            _rig = CreatureRig.BuildMonster(transform, def, tint);
             if (boss) foreach (Transform t in transform) t.localScale *= 1.35f;
             var cc = gameObject.AddComponent<CapsuleCollider>(); cc.center = new Vector3(0, 0.9f * def.Scale, 0); cc.height = 1.8f * def.Scale; cc.radius = 0.5f * def.Scale;
             var it = gameObject.AddComponent<Interactable>();

@@ -585,7 +585,7 @@ namespace RealmBound.Core.Sim
         public static int AlchemyCoins(ContentDb db, SpellDef s, string item)
         {
             var d = db.Item(item);
-            if (s == null || d == null || item == "coins" || !d.Tradeable || d.Value <= 0) return 0;
+            if (s == null || d == null || item == "coins" || !d.Tradeable || d.Value <= 0 || db.IsPrize(item)) return 0;
             return Math.Max(1, d.Value * s.Percent / 100);
         }
 
@@ -661,6 +661,24 @@ namespace RealmBound.Core.Sim
         public const int CaughtStunTicks = 8;   // about 5 seconds before you can try again
         /// <summary>A fixed knock (no roll): a small share of your life points, never taking you below half. Safe to leave running.</summary>
         public static int CaughtDamage(Adventurer a) => Math.Min(Math.Max(1, (a.MaxHp + 5) / 10), Math.Max(0, a.Hitpoints - (a.MaxHp + 1) / 2));
+
+        /// <summary>Geared and levelled enough to start a fight with this monster on their own (rather than only joining yours).</summary>
+        public static bool ReadyToStart(ContentDb db, Adventurer a, MonsterDef md)
+        {
+            if (!CanFight(db, a, md) || a.Hitpoints < a.MaxHp * 0.6f || !CombatReady(db, a, out _, out _, out _)) return false;
+            if (a.CombatLevel < ContentDb.CombatLevelOf(md)) return false;
+            EstimateFight(db, a, md, out _, out float dmg);
+            return dmg < a.MaxHp * 0.35f || FoodCount(db, a.Inv) >= 3;   // the fights won't wear them down, or they brought food
+        }
+
+        /// <summary>
+        /// Who keeps a wheel prize they win: those set on fine outfits, and about one in five others. The rest put it on the
+        /// Tradehall, where it's worth far more to a collector than to them.
+        /// </summary>
+        public static bool KeepsPrizes(Adventurer a) => a.Ambition.Kind == AmbitionKind.Fashion || (a.Id * 2654435761u) % 100 < 20;
+
+        /// <summary>A guard who's caught you stealing beats you down to this many life points, then lets you go.</summary>
+        public static int ArrestFloor(Adventurer a) => Math.Max(1, a.MaxHp / 4);
 
         /// <summary>What you see when you start working a rock, tree, stall or spot.</summary>
         public static string StartGatherText(ResourceNodeDef n)

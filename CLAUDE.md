@@ -43,6 +43,8 @@ In `116c58a`, AI can restock useful supplies at a bank in a Tradehall town once 
 
 Volume through day 30 at 1,000 adventurers rose from 2.21M to 2.42M items per realm on average. Late-game inflation remains open. All 58 Unity EditMode checks in the validation run passed. [Economy design](docs/ECONOMY_DESIGN.md) · [Known issues](docs/KNOWN_ISSUES.md)
 
+**Long-term goal (owner, December 2026): a much busier Tradehall**, through more adventurers or more reasons to buy and sell. Shops buy only crafted goods, at a tenth of their value. Wheel prizes trade only between players. AI keep a savings reserve (`SavingsReserve`) and buy supplies by the stack (`TradeLot`). With `--xp-why`, HeadlessSim also prints XP by goal, why AI bid for single items, and AI shop spending by item. Every econ run prints savings, trade lot sizes and prize sales.
+
 To repeat the comparison from the repository root, run both seeds with the same content. HeadlessSim resets its buyer ledger at each checkpoint, so the last two checkpoints must be consecutive to measure buyers on the final day.
 
 ```powershell
@@ -59,5 +61,6 @@ foreach ($seed in 7, 23) {
 - Editor play mode only advances while Unity has focus; via MCP use `EditorApplication.isPaused = true; EditorApplication.Step()` loops and `RealmBound.Game.App.DevCapture.Shot(path)` for screenshots including UI.
 - Owner's calls: a low population in a world the player isn't in is fine (don't fake crowds; matches/raids may simply not form there). The walk from Brackenford to a city (~15 s) is short enough; no need to shorten travel.
 - Smarter chat (`Game/App/ChatVoice.cs`, LLMUnity): optional on-device model that only rewords sim-written lines; `Core/Social/ChatRewriteCheck.cs` decides what may be shown. The model downloads from Settings to `persistentDataPath/models` (in the editor it reuses `%APPDATA%/LLMUnity/models`). `ChatVoice.I.Try(sim, style, text)` tests one line in play mode.
+- Realm events (`Core/Sim/RealmEvents.cs`, content in `Resources/Content/events.json`) start on the realm clock per world; the winner spins a prize wheel whose slot size sets odds and rarity (`ContentDb.SlotWeight`/`Rarity`). HeadlessSim prints a "Realm events:" line (held, won, prizes by rarity, AI entries).
 - Banner Clash (`Core/Sim/BannerClash.cs`) keeps its own match life points; HeadlessSim prints a "Banner Clash:" line (matches, endings, herald calls, who left mid-match and why).
 - Save files: `%USERPROFILE%/AppData/LocalLow/RealmBound/RealmBound/Realms/*.rbworld`.

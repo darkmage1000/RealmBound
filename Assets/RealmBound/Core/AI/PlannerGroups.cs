@@ -359,6 +359,29 @@ namespace RealmBound.Core.AI
             {
                 var act = PlanCombat(a, la.Target, la.Location, Raids.IsLair(Db, la.Location) ? 0 : 3, trace);
                 if (act != null && Nearby(act, loc)) { Use(act, "fighting alongside " + lead.Name, $"fought {Db.Monsters[la.Target].Name.ToLower()}s together"); return true; }
+                // their usual preparation (a food run to the Tradehall, a bank trip) would take them away from you: the monster goes for
+                // whoever swung first, so they pitch in with what they carry rather than standing by and watching
+                var md = Db.Monsters[la.Target];
+                if (a.Location == la.Location && GameRules.CanFight(Db, a, md) && GameRules.HasKey(Db, a, la.Location) && a.Hitpoints > a.MaxHp * 0.3f)
+                {
+                    trace.Add("fight " + md.Name + " with what I have");
+                    Use(new ActionState { Kind = ActionKind.Fight, Location = la.Location, Target = la.Target, Count = Raids.IsLair(Db, la.Location) ? 0 : 3, ActivityId = $"combat:{la.Target}@{la.Location}" },
+                        "fighting alongside " + lead.Name, $"fought {md.Name.ToLower()}s together");
+                    return true;
+                }
+            }
+            // asked to go and kill something: a follower who's ready for it starts the fight (one who isn't waits to join yours)
+            if (a.AskedFight != null && (_s.Tick > a.AskedFightUntil || !Db.Monsters.ContainsKey(a.AskedFight) || la.Kind == ActionKind.Fight && la.Target == a.AskedFight)) a.AskedFight = null;
+            if (a.AskedFight != null && la.Kind != ActionKind.Fight && GameRules.ReadyToStart(Db, a, Db.Monsters[a.AskedFight]))
+            {
+                string spot = Db.LocationList.Where(l => l.Monsters.Any(m => m.Monster == a.AskedFight) && GameRules.LocationAccessible(Db, a, l.Id) && GameRules.HasKey(Db, a, l.Id) && !Raids.IsLair(Db, l.Id))
+                    .OrderBy(l => Db.Distance(loc, l.Id)).Select(l => l.Id).FirstOrDefault();
+                if (spot != null)
+                {
+                    trace.Add($"{lead.Name} asked me to kill {Db.Monsters[a.AskedFight].Name}s");
+                    var act = PlanCombat(a, a.AskedFight, spot, 5, trace);
+                    if (act != null) { Use(act, "starting on " + Db.Monsters[a.AskedFight].Name + "s for " + lead.Name, $"fought {Db.Monsters[a.AskedFight].Name.ToLower()}s together"); return true; }
+                }
             }
             if (la.Kind == ActionKind.Gather && la.Location == loc && lead.Location == loc && Db.Nodes.TryGetValue(la.Target ?? "", out var node))
             {

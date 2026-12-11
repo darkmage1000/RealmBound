@@ -386,7 +386,7 @@ namespace RealmBound.Core.Sim
             int sold = _s.Shops.Sell(H, shop, item, qty);
             long paid = H.CoinsEarned - before;
             Message = sold > 0 ? $"Sold {Db.ItemName(item)} ×{sold:N0} for {paid:N0} {(paid == 1 ? "coin" : "coins")}."
-                : !_s.Shops.WillBuy(Db.Shops[shop], item) ? "This shop doesn't buy that item."
+                : !_s.Shops.WillBuy(Db.Shops[shop], item) ? (_s.Shops.IsCrafted(item) ? "This shop doesn't buy that item." : "Shops only buy crafted goods. Sell raw materials and loot on the Tradehall, or work them into something.")
                 : !_s.Shops.WillPay(Db.Shops[shop], item) ? "The shopkeeper won't pay anything for that. Someone at the Tradehall might." : "There's nothing to sell.";
             return sold;
         }

@@ -30,6 +30,28 @@ namespace RealmBound.Core.Content
         public readonly Dictionary<string, ShopDef> Shops = new Dictionary<string, ShopDef>();
         public readonly Dictionary<string, QuestDef> Quests = new Dictionary<string, QuestDef>();
         public readonly Dictionary<string, MinigameDef> Minigames = new Dictionary<string, MinigameDef>();
+        public readonly List<RealmEventDef> Events = new List<RealmEventDef>();
+        public readonly Dictionary<string, PrizeWheelDef> Wheels = new Dictionary<string, PrizeWheelDef>();
+
+        /// <summary>A wheel slot's share of the wheel: big 12, medium 6, small 3, the one very small slot 1.</summary>
+        public static int SlotWeight(WheelSize s) => s == WheelSize.Big ? 12 : s == WheelSize.Medium ? 6 : s == WheelSize.Small ? 3 : 1;
+        public static string RarityName(WheelSize s) => s == WheelSize.Big ? "Common" : s == WheelSize.Medium ? "Uncommon" : s == WheelSize.Small ? "Rare" : "Legendary";
+
+        HashSet<string> _prizes;
+        /// <summary>A prize wheel item: only won or traded between players (no shop buys it, alchemy won't touch it).</summary>
+        public bool IsPrize(string item)
+        {
+            if (_prizes == null) _prizes = new HashSet<string>(Wheels.Values.SelectMany(w => w.Slots).Select(s => s.Item));
+            return item != null && _prizes.Contains(item);
+        }
+
+        /// <summary>How rare a prize is: set by the smallest wheel slot it sits in. Null for anything not on a wheel.</summary>
+        public WheelSize? Rarity(string item)
+        {
+            WheelSize? best = null;
+            foreach (var w in Wheels.Values) foreach (var s in w.Slots) if (s.Item == item && (best == null || s.Size > best)) best = s.Size;
+            return best;
+        }
         /// <summary>Designed dungeon floors, by delve entrance node.</summary>
         public readonly List<ClanHallTierDef> ClanHallTiers = new List<ClanHallTierDef>();
         public readonly Dictionary<string, DungeonDef> Dungeons = new Dictionary<string, DungeonDef>();
@@ -103,6 +125,8 @@ namespace RealmBound.Core.Content
             foreach (var x in p.Shops) Shops[x.Id] = x;
             foreach (var x in p.Quests) { if (Quests.ContainsKey(x.Id)) Warnings.Add($"Quest {x.Id} is defined twice"); Quests[x.Id] = x; }
             foreach (var x in p.Minigames) Minigames[x.Id] = x;
+            foreach (var x in p.Events) { Events.RemoveAll(e => e.Id == x.Id); Events.Add(x); }
+            foreach (var x in p.Wheels) Wheels[x.Id] = x;
             foreach (var x in p.Dungeons) Dungeons[x.Id] = x;
             foreach (var x in p.ClanHallTiers) { ClanHallTiers.RemoveAll(t => t.Tier == x.Tier); ClanHallTiers.Add(x); ClanHallTiers.Sort((u, v) => u.Tier.CompareTo(v.Tier)); }
             foreach (var x in p.Worlds) if (!Worlds.Any(w => w.Id == x.Id)) Worlds.Add(x);

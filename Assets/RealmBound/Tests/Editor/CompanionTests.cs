@@ -104,6 +104,38 @@ namespace RealmBound.Tests
         }
 
         [Test]
+        public void AFollowerWithNoFoodStillFightsAlongsideYou()
+        {
+            const string loc = "kings_road", foe = "highwayman";
+            var (sim, h, ai) = Setup(loc);
+            ai.Inv.Slots.Clear(); ai.Bank.Slots.Clear();   // nothing to eat: their usual plan would be a food run to the Tradehall
+            ai.Hitpoints = ai.MaxHp;
+            sim.Groups.Join(ai, sim.Groups.CreateParty(h));
+            sim.Player.Say(ChatChannel.Party, "lets kill highwaymen with me");
+            h.Action = new ActionState { Kind = ActionKind.Fight, Location = loc, Target = foe, NodeIndex = 0 };
+
+            sim.Brain.Decide(ai);
+            Assert.AreEqual(ActionKind.Fight, ai.Action.Kind, "they pitch in, not stand and watch: " + ai.PlanText);
+            Assert.AreEqual(foe, ai.Action.Target);
+            Assert.AreEqual(loc, ai.Action.Location);
+        }
+
+        [Test]
+        public void AGearedFriendAskedToKillSomethingGoesAndStartsIt()
+        {
+            var (sim, h, ai) = Setup();
+            foreach (var sk in SkillIds.Combat) ai.Skills.Xp[sk] = XpTable.XpForLevel(45);
+            ai.Hitpoints = ai.MaxHp;
+            ai.Inv.Slots.Clear(); ai.Inv.Add(sim.Db, "cooked_trout", 8);
+            sim.Groups.Join(ai, sim.Groups.CreateParty(h));
+            sim.Player.Say(ChatChannel.Party, "lets kill highwaymen with me");
+            Assert.AreEqual("highwayman", ai.AskedFight, "they heard which monster");
+            sim.Brain.Decide(ai);
+            StringAssert.Contains("asked me to kill", ai.PlanText, "a geared friend starts it rather than waiting for you");
+            Assert.IsTrue(ai.Action.Kind == ActionKind.Fight || ai.Action.Kind == ActionKind.Travel, ai.Action.Kind + ": " + ai.PlanText);
+        }
+
+        [Test]
         public void YourPartyFightsTheSameMonsterAndWhoeverSwungFirstGetsTheKill()
         {
             const string loc = "haverley_fields", cow = "cow";

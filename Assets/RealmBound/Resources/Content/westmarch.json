@@ -774,7 +774,7 @@
           "Count": 3
         }
       ],
-      "Monsters": [{"Monster": "city_guard", "Count": 3}],
+      "Monsters": [{"Monster": "city_guard", "Count": 3, "Tint": "#2f4a86"}],
       "Stations": [],
       "Npcs": [
         {
@@ -1384,7 +1384,7 @@
           "Npc": "guildmaster_vesna",
           "Journal": "Speak to Guildmaster Vesna in the Lantern Cellar.",
           "Dialogue": [
-            "Guildmaster Vesna: Quick fingers? Prove it. Silk from the market stalls, three bolts, and nobody calls the watch."
+            "Guildmaster Vesna: Quick fingers? Prove it. Three bolts of silk, lifted from the silk stalls in Millbrook's market, and nobody calls the watch."
           ]
         },
         {
@@ -1392,7 +1392,7 @@
           "Npc": "guildmaster_vesna",
           "Item": "silk",
           "Qty": 3,
-          "Journal": "Bring Vesna 3 bolts of silk from a market stall.",
+          "Journal": "Bring Vesna 3 bolts of silk, stolen from the silk stalls in Millbrook (Kettlewick and Rimegate have them too).",
           "Dialogue": [
             "Guildmaster Vesna: Not bad. Now walk round Crown Keep and count the guards."
           ]

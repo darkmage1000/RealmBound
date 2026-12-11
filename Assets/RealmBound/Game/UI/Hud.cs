@@ -40,6 +40,7 @@ namespace RealmBound.Game.UI
             foreach (var sk in Db.SkillList) _xpSeen[sk.Id] = H.Skills.GetXp(sk.Id);
             BuildStatus();
             BuildMinimap();
+            BuildEventStrip();
             BuildSide();
             BuildChat();
             BuildMobileControls();
@@ -141,6 +142,7 @@ namespace RealmBound.Game.UI
             var hl = row.gameObject.AddComponent<HorizontalLayoutGroup>(); hl.spacing = 4; hl.childForceExpandWidth = true; hl.childControlWidth = true; hl.childControlHeight = true;
             UiKit.Button(row, "Inspector", () => OpenInspector(), null, 14);
             UiKit.Button(row, "Population", () => OpenDashboard(), null, 14);
+            UiKit.Button(row, "Events", () => OpenEvents(), null, 14);
             _miniBtnsGo = row.gameObject;
         }
 
@@ -370,6 +372,7 @@ namespace RealmBound.Game.UI
             var d = Db.Item(id);
             if (d == null) return null;
             var s = $"<b>{d.Name}</b>\n<color=#{UiKit.Hex(UiKit.Dim)}>{d.Examine}</color>";
+            if (Db.Rarity(id) is WheelSize rar) s += $"\n<color=#{UiKit.Hex(RarityColor(rar))}>{ContentDb.RarityName(rar)}</color> <color=#{UiKit.Hex(UiKit.Dim)}>({(rar == WheelSize.Tiny ? "very small" : rar.ToString().ToLower())} slot on the wheel)</color>";
             if (d.Heal > 0) s += $"\nHeals {d.Heal}";
             if (d.Slot != EquipSlot.None)
             {
@@ -898,6 +901,7 @@ namespace RealmBound.Game.UI
             UpdateTypingBar();
             GroupFrame();
             UpdateGhost();
+            UpdateEvents();
             if (Time.time >= _nextRefresh)
             {
                 _nextRefresh = Time.time + 0.25f;

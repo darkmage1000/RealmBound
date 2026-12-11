@@ -292,8 +292,9 @@ namespace RealmBound.Core.Sim
         }
 
         /// <summary>Caught stealing: the owner takes back what you stole from them, you're roughed up and stunned, and you pay a fine.</summary>
-        void Caught(Adventurer a, ResourceNodeDef n)
+        bool Caught(Adventurer a, ResourceNodeDef n)
         {
+            string at = a.Action.Location;
             var back = new List<string>();
             for (int pi = 0; pi < n.Products.Count; pi++)
             {
@@ -311,10 +312,40 @@ namespace RealmBound.Core.Sim
             if (fine > 0) { a.Inv.Remove("coins", fine); _s.CoinsDestroyed(fine, "pickpocket fines"); a.CoinsSpent += fine; }
             int hurt = GameRules.CaughtDamage(a);   // a knock, not a death sentence: never below half your life points
             a.Hitpoints -= hurt;
+            bool guard = CallTheGuard(a, at);
             if (a.IsHuman)
                 LastMessage = "You're caught!" + (back.Count > 0 ? $" They take back the stolen {string.Join(" and ", back)}." : "")
                             + (hurt > 0 ? $" You take {hurt} damage" : "") + (fine > 0 ? $"{(hurt > 0 ? " and" : " You")} pay a {fine}-coin fine." : hurt > 0 ? "." : "")
-                            + " Bank stolen goods to keep them.";
+                            + (guard ? " A city guard comes for you!" : " Bank stolen goods to keep them.");
+            else if (guard) a.Log(_s.Tick, $"Caught stealing at {Db.LocName(at)}; a guard came for them");
+            return guard;
+        }
+
+        /// <summary>
+        /// A guard walking his beat here comes for a thief who's just been caught: a fight he won't finish. He beats them down
+        /// to a quarter of their life points and lets them go with a warning (see <see cref="GameRules.ArrestFloor"/>).
+        /// </summary>
+        bool CallTheGuard(Adventurer a, string loc)
+        {
+            if (loc == null || a.Delve != null || !Db.Locations.TryGetValue(loc, out var l)) return false;
+            foreach (var mp in l.Monsters)
+            {
+                if (!Db.Monsters.TryGetValue(mp.Monster, out var md) || !md.Patrol) continue;
+                for (int i = 0; i < mp.Count; i++)
+                {
+                    var mi = _s.Monster(a.World, loc, md.Id, i);
+                    if (mi.RespawnTick > _s.Tick) continue;
+                    if (mi.EngagedBy >= 0 && mi.EngagedBy != a.Id && _s.ById.TryGetValue(mi.EngagedBy, out var o) && o.Online && o.World == a.World
+                        && o.Action.Kind == ActionKind.Fight && o.Action.Target == md.Id && o.Action.NodeIndex == i && o.Action.Location == loc) continue;   // busy with someone else
+                    ReleaseNode(a);
+                    mi.EngagedBy = a.Id;
+                    a.Action = new ActionState { Kind = ActionKind.Fight, Location = loc, Target = md.Id, NodeIndex = i, Count = 1, StartTick = _s.Tick,
+                                                 NextAttackTick = _s.Tick + 2, MonsterNextAttackTick = _s.Tick + 1, Arrest = true, HumanDriven = a.IsHuman,
+                                                 Reason = "a guard caught them stealing", ActivityId = $"combat:{md.Id}@{loc}" };
+                    return true;
+                }
+            }
+            return false;
         }
 
         long Travel(Adventurer a, out StepResult r)
@@ -392,7 +423,7 @@ namespace RealmBound.Core.Sim
             {
                 if (!_s.Rng.Chance(p))
                 {
-                    if (n.Skill == "thieving" && _s.Rng.Chance(GameRules.CaughtChance)) { Caught(a, n); return n.AttemptTicks + GameRules.CaughtStunTicks; }
+                    if (n.Skill == "thieving" && _s.Rng.Chance(GameRules.CaughtChance)) { if (Caught(a, n)) return 1; return n.AttemptTicks + GameRules.CaughtStunTicks; }
                     return n.AttemptTicks;
                 }
                 ticks = n.AttemptTicks;
@@ -403,7 +434,11 @@ namespace RealmBound.Core.Sim
                 ticks = attempts * n.AttemptTicks;
                 if (n.Skill == "thieving")
                     for (long f = 0; f < Math.Min(attempts - 1, 40); f++)
-                        if (_s.Rng.Chance(GameRules.CaughtChance)) { Caught(a, n); ticks += GameRules.CaughtStunTicks; }
+                        if (_s.Rng.Chance(GameRules.CaughtChance))
+                        {
+                            if (Caught(a, n)) return Math.Max(1, (f + 1) * n.AttemptTicks);   // a guard has them: no haul this time
+                            ticks += GameRules.CaughtStunTicks;
+                        }
             }
 
             int pi = GameRules.ProductIndexFor(n, lvl, _s.Rng);
@@ -737,10 +772,20 @@ namespace RealmBound.Core.Sim
                     int dmg = _s.Rng.Chance(mh) ? _s.Rng.Range(0, md.MaxHit + 1) : 0;
                     if (dmg > 0 && GameRules.Protected(Db, a, md.AttackStyle)) dmg = (int)(dmg * 0.4f);   // protection ward
                     _s.AddXp(a, SkillIds.Defense, GameRules.BlockXp(Db, md, dmg == 0));   // Defence learns from being attacked, whatever your style
+                    if (act.Arrest) dmg = Math.Min(dmg, Math.Max(0, a.Hitpoints - GameRules.ArrestFloor(a)));   // a beating, never a death
                     a.Hitpoints -= dmg;
                     act.MonsterHp = dmg; // last monster hit (client hitsplat)
                     act.LastMonsterAttackTick = t;
                     act.MonsterNextAttackTick = t + md.AttackSpeed * spread;
+                    if (act.Arrest && a.Hitpoints <= GameRules.ArrestFloor(a))
+                    {
+                        // beaten down: he lets you go with a warning (and the guard is free again)
+                        mi.EngagedBy = -1;
+                        if (a.IsHuman) LastMessage = $"The {md.Name.ToLower()} knocks you down and lets you go with a warning. Mind your fingers in the city.";
+                        else a.Log(_s.Tick, $"Beaten down by a {md.Name.ToLower()} for stealing and let go");
+                        a.Action = new ActionState { Kind = ActionKind.Idle, Location = act.Location, EndTick = t + GameRules.CaughtStunTicks, Reason = "getting back up after a beating" };
+                        r = StepResult.Continue; return Math.Max(1, t - start + 1);
+                    }
                     if (a.Hitpoints <= 0) { Die(a, md); r = StepResult.Failed; return 3; }
                     int thorns = Math.Min(mi.Hp, GameRules.PrayerShare(Db, a, p => p.ReflectPct, dmg, _s.Rng));   // Thornmantle
                     if (thorns > 0)
@@ -902,6 +947,7 @@ namespace RealmBound.Core.Sim
         {
             mi.RespawnTick = _s.Tick + md.RespawnTicks;
             mi.EngagedBy = -1;
+            _s.Events.OnKill(a);
             string loc = a.Action.Location;
             if (Raids.IsLair(Db, loc) && !Delving.IsDelve(a.Action))
             {
