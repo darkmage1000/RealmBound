@@ -12,7 +12,7 @@
 ## What's in the game
 - **A living population.**
   - New realms default to 1,500 AI adventurers on desktop and 600 on mobile. Create or grow a realm to 3,000 under the realm population settings. Each adventurer has a personality, goals, knowledge, schedules, friends and rivals.
-  - While you're online, extra AI drop into your world so it feels busy (about 200 by default). You choose the crowd under **Settings › While you play**.
+  - While you're online, extra AI drop into your world so it feels busy (about 400 by default). You choose the crowd under **Settings › While you play**.
   - Gatherers, fighters, merchants who flip underpriced goods, and **artisans** who buy ore, bones and logs in bulk to train production skills. AI sellers each have a lowest price they'll take, so a glut doesn't sink prices for ever.
   - Grow an existing realm from the launcher (**Settings › Realm population**): new beginners join a few at a time until it reaches the size you picked.
   - An **inspector** (F9) shows why any AI is doing what it's doing, and a **population dashboard** (F10) shows the whole realm.

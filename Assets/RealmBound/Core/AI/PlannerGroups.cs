@@ -20,6 +20,9 @@ namespace RealmBound.Core.AI
             // the director finds least crowded and most rewarding lately (the toughest when they're even)
             var lairs = Db.LocationList.Where(l => l.MinParty > 0 && l.Monsters.Count > 0 && a.CombatLevel >= Raids.RecommendedCombat(Db, l) - 5)
                 .OrderByDescending(l => _s.Director.Demand.Appeal(new Goal { Kind = GoalKind.Raid, Item = l.Id }, a.World) + Raids.RecommendedCombat(Db, l) / 1000f);
+            // a raid is an outing for some, not the whole world at once: when plenty here are already on one, the rest get on with other things
+            var (online, raiding) = RaidShare(a.World);
+            if (raiding >= Math.Max(6, online / 12)) lairs = Enumerable.Empty<LocationDef>().OrderBy(l => 0);
             foreach (var lair in lairs)
             {
                 int rec = Raids.RecommendedCombat(Db, lair);
@@ -65,6 +68,14 @@ namespace RealmBound.Core.AI
             }
         }
 
+        /// <summary>How many AI are online in a world, and how many of them are on a raid.</summary>
+        (int online, int raiding) RaidShare(int world)
+        {
+            int online = 0, raiding = 0;
+            foreach (var o in _s.OnlineIn(world)) { if (o.IsHuman) continue; online++; if (o.Current != null && o.Current.Kind == GoalKind.Raid && !IsComplete(o, o.Current)) raiding++; }
+            return (online, raiding);
+        }
+
         string MinigameLocation(MinigameDef mg) => mg.Team ? (mg.Location != null && Db.Locations.ContainsKey(mg.Location) ? mg.Location : null)
             : Db.LocationList.FirstOrDefault(l => l.Nodes.Any(n => n.Node == mg.Node))?.Id;
 
@@ -78,7 +89,7 @@ namespace RealmBound.Core.AI
             if (a.Failures.Count(f => f.Tick >= g.CreatedTick && f.Text.EndsWith("the raid party never gathered")) >= 2)
             {
                 if (party != null) _s.Groups.Leave(a, "the raid never got going");
-                g.Method = "gave-up";
+                g.Method = "gave-up"; a.RaidCalledOffTick = _s.Tick;
                 a.Log(_s.Tick, $"Gave up on raiding {lair.Name} for now: the party never gathered");
                 trace.Add("the raid never got going");
                 return new ActionState { Kind = ActionKind.Idle, Location = a.Location, EndTick = _s.Tick + _s.Rng.Range(50, 200), Reason = "giving up on the raid" };
@@ -86,7 +97,7 @@ namespace RealmBound.Core.AI
             // someone who joined another's raid group and saw it break up: the keen ones put a new group together, the rest go their own way
             if (party == null && g.Reason != null && g.Reason.StartsWith("joined ") && Noise(a.Id, "raidlead" + g.CreatedTick, 0) > 0.35f + a.P.Cooperation * 0.3f + a.P.Competitiveness * 0.3f)
             {
-                g.Method = "gave-up";
+                g.Method = "gave-up"; a.RaidCalledOffTick = _s.Tick;
                 a.Log(_s.Tick, $"The raid group for {lair.Name} broke up");
                 trace.Add("the raid group broke up");
                 return new ActionState { Kind = ActionKind.Idle, Location = a.Location, EndTick = _s.Tick + _s.Rng.Range(20, 100), Reason = "the raid group broke up" };
@@ -97,7 +108,7 @@ namespace RealmBound.Core.AI
                 {
                     // the leader is still putting the group together: wait a while, then drift off (a normal outcome, not a failure)
                     g.Failures++;
-                    if (g.Failures >= 4) { _s.Groups.Leave(a, "the raid never got going"); g.Method = "gave-up"; _s.Director.Demand.Failed(g); }
+                    if (g.Failures >= 4) { _s.Groups.Leave(a, "the raid never got going"); g.Method = "gave-up"; a.RaidCalledOffTick = _s.Tick; _s.Director.Demand.Failed(g); }
                     trace.Add("waiting on the party leader");
                     return new ActionState { Kind = ActionKind.Idle, Location = a.Location, EndTick = _s.Tick + _s.Rng.Range(300, 700), Reason = "waiting for the raid leader" };
                 }
@@ -106,7 +117,7 @@ namespace RealmBound.Core.AI
                     // nobody free to raid with right now: ask around for a while, and give up after a few tries (a normal outcome, not a failure)
                     g.Failures++;
                     string the = lair.Name.StartsWith("The ") ? "the " + lair.Name.Substring(4) : lair.Name;
-                    if (g.Failures >= 3) { g.Method = "gave-up"; _s.Director.Demand.Failed(g); a.Log(_s.Tick, $"Gave up on raiding {the} for now: couldn't get a group together"); }
+                    if (g.Failures >= 3) { g.Method = "gave-up"; a.RaidCalledOffTick = _s.Tick; _s.Director.Demand.Failed(g); a.Log(_s.Tick, $"Gave up on raiding {the} for now: couldn't get a group together"); }
                     else if (a.Chat.Talkativeness > 0.15f)
                     {
                         _s.Chat.Post(a, ChatChannel.World, _s.Rng.Pick(new[] { $"lf {lair.MinParty - 1} for {the}", $"anyone up for {the}? need {lair.MinParty - 1}", $"lfg {the} raid, combat {rec - 8}+" }), 10);
@@ -158,7 +169,10 @@ namespace RealmBound.Core.AI
                 party = _s.Groups.PartyOf(a) ?? _s.Groups.CreateParty(a, purpose);
                 party.Purpose = purpose;
             }
-            var pool = _s.OnlineIn(a.World).Where(o => o != a && o.PartyId == 0 && CanCome(o))
+            // a busy world isn't emptied into raid groups: once a quarter of it is raiding, nobody new is talked into one
+            var (online, raiding) = RaidShare(a.World);
+            bool room = raiding < Math.Max(10, online / 4);
+            var pool = _s.OnlineIn(a.World).Where(o => o != a && o.PartyId == 0 && room && CanCome(o))
                 .OrderByDescending(o => (a.Rel(o.Id).Friend ? 2f : 0f) + Math.Min(1.5f, a.Rel(o.Id).Outings * 0.3f) + (o.ClanId > 0 && o.ClanId == a.ClanId ? 1.5f : 0f) + a.Rel(o.Id).Affinity + o.P.Cooperation + _s.Rng.Value())
                 .Take(12).ToList();
             foreach (var o in pool)

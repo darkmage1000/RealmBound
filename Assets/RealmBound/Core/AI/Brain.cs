@@ -173,15 +173,18 @@ namespace RealmBound.Core.AI
             int want = crowd - here;
             if (want <= 0) return;
             int n = Math.Min(want, Math.Max(2, crowd / 10));
-            for (int tries = 0; tries < n * 8 && n > 0; tries++)
+            // what nobody in this world is doing yet: those who can do one of these are the likelier to drop in
+            var gaps = _s.Director.HumanWorldGaps(_s.Rng, 40);
+            for (int tries = 0; tries < n * 12 && n > 0; tries++)
             {
                 var a = all[_s.Rng.Range(0, all.Count)];
                 if (a.IsHuman || a.Online || _s.Tick < a.BreakUntilTick) continue;
-                if (a.LastLogoutTick > 0 && _s.Tick - a.LastLogoutTick < Simulation.TicksPerHour) continue;   // just logged off
+                if (a.LastLogoutTick > 0 && _s.Tick - a.LastLogoutTick < Simulation.TicksPerHour / 2) continue;   // just logged off
                 if (!WorldRules.CanEnter(_s, h.World, a)) continue;   // the same entry rules as everyone
+                if (gaps.Count > 0 && !gaps.Exists(g => _s.Director.Eligible(a, g)) && !_s.Rng.Chance(0.35)) continue;
                 // longer for those who play long sessions anyway
                 float len = a.Schedule.Count > 0 ? (float)a.Schedule.Average(s => s.LengthMinutes) : 90f;
-                long end = _s.Tick + (long)(len * (0.5f + 0.6f * (float)_s.Rng.NextDouble())) * Simulation.TicksPerMinute;
+                long end = _s.Tick + (long)(len * (0.8f + 0.7f * (float)_s.Rng.NextDouble())) * Simulation.TicksPerMinute;
                 Login(a, end, joinWorld: h.World);
                 _s.Schedule(a, _s.Tick + _s.Rng.Range(1, 60));
                 n--;
@@ -196,6 +199,7 @@ namespace RealmBound.Core.AI
             if (sessionEnd > end) end = sessionEnd;
             a.SessionEndTick = end > _s.Tick ? end : _s.Tick + Simulation.TicksPerHour;
             bool dropIn = joinWorld > 0;
+            a.DropIn = dropIn;
             a.World = dropIn ? joinWorld : ChooseWorld(a);
             a.LastWorld = a.World;
             if (a.Location == null) a.Location = Db.SpawnLocation;
@@ -214,8 +218,10 @@ namespace RealmBound.Core.AI
             a.Action = new ActionState();
             a.Log(_s.Tick, "Logged out: " + why);
             _s.Publish(new SimEvent { Type = SimEventType.LoggedOut, Actor = a.Id, World = a.World });
-            // occasionally take a multi-day break (less persistent players more often)
-            if (_s.Rng.Chance(0.015 * (1.5 - a.P.Persistence) + a.Frustration * 0.05))
+            // occasionally take a multi-day break (less persistent players more often). That's decided at the end of a session
+            // of their own: an extra one in the human's world doesn't add another roll
+            bool dropIn = a.DropIn; a.DropIn = false;
+            if (!dropIn && _s.Rng.Chance(0.015 * (1.5 - a.P.Persistence) + a.Frustration * 0.05))
             {
                 int days = _s.Rng.Range(2, 15);
                 a.BreakUntilTick = _s.Tick + days * (long)Simulation.TicksPerDay;
@@ -380,6 +386,7 @@ namespace RealmBound.Core.AI
         {
             if (a.Current == null) return;
             if (a.Current.Kind == GoalKind.Raid && a.PartyId > 0) Diagnostics.RaidDiag.Note("raid: abandoned in a party: " + why);
+            if (a.Current.Kind == GoalKind.Raid) a.RaidCalledOffTick = _s.Tick;
             a.Log(_s.Tick, $"{(soft ? "Set aside" : "Abandoned")} goal '{a.Current.Describe(Db)}': {why}");
             _s.Publish(new SimEvent { Type = SimEventType.GoalAbandoned, Actor = a.Id, Text = why, World = a.World });
             if (!soft) { FavourFailed(a, a.Current, why); a.Goals.Remove(a.Current); }

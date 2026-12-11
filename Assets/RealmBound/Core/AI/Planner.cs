@@ -259,7 +259,7 @@ namespace RealmBound.Core.AI
                 bool known = act.Location == null || a.KnownLocations.Contains(act.Location);
                 float score = (float)Math.Pow(Math.Max(1, xpHr), 0.5f + a.P.Efficiency * 0.8f);
                 if (!known) score *= 0.15f + 0.5f * a.P.Curiosity;
-                score *= 1f + _s.Director.Bonus(act.Id) * (0.8f + a.P.Cooperation);   // coverage: under-served activities appeal more
+                score *= 1f + _s.Director.Bonus(act.Id, a) * (0.8f + a.P.Cooperation);   // coverage: under-served activities appeal more
                 score /= 1f + _s.Director.Crowding(act.Id, a.World) * (1.2f - a.P.Sociability);
                 if (a.LastActivity == act.Id) score *= 1.15f;                         // habit
                 score *= 0.6f + 0.8f * Noise(a.Id, act.Id, a.Knowledge);
@@ -1387,7 +1387,7 @@ namespace RealmBound.Core.AI
                 else continue;
                 if (g.Item != null && Produces(act, g.Item)) rate *= 1.6f;   // supplying a shortage they spotted
                 rate *= 0.6f + 0.8f * Noise(a.Id, "money" + act.Id, a.Knowledge);
-                rate *= 1f + _s.Director.Bonus(act.Id) * 0.5f;
+                rate *= 1f + _s.Director.Bonus(act.Id, a) * 0.5f;
                 if (rate > bestRate) { bestRate = rate; best = act; }
             }
             if (best == null) { trace.Add("no money method"); return null; }

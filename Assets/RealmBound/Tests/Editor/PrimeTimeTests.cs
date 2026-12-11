@@ -33,14 +33,14 @@ namespace RealmBound.Tests
             Assert.Greater(on.online, off.online);
         }
 
-        // The default crowd is now 200; a realm still on the old default of 100 moves up when it loads, a custom choice stays.
+        // The default crowd is now 400; a realm still on an old default (100, then 200) moves up when it loads, a custom choice stays.
         [Test]
         public void OldDefaultCrowdMovesUpOnLoad()
         {
             var db = Db();
             var sim = WorldFactory.Create(db, 79, 50, 0);
             Assert.AreEqual(SimSettings.DefaultCrowd, sim.State.Settings.PrimeTimeCrowd);
-            foreach (var (saved, expect) in new[] { (100, SimSettings.DefaultCrowd), (60, 60), (0, 0) })
+            foreach (var (saved, expect) in new[] { (100, SimSettings.DefaultCrowd), (200, SimSettings.DefaultCrowd), (60, 60), (500, 500), (0, 0) })
             {
                 sim.State.Settings.PrimeTimeCrowd = saved; sim.State.Settings.CrowdRev = 0;
                 var back = new Simulation(db, SaveSystem.Deserialize(SaveSystem.Serialize(sim.State, "test", "Old")));
@@ -79,6 +79,44 @@ namespace RealmBound.Tests
             sim.State.Settings.PopulationTarget = 0;
             sim.AdvanceTicks(Simulation.TicksPerMinute);
             Assert.AreEqual(43, sim.State.Adventurers.Count(a => !a.IsHuman));
+        }
+
+        // A raid that came to nothing (the party never gathered, or they gave it up) is a rest too: they don't go straight
+        // back for another, so a busy world isn't swallowed by raid groups forming and falling apart.
+        [Test]
+        public void ACalledOffRaidNeedsARestBeforeTheNext()
+        {
+            var sim = WorldFactory.Create(Db(), 80, 5, 0);
+            var a = sim.State.Adventurers[0];
+            Assert.IsTrue(RealmBound.Core.Sim.Raids.Rested(sim, a));
+            sim.AdvanceTicks(10);
+            a.RaidCalledOffTick = sim.Tick;
+            Assert.IsFalse(RealmBound.Core.Sim.Raids.Rested(sim, a));
+            sim.AdvanceTicks(2 * Simulation.TicksPerHour);
+            Assert.IsTrue(RealmBound.Core.Sim.Raids.Rested(sim, a));
+        }
+
+        // An extra session in the human's world ends without starting a multi-day break: those are decided at the end of
+        // an adventurer's own sessions.
+        [Test]
+        public void DropInSessionsDontStartBreaks()
+        {
+            var sim = WorldFactory.Create(Db(), 81, 60, 0);
+            var h = WorldFactory.CreateHuman(sim, "Tester", new Appearance());
+            h.World = 1; h.Online = true;
+            foreach (var a in sim.State.Adventurers.Where(a => !a.IsHuman))
+            {
+                if (a.Online) sim.Brain.Logout(a, "test");   // an own session ending may start a break: clear it, then test drop-ins only
+                a.BreakUntilTick = 0;
+            }
+            foreach (var a in sim.State.Adventurers.Where(a => !a.IsHuman))
+                for (int i = 0; i < 40; i++)
+                {
+                    a.Frustration = 1f;                     // the most likely to take a break
+                    sim.Brain.Login(a, sim.Tick + Simulation.TicksPerHour, joinWorld: 1);
+                    sim.Brain.Logout(a, "session over");
+                }
+            Assert.IsTrue(sim.State.Adventurers.Where(a => !a.IsHuman).All(a => a.BreakUntilTick <= sim.Tick), "no drop-in started a break");
         }
 
         [Test]

@@ -111,8 +111,12 @@ namespace RealmBound.Core.Sim
             Director.Refresh();
             if (!state.ArtisansChecked) { Artisans.EnsureShare(this); state.ArtisansChecked = true; }   // a realm from before artisans existed
             if (!state.PvpersChecked) { Pvpers.EnsureShare(this); state.PvpersChecked = true; }
-            // the default crowd while you play went from 100 to 200: a realm left on the old default gets the new one
-            if (state.Settings.CrowdRev < 1) { if (state.Settings.PrimeTimeCrowd == 100) state.Settings.PrimeTimeCrowd = SimSettings.DefaultCrowd; state.Settings.CrowdRev = 1; }
+            // the default crowd while you play went from 100 to 200, then to 400: a realm left on an old default gets the new one
+            if (state.Settings.CrowdRev < 2)
+            {
+                if (state.Settings.PrimeTimeCrowd == 200 || (state.Settings.CrowdRev < 1 && state.Settings.PrimeTimeCrowd == 100)) state.Settings.PrimeTimeCrowd = SimSettings.DefaultCrowd;
+                state.Settings.CrowdRev = 2;
+            }
         }
 
         public void Publish(SimEvent e)

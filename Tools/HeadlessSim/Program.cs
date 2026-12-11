@@ -106,6 +106,53 @@ namespace RealmBound.Headless
                 foreach (var x in picks) Console.WriteLine($"== {x.Name}: delving {x.Skills.Level("delving")}, floors {x.DelvesDone}; plan: {x.PlanText}");
                 return 0;
             }
+            if (args.Contains("--play"))
+            {
+                // a human logs in to World 1 and stays: how full is World 1, how many activities does it cover, how busy is the Tradehall
+                if (args.Contains("--crowd")) sim.State.Settings.PrimeTimeCrowd = Arg(args, "--crowd", 200);
+                sim.AdvanceTicks(Simulation.TicksPerDay);   // a day of history first
+                var h = WorldFactory.CreateHuman(sim, "Watcher", new RealmBound.Core.Model.Appearance());
+                h.Location = db.SpawnLocation; h.World = 1; h.Online = !args.Contains("--nobody"); h.OnlineSinceTick = sim.Tick;
+                int playDays = (int)Math.Max(1, days - 1);
+                Console.WriteLine($"Human online in World 1 for {playDays} days, crowd setting {sim.State.Settings.PrimeTimeCrowd}");
+                for (int d = 0; d < playDays; d++)
+                {
+                    sim.Ledger.Reset();
+                    double on1 = 0, onAll = 0, cov1 = 0, covAll = 0, coverable = 0, trading = 0; int samples = 0;
+                    for (int hr = 0; hr < 24; hr++)
+                    {
+                        sim.AdvanceTicks(Simulation.TicksPerHour);
+                        samples++;
+                        foreach (var x in sim.State.Adventurers) if (!x.IsHuman && x.Online) { onAll++; if (x.World == 1) { on1++; if (x.Action.Kind == RealmBound.Core.Model.ActionKind.Exchange) trading++; } }
+                        foreach (var c in sim.Director.Coverage.Values)
+                        {
+                            if (c.Eligible <= 0) continue;
+                            coverable++;
+                            if (c.ParticipantsHumanWorld >= c.Activity.MinParticipants) cov1++;
+                            if (c.Participants >= c.Activity.MinParticipants) covAll++;
+                        }
+                    }
+                    var L = sim.Ledger;
+                    int onBreak = 0, cooling = 0, free = 0;
+                    foreach (var x in sim.State.Adventurers)
+                    {
+                        if (x.IsHuman || x.Online) continue;
+                        if (sim.Tick < x.BreakUntilTick) onBreak++;
+                        else if (x.LastLogoutTick > 0 && sim.Tick - x.LastLogoutTick < Simulation.TicksPerHour) cooling++;
+                        else free++;
+                    }
+                    Console.WriteLine($"  offline at day end: on a break {onBreak}, just logged off {cooling}, free {free}");
+                    var w1 = sim.State.Adventurers.Where(x => !x.IsHuman && x.Online && x.World == 1).ToList();
+                    Console.WriteLine("  World 1 doing: " + string.Join(", ", w1.GroupBy(x => x.Action.Kind).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()}")));
+                    Console.WriteLine("  World 1 goals: " + string.Join(", ", w1.GroupBy(x => x.Current?.Kind.ToString() ?? "none").OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()}")));
+                    Console.WriteLine("  World 1 where: " + string.Join(", ", w1.GroupBy(x => x.Location).OrderByDescending(g => g.Count()).Take(8).Select(g => $"{g.Key} {g.Count()}")));
+                    Console.WriteLine("  World 1 reasons: " + string.Join(" | ", w1.GroupBy(x => x.Action.Reason ?? "").OrderByDescending(g => g.Count()).Take(8).Select(g => $"{g.Key} ×{g.Count()}")));
+                    Console.WriteLine($"  World 1 online past session end: {w1.Count(x => x.SessionEndTick < sim.Tick)}, median coins {w1.Select(x => x.Coins).OrderBy(c => c).ElementAtOrDefault(w1.Count / 2)}");
+                    Console.WriteLine($"Day {d + 1}: World 1 online {on1 / samples:0} (realm {onAll / samples:0}) | activities covered in World 1 {cov1 / samples:0} of {coverable / samples:0} eligible ({100 * cov1 / Math.Max(1, coverable):0}%), realm-wide {covAll / samples:0} | at the Tradehall in World 1 {trading / samples:0.0} | trades {L.Trades:N0}, {L.BuyQtyFilled:N0} items, {L.TradehallBuyers.Count:N0} distinct AI buyers");
+                }
+                Console.WriteLine($"Total {sw.Elapsed.TotalSeconds:0}s real");
+                return 0;
+            }
             string econDays = ArgS(args, "--econ-days", null);
             if (econDays != null)
             {

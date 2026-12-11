@@ -306,32 +306,6 @@ namespace RealmBound.Game.UI
             });
         }
 
-        // ===================== inspect another adventurer =====================
-        public void OpenInspect(int id)
-        {
-            if (!_sim.ById.TryGetValue(id, out var a)) return;
-            OpenWindow(a.Name, new Vector2(560, 560), body =>
-            {
-                var list = UiKit.ScrollList(body, out _);
-                ((RectTransform)list.parent).Fill();
-                string online = a.Online ? $"<color=#60d060>Online in World {a.World}</color> at {Db.LocName(a.Location)}" : $"<color=#d06050>Offline</color> (last seen {Simulation.Duration(_sim.Tick - a.LastLogoutTick)} ago)";
-                var rel = a.Rel(H.Id);
-                string text = $"<b><color=#ffd060>{a.Name}</color></b>   Combat {a.CombatLevel} · Total level {a.Skills.Total(Db.Skills.Keys)}{(a.Ironman ? " · <color=#bbbbbb>Ironman</color>" : "")}\n{online}\n" +
-                              (a.Online ? $"Doing: {DescribeAct(a)}\n" : "") +
-                              $"Quests: {_sim.Quests.QuestPoints(a)}/{_sim.Quests.TotalQuestPoints}   Kills: {a.KillCounts.Values.Sum():N0}   Deaths: {a.Deaths}\n" +
-                              $"Relationship with you: {(rel.Friend ? "friend" : rel.Affinity > 0.2f ? "friendly" : rel.Affinity < -0.2f ? "dislikes you" : "stranger")}\n\n<b>Skills</b>\n" +
-                              string.Join("   ", Db.SkillList.Select(s => $"{s.Name} {a.Skills.Level(s.Id)}")) +
-                              "\n\n<b>Equipment</b>\n" + (a.Gear.Worn.Count > 0 ? string.Join(", ", a.Gear.Worn.Values.Select(Db.ItemName)) : "nothing") +
-                              "\n\n<b>Recent milestones</b>\n" + string.Join("\n", a.History.Skip(Math.Max(0, a.History.Count - 6)).Select(h => "• " + h.Text));
-                UiKit.Label(list, text, 15, UiKit.TextCol, TextAnchor.UpperLeft).Size(460);
-                var row = UiKit.Row(list, 36);
-                UiKit.Button(row.transform, "Message", () => { CloseAllWindows(); StartPrivate(id); });
-                UiKit.Button(row.transform, "Add friend", () => { _sim.Social.AddFriend(H, a); Game($"{a.Name} added to your friends list."); });
-                if (a.Online && a.World == H.World && a.Location == H.Location && a != H) UiKit.Button(row.transform, "Trade", () => OpenTrade(id));
-                UiKit.Button(row.transform, "AI details (dev)", () => OpenInspector(id));
-            });
-        }
-
         string DescribeAct(Adventurer a)
         {
             var act = a.Action;

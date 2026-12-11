@@ -4,6 +4,7 @@ using System.Linq;
 using RealmBound.Core.Content;
 using RealmBound.Core.Model;
 using RealmBound.Core.Sim;
+using RealmBound.Core.Util;
 
 namespace RealmBound.Core.AI
 {
@@ -145,16 +146,29 @@ namespace RealmBound.Core.AI
         }
 
         /// <summary>0..~2 appeal boost for an activity that's under its minimum; grows the longer it stays empty.</summary>
-        public float Bonus(string activityId)
+        public float Bonus(string activityId, Adventurer who = null)
         {
             if (!Coverage.TryGetValue(activityId, out var c)) return 0;
-            if (c.Participants >= c.Activity.MinParticipants) return 0;
+            if (InHumanWorld(who))
+            {
+                // in the human's world, what counts is who is doing it here: someone in another world doesn't fill this one
+                if (c.ParticipantsHumanWorld >= c.Activity.MinParticipants) return 0;
+                if (c.Participants >= c.Activity.MinParticipants) return 0.6f + (NearHuman(c) ? 0.6f : 0f);
+            }
+            else if (c.Participants >= c.Activity.MinParticipants) return 0;
             float age = c.UncoveredSince < 0 ? 0 : Math.Min(1f, (_s.Tick - c.UncoveredSince) / (float)(Simulation.TicksPerHour / 2));
-            float near = 0;
-            var h = _s.Human;
-            if (h != null && h.Location != null && c.Activity.Location != null && _s.Db.Distance(h.Location, c.Activity.Location) < 60) near = 0.6f;
-            return 0.6f + age + near;
+            return 0.6f + age + (NearHuman(c) ? 0.6f : 0f);
         }
+
+        bool InHumanWorld(Adventurer a) { var h = _s.Human; return a != null && !a.IsHuman && h != null && h.Online && a.Online && a.World == h.World; }
+
+        bool NearHuman(ActivityCoverage c)
+        {
+            var h = _s.Human;
+            return h != null && h.Location != null && c.Activity.Location != null && _s.Db.Distance(h.Location, c.Activity.Location) < 60;
+        }
+
+        int Here(ActivityCoverage c, Adventurer a) => InHumanWorld(a) ? c.ParticipantsHumanWorld : c.Participants;
 
         public int Deficit(string activityId) =>
             Coverage.TryGetValue(activityId, out var c) ? Math.Max(0, c.Activity.MinParticipants - c.Participants) : 0;
@@ -175,8 +189,8 @@ namespace RealmBound.Core.AI
         {
             float best = 0;
             foreach (var c in Coverage.Values)
-                if (c.Activity.Skill == skill && c.Activity.Kind != ActivityKind.Combat && c.Participants < c.Activity.MinParticipants && Eligible(a, c.Activity))
-                    best = Math.Max(best, Bonus(c.Activity.Id));
+                if (c.Activity.Skill == skill && c.Activity.Kind != ActivityKind.Combat && Here(c, a) < c.Activity.MinParticipants && Eligible(a, c.Activity))
+                    best = Math.Max(best, Bonus(c.Activity.Id, a));
             return best;
         }
 
@@ -184,14 +198,25 @@ namespace RealmBound.Core.AI
         {
             float best = 0;
             foreach (var c in Coverage.Values)
-                if (c.Activity.Kind == ActivityKind.Combat && c.Participants < 1 && a.CombatLevel + 5 >= c.Activity.Level && a.CombatLevel <= c.Activity.Level + 40 && Eligible(a, c.Activity))
-                    best = Math.Max(best, Bonus(c.Activity.Id));
+                if (c.Activity.Kind == ActivityKind.Combat && Here(c, a) < 1 && a.CombatLevel + 5 >= c.Activity.Level && a.CombatLevel <= c.Activity.Level + 40 && Eligible(a, c.Activity))
+                    best = Math.Max(best, Bonus(c.Activity.Id, a));
             return best;
         }
 
         public float QuestNeed(string quest) => Bonus("quest:" + quest) * 0.6f;
         public float SocialNeed(Adventurer a) => Coverage.Values.Where(c => c.Activity.Kind == ActivityKind.Social).Select(c => Bonus(c.Activity.Id)).DefaultIfEmpty(0).Max();
         public float TradeNeed() => Coverage.Values.Where(c => c.Activity.Kind == ActivityKind.Trade).Select(c => Bonus(c.Activity.Id)).DefaultIfEmpty(0).Max();
+
+        /// <summary>Up to <paramref name="max"/> activities someone could do that nobody in the human's world is doing (random pick).</summary>
+        public List<ActivityDef> HumanWorldGaps(Rng rng, int max)
+        {
+            var gaps = new List<ActivityDef>();
+            foreach (var c in Coverage.Values)
+                if (c.Eligible > 0 && c.ParticipantsHumanWorld < c.Activity.MinParticipants && c.Activity.Kind != ActivityKind.Quest) gaps.Add(c.Activity);
+            for (int i = gaps.Count - 1; i > 0 && gaps.Count > max; i--) { int j = rng.Range(0, i + 1); var t = gaps[i]; gaps[i] = gaps[j]; gaps[j] = t; }
+            if (gaps.Count > max) gaps.RemoveRange(max, gaps.Count - max);
+            return gaps;
+        }
 
         public IEnumerable<ActivityCoverage> Uncovered() => Coverage.Values.Where(c => c.Participants < c.Activity.MinParticipants);
     }

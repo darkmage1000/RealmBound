@@ -115,6 +115,8 @@ namespace RealmBound.Game.UI
             b.onClick.AddListener(() => { Audio.Sfx.Play("click"); onClick?.Invoke(); });
             var t = Label(img.transform, label, size, TextCol, TextAnchor.MiddleCenter);
             t.rectTransform.Fill(4);
+            // words that don't fit get a little smaller instead of losing their last line
+            t.resizeTextForBestFit = true; t.resizeTextMaxSize = size; t.resizeTextMinSize = Mathf.Max(9, size - 5);
             return b;
         }
 
@@ -171,6 +173,7 @@ namespace RealmBound.Game.UI
             var hl = r.gameObject.AddComponent<HorizontalLayoutGroup>();
             hl.spacing = spacing; hl.childForceExpandWidth = false; hl.childControlWidth = true; hl.childControlHeight = true; hl.childForceExpandHeight = true;
             r.gameObject.AddComponent<LayoutElement>().preferredHeight = h;
+            r.gameObject.AddComponent<FairRow>();
             return hl;
         }
 
@@ -220,6 +223,48 @@ namespace RealmBound.Game.UI
     }
 
     /// <summary>Shrinks a centred window to fit its canvas and keeps it inside it, every frame (the screen or interface scale can change).</summary>
+    /// <summary>
+    /// A row gives every button or text box that didn't ask for a width an even share of the row. Without this a
+    /// layout row sizes a button by its background sprite, a few pixels wide, so its words show as a letter or two.
+    /// Runs after the row is filled (LateUpdate, before the canvas lays out), so widths set by the caller still win.
+    /// </summary>
+    public class FairRow : MonoBehaviour
+    {
+        bool _dirty = true;
+        void OnTransformChildrenChanged() => _dirty = true;
+        void OnEnable() => _dirty = true;
+        void LateUpdate()
+        {
+            if (!_dirty) return;
+            _dirty = false;
+            bool changed = false;
+            foreach (Transform child in transform)
+            {
+                if (child.GetComponent<LayoutElement>() != null || child.GetComponent<Text>() != null || child.GetComponent<ILayoutGroup>() != null) continue;
+                if (child.GetComponent<Selectable>() == null) continue;   // buttons, text boxes, toggles
+                var le = child.gameObject.AddComponent<LayoutElement>(); le.flexibleWidth = 1; le.minWidth = 0;
+                changed = true;
+            }
+            if (changed) LayoutRebuilder.MarkLayoutForRebuild((RectTransform)transform);
+        }
+    }
+
+    /// <summary>A grid whose cells share the grid's width between a fixed number of columns, so it fits however wide its window is.</summary>
+    [RequireComponent(typeof(GridLayoutGroup))]
+    public class FitGrid : MonoBehaviour
+    {
+        void OnEnable() => Fit();
+        void OnRectTransformDimensionsChange() => Fit();
+        public void Fit()
+        {
+            var g = GetComponent<GridLayoutGroup>();
+            float w = ((RectTransform)transform).rect.width;
+            if (g == null || w <= 0 || g.constraintCount <= 0) return;
+            float cell = Mathf.Floor((w - g.padding.horizontal - g.spacing.x * (g.constraintCount - 1)) / g.constraintCount);
+            if (cell > 0 && Mathf.Abs(cell - g.cellSize.x) > 0.5f) g.cellSize = new Vector2(cell, g.cellSize.y);
+        }
+    }
+
     public class KeepOnScreen : MonoBehaviour
     {
         public Vector2 Wanted;

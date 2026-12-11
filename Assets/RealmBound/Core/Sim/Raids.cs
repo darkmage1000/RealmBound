@@ -38,7 +38,8 @@ namespace RealmBound.Core.Sim
                 if (!m.IsHuman && (m.Current == null || m.Current.Kind != GoalKind.Raid || m.Current.Item != lair)) s.Groups.Leave(m, "had other plans");
         }
 
-        public static bool Rested(Simulation s, Adventurer a) => a.IsHuman || a.LastRaidTick == 0 || s.Tick - a.LastRaidTick >= AiRaidRest;
+        public static bool Rested(Simulation s, Adventurer a) => a.IsHuman ||
+            ((a.LastRaidTick == 0 || s.Tick - a.LastRaidTick >= AiRaidRest) && (a.RaidCalledOffTick == 0 || s.Tick - a.RaidCalledOffTick >= AiRaidRest / 2));
 
         public static bool IsLair(ContentDb db, string loc) => loc != null && db.Locations.TryGetValue(loc, out var l) && l.MinParty > 0;
 

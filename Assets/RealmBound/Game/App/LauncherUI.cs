@@ -414,12 +414,16 @@ namespace RealmBound.Game.App
                         UiKit.Button(list, "Stop new arrivals", () => { s.PopulationTarget = 0; Rebuild(); }, null, 14).Size(32);
                 }
                 UiKit.Label(list, "<b>While you play</b>", 18, UiKit.Gold).Size(28);
-                var r7 = UiKit.Row(list, 36);
-                foreach (var (crowd, label) in new[] { (0, "Own schedules only"), (100, "Lively"), (200, "Busy"), (300, "Packed"), (500, "Bustling") })
+                // two rows of three, so each label has room on a phone
+                HorizontalLayoutGroup r7 = null; int ci = 0;
+                foreach (var (crowd, label) in new[] { (0, "Own schedules only"), (100, "Lively"), (200, "Busy"), (300, "Packed"), (500, "Bustling"), (800, "Thronged") })
                 {
+                    if (ci++ % 3 == 0) r7 = UiKit.Row(list, 36);
                     int cr = crowd;
                     UiKit.Button(r7.transform, crowd <= 0 ? label : $"{label} (~{crowd})", () => { s.PrimeTimeCrowd = cr; Rebuild(); }, s.PrimeTimeCrowd == cr ? UiKit.PlayCol : (Color?)null, 13);
                 }
+                if (s.PrimeTimeCrowd > population * 2 / 3)
+                    UiKit.Label(list, $"<color=#a09080>With {population:N0} adventurers in the realm, about half can be online at once (the rest are resting or on a break). Raise the realm population above for a bigger crowd.</color>", 13).Size(34);
                 UiKit.Label(list, "<color=#a09080>Your play time is the realm's prime time: adventurers with time to spare log in to your world for extra sessions while you're on. They're the realm's real adventurers playing by the normal rules. More people online costs a little more CPU.</color>", 14).Size(44);
             }
             _voicePanel.Build(list, Rebuild, 18);
