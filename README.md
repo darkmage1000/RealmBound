@@ -13,7 +13,9 @@
 - **A living population.**
   - New realms default to 1,500 AI adventurers on desktop and 600 on mobile. Create or grow a realm to 3,000 under the realm population settings. Each adventurer has a personality, goals, knowledge, schedules, friends and rivals.
   - While you're online, extra AI drop into your world so it feels busy (about 400 by default). You choose the crowd under **Settings › While you play**.
-  - Gatherers, fighters, merchants who flip underpriced goods, and **artisans** who buy ore, bones and logs in bulk to train production skills. AI sellers each have a lowest price they'll take, so a glut doesn't sink prices for ever.
+  - Gatherers, fighters, thieves, merchants who flip underpriced goods, and **artisans** who buy ore, bones and logs in bulk to train production skills. AI sellers each have a lowest price they'll take, so a glut doesn't sink prices for ever.
+  - They spend their time doing things, not walking: they finish a selling trip once started, fill a pack before heading to the furnace, keep at the work they chose, and move to another spot when every rock is taken.
+  - They save up, buy supplies by the stack, and turn a banked haul into something (smelt the ore, cook the fish, fletch the logs).
   - Grow an existing realm from the launcher (**Settings › Realm population**): new beginners join a few at a time until it reaches the size you picked.
   - An **inspector** (F9) shows why any AI is doing what it's doing, and a **population dashboard** (F10) shows the whole realm.
 - **AI friends who act like people.**
@@ -21,7 +23,10 @@
   - They remember what you've done together (raids, dungeons, quests, big fights) and bring it up. A few minutes after you log in, the friend who most wants to play messages you with a real offer.
   - Shared goals ("let's both get mining to 40"), races, kill-count rivalries, favours repaid, small gifts from their own pack, and regular groups who ask each other along. Their own plans come first: a friend who promised someone else says no and tells you why.
   - A yes means something: meet-ups are kept, raid calls become real party invites, and goods they offered you stay put until the deal is done.
-- **Optional smarter chat.** An on-device language model (downloaded from Settings) can reword the lines the simulation writes so chat sounds more natural. It never invents conversation, and a guard decides what may be shown.
+  - Ask a favour: "lvl your cooking", "cook me some food" or "lets kill highwaymen with me". It becomes their goal, and they tell you when it's done.
+  - Ask "whats your cooking lvl?" and get their real level, even with a typo. They talk about their goals the way players do ("getting fletching to 10 for oak shortbow").
+  - Tap an adventurer for their card (clan, level, skills, gear, latest milestones) and **trade face to face**.
+- **Optional smarter chat.** An on-device language model (downloaded from Settings) writes what adventurers say in their own voice from a brief of what's true about them, and reads what you meant when the game's keyword reading doesn't understand you. It can't make things up: a guard rejects any line that changes a number, a name or a fact.
 - **30 skills.**
   - Combat: Attack, Strength, Defence, Constitution, Ranged, Magic and Prayer.
   - Gathering: Mining, Woodcutting, Fishing, Hunter, Farming, Divination and Archaeology.
@@ -32,15 +37,19 @@
   - **Dawnmere**, a tutorial isle with tutors.
   - The market town of **Brackenford**.
   - The **Westmarch**, including the walled city of **Highcrown**.
+  - The **Carnel Vale**, a green upland valley north of Highcrown, with the walled jewellers' city of **Goldhallow** (a fourth Tradehall), three towns (Brindlegate, Wrenfold and Shalebrook), gold and gem mines and a claim jumpers' camp.
   - The **Northreach**, with the three-floor **Azure Spire** wizards' tower and its quest-sealed boss.
   - The high-level **Emberreach**.
   - The **Sunfall Coast**, with the harbour city of **Corvane** (a second Tradehall on the same order book), three towns, a fen, a gem-rich mine and four enemy camps.
   - The snowy **Rimefell** in the north-east, with the hill city of **Rimehold** (a third Tradehall), three towns, Glimmer Tarn, a starmetal mine, four enemy camps and a raid vault.
-  - Roads, bridges, a ferry and enemy camps connect the regions.
-- **Quests and contracts.** 74 quests with storylines by region, plus repeatable contracts and smithing commissions.
+  - Roads, bridges, a ferry and enemy camps connect the regions. Thieving is spread across the towns (bakery stalls in the villages, silk stalls in the market towns, gem stalls in the cities), and gathering spots look like what they give.
+- **Quests and contracts.** 79 quests with storylines by region, plus repeatable contracts and smithing commissions.
+- **Realm events and the Festival Wheel.** Timed contests on the realm clock: a skill contest every hour on every world (Fishing Derby, Timber Race, Ore Rush, Cook-off) and a Monster Cull. The winner spins the Festival Wheel, whose slot sizes set the odds and rarity of tradeable prizes. AI enter too.
+- **Thieving with consequences.** Stolen goods are marked until you bank them, the owner takes them back if you're caught, and in the cities a patrolling guard comes for you (each city dresses its guards in its own colours). Guards can be fought or pickpocketed.
+- **Graves and ghosts.** When you die, your pack stays in a grave for 10 minutes and you wake as a ghost at the nearest waystone.
 - **A real economy.**
-  - The Tradehall has escrow, order matching, tax and price history, and no price floor: supply and demand set prices.
-  - Everything is made from gathered materials, and gold leaves the economy through shops, fees and deaths.
+  - Four Tradehalls (Highcrown, Corvane, Rimehold, Goldhallow) share one order book with escrow, order matching, tax and price history, and no price floor: supply and demand set prices.
+  - Everything is made from gathered materials. Shops buy only crafted goods, at a tenth of their worth, so raw materials go through the Tradehall. Gold leaves the economy through shops, fees, fines and deaths.
 - **Things to own and explore.**
   - Player houses with furniture perks.
   - Familiars and thralls that fight beside you.
@@ -59,7 +68,9 @@
   - Up to eight characters in one realm, sharing its AI population. You play one at a time.
 - **Content is data.** Items, monsters, locations, quests and recipes all live in JSON under `Assets/RealmBound/Resources/Content`. The AI can plan with anything added there automatically.
 
-Current content: 510 items, 505 recipes, 78 resource nodes, 101 monsters, 160 locations, 74 quests, 10 designed dungeon floors and 955 activities the AI can choose from.
+Current content: 523 items, 505 recipes, 79 resource nodes, 104 monsters, 179 locations, 79 quests, 10 designed dungeon floors and 1,002 activities the AI can choose from.
+
+![Goldhallow, the jewellers' city in the Carnel Vale](docs/images/goldhallow.jpg)
 
 ![Clearing a Delving dungeon](docs/images/delving.jpg)
 
@@ -78,10 +89,12 @@ Builds target **Windows x64** and **Android** (IL2CPP ARM64, API 26+). Saves go 
 | Move | WASD | Joystick |
 | Rotate camera | Middle-drag, Q/E | Two fingers |
 | Zoom | Mouse wheel | Pinch |
-| Combat style and spells | C, or click **Combat** under your life points | Tap **Combat** |
+| Combat style, Prayer, Spells | C, P, or the side-panel tabs | Tabs |
 | Chat | Enter | Chat box |
-| Pack, Gear, Skills, Quests, Friends, Group | I, G, K, J, F, L | Tabs |
-| Map, AI inspector, population dashboard | M, F9, F10 | Buttons |
+| Pack, Gear, Skills, Quests, Friends, Group | I (or B), G, K, J, F, L | Tabs |
+| World map | M, or click the minimap | Tap the minimap |
+| Hide or show the HUD | H | **Hide all** |
+| AI inspector, population dashboard | F9, F10 | Buttons |
 
 ## Project layout
 | Path | What it is |
@@ -89,7 +102,7 @@ Builds target **Windows x64** and **Android** (IL2CPP ARM64, API 26+). Saves go 
 | `Assets/RealmBound/Core` | The whole simulation in pure C# with no UnityEngine dependency. Every rule lives here, and the player and the AI use the same code paths. |
 | `Assets/RealmBound/Game` | The Unity client: procedural world, characters, UI and launcher. It changes game state only through `Simulation.Player`. |
 | `Assets/RealmBound/Resources/Content` | All game content as JSON (see `docs/CONTENT_PIPELINE.md`). |
-| `Assets/RealmBound/Tests/Editor` | NUnit EditMode tests (260, all passing). |
+| `Assets/RealmBound/Tests/Editor` | NUnit EditMode tests (309, all passing). |
 | `Tools/HeadlessSim` | Runs the Core simulation without Unity, for fast multi-day checks. |
 | `docs/` | Design, architecture, roadmap, changelog and known issues. |
 
@@ -103,10 +116,14 @@ Useful flags:
 - `--econ-days 7,30,90`: economy reports at each checkpoint.
 - `--prices id1,id2`: guide price, volume and waiting buyers for chosen items.
 - `--quests`: checks that a seasoned AI can finish every quest.
+- `--play [--crowd 400]`: logs a human in to World 1 and reports how full it is, what's covered and what its AI are doing (`--time-use` for time by goal and action).
+- `--load <copy.rbworld> [--hours 2]`: loads a copy of a realm, runs it and checks it survives a save and reload.
+- `--contested`: the places where AI found every node taken.
+- `--xp-why`, `--raid-diag`: XP by goal and why AI bid, and why raid parties fail to gather.
 - `--deaths`, `--stuck`, `--gear`, `--drops`, `--bands`, `--banks`: what killed AI, plan loops, gear by slot, drop uses, fights per level band and bank distances.
 
 ## Status
-RealmBound is in active development and plays end to end on PC and Android. Parties, clans, three raid bosses, two PvP zones, two arenas and a team minigame, nine world types and several characters per realm are in. Not built yet: a standalone launcher executable and an installer.
+RealmBound is in active development and plays end to end on PC and Android (Android 0.5.0, build 49). Four cities, parties, clans, three raid bosses, two PvP zones, two arenas and a team minigame, realm events, nine world types and several characters per realm are in. Not built yet: a standalone launcher executable and an installer.
 
 On a Galaxy S26+ the built-in benchmark ran at a steady 40 fps on the Balanced profile at nine busy spots (sim under 0.2 ms a frame). Heat over long sessions and the other profiles haven't been measured. For the honest details, see:
 - [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md): what's done and what's next;
