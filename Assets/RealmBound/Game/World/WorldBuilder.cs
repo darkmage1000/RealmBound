@@ -495,6 +495,7 @@ namespace RealmBound.Game.World
                 foreach (var np in l.Nodes)
                 {
                     var nd = _db.Nodes[np.Node];
+                    if (Characters.PopulationPresenter.PickpocketMonster(_db, l.Id, nd.Id) != null) continue;   // guards on patrol: robbed where they walk, not at a post
                     for (int i = 0; i < np.Count; i++)
                     {
                         var pos = _L.NodePos(l.Id, nd.Id, i);

@@ -979,6 +979,7 @@
       "Town": "corvane_plaza",
       "City": true,
       "Social": true,
+      "Monsters": [{"Monster": "city_guard", "Count": 3}],
       "Nodes": [
         {
           "Node": "gem_stall",

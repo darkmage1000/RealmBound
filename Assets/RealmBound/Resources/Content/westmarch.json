@@ -135,6 +135,28 @@
   ],
   "Monsters": [
     {
+      "Id": "city_guard",
+      "Name": "City guard",
+      "Hitpoints": 60,
+      "Attack": 44,
+      "Strength": 42,
+      "Defense": 46,
+      "MaxHit": 6,
+      "AttackSpeed": 4,
+      "DefMelee": 30,
+      "DefRanged": 26,
+      "DefMagic": 12,
+      "RespawnTicks": 40,
+      "Color": "#2f4a86",
+      "Model": "guard",
+      "Scale": 1.0,
+      "Always": [{"Item": "bones"}],
+      "Drops": [{"Item": "coins", "Weight": 15, "Min": 30, "Max": 110}, {"Item": "iron_rivets", "Weight": 4, "Min": 2, "Max": 6}, {"Item": "steel_bar", "Weight": 2}, {"Item": "cooked_swordfish", "Weight": 2}],
+      "NothingWeight": 10,
+      "Pickpocket": "guard_pocket",
+      "Patrol": true
+    },
+    {
       "Id": "sheep",
       "Name": "Sheep",
       "Hitpoints": 6,
@@ -752,7 +774,7 @@
           "Count": 3
         }
       ],
-      "Monsters": [],
+      "Monsters": [{"Monster": "city_guard", "Count": 3}],
       "Stations": [],
       "Npcs": [
         {

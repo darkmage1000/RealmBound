@@ -158,6 +158,25 @@ namespace RealmBound.Game.World
             return true;
         }
 
+        /// <summary>A road walker near a bridge span: moved onto the deck's centre line (and facing along it).</summary>
+        bool OntoBridge(ref Vector3 p, ref Vector3 dir)
+        {
+            var q = new Vector2(p.x, p.z);
+            foreach (var br in Bridges)
+            {
+                var a = new Vector2(br.A.x, br.A.z); var b = new Vector2(br.B.x, br.B.z); var ab = b - a;
+                float t = Vector2.Dot(q - a, ab) / ab.sqrMagnitude;
+                if (t < 0 || t > 1) continue;
+                var c = a + ab * t;
+                if (Vector2.Distance(q, c) > br.Width * 0.5f + 3f) continue;
+                p.x = c.x; p.z = c.y;
+                var d = new Vector3(ab.x, 0, ab.y);
+                dir = Vector3.Dot(d, dir) < 0 ? -d : d;
+                return true;
+            }
+            return false;
+        }
+
         /// <summary>Height of a bridge deck at this point, if there is one.</summary>
         public bool OnBridge(float x, float z, out float y)
         {
@@ -500,7 +519,9 @@ namespace RealmBound.Game.World
                     var p = Vector3.Lerp(pts[i], pts[i + 1], u);
                     // keep to the road itself (it bows to one side), so walkers cross water on its bridges, not beside them
                     if (RoadBetween(route[i], route[i + 1], u, out var onRoad)) { p.x = onRoad.x; p.z = onRoad.y; }
-                    var side = Vector3.Cross(Vector3.up, (pts[i + 1] - pts[i]).normalized) * ((Mathf.Abs(salt) % 5) - 2) * 0.4f;   // a little apart, still on the deck
+                    var along = pts[i + 1] - pts[i];
+                    if (OntoBridge(ref p, ref along)) along = along.normalized;   // the road bows; the deck runs straight: keep to the deck's middle
+                    var side = Vector3.Cross(Vector3.up, along.normalized) * ((Mathf.Abs(salt) % 5) - 2) * 0.4f;   // a little apart, still on the deck
                     p += side;
                     return Ground(p.x, p.z);
                 }

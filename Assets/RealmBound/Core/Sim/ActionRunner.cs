@@ -309,7 +309,7 @@ namespace RealmBound.Core.Sim
             }
             int fine = Math.Min(a.Inv.Count("coins"), GameRules.PickpocketFine(n));
             if (fine > 0) { a.Inv.Remove("coins", fine); _s.CoinsDestroyed(fine, "pickpocket fines"); a.CoinsSpent += fine; }
-            int hurt = Math.Min(Math.Max(0, a.Hitpoints - 1), GameRules.CaughtDamage(n, _s.Rng));   // a beating, not a death sentence
+            int hurt = GameRules.CaughtDamage(a);   // a knock, not a death sentence: never below half your life points
             a.Hitpoints -= hurt;
             if (a.IsHuman)
                 LastMessage = "You're caught!" + (back.Count > 0 ? $" They take back the stolen {string.Join(" and ", back)}." : "")

@@ -33,7 +33,14 @@ namespace RealmBound.Game.Characters
             bool outlaw = m.Model == "outlaw";   // a person in the monster's colours, armed for how it fights
             if (wizard || outlaw) { skin = Palette.Skin[(m.Id.Length + m.Name.Length) % 4]; shirt = col; pants = col * 0.6f; look.HairStyle = 1 + m.Id.Length % 5; look.HairColor = m.Id.Length % 6; }
             if (outlaw && m.Scale >= 1.15f) look.BodyType = 2;
+            bool guard = m.Model == "guard";     // a city guard: mail, a tabard in the monster's colour, helm, spear and shield
+            if (guard) { skin = Palette.Skin[1]; shirt = MeshKit.Hex("#8a8d91"); pants = MeshKit.Hex("#3c3a40"); look.HairStyle = 1; look.HairColor = 2; }
             var rig = CharacterRig.Build(parent, look, m.Name, skin, shirt, pants, m.Scale);
+            if (guard)
+            {
+                rig.SetArmour(MeshKit.Hex("#8a8d91"), false); rig.SetApron(col); rig.SetLegs(MeshKit.Hex("#5a5e66"));
+                rig.SetHelm("helm", MeshKit.Hex("#b4b8be")); rig.SetWeapon("spear", MeshKit.Hex("#b4b8be")); rig.SetShield(col);
+            }
             if (wizard) { rig.SetRobe(col); rig.SetHelm("wizardhat", col * 0.85f); rig.SetWeapon("staff", MeshKit.Hex(m.Hitpoints >= 60 ? "#ff2a14" : m.Hitpoints >= 30 ? "#b080ff" : "#9ad0ff")); }
             if (outlaw)
             {

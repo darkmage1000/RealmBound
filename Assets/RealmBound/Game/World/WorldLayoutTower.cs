@@ -245,7 +245,7 @@ namespace RealmBound.Game.World
                 var h = Tower.StandHeight(p, hintY);
                 if (h.HasValue) return h.Value;
             }
-            return Sample(p.x, p.z);
+            return Ground(p.x, p.z).y;   // on a bridge, the deck (not the riverbed under it)
         }
     }
 }

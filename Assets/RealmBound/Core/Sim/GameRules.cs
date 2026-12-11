@@ -659,7 +659,8 @@ namespace RealmBound.Core.Sim
         public static int PickpocketFine(ResourceNodeDef n) => 5 + n.Level / 2;
         public const float CaughtChance = 0.12f;
         public const int CaughtStunTicks = 8;   // about 5 seconds before you can try again
-        public static int CaughtDamage(ResourceNodeDef n, RealmBound.Core.Util.Rng rng) => rng.Range(1, 3 + n.Level / 8);
+        /// <summary>A fixed knock (no roll): a small share of your life points, never taking you below half. Safe to leave running.</summary>
+        public static int CaughtDamage(Adventurer a) => Math.Min(Math.Max(1, (a.MaxHp + 5) / 10), Math.Max(0, a.Hitpoints - (a.MaxHp + 1) / 2));
 
         /// <summary>What you see when you start working a rock, tree, stall or spot.</summary>
         public static string StartGatherText(ResourceNodeDef n)

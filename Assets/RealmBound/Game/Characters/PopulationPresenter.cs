@@ -154,6 +154,30 @@ namespace RealmBound.Game.Characters
 
         public MonsterView FindMonster(int world, string loc, string mon, int idx) => _monsters.TryGetValue(Simulation.MonsterKey(world, loc, mon, idx), out var v) ? v : null;
 
+        /// <summary>The monster you rob when you work this thieving node here (a city guard on patrol), if it's in view.</summary>
+        public MonsterView Mark(int world, string loc, string node, int idx)
+        {
+            var md = PickpocketMonster(_sim.Db, loc, node);
+            return md == null ? null : FindMonster(world, loc, md.Id, idx);
+        }
+
+        /// <summary>The monster placed here that this node robs (its Pickpocket), or null.</summary>
+        public static MonsterDef PickpocketMonster(ContentDb db, string loc, string node)
+        {
+            if (!db.Locations.TryGetValue(loc, out var l)) return null;
+            foreach (var mp in l.Monsters) if (db.Monsters.TryGetValue(mp.Monster, out var md) && md.Pickpocket == node) return md;
+            return null;
+        }
+
+        /// <summary>Is anyone in view (or the player) picking this monster's pocket right now? It stops walking its beat while they do.</summary>
+        public bool BeingRobbed(int world, string loc, string node, int idx)
+        {
+            bool Robbing(Adventurer a) => a.World == world && a.Action.Kind == ActionKind.Gather && a.Action.Target == node && a.Action.NodeIndex == idx && a.Action.Location == loc;
+            if (_sim.Human != null && Robbing(_sim.Human)) return true;
+            foreach (var v in _views.Values) if (v.A != null && Robbing(v.A)) return true;
+            return false;
+        }
+
         /// <summary>The monster this adventurer is fighting (a dungeon monster when the player is delving).</summary>
         public MonsterView FoeView(Adventurer a)
         {
@@ -192,7 +216,12 @@ namespace RealmBound.Game.Characters
             switch (act.Kind)
             {
                 case ActionKind.Gather:
-                    if (act.NodeIndex >= 0) return _L.WorkSpot(_L.NodePos(act.Location, act.Target, act.NodeIndex), c, a.Id, _sim.Db.Nodes[act.Target].Model == "fishspot" ? 3.0f : 1.5f);
+                    if (act.NodeIndex >= 0)
+                    {
+                        var mark = Mark(a.World, act.Location, act.Target, act.NodeIndex);   // a patrolling guard: stand by them, wherever they stopped
+                        if (mark) return _L.WorkSpot(mark.transform.position, c, a.Id, 1.1f);
+                        return _L.WorkSpot(_L.NodePos(act.Location, act.Target, act.NodeIndex), c, a.Id, _sim.Db.Nodes[act.Target].Model == "fishspot" ? 3.0f : 1.5f);
+                    }
                     break;
                 case ActionKind.Fight:
                     if (act.NodeIndex >= 0)
@@ -454,6 +483,26 @@ namespace RealmBound.Game.Characters
         bool _wasDead;
         long _lastAttack; Transform _hpBar, _hpFill; float _hpShowUntil;
         bool _delve;                       // one of the player's dungeon monsters (index into their DelveRun)
+        int _beat = -1; float _nextRobCheck; bool _robbed;
+
+        /// <summary>A guard's beat: a ring of posts round the plaza, each guard starting at its own post; it pauses at every other one to look about.</summary>
+        void Patrol()
+        {
+            if (!_walker || !_walker.isOnNavMesh) return;
+            const int posts = 8;
+            var l = _sim.Db.Locations[_loc];
+            if (_beat < 0) { _beat = _idx * 3 % posts; _nextWander = 0; }
+            if (_walker.pathPending || Time.time < _nextWander) return;
+            bool arrived = !_walker.hasPath || _walker.remainingDistance < 0.8f;
+            if (!arrived) return;
+            if (_nextWander > 0 && _beat % 2 == 0 && _wander != Vector3.zero) { _wander = Vector3.zero; _nextWander = Time.time + Random.Range(2f, 4f); return; }   // a look about
+            _beat = (_beat + (_idx % 2 == 0 ? 1 : posts - 1)) % posts;   // half walk the ring one way, half the other
+            float ang = _beat * Mathf.PI * 2 / posts + _idx * 0.35f;
+            float r = Mathf.Max(4f, l.Radius * 0.78f);
+            var target = _L.Ground(l.X + Mathf.Cos(ang) * r, l.Z + Mathf.Sin(ang) * r);
+            _wander = target; _nextWander = Time.time + 0.5f; _nextPath = 0;
+            WalkToward(target, 1.5f);
+        }
 
         public void Bind(Simulation sim, WorldLayout layout, int world, string loc, MonsterDef def, int idx, PopulationPresenter p)
         {
@@ -593,6 +642,14 @@ namespace RealmBound.Game.Characters
                     HitSplat.Spawn(ap + Vector3.up * 1.8f, attacker.Action.MonsterHp, true);
                 }
                 _hpShowUntil = Time.time + 3f;
+            }
+            else if (!_delve && _def.Patrol)
+            {
+                if (_def.Pickpocket != null && Time.time > _nextRobCheck) { _nextRobCheck = Time.time + 0.4f; _robbed = _P.BeingRobbed(_world, _loc, _def.Pickpocket, _idx); }
+                if (_robbed) { Stand(); _nextWander = 0; }
+                else Patrol();
+                var d = _walker ? _walker.velocity : Vector3.zero; d.y = 0;
+                if (d.sqrMagnitude > 0.04f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(d), Time.deltaTime * 4);
             }
             else
             {

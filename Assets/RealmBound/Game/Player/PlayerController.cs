@@ -232,6 +232,8 @@ namespace RealmBound.Game.Player
                 case InteractKind.Monster:
                     var md = db.Monsters[it.Id];
                     o.Add(($"Attack <color=#ffff40>{md.Name}</color> <color=#80ff80>(level-{ContentDb.CombatLevelOf(md)})</color>", () => Attack(it)));
+                    if (md.Pickpocket != null && db.Nodes.TryGetValue(md.Pickpocket, out var pocket))   // a guard on patrol: rob them instead
+                        o.Add(($"Pickpocket <color=#ffff40>{md.Name}</color> <color=#80ff80>(Thieving {pocket.Level})</color>", () => GoAndDo(it, () => { _sim.Player.StartGather(it.Location, md.Pickpocket, it.Index); _hud.Game(_sim.Player.Message); })));
                     o.Add(($"Examine <color=#ffff40>{md.Name}</color>", () => _hud.Game($"{md.Name}: {md.Hitpoints} life points, max hit {md.MaxHit}. Drops: {string.Join(", ", md.Always.Concat(md.Drops).Select(d => db.ItemName(d.Item)).Distinct().Take(6))}.")));
                     break;
                 case InteractKind.Npc:

@@ -154,6 +154,10 @@ namespace RealmBound.Core.Content
         public bool Hostile;                  // a guard or raider: attacks adventurers nearby under twice its level, every time
         public string PeaceItem;              // ...unless they are wearing this (a disguise)
         public string Dungeon;                // lives only on the floors of this Delving dungeon (node id), nowhere in the open world
+        /// <summary>A person you can also rob: the thieving node (placed at the same spot, same count) whose index i is this monster's index i.</summary>
+        public string Pickpocket;
+        /// <summary>Walks a beat round its location (city guards) instead of milling about one spot.</summary>
+        public bool Patrol;
     }
 
     /// <summary>An activatable prayer. While active it drains prayer points every minute.</summary>
