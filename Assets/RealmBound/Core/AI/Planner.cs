@@ -25,10 +25,21 @@ namespace RealmBound.Core.AI
             var eq = EquipOwnedUpgrades(a, trace);
             if (eq != null) return eq;
             // now and then, turn stockpiles into coins (this is where most Tradehall supply comes from)
-            if (g.Kind != GoalKind.Merchanting && _s.Rng.Chance(0.04 + 0.08 * a.P.Spending + (a.Bank.UsedSlots > 40 ? 0.1 : 0)))
+            // A selling trip is an errand: once they set off they finish it (they used to arrive, roll again and walk off with
+            // everything still in the pack). And it's an errand now and then, not every few minutes: in between, they sell
+            // only when they happen to be at the Tradehall already.
+            if (g.Kind != GoalKind.Merchanting && (a.SellErrand > 0 || SellTripDue(a) && _s.Rng.Chance(0.04 + 0.08 * a.P.Spending + (a.Bank.UsedSlots > 40 ? 0.1 : 0))))
             {
+                bool wasErrand = a.SellErrand > 0;
                 var sell = SellSurplus(a, trace, force: false);
-                if (sell != null) return sell;
+                if (sell == null) a.SellErrand = 0;
+                else
+                {
+                    bool underWay = sell.Kind == ActionKind.Travel || sell.Kind == ActionKind.Teleport || sell.Kind == ActionKind.Bank || sell.Kind == ActionKind.ShopSell;
+                    if (!wasErrand && underWay) a.LastSellTripTick = _s.Tick;
+                    a.SellErrand = underWay ? (wasErrand ? a.SellErrand - 1 : 6) : 0;
+                    return sell;
+                }
             }
 
             switch (g.Kind)
@@ -258,9 +269,11 @@ namespace RealmBound.Core.AI
                 }
                 bool known = act.Location == null || a.KnownLocations.Contains(act.Location);
                 float score = (float)Math.Pow(Math.Max(1, xpHr), 0.5f + a.P.Efficiency * 0.8f);
+                score *= TripFactor(a, act.Location, 60);   // a slightly worse spot nearby beats a long walk for a little more
                 if (!known) score *= 0.15f + 0.5f * a.P.Curiosity;
                 score *= 1f + _s.Director.Bonus(act.Id, a) * (0.8f + a.P.Cooperation);   // coverage: under-served activities appeal more
                 score /= 1f + _s.Director.Crowding(act.Id, a.World) * (1.2f - a.P.Sociability);
+                score /= 1f + _s.Director.Demand.Contested(act.Id, a.World);         // others keep finding every rock there taken
                 if (a.LastActivity == act.Id) score *= 1.15f;                         // habit
                 score *= 0.6f + 0.8f * Noise(a.Id, act.Id, a.Knowledge);
                 scored.Add((act, score));
@@ -412,6 +425,14 @@ namespace RealmBound.Core.AI
                 if (left < bestLeft && GameRules.CanCast(Db, a, s, null, out _)) { best = s; bestLeft = left; }
             }
             return best == null ? null : new ActionState { Kind = ActionKind.Cast, Target = best.Id, Location = a.Location, Count = 1, Reason = reason + " (by teleport)" };
+        }
+
+        /// <summary>Share of a stint of <paramref name="minutes"/> spent working rather than walking there (1 when already there).</summary>
+        float TripFactor(Adventurer a, string loc, float minutes)
+        {
+            if (loc == null || a.Location == null || loc == a.Location) return 1f;
+            float walk = Db.Distance(a.Location, loc) / (Simulation.TravelMetersPerTick * Simulation.TicksPerMinute);
+            return minutes / (minutes + Math.Min(60f, walk));
         }
 
         ActionState GoTo(Adventurer a, string loc, string reason)
@@ -640,6 +661,8 @@ namespace RealmBound.Core.AI
             var keep = rc.Inputs.Select(i => i.Item).ToList();
             if (rc.Tool != null) { var tl = GameRules.CarriedTool(Db, a, rc.Tool); if (tl != null) keep.Add(tl.Id); }
             bool bankHasAll = rc.Inputs.All(i => a.Inv.Count(i.Item) + a.Bank.Count(i.Item) >= i.Qty);
+            // ...and a trip there would add to what's carried (with it all in the pack already, the rest of the batch is gathered or bought)
+            if (bankHasAll && rc.Inputs.Min(i => (a.Inv.Count(i.Item) + a.Bank.Count(i.Item)) / i.Qty) <= carried) bankHasAll = false;
             if (bankHasAll)
             {
                 int units = rc.Inputs.Min(i => (a.Inv.Count(i.Item) + a.Bank.Count(i.Item)) / i.Qty);
@@ -714,8 +737,17 @@ namespace RealmBound.Core.AI
             return Math.Max(1, Math.Min(most, (int)(a.Coins * (Artisans.Is(a) ? 0.6f : 0.5f) / Math.Max(1f, perBatch))));
         }
 
+        /// <summary>
+        /// Craft what's carried now rather than fetch a full batch? Only when the pack is full, or an input is short in the bank
+        /// and isn't one they gather themselves (a gatherer fills a proper load first: two clay and a walk to the furnace,
+        /// over and over, was most of a brickmaker's day).
+        /// </summary>
         bool NoMoreInputsAnywhere(Adventurer a, RecipeDef rc, int carried) =>
-            rc.Inputs.Any(i => a.Bank.Count(i.Item) < i.Qty) || a.Inv.FreeSlots == 0;
+            a.Inv.FreeSlots == 0 || rc.Inputs.Any(i => a.Bank.Count(i.Item) < i.Qty && !GathersItself(a, i.Item));
+
+        bool GathersItself(Adventurer a, string item) =>
+            Db.NodesProducing.TryGetValue(item, out var ns) && ns.Any(n => a.Skills.Level(n.Skill) >= n.Level && Db.NodeLocations.ContainsKey(n.Id)
+                && (string.IsNullOrEmpty(n.ToolType) || GameRules.OwnedTool(Db, a, n.ToolType) != null));
 
         // ===================== combat =====================
         /// <summary>
@@ -1348,6 +1380,15 @@ namespace RealmBound.Core.AI
         {
             var sell = SellSurplus(a, trace, force: true, urgent: urgent);
             if (sell != null) return sell;
+            // keep at the money-maker they picked (re-choosing every step had them walking between quarries all day as the
+            // numbers wobbled); think again now and then, or when it just failed them (a crowded spot, nothing to fight)
+            string kept = g.Method ?? (g.Item == null ? a.EarnMethod : null);   // a shortage they set out to fill picks its own
+            bool justFailed = a.Failures.Count > 0 && a.Failures[a.Failures.Count - 1].Tick > _s.Tick - 3 * Simulation.TicksPerMinute;
+            if (kept != null && !justFailed && !_s.Rng.Chance(0.05) && Db.ActivityById.TryGetValue(kept, out var keepAct))
+            {
+                var r0 = Execute(a, keepAct, 0, trace, out bool imp0);
+                if (!imp0 && r0 != null) { trace.Add("money: " + keepAct.Name); return r0; }
+            }
             // choose the best coins/hour activity we can do
             ActivityDef best = null; float bestRate = 0;
             foreach (var act in Db.Activities)
@@ -1388,11 +1429,12 @@ namespace RealmBound.Core.AI
                 if (g.Item != null && Produces(act, g.Item)) rate *= 1.6f;   // supplying a shortage they spotted
                 rate *= 0.6f + 0.8f * Noise(a.Id, "money" + act.Id, a.Knowledge);
                 rate *= 1f + _s.Director.Bonus(act.Id, a) * 0.5f;
+                rate *= TripFactor(a, act.Location, 20);
                 if (rate > bestRate) { bestRate = rate; best = act; }
             }
             if (best == null) { trace.Add("no money method"); return null; }
             trace.Add($"money: {best.Name} (~{bestRate * Simulation.TicksPerHour:N0}/h)");
-            g.Method = best.Id;
+            g.Method = best.Id; a.EarnMethod = best.Id;
             var r = Execute(a, best, 0, trace, out bool imp);
             return imp ? null : r;
         }
@@ -1458,6 +1500,17 @@ namespace RealmBound.Core.AI
             return v;
         }
 
+        /// <summary>
+        /// Time for a selling trip? Always when they're standing in a Tradehall town; otherwise half an hour to an hour after
+        /// the last one (sooner with a crammed bank), so the surplus goes in one proper load instead of a trip every few minutes.
+        /// </summary>
+        bool SellTripDue(Adventurer a)
+        {
+            if (a.Location != null && a.Location == KnownExchange(a)) return true;
+            long gap = (long)(Simulation.TicksPerMinute * (30 + 30 * a.P.Patience) * (a.Bank.UsedSlots > 40 ? 0.5f : 1f));
+            return _s.Tick - a.LastSellTripTick >= gap;
+        }
+
         /// <summary>Lists unneeded bank items for sale. Real supply only: everything listed is owned.</summary>
         public ActionState SellSurplus(Adventurer a, List<string> trace, bool force, bool urgent = false)
         {
@@ -1507,7 +1560,7 @@ namespace RealmBound.Core.AI
             bool impatient = a.P.Patience < 0.3f || a.Knowledge < 0.2f;
             if (toList.Count > 0 && !(impatient && _s.Rng.Chance(0.2)))
             {
-                var go = GoTo(a, sellHall, "selling loot");
+                var go = GoTo(a, sellHall, force ? "selling loot to raise coins" : "selling loot");
                 if (go != null) { trace.Add("take surplus to Tradehall"); return go; }
                 var list = toList.Select(s => $"{s.id}:{s.qty}:{_s.Exchange.AiAskPrice(a, s.id, urgent: urgent)}").ToList();
                 trace.Add($"list {list.Count} items for sale");
@@ -1530,12 +1583,32 @@ namespace RealmBound.Core.AI
             var store = _s.Shops.GeneralStore();
             if (store == null) return null;
             var sellable = surplus.Where(s => _s.Shops.WillPay(store, s.id)).ToList();
+            // nobody crosses the map to sell a few coins' worth of odds and ends: the walk has to pay (about 100 coins a minute
+            // of walking, unless they're nearly there or have to raise the coins now)
+            if (!force && a.Location != store.Location && sellable.Count > 0)
+            {
+                long storeValue = sellable.Sum(s => (long)_s.Shops.BuyPrice(store, s.id) * s.qty);
+                float walkMin = Db.Distance(a.Location ?? Db.SpawnLocation, store.Location) / (Simulation.TravelMetersPerTick * Simulation.TicksPerMinute);
+                if (walkMin > 0.5f && storeValue < 100 * walkMin) return null;
+            }
             var first = sellable.FirstOrDefault(s => a.Inv.Has(s.id));          // sell what we're carrying first
             if (first.id == null) first = sellable.FirstOrDefault();
             if (first.id == null) return null;
             if (a.Inv.Count(first.id) == 0)
-                return BankTrip(a, $"{first.id}:{Math.Min(first.qty, Db.Item(first.id).Stackable ? first.qty : 27)}", new[] { "coins" }, "sell at general store", trace);
-            var go2 = GoTo(a, store.Location, "selling at the general store");
+            {
+                // one trip to the bank for a pack-load of everything the store takes, not a trip per kind of junk
+                var take = new List<string>(); int room = Math.Max(1, a.Inv.FreeSlots - 1);
+                foreach (var s in sellable)
+                {
+                    bool stack = Db.Item(s.id).Stackable;
+                    int n = stack ? s.qty : Math.Min(s.qty, room);
+                    if (n <= 0 || room <= 0) break;
+                    take.Add($"{s.id}:{n}");
+                    room -= stack ? 1 : n;
+                }
+                return BankTrip(a, string.Join(";", take), new[] { "coins" }, "sell at general store", trace);
+            }
+            var go2 = GoTo(a, store.Location, force ? "selling at the general store to raise coins" : "selling at the general store");
             if (go2 != null) return go2;
             trace.Add("sell to " + store.Name);
             return new ActionState { Kind = ActionKind.ShopSell, Target = store.Id, Item = first.id, Count = a.Inv.Count(first.id), Location = store.Location, Reason = "raising coins" };

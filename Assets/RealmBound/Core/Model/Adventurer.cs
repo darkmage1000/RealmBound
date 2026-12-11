@@ -332,6 +332,9 @@ namespace RealmBound.Core.Model
         public long LastRaidTick;      // when they last helped bring a raid boss down
         public long RaidCalledOffTick; // when a raid of theirs last came to nothing (they don't go straight back for another)
         public bool DropIn;            // this session is an extra one in the human's world (prime time), not one of their own
+        public long LastSellTripTick;  // when they last set off to sell their surplus (a trip every few minutes is no way to play)
+        public string EarnMethod;      // the money-maker they settled on (kept between steps, not re-chosen every time)
+        public int SellErrand;         // steps left on a selling errand already under way (they finish it instead of turning back)
         public long SkullUntilTick;               // attacked someone in a lawless zone recently (they may fight back freely)
         public string TolerLoc; public long TolerSinceTick;   // where they've been staying, and since when (wild beasts there lose interest after a while)
         public List<LogEntry> Decisions = new List<LogEntry>();

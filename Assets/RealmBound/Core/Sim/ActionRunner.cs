@@ -159,6 +159,7 @@ namespace RealmBound.Core.Sim
                 Kind = ActionKind.Travel, Location = dest, Route = route, StartTick = _s.Tick,
                 EndTick = _s.Tick + Math.Max(2, (long)(dist / (Simulation.TravelMetersPerTick * GameRules.AgilitySpeed(a)))), Reason = reason
             };
+            if (Diagnostics.GoalChoice.Enabled && !a.IsHuman) Diagnostics.GoalChoice.Trip(a.Current?.Kind.ToString(), reason, a.Action.EndTick - a.Action.StartTick);
         }
 
         /// <summary>Free supplies from a tutor (the same rule for everyone; a short cooldown stops it being a coin mill).</summary>

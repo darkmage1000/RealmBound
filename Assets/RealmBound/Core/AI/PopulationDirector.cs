@@ -160,7 +160,7 @@ namespace RealmBound.Core.AI
             return 0.6f + age + (NearHuman(c) ? 0.6f : 0f);
         }
 
-        bool InHumanWorld(Adventurer a) { var h = _s.Human; return a != null && !a.IsHuman && h != null && h.Online && a.Online && a.World == h.World; }
+        public bool InHumanWorld(Adventurer a) { var h = _s.Human; return a != null && !a.IsHuman && h != null && h.Online && a.Online && a.World == h.World; }
 
         bool NearHuman(ActivityCoverage c)
         {

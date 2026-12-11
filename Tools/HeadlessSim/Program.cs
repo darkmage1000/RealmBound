@@ -76,6 +76,23 @@ namespace RealmBound.Headless
             // create with no history, then run the requested days in report chunks
             var sim = WorldFactory.Create(db, seed, pop, 0);
             Console.WriteLine($"Created {pop} adventurers in {sw.ElapsedMilliseconds} ms");
+            if (args.Contains("--trace-online"))
+            {
+                // follow a few ordinary online AI for an hour after a day: every change of action, with minutes since the last change
+                sim.AdvanceTicks(Simulation.TicksPerDay);
+                var picks = sim.State.Adventurers.Where(x => !x.IsHuman && x.Online).OrderBy(x => x.Id * 7919 % 1000).Take(Arg(args, "--n", 4)).ToList();
+                var last = picks.ToDictionary(x => x.Id, x => ""); var since = picks.ToDictionary(x => x.Id, x => sim.Tick);
+                for (long t = 0; t < Simulation.TicksPerHour; t++)
+                {
+                    sim.StepTick();
+                    foreach (var x in picks)
+                    {
+                        string s = $"{x.Action.Kind} {x.Action.Target} {x.Action.Item} @{x.Action.Location} ({x.Action.Reason}) goal={x.Current?.Describe(db)}";
+                        if (s != last[x.Id]) { Console.WriteLine($"[{t / (double)Simulation.TicksPerMinute,5:0.0}m +{(sim.Tick - since[x.Id]) / (double)Simulation.TicksPerMinute,4:0.0}] {x.Name} at {x.Location}: {s}"); last[x.Id] = s; since[x.Id] = sim.Tick; }
+                    }
+                }
+                return 0;
+            }
             if (args.Contains("--trace-delver"))
             {
                 // follow AI delvers for a few hours: every change of action and every log line
@@ -115,13 +132,32 @@ namespace RealmBound.Headless
                 h.Location = db.SpawnLocation; h.World = 1; h.Online = !args.Contains("--nobody"); h.OnlineSinceTick = sim.Tick;
                 int playDays = (int)Math.Max(1, days - 1);
                 Console.WriteLine($"Human online in World 1 for {playDays} days, crowd setting {sim.State.Settings.PrimeTimeCrowd}");
+                bool timeUse = args.Contains("--time-use");
+                RealmBound.Core.Diagnostics.GoalChoice.Enabled = timeUse;
+                var useGoal = new System.Collections.Generic.Dictionary<string, long>();
+                var useAct = new System.Collections.Generic.Dictionary<string, long>();
+                var useAll = new System.Collections.Generic.Dictionary<string, long>();
                 for (int d = 0; d < playDays; d++)
                 {
                     sim.Ledger.Reset();
                     double on1 = 0, onAll = 0, cov1 = 0, covAll = 0, coverable = 0, trading = 0; int samples = 0;
                     for (int hr = 0; hr < 24; hr++)
                     {
-                        sim.AdvanceTicks(Simulation.TicksPerHour);
+                        if (timeUse)
+                            for (int m5 = 0; m5 < 12; m5++)
+                            {
+                                sim.AdvanceTicks(Simulation.TicksPerHour / 12);
+                                foreach (var x in sim.State.Adventurers)
+                                {
+                                    if (x.IsHuman || !x.Online || x.World != 1) continue;
+                                    string gk = x.Current?.Kind.ToString() ?? "none";
+                                    string ak = x.Action.Kind.ToString();
+                                    useGoal[gk] = useGoal.TryGetValue(gk, out var u1) ? u1 + 1 : 1;
+                                    useAct[gk + "/" + ak] = useAct.TryGetValue(gk + "/" + ak, out var u2) ? u2 + 1 : 1;
+                                    useAll[ak] = useAll.TryGetValue(ak, out var u3) ? u3 + 1 : 1;
+                                }
+                            }
+                        else sim.AdvanceTicks(Simulation.TicksPerHour);
                         samples++;
                         foreach (var x in sim.State.Adventurers) if (!x.IsHuman && x.Online) { onAll++; if (x.World == 1) { on1++; if (x.Action.Kind == RealmBound.Core.Model.ActionKind.Exchange) trading++; } }
                         foreach (var c in sim.Director.Coverage.Values)
@@ -148,6 +184,22 @@ namespace RealmBound.Headless
                     Console.WriteLine("  World 1 where: " + string.Join(", ", w1.GroupBy(x => x.Location).OrderByDescending(g => g.Count()).Take(8).Select(g => $"{g.Key} {g.Count()}")));
                     Console.WriteLine("  World 1 reasons: " + string.Join(" | ", w1.GroupBy(x => x.Action.Reason ?? "").OrderByDescending(g => g.Count()).Take(8).Select(g => $"{g.Key} ×{g.Count()}")));
                     Console.WriteLine($"  World 1 online past session end: {w1.Count(x => x.SessionEndTick < sim.Tick)}, median coins {w1.Select(x => x.Coins).OrderBy(c => c).ElementAtOrDefault(w1.Count / 2)}");
+                    if (timeUse)
+                    {
+                        long tot = Math.Max(1, useGoal.Values.Sum());
+                        Console.WriteLine("  World 1 time by action: " + string.Join(", ", useAll.OrderByDescending(kv => kv.Value).Select(kv => $"{kv.Key} {100.0 * kv.Value / tot:0.0}%")));
+                        Console.WriteLine("  World 1 time by goal (share of online time; of which travel / bank / exchange / the goal's own work):");
+                        foreach (var kv in useGoal.OrderByDescending(kv => kv.Value))
+                        {
+                            long Get(string ak) => useAct.TryGetValue(kv.Key + "/" + ak, out var v) ? v : 0;
+                            long tr = Get("Travel") + Get("Teleport"), bk = Get("Bank"), ex = Get("Exchange") + Get("ShopBuy") + Get("ShopSell");
+                            Console.WriteLine($"    {kv.Key,-14} {100.0 * kv.Value / tot,5:0.0}%   travel {100.0 * tr / kv.Value,4:0}%  bank {100.0 * bk / kv.Value,4:0}%  trade {100.0 * ex / kv.Value,4:0}%  work {100.0 * (kv.Value - tr - bk - ex) / kv.Value,4:0}%  ("
+                                + string.Join(", ", useAct.Where(u => u.Key.StartsWith(kv.Key + "/")).OrderByDescending(u => u.Value).Take(5).Select(u => u.Key.Substring(kv.Key.Length + 1) + " " + (100 * u.Value / kv.Value) + "%")) + ")");
+                        }
+                        foreach (var l in RealmBound.Core.Diagnostics.GoalChoice.Report()) Console.WriteLine(l);
+                        foreach (var l in RealmBound.Core.Diagnostics.GoalChoice.TripReport(Simulation.TicksPerMinute)) Console.WriteLine(l);
+                        RealmBound.Core.Diagnostics.GoalChoice.Reset(); useGoal.Clear(); useAct.Clear(); useAll.Clear();
+                    }
                     Console.WriteLine($"Day {d + 1}: World 1 online {on1 / samples:0} (realm {onAll / samples:0}) | activities covered in World 1 {cov1 / samples:0} of {coverable / samples:0} eligible ({100 * cov1 / Math.Max(1, coverable):0}%), realm-wide {covAll / samples:0} | at the Tradehall in World 1 {trading / samples:0.0} | trades {L.Trades:N0}, {L.BuyQtyFilled:N0} items, {L.TradehallBuyers.Count:N0} distinct AI buyers");
                 }
                 Console.WriteLine($"Total {sw.Elapsed.TotalSeconds:0}s real");

@@ -75,7 +75,9 @@ namespace RealmBound.Core.AI
                 // raids, Pit runs and hunts count their own progress (a boss kill, a finished run, a round of hunting), not every step on the way
                 else if (a.Current.Kind != GoalKind.Raid && a.Current.Kind != GoalKind.Minigame && a.Current.Kind != GoalKind.HuntPlayers) a.Current.Cycles++;
             }
-            if (r == StepResult.Failed && act.Kind == ActionKind.Gather && act.Fails > 6) TryHop(a, "resource competition");
+            // crowded rocks: hop worlds, like any player. In the human's world they mostly find another spot instead
+            // (the next plan steers clear of a contested one), so the world the human is in keeps its crowd
+            if (r == StepResult.Failed && act.Kind == ActionKind.Gather && act.Fails > 6 && (!_s.Director.InHumanWorld(a) || _s.Rng.Chance(0.2))) TryHop(a, "resource competition");
             if (act.Kind == ActionKind.Fight && a.ActivePrayers.Count > 0) { GameRules.DrainPrayer(_s.Db, a, _s.Tick); a.ActivePrayers.Clear(); }   // conserve points between fights
             if (Delving.IsDelve(act)) a.Delve = null;   // a finished, abandoned or failed dungeon run: back up to the surface
             a.Action = new ActionState();
@@ -429,7 +431,9 @@ namespace RealmBound.Core.AI
             return null;
         }
 
-        float Like(Adventurer a, string key) => a.Likes.TryGetValue(key, out var v) ? v : 0.2f;
+        /// <summary>Quests not yet started that an adventurer weighs at once when choosing a goal (besides those under way).</summary>
+        public const int QuestsInMind = 3;
+        float Like(Adventurer a, string key) =>a.Likes.TryGetValue(key, out var v) ? v : 0.2f;
         /// <summary>Diagnostics (not saved): haul-work goals offered and chosen, out of all goals chosen.</summary>
         public long HaulOffered, HaulChosen, GoalsChosen;
 
@@ -513,6 +517,10 @@ namespace RealmBound.Core.AI
             }
             int cb = a.CombatLevel;
             Add(new Goal { Kind = GoalKind.CombatLevel, Target = cb + (cb < 20 ? 3 : 2) }, 0.9f + Like(a, "combat") * 1.9f + _s.Director.CombatNeed(a) * 1.2f, "wants to get stronger");
+            // Quests: the ones already started, plus the few that appeal most. Offering every unfinished quest (57 on average)
+            // against one option per skill meant quests won the draw by sheer numbers: a third of all goals and half of all
+            // online time went to them. A player has a handful of quests in mind, not the whole list.
+            var questIdeas = new List<(Goal g, float s, string why, bool started)>();
             foreach (var q in Db.QuestList)
             {
                 var qs = _s.Quests.Status(a, q.Id);
@@ -524,8 +532,11 @@ namespace RealmBound.Core.AI
                 var craft = q.Requirements.FirstOrDefault(r => Db.Skills.TryGetValue(r.Skill, out var sd) && sd.Category != SkillCategory.Combat)?.Skill;
                 if (q.Repeatable) s = 0.55f + Like(a, craft ?? "combat") * 0.9f + Like(a, "quest") * 0.5f;
                 if (qs == QuestStatus.InProgress) s += 0.6f;  // already started: wants to finish
-                Add(new Goal { Kind = GoalKind.CompleteQuest, Quest = q.Id }, s, ready ? "quest available" : "working toward quest requirements");
+                questIdeas.Add((new Goal { Kind = GoalKind.CompleteQuest, Quest = q.Id }, s, ready ? "quest available" : "working toward quest requirements", qs == QuestStatus.InProgress));
             }
+            int otherQuests = 0;
+            foreach (var qi in questIdeas.OrderByDescending(x => x.started).ThenByDescending(x => x.s + 0.4f * _s.Rng.Value()))
+                if (qi.started || otherQuests++ < QuestsInMind) Add(qi.g, qi.s, qi.why);
             // a place of their own: homebodies and builders save up for a deed (selling surplus is the usual way to raise it)
             if (a.House == null && WantsHouse(a))
             {
@@ -607,6 +618,7 @@ namespace RealmBound.Core.AI
             var weights = cands.Select(c => (float)Math.Exp(c.score / temp)).ToList();
             int pick = _s.Rng.WeightedIndex(weights);
             var chosen = cands[pick];
+            if (Diagnostics.GoalChoice.Enabled) Diagnostics.GoalChoice.Note(cands.Select((c, i) => (c.g.Kind.ToString(), c.score, weights[i], c.why)).ToList(), pick);
             a.LastUtility.Clear();
             foreach (var c in cands.OrderByDescending(c => c.score).Take(10)) a.LastUtility[c.g.Describe(Db)] = (float)Math.Round(c.score, 2);
             a.Current = chosen.g;
