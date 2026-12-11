@@ -443,8 +443,10 @@ namespace RealmBound.Game.UI
 
                 // ---------------- energies and runes ----------------
                 case "rune":
-                    p.Poly(C("#8a8478"), 13, 9, 35, 9, 39, 13, 39, 35, 35, 39, 13, 39, 9, 35, 9, 13);
-                    p.Glyph(Mathf.Abs(d.Id.GetHashCode()) % 4, c);
+                    // the whole stone in the rune's colour, its element carved large in a contrasting tone
+                    p.Poly(D(c, 0.62f), 11, 6, 37, 6, 42, 11, 42, 37, 37, 42, 11, 42, 6, 37, 6, 11);
+                    p.Poly(c, 12, 9, 36, 9, 39, 12, 39, 36, 36, 39, 12, 39, 9, 36, 9, 12);
+                    p.Element(d.Id, c.grayscale > 0.62f ? D(c, 0.32f) : L(c, 0.78f), c);
                     break;
                 case "energy":
                     p.Poly(c, 24, 6, 32, 13, 34, 22, 29, 31, 31, 41, 22, 33, 15, 24, 16, 13);
@@ -806,17 +808,18 @@ namespace RealmBound.Game.UI
                     }
             }
 
-            /// <summary>One of a few carved rune marks, glowing in the rune's colour.</summary>
-            public void Glyph(int which, Color c)
+            /// <summary>A rune's element, carved big enough to read at a glance.</summary>
+            public void Element(string id, Color g, Color stone)
             {
-                var g = L(c, 0.3f);
-                switch (which)
-                {
-                    case 0: Line(18, 31, 30, 17, 1.4f, g); Line(30, 31, 18, 17, 1.4f, g); Line(24, 33, 24, 15, 1.1f, g); break;
-                    case 1: Line(24, 33, 24, 15, 1.4f, g); Line(24, 29, 31, 24, 1.2f, g); Line(24, 22, 17, 18, 1.2f, g); break;
-                    case 2: Ring(24, 24, 7, 7, 1.2f, g); Line(24, 33, 24, 15, 1.2f, g); break;
-                    default: Line(17, 18, 24, 32, 1.3f, g); Line(24, 32, 31, 18, 1.3f, g); Line(19, 24, 29, 24, 1.1f, g); break;
-                }
+                if (id.StartsWith("air")) { Line(11, 30, 26, 30, 1.3f, g); Ring(26, 33, 3, 3, 1.3f, g, 0, -90, 180); Line(13, 23, 33, 23, 1.3f, g); Ring(33, 20, 3, 3, 1.3f, g, 0, -180, 90); Line(15, 16, 27, 16, 1.3f, g); }
+                else if (id.StartsWith("water")) { Poly(g, 24, 36, 30.5f, 24, 31, 18, 27.5f, 13, 20.5f, 13, 17, 18, 17.5f, 24); Ell(21.5f, 19, 1.3f, 2.4f, stone); }
+                else if (id.StartsWith("earth")) { Poly(g, 11, 14, 37, 14, 28, 33, 23.5f, 26, 19.5f, 30); Poly(stone, 25.5f, 29, 28, 33, 30.5f, 28.5f, 28, 27); }
+                else if (id.StartsWith("fire")) { Poly(g, 24, 37, 30, 28, 32, 20, 28, 13, 20, 13, 16, 20, 18, 27, 21, 24, 22, 30); Poly(stone, 24, 25, 26.5f, 20, 25, 15.5f, 23, 15.5f, 21.5f, 19); }
+                else if (id.StartsWith("mind")) { Ell(24, 24, 12, 6.5f, g); Dot(24, 24, 3.8f, stone); Dot(24, 24, 1.6f, g); }
+                else if (id.StartsWith("chaos")) { for (int k = 0; k <= 80; k++) { float a = k * 0.2f, r = 1.2f + k * 0.13f; Dot(24 + Mathf.Cos(a) * r, 24 + Mathf.Sin(a) * r, 1.25f, g); } }
+                else if (id.StartsWith("storm")) Poly(g, 28, 37, 17, 23, 23, 23, 19, 11, 31, 27, 25, 27, 32, 37);
+                else if (id.StartsWith("void")) { Ring(24, 24, 9, 9, 1.8f, g); Dot(24, 24, 4.5f, C("#120a1c")); }
+                else { Line(18, 31, 30, 17, 1.4f, g); Line(30, 31, 18, 17, 1.4f, g); }
             }
 
             /// <summary>The painting with a dark outline round it.</summary>
