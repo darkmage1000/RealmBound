@@ -22,7 +22,7 @@ namespace RealmBound.Tests
             Assert.GreaterOrEqual(city.Count(l => l.Shop != null), 3, "and shops");
             Assert.IsTrue(city.Any(l => l.Stations.Contains("furnace")) && city.Any(l => l.Stations.Contains("anvil")) && city.Any(l => l.Stations.Contains("waystone")));
             Assert.Less(db.Distance(db.SpawnLocation, "rimehold_plaza"), float.MaxValue / 8, "you can walk there from Brackenford");
-            Assert.AreEqual(3, db.ExchangeLocations.Count, "three Tradehalls, one book");
+            Assert.GreaterOrEqual(db.ExchangeLocations.Count, 3, "a Tradehall in every city, one book");
             Assert.AreEqual("rimehold_tradehall", db.NearestExchange("pinehollow"));
             Assert.AreEqual("tradehall", db.ExchangeLocation, "the starting town's nearest is still Highcrown's");
             // two ways in: up the pass from the Sunfall Coast, or the cairn road from the Northreach

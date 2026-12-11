@@ -17,6 +17,7 @@ namespace RealmBound.Game.World
         // The realm: southern sea (with Dawnmere Isle), western highlands, northern peaks, the Emberreach to the east (x > 205)
         // and beyond it the Sunfall Coast (x > 400): low coastal country round Corvane, with the Kettle Hills to the north.
         // North of the Kettle Hills, past the Rimegate, the snowy Rimefell rises to Rimehold on its hill (z > 290).
+        // North of Highcrown, through Brindlegate, the Carnel Vale holds Goldhallow among the north-western peaks.
         public readonly Rect Bounds = new Rect(-760, -345, 1520, 915);
         // the Brackwater flows from Lake Mirrowmere, past Brackenford's west side, into the sea
         public readonly List<Vector2> River = new List<Vector2> { new Vector2(-236, 287), new Vector2(-224, 250), new Vector2(-206, 205), new Vector2(-190, 160), new Vector2(-175, 120), new Vector2(-148, 90), new Vector2(-128, 52), new Vector2(-130, 14), new Vector2(-108, -30), new Vector2(-84, -62), new Vector2(-66, -96), new Vector2(-60, -140) };
@@ -27,6 +28,7 @@ namespace RealmBound.Game.World
         public static readonly Vector2 Isle = new Vector2(-20, -250); public const float IsleR = 78f;                 // Dawnmere Isle (tutorial)
         public static readonly Vector2 Fen = new Vector2(-590, 10); public const float FenR = 120f;                   // Blackfen lowland
         public static readonly Vector2 Tarn = new Vector2(705, 455); public const float TarnR = 40f;                  // Glimmer Tarn, high in the Rimefell
+        public static readonly Vector2 Vale = new Vector2(-540, 410); public const float ValeR = 170f;               // the Carnel Vale: a green upland bowl among the north-western peaks
 
         /// <summary>Roads between linked places, and the bridges (or causeways) that carry them over water.</summary>
         public readonly List<(Vector2 a, Vector2 b)> Roads = new List<(Vector2, Vector2)>();
@@ -303,6 +305,8 @@ namespace RealmBound.Game.World
             if (fen > 0) h = Mathf.Lerp(h, 0.8f + Mathf.PerlinNoise(x * 0.06f, z * 0.06f) * 1.4f, Mathf.Clamp01(fen * 1.6f));   // Blackfen lowland
             float dt = Vector2.Distance(new Vector2(x, z), Tarn);
             if (dt < TarnR + 90f) h = Mathf.Lerp(h, Mathf.Min(h, 4f), Mathf.SmoothStep(0, 1, (TarnR + 90f - dt) / 90f));   // Glimmer Tarn's wide cold bowl
+            float dv = Vector2.Distance(new Vector2(x, z), Vale);
+            if (dv < ValeR) h = Mathf.Lerp(h, Mathf.Min(h, 5f + 4f * Mathf.PerlinNoise(x * 0.03f + 2f, z * 0.03f + 5f)), Mathf.SmoothStep(0, 1, (ValeR - dv) / 70f));   // the Carnel Vale's floor
             return h + 1.2f;
         }
 

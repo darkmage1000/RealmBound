@@ -10,6 +10,7 @@ The realm is one continent wrapped by natural borders: the southern sea, the wes
 | 1–35 | **Thornvale** | centre-south, around Brackenford | starter tiers: copper, tin, iron, coal; normal, oak and willow trees; net and fly fishing; goblins, bandits, skeletons |
 | 15–50 | **The Westmarch** | west, across the river | Millbrook and the big Goldfurrow farm (farming, cooking, crafting), Gullhaven port (lobster and swordfish), the King's Road, Blackfen swamp |
 | 20–55 | **Highcrown** (the city) | north-west hill, walled | the capital and the place for Ranged, Magic and early-mid gear: the realm's only Tradehall, two banks, the rune and bow shops, armoury, royal forge, cathedral, inn, Crown Keep, and the Thieves' Guild in its lower quarter |
+| 35–50 | **The Carnel Vale** | north-west, through Brindlegate above Highcrown | Goldhallow, the jewellers' city (fourth Tradehall, two banks), and the diggings and mines that share out the busy gem and gold rocks and gem stalls |
 | 30–60 | **The Northreach** | north | Lake Mirrowmere and the Azure Spire (wizards' tower), Silverpine Wood (maples), Hammerdeep mining town (gold, gems, verdite), Crag Heights |
 | 15–55 | **The Gnarl Hills** | north-east, past Thornwatch | Gnarlwick, the goblin town: goblins there attack on sight unless you wear a goblin guise |
 | 60–99 | **The Emberreach** | east | unchanged: peaks, the volcano and the Vault of Echoes |
@@ -38,6 +39,24 @@ Dawnmere Landing (spawn, bank chest, range, furnace, anvil, altar, Guide Rowan),
 
 ### Highcrown (the city)
 A walled city on a hill with gates where the roads come in. Highcrown Plaza (fountain, silk and gem stalls, noble marks), **the Tradehall** (the realm's only exchange), two banks (the Bank of Highcrown and the Counting House beside the Tradehall), the Arcanist's Nook (runes, staffs, robes), Fletch & Quiver (bows and arrows), Velvet & Vane (cosmetics), Steelwright's Armoury (iron and steel gear), the Royal Forge, the Gilded Goose inn (range, task board), the Cathedral of the Dawn (altar), Crown Keep (Steward Corvin), and **the Lantern Cellar**, home of the Thieves' Guild (practice chests, noble marks, the guild fence).
+
+### The Carnel Vale (Goldhallow)
+A green upland bowl among the north-western peaks, reached through **Brindlegate**, the gate-town north of Highcrown, or from the Northreach by the high road from Crag Heights to Shalebrook. It was added to share out the realm's busiest gathering spots: gem rocks, gold rocks and gem stalls.
+
+| Area | Content | Danger |
+|---|---|---|
+| Goldhallow (the fourth city) | walled jewellers' city: the fourth Tradehall (same book), the Bank of Goldhallow and the Goldsmiths' Vault, Vey & Daughters (jeweller), the Lodestone (runes, staffs, robes), Carnel Outfitters (bows, arrows, leather, steel), the Assay Forge (furnace, anvil), the Crucible inn (range); gem, silk and noble stalls on the square and along Jewellers' Row; Guildmistress Vey, Bountymaster Hale | – |
+| Brindlegate | gate-town: bank, store, range, waystone; Gatewarden Osric | – |
+| Wrenfold | shepherds' village under the western highlands: bank, store, range, spinning wheel, waystone, flax and wheat, sheep; Shepherd Edda | – |
+| Wrenfold Woods | maples, willows, oaks, fox dens | – |
+| Bearback Slopes | silverback bears, bristleback boars, hill goats | 14 |
+| Carnel Diggings | gold, gem, coal and iron rocks, through the Vault's back gate | – |
+| Claim Jumpers' Camp | claim jumpers and claim bosses (attack first); dead end above the diggings | 32 |
+| Shalebrook | mining town on the high road: bank, furnace, anvil, range, waystone, mining supplies; Foreman Ottilie | – |
+| Shalebrook Mine | gold, gem, coal, iron and verdite rocks; cave spiders | 22 |
+| Glimmer Hollow | deep gem rocks (remote) | – |
+
+**Quests:** *The Gilded Vale* (The Road to Goldhallow → Claim Jumpers → The Assayer's Proof), Boars in the Fold, and Contract: Claim Jumpers (Bountymaster Hale).
 
 ### The Northreach
 | Area | Content | Danger |

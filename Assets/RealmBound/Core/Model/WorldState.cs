@@ -204,10 +204,22 @@ namespace RealmBound.Core.Model
         public List<ClashMatch> Clashes = new List<ClashMatch>();       // matches being played (and just finished)
         public int NextClashId = 1;
         public List<EventRun> EventRuns = new List<EventRun>();   // realm events running now and lately finished
+        /// <summary>The director's memory of what was tried, failed and won, and which spots were contested (so a reload doesn't start it from scratch).</summary>
+        public DirectorMemory Demand = new DirectorMemory();
         /// <summary>Set once the realm has its share of artisans (older saves get them on first load).</summary>
         public bool PvpersChecked;   // a realm from before PvP-lovers existed gets its share on load
         public bool ArtisansChecked;
     }
+
+    /// <summary>What the population director remembers between sessions (fading tallies; see DemandWatch).</summary>
+    public class DirectorMemory
+    {
+        public Dictionary<string, NicheMemory> Niches = new Dictionary<string, NicheMemory>();
+        /// <summary>"activity|world" → recent "all nodes taken" / "no free monsters" failures there (fading).</summary>
+        public Dictionary<string, float> Contested = new Dictionary<string, float>();
+    }
+
+    public class NicheMemory { public float Tried, Failed, Won; public long LastWon = -1; }
 
     public static class SaveFormat
     {

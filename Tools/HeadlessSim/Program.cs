@@ -72,10 +72,16 @@ namespace RealmBound.Headless
             RealmBound.Core.Diagnostics.Prof.Enabled = args.Contains("--prof");
             RealmBound.Core.Diagnostics.RaidDiag.Enabled = args.Contains("--raid-diag");
             RealmBound.Core.Diagnostics.XpSource.Enabled = args.Contains("--xp-why");
+            string load = ArgS(args, "--load", null);
+            if (load != null) return LoadCheck(db, load, Arg(args, "--hours", 2));
             var sw = Stopwatch.StartNew();
             // create with no history, then run the requested days in report chunks
             var sim = WorldFactory.Create(db, seed, pop, 0);
             Console.WriteLine($"Created {pop} adventurers in {sw.ElapsedMilliseconds} ms");
+            // --contested: where AI found every node taken, by spot and place (the report's own line only groups by node)
+            var contestedAt = new System.Collections.Generic.Dictionary<string, int>();
+            if (args.Contains("--contested"))
+                sim.OnEvent += e => { if (e.Type == SimEventType.NodeContested && sim.Tick > (long)(days * Simulation.TicksPerDay) - Simulation.TicksPerDay) { var k = e.Item + " @ " + e.Location; contestedAt[k] = contestedAt.TryGetValue(k, out var n) ? n + 1 : 1; } };
             if (args.Contains("--trace-online"))
             {
                 // follow a few ordinary online AI for an hour after a day: every change of action, with minutes since the last change
@@ -253,6 +259,7 @@ namespace RealmBound.Headless
                 Console.WriteLine();
                 Console.WriteLine($"[{el.TotalSeconds:0.0}s real for {Math.Min(chunk, total - done) / (double)Simulation.TicksPerDay:0.##} sim days — {Math.Min(chunk, total - done) * Simulation.TickSeconds / Math.Max(0.001, el.TotalSeconds):N0}x real time]");
                 Console.WriteLine(WorldReport.Build(sim, verbose));
+                if (contestedAt.Count > 0) Console.WriteLine("Contested by place (last day): " + string.Join(" | ", contestedAt.OrderByDescending(kv => kv.Value).Take(25).Select(kv => $"{kv.Value}x {kv.Key}")));
                 if (RealmBound.Core.Diagnostics.Prof.Enabled) { Console.WriteLine(RealmBound.Core.Diagnostics.Prof.Report()); Console.WriteLine(RealmBound.Core.Diagnostics.Prof.TallyReport()); RealmBound.Core.Diagnostics.Prof.Reset(); }
             }
             string OrderAge(Simulation sm, long t) => $"{(sm.Tick - t) / (double)Simulation.TicksPerHour:0.#}h";
@@ -517,6 +524,33 @@ namespace RealmBound.Headless
                     foreach (var e in x.Decisions.Skip(Math.Max(0, x.Decisions.Count - 10))) sb.AppendLine("       " + e.Text);
                 }
             return sb.ToString();
+        }
+
+        /// <summary>
+        /// --load realm.rbworld [--hours 2]: loads a copy of a real realm (the file itself is only read), runs it a few game hours,
+        /// then saves to a temp file and loads that back, checking it survives the round trip (director memory included).
+        /// </summary>
+        static int LoadCheck(ContentDb db, string path, int hours)
+        {
+            var sw = Stopwatch.StartNew();
+            var state = SaveSystem.Load(path, out var recovered);
+            var sim = new Simulation(db, state);
+            int ai = sim.State.Adventurers.Count(a => !a.IsHuman);
+            Console.WriteLine($"Loaded {Path.GetFileName(path)}{(recovered != null ? " (from backup " + recovered + ")" : "")} in {sw.ElapsedMilliseconds} ms: {ai} AI, day {sim.Tick / Simulation.TicksPerDay}, "
+                + $"director memory {sim.State.Demand.Niches.Count} niches / {sim.State.Demand.Contested.Count} contested spots");
+            sw.Restart();
+            sim.AdvanceTicks(hours * Simulation.TicksPerHour);
+            var fails = sim.State.Adventurers.Where(a => !a.IsHuman).SelectMany(a => a.Failures.Where(f => f.Tick > sim.Tick - hours * Simulation.TicksPerHour))
+                .GroupBy(f => f.Text.Length > 60 ? f.Text.Substring(0, 60) : f.Text).OrderByDescending(g => g.Count()).Take(6);
+            Console.WriteLine($"Ran {hours} game hours in {sw.ElapsedMilliseconds} ms; online now {sim.State.Adventurers.Count(a => a.Online)}; top failures: " + string.Join(" | ", fails.Select(g => g.Count() + "x " + g.Key)));
+            string tmp = Path.Combine(Path.GetTempPath(), "rb_loadcheck" + SaveSystem.Extension);
+            SaveSystem.Write(tmp, sim.State, "headless", "LoadCheck");
+            var back = new Simulation(db, SaveSystem.Load(tmp, out _));
+            bool ok = back.State.Adventurers.Count == sim.State.Adventurers.Count && back.Tick == sim.Tick
+                      && back.State.Demand.Niches.Count == sim.State.Demand.Niches.Count && back.State.Demand.Contested.Count == sim.State.Demand.Contested.Count;
+            Console.WriteLine($"Saved and reloaded: {(ok ? "ok" : "MISMATCH")} ({back.State.Demand.Niches.Count} niches, {back.State.Demand.Contested.Count} contested spots remembered)");
+            foreach (var f in Directory.GetFiles(Path.GetTempPath(), "rb_loadcheck*")) File.Delete(f);
+            return ok ? 0 : 4;
         }
 
         static int QuestCheck(ContentDb db, string only, int seed, int runs)

@@ -32,7 +32,8 @@ namespace RealmBound.Core.AI
         readonly Simulation _s;
         ContentDb Db => _s.Db;
         public readonly Dictionary<string, Niche> Niches = new Dictionary<string, Niche>();
-        readonly Dictionary<string, float> _contested = new Dictionary<string, float>();
+        // kept in the world state, so it's saved with the realm
+        Dictionary<string, float> _contested => _s.State.Demand.Contested;
         readonly Dictionary<int, int> _online = new Dictionary<int, int>();
         readonly Dictionary<int, float> _eligible = new Dictionary<int, float>();
         readonly Dictionary<int, float> _balance = new Dictionary<int, float>();
@@ -52,6 +53,24 @@ namespace RealmBound.Core.AI
             }
             if (Db.Worlds.Any(w => w.Pvp)) Niches["hunt:wilds"] = new Niche { Key = "hunt:wilds", Name = "PvP-world wilds", Kind = GoalKind.HuntPlayers };
             foreach (var mg in Db.Minigames.Values) Niches["minigame:" + mg.Id] = new Niche { Key = "minigame:" + mg.Id, Name = mg.Name, Kind = GoalKind.Minigame };
+            // a loaded realm picks up where the director left off (older saves have nothing here and start fresh)
+            if (_s.State.Demand == null) _s.State.Demand = new DirectorMemory();
+            if (_s.State.Demand.Contested == null) _s.State.Demand.Contested = new Dictionary<string, float>();
+            if (_s.State.Demand.Niches == null) _s.State.Demand.Niches = new Dictionary<string, NicheMemory>();
+            foreach (var kv in _s.State.Demand.Niches)
+                if (Niches.TryGetValue(kv.Key, out var n)) { n.Tried = kv.Value.Tried; n.Failed = kv.Value.Failed; n.Won = kv.Value.Won; n.LastWon = kv.Value.LastWon; }
+        }
+
+        /// <summary>Copies the niche tallies into the world state (called at each refresh, so a save always has them).</summary>
+        void Remember()
+        {
+            var mem = _s.State.Demand.Niches;
+            foreach (var n in Niches.Values)
+            {
+                if (n.Tried < 0.01f && n.Failed < 0.01f && n.Won < 0.01f && n.LastWon < 0) { mem.Remove(n.Key); continue; }
+                if (!mem.TryGetValue(n.Key, out var m)) mem[n.Key] = m = new NicheMemory();
+                m.Tried = n.Tried; m.Failed = n.Failed; m.Won = n.Won; m.LastWon = n.LastWon;
+            }
         }
 
         /// <summary>The niche a goal belongs to, or null for everyday goals the activity coverage already looks after.</summary>
@@ -131,6 +150,7 @@ namespace RealmBound.Core.AI
                 bool empty = n.LastWon < 0 || _s.Tick - n.LastWon > OutcomeHalfLife;
                 n.Boost = empty && n.Failed < 1f + n.Tried * 0.5f ? 0.2f + 0.3f * Math.Min(1f, sinceHours / 12f) : 0f;
             }
+            Remember();
             if (eligibility) RefreshEligibility();
             // worlds: their fair share of who's online is their preference weight times how many may enter
             float wsum = 0;

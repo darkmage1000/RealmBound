@@ -1,0 +1,1310 @@
+{
+  "Items": [
+    {
+      "Id": "assay_seal",
+      "Name": "Assay seal",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "The Goldsmiths' Guild's brass seal. Gold stamped with it is sold as honest weight.",
+      "QuestItem": true,
+      "Tradeable": false,
+      "Color": "#d8b040",
+      "Model": "amulet"
+    }
+  ],
+  "Monsters": [
+    {
+      "Id": "claim_jumper",
+      "Name": "Claim jumper",
+      "Hitpoints": 40,
+      "Attack": 30,
+      "Strength": 30,
+      "Defense": 26,
+      "MaxHit": 5,
+      "AttackSpeed": 4,
+      "DefMelee": 12,
+      "DefRanged": 10,
+      "DefMagic": 4,
+      "RespawnTicks": 30,
+      "Color": "#6a5a40",
+      "Model": "outlaw",
+      "Scale": 1.0,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 14,
+          "Min": 20,
+          "Max": 80
+        },
+        {
+          "Item": "gold_ore",
+          "Weight": 4,
+          "Min": 1,
+          "Max": 3
+        },
+        {
+          "Item": "coal",
+          "Weight": 3,
+          "Min": 2,
+          "Max": 4
+        },
+        {
+          "Item": "iron_pickaxe",
+          "Weight": 1
+        },
+        {
+          "Item": "steel_bar",
+          "Weight": 2
+        },
+        {
+          "Item": "cooked_trout",
+          "Weight": 3
+        },
+        {
+          "Item": "sapphire",
+          "Weight": 1
+        }
+      ],
+      "NothingWeight": 10,
+      "Hostile": true
+    },
+    {
+      "Id": "claim_boss",
+      "Name": "Claim boss",
+      "Hitpoints": 72,
+      "Attack": 38,
+      "Strength": 40,
+      "Defense": 36,
+      "MaxHit": 7,
+      "AttackSpeed": 4,
+      "DefMelee": 24,
+      "DefRanged": 20,
+      "DefMagic": 8,
+      "RespawnTicks": 150,
+      "Color": "#4a3a28",
+      "Model": "outlaw",
+      "Scale": 1.15,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 15,
+          "Min": 120,
+          "Max": 320
+        },
+        {
+          "Item": "gold_bar",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 3
+        },
+        {
+          "Item": "steel_pickaxe",
+          "Weight": 2
+        },
+        {
+          "Item": "emerald",
+          "Weight": 2
+        },
+        {
+          "Item": "ruby",
+          "Weight": 1
+        },
+        {
+          "Item": "steel_platelegs",
+          "Weight": 1
+        },
+        {
+          "Item": "cooked_salmon",
+          "Weight": 3,
+          "Min": 2,
+          "Max": 4
+        }
+      ],
+      "NothingWeight": 4,
+      "Hostile": true
+    }
+  ],
+  "Locations": [
+    {
+      "Id": "goldhallow_plaza",
+      "Name": "Goldhallow Square",
+      "Kind": "Town",
+      "Region": "carnel",
+      "X": -530,
+      "Z": 420,
+      "Radius": 16,
+      "Ground": "cobble",
+      "Links": [
+        "brindlegate",
+        "wrenfold",
+        "shalebrook",
+        "goldhallow_tradehall",
+        "goldhallow_bank",
+        "goldhallow_jeweller",
+        "jewellers_row",
+        "goldsmiths_vault",
+        "goldhallow_runewright",
+        "goldhallow_outfitter",
+        "goldhallow_forge",
+        "the_crucible"
+      ],
+      "Town": "goldhallow_plaza",
+      "City": true,
+      "Social": true,
+      "Monsters": [
+        {
+          "Monster": "city_guard",
+          "Count": 3,
+          "Tint": "#d8b860"
+        }
+      ],
+      "Nodes": [
+        {
+          "Node": "gem_stall",
+          "Count": 3
+        },
+        {
+          "Node": "noble_mark",
+          "Count": 3
+        },
+        {
+          "Node": "guard_pocket",
+          "Count": 3
+        },
+        {
+          "Node": "silk_stall",
+          "Count": 2
+        }
+      ],
+      "Stations": [
+        "waystone"
+      ],
+      "Npcs": [
+        {
+          "Id": "guildmistress_vey",
+          "Name": "Guildmistress Vey",
+          "Role": "Mistress of the Goldsmiths' Guild",
+          "Greeting": "Every ring in the realm was weighed in this square once. Mind the cutpurses; they know what we sell."
+        },
+        {
+          "Id": "bountymaster_hale",
+          "Name": "Bountymaster Hale",
+          "Role": "Bountymaster",
+          "Greeting": "Claim jumpers, mostly. The guild pays by the head and I take my cut. You want work?"
+        }
+      ],
+      "Description": "The jewellers' city in the Carnel Vale. Gold and gems come down from the diggings, and every stall on the square glitters."
+    },
+    {
+      "Id": "goldhallow_tradehall",
+      "Name": "Goldhallow Tradehall",
+      "Kind": "Exchange",
+      "Region": "carnel",
+      "X": -530,
+      "Z": 452,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "goldhallow_plaza"
+      ],
+      "Town": "goldhallow_plaza",
+      "Exchange": true,
+      "Description": "The western Tradehall. Its book is the realm's book: what is listed here can be bought in any city."
+    },
+    {
+      "Id": "goldhallow_bank",
+      "Name": "Bank of Goldhallow",
+      "Kind": "Bank",
+      "Region": "carnel",
+      "X": -509,
+      "Z": 444,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "goldhallow_plaza"
+      ],
+      "Town": "goldhallow_plaza",
+      "Bank": true
+    },
+    {
+      "Id": "goldhallow_jeweller",
+      "Name": "Vey & Daughters, Jewellers",
+      "Kind": "Shop",
+      "Region": "carnel",
+      "X": -499,
+      "Z": 413,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "goldhallow_plaza"
+      ],
+      "Town": "goldhallow_plaza",
+      "Shop": "goldhallow_jeweller"
+    },
+    {
+      "Id": "jewellers_row",
+      "Name": "Jewellers' Row",
+      "Kind": "Landmark",
+      "Region": "carnel",
+      "X": -507,
+      "Z": 397,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "goldhallow_plaza"
+      ],
+      "Town": "goldhallow_plaza",
+      "Nodes": [
+        {
+          "Node": "gem_stall",
+          "Count": 3
+        },
+        {
+          "Node": "silk_stall",
+          "Count": 1
+        }
+      ],
+      "Description": "A covered lane of gem-cutters' stalls. The cutters watch their trays; the cutters' apprentices do not."
+    },
+    {
+      "Id": "goldsmiths_vault",
+      "Name": "The Goldsmiths' Vault",
+      "Kind": "Bank",
+      "Region": "carnel",
+      "X": -560,
+      "Z": 431,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "goldhallow_plaza",
+        "carnel_diggings"
+      ],
+      "Town": "goldhallow_plaza",
+      "Bank": true,
+      "Description": "The guild's strongroom, open to anyone with coin to keep. Its back gate opens on the road up to the diggings."
+    },
+    {
+      "Id": "goldhallow_runewright",
+      "Name": "The Lodestone",
+      "Kind": "Shop",
+      "Region": "carnel",
+      "X": -550,
+      "Z": 395,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "goldhallow_plaza"
+      ],
+      "Town": "goldhallow_plaza",
+      "Shop": "goldhallow_runewright"
+    },
+    {
+      "Id": "goldhallow_outfitter",
+      "Name": "Carnel Outfitters",
+      "Kind": "Shop",
+      "Region": "carnel",
+      "X": -536,
+      "Z": 388,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "goldhallow_plaza"
+      ],
+      "Town": "goldhallow_plaza",
+      "Shop": "goldhallow_outfitter"
+    },
+    {
+      "Id": "goldhallow_forge",
+      "Name": "The Assay Forge",
+      "Kind": "Station",
+      "Region": "carnel",
+      "X": -545,
+      "Z": 448,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "goldhallow_plaza"
+      ],
+      "Town": "goldhallow_plaza",
+      "Stations": [
+        "furnace",
+        "anvil"
+      ]
+    },
+    {
+      "Id": "the_crucible",
+      "Name": "The Crucible",
+      "Kind": "Social",
+      "Region": "carnel",
+      "X": -512,
+      "Z": 460,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "goldhallow_plaza"
+      ],
+      "Town": "goldhallow_plaza",
+      "Social": true,
+      "Shop": "crucible_shop",
+      "Stations": [
+        "range"
+      ],
+      "Description": "The goldsmiths' inn, warm from the forge next door."
+    },
+    {
+      "Id": "brindlegate",
+      "Name": "Brindlegate",
+      "Kind": "Town",
+      "Region": "carnel",
+      "X": -500,
+      "Z": 315,
+      "Radius": 12,
+      "Ground": "rock",
+      "Links": [
+        "highcrown_plaza",
+        "goldhallow_plaza",
+        "wrenfold"
+      ],
+      "Town": "brindlegate",
+      "Bank": true,
+      "Shop": "brindlegate_store",
+      "Stations": [
+        "range",
+        "waystone"
+      ],
+      "Nodes": [
+        {
+          "Node": "farmer_pocket",
+          "Count": 2
+        },
+        {
+          "Node": "silk_stall",
+          "Count": 1
+        }
+      ],
+      "Npcs": [
+        {
+          "Id": "gatewarden_osric",
+          "Name": "Gatewarden Osric",
+          "Role": "Gatewarden",
+          "Greeting": "North to the Vale? Mind the wagons. They come down heavy and they don't stop for anyone."
+        }
+      ],
+      "Description": "A gate-town in the gap north of Highcrown, where the Vale road climbs out of the lowlands."
+    },
+    {
+      "Id": "bearback_slopes",
+      "Name": "Bearback Slopes",
+      "Kind": "Hunting",
+      "Region": "carnel",
+      "X": -420,
+      "Z": 345,
+      "Radius": 16,
+      "Ground": "forest",
+      "Links": [
+        "brindlegate"
+      ],
+      "Monsters": [
+        {
+          "Monster": "silverback_bear",
+          "Count": 4
+        },
+        {
+          "Monster": "bristleback_boar",
+          "Count": 5
+        },
+        {
+          "Monster": "hill_goat",
+          "Count": 4
+        }
+      ],
+      "DangerLevel": 14,
+      "Description": "Pine slopes east of the gate where the bears come down for the berries."
+    },
+    {
+      "Id": "wrenfold",
+      "Name": "Wrenfold",
+      "Kind": "Town",
+      "Region": "carnel",
+      "X": -640,
+      "Z": 360,
+      "Radius": 12,
+      "Ground": "grass",
+      "Links": [
+        "goldhallow_plaza",
+        "brindlegate"
+      ],
+      "Town": "wrenfold",
+      "Bank": true,
+      "Shop": "wrenfold_store",
+      "Stations": [
+        "range",
+        "spinning_wheel",
+        "waystone"
+      ],
+      "Nodes": [
+        {
+          "Node": "flax_patch",
+          "Count": 3
+        },
+        {
+          "Node": "wheat_patch",
+          "Count": 2
+        },
+        {
+          "Node": "farmer_pocket",
+          "Count": 2
+        }
+      ],
+      "Monsters": [
+        {
+          "Monster": "sheep",
+          "Count": 6
+        }
+      ],
+      "Npcs": [
+        {
+          "Id": "shepherd_edda",
+          "Name": "Shepherd Edda",
+          "Role": "Shepherd",
+          "Greeting": "If you've come about the boars, you're late. If you've come about the wool, you're early."
+        }
+      ],
+      "Description": "A shepherds' village under the western highlands, with flax on the terraces and a fold for every family."
+    },
+    {
+      "Id": "wrenfold_woods",
+      "Name": "Wrenfold Woods",
+      "Kind": "Forest",
+      "Region": "carnel",
+      "X": -700,
+      "Z": 410,
+      "Radius": 16,
+      "Ground": "autumn",
+      "Links": [
+        "wrenfold"
+      ],
+      "Nodes": [
+        {
+          "Node": "maple_tree",
+          "Count": 6
+        },
+        {
+          "Node": "willow_tree",
+          "Count": 4
+        },
+        {
+          "Node": "oak_tree",
+          "Count": 3
+        },
+        {
+          "Node": "fox_den",
+          "Count": 3
+        }
+      ],
+      "Description": "Maples climbing the foot of the highlands. The foxes are bolder than the woodcutters."
+    },
+    {
+      "Id": "carnel_diggings",
+      "Name": "Carnel Diggings",
+      "Kind": "Mine",
+      "Region": "carnel",
+      "X": -597,
+      "Z": 455,
+      "Radius": 16,
+      "Ground": "rock",
+      "Links": [],
+      "Nodes": [
+        {
+          "Node": "gold_rock",
+          "Count": 6
+        },
+        {
+          "Node": "gem_rock",
+          "Count": 8
+        },
+        {
+          "Node": "coal_rock",
+          "Count": 4
+        },
+        {
+          "Node": "iron_rock",
+          "Count": 3
+        }
+      ],
+      "Description": "Open diggings above the city, where the carnel seams that named the Vale break the surface."
+    },
+    {
+      "Id": "claimjumpers_camp",
+      "Name": "Claim Jumpers' Camp",
+      "Kind": "Hunting",
+      "Region": "carnel",
+      "X": -635,
+      "Z": 525,
+      "Radius": 15,
+      "Ground": "dirt",
+      "Links": [
+        "carnel_diggings"
+      ],
+      "Monsters": [
+        {
+          "Monster": "claim_jumper",
+          "Count": 6
+        },
+        {
+          "Monster": "claim_boss",
+          "Count": 2
+        }
+      ],
+      "DangerLevel": 32,
+      "Description": "Stolen tents in a high hollow above the diggings. The claim jumpers watch the seams and take what honest miners dig."
+    },
+    {
+      "Id": "shalebrook",
+      "Name": "Shalebrook",
+      "Kind": "Town",
+      "Region": "carnel",
+      "X": -400,
+      "Z": 478,
+      "Radius": 13,
+      "Ground": "rock",
+      "Links": [
+        "goldhallow_plaza",
+        "crag_heights"
+      ],
+      "Town": "shalebrook",
+      "Bank": true,
+      "Shop": "shalebrook_supplies",
+      "Stations": [
+        "furnace",
+        "anvil",
+        "range",
+        "waystone"
+      ],
+      "Npcs": [
+        {
+          "Id": "foreman_ottilie",
+          "Name": "Foreman Ottilie",
+          "Role": "Mine foreman",
+          "Greeting": "Pick, lamp, boots. If you've two of the three you can start today."
+        }
+      ],
+      "Description": "A mining town of slate roofs on the high road between the Vale and the Northreach."
+    },
+    {
+      "Id": "shalebrook_mine",
+      "Name": "Shalebrook Mine",
+      "Kind": "Mine",
+      "Region": "carnel",
+      "X": -345,
+      "Z": 520,
+      "Radius": 16,
+      "Ground": "cave",
+      "Links": [
+        "shalebrook"
+      ],
+      "Nodes": [
+        {
+          "Node": "gold_rock",
+          "Count": 5
+        },
+        {
+          "Node": "gem_rock",
+          "Count": 7
+        },
+        {
+          "Node": "coal_rock",
+          "Count": 4
+        },
+        {
+          "Node": "iron_rock",
+          "Count": 3
+        },
+        {
+          "Node": "verdite_rock",
+          "Count": 2
+        }
+      ],
+      "Monsters": [
+        {
+          "Monster": "cave_spider",
+          "Count": 3
+        }
+      ],
+      "DangerLevel": 22,
+      "Description": "Deep galleries under the shale. The spiders were here first."
+    },
+    {
+      "Id": "glimmer_hollow",
+      "Name": "Glimmer Hollow",
+      "Kind": "Mine",
+      "Region": "carnel",
+      "X": -430,
+      "Z": 545,
+      "Radius": 10,
+      "Ground": "cave",
+      "Links": [
+        "shalebrook_mine"
+      ],
+      "Remote": true,
+      "Nodes": [
+        {
+          "Node": "deep_gem_rock",
+          "Count": 2
+        }
+      ],
+      "Description": "A narrow cleft high above the mine, where the deep stones glitter in the lamp light."
+    }
+  ],
+  "Shops": [
+    {
+      "Id": "goldhallow_jeweller",
+      "Name": "Vey & Daughters, Jewellers",
+      "Location": "goldhallow_jeweller",
+      "Keeper": "Mirelle Vey",
+      "SellMultiplier": 1.2,
+      "BuyMultiplier": 0.5,
+      "RestockTicks": 120,
+      "Stock": [
+        {
+          "Item": "knife",
+          "Qty": 4
+        },
+        {
+          "Item": "needle",
+          "Qty": 4
+        },
+        {
+          "Item": "thread",
+          "Qty": 300
+        },
+        {
+          "Item": "gold_amulet",
+          "Qty": 3
+        },
+        {
+          "Item": "sapphire_amulet",
+          "Qty": 2
+        },
+        {
+          "Item": "emerald_amulet",
+          "Qty": 1
+        },
+        {
+          "Item": "ruby_amulet",
+          "Qty": 1
+        }
+      ]
+    },
+    {
+      "Id": "goldhallow_runewright",
+      "Name": "The Lodestone",
+      "Location": "goldhallow_runewright",
+      "Keeper": "Aldous",
+      "SellMultiplier": 1.15,
+      "BuyMultiplier": 0.5,
+      "RestockTicks": 120,
+      "Stock": [
+        {
+          "Item": "air_rune",
+          "Qty": 1500
+        },
+        {
+          "Item": "mind_rune",
+          "Qty": 1200
+        },
+        {
+          "Item": "water_rune",
+          "Qty": 800
+        },
+        {
+          "Item": "earth_rune",
+          "Qty": 800
+        },
+        {
+          "Item": "fire_rune",
+          "Qty": 600
+        },
+        {
+          "Item": "chaos_rune",
+          "Qty": 100
+        },
+        {
+          "Item": "staff",
+          "Qty": 4
+        },
+        {
+          "Item": "staff_of_earth",
+          "Qty": 3
+        },
+        {
+          "Item": "staff_of_fire",
+          "Qty": 2
+        },
+        {
+          "Item": "staff_of_air",
+          "Qty": 2
+        },
+        {
+          "Item": "wizard_hat",
+          "Qty": 3
+        },
+        {
+          "Item": "wizard_robe",
+          "Qty": 3
+        },
+        {
+          "Item": "wizard_skirt",
+          "Qty": 3
+        },
+        {
+          "Item": "wizard_boots",
+          "Qty": 3
+        }
+      ]
+    },
+    {
+      "Id": "goldhallow_outfitter",
+      "Name": "Carnel Outfitters",
+      "Location": "goldhallow_outfitter",
+      "Keeper": "Brisk",
+      "SellMultiplier": 1.15,
+      "BuyMultiplier": 0.5,
+      "RestockTicks": 120,
+      "Stock": [
+        {
+          "Item": "shortbow",
+          "Qty": 4
+        },
+        {
+          "Item": "oak_shortbow",
+          "Qty": 3
+        },
+        {
+          "Item": "willow_shortbow",
+          "Qty": 2
+        },
+        {
+          "Item": "maple_shortbow",
+          "Qty": 1
+        },
+        {
+          "Item": "iron_arrows",
+          "Qty": 300
+        },
+        {
+          "Item": "steel_arrows",
+          "Qty": 200
+        },
+        {
+          "Item": "feather",
+          "Qty": 800
+        },
+        {
+          "Item": "bowstring",
+          "Qty": 60
+        },
+        {
+          "Item": "leather_body",
+          "Qty": 3
+        },
+        {
+          "Item": "leather_chaps",
+          "Qty": 3
+        },
+        {
+          "Item": "leather_cowl",
+          "Qty": 3
+        },
+        {
+          "Item": "leather_quiver",
+          "Qty": 2
+        },
+        {
+          "Item": "steel_sword",
+          "Qty": 2
+        },
+        {
+          "Item": "steel_helm",
+          "Qty": 2
+        },
+        {
+          "Item": "steel_shield",
+          "Qty": 2
+        }
+      ]
+    },
+    {
+      "Id": "crucible_shop",
+      "Name": "The Crucible",
+      "Location": "the_crucible",
+      "Keeper": "Hob",
+      "SellMultiplier": 1.15,
+      "BuyMultiplier": 0.5,
+      "RestockTicks": 120,
+      "Stock": [
+        {
+          "Item": "bread",
+          "Qty": 30
+        },
+        {
+          "Item": "cooked_trout",
+          "Qty": 30
+        },
+        {
+          "Item": "cooked_salmon",
+          "Qty": 20
+        }
+      ]
+    },
+    {
+      "Id": "brindlegate_store",
+      "Name": "Brindlegate",
+      "Location": "brindlegate",
+      "Keeper": "Nan Brindle",
+      "SellMultiplier": 1.15,
+      "BuyMultiplier": 0.5,
+      "RestockTicks": 120,
+      "Stock": [
+        {
+          "Item": "bread",
+          "Qty": 30
+        },
+        {
+          "Item": "cooked_trout",
+          "Qty": 30
+        },
+        {
+          "Item": "iron_arrows",
+          "Qty": 200
+        },
+        {
+          "Item": "tinderbox",
+          "Qty": 3
+        },
+        {
+          "Item": "hammer",
+          "Qty": 3
+        },
+        {
+          "Item": "knife",
+          "Qty": 3
+        },
+        {
+          "Item": "bronze_pickaxe",
+          "Qty": 2
+        }
+      ]
+    },
+    {
+      "Id": "wrenfold_store",
+      "Name": "Wrenfold",
+      "Location": "wrenfold",
+      "Keeper": "Tamsy",
+      "SellMultiplier": 1.15,
+      "BuyMultiplier": 0.5,
+      "RestockTicks": 120,
+      "Stock": [
+        {
+          "Item": "knife",
+          "Qty": 4
+        },
+        {
+          "Item": "needle",
+          "Qty": 4
+        },
+        {
+          "Item": "thread",
+          "Qty": 300
+        },
+        {
+          "Item": "tinderbox",
+          "Qty": 3
+        },
+        {
+          "Item": "bronze_axe",
+          "Qty": 3
+        },
+        {
+          "Item": "iron_axe",
+          "Qty": 2
+        },
+        {
+          "Item": "flax_seed",
+          "Qty": 40
+        },
+        {
+          "Item": "wheat_seed",
+          "Qty": 40
+        },
+        {
+          "Item": "bread",
+          "Qty": 30
+        },
+        {
+          "Item": "snare",
+          "Qty": 4
+        },
+        {
+          "Item": "box_trap",
+          "Qty": 3
+        },
+        {
+          "Item": "trowel",
+          "Qty": 3
+        }
+      ]
+    },
+    {
+      "Id": "shalebrook_supplies",
+      "Name": "Shalebrook",
+      "Location": "shalebrook",
+      "Keeper": "Gorran",
+      "SellMultiplier": 1.15,
+      "BuyMultiplier": 0.5,
+      "RestockTicks": 120,
+      "Stock": [
+        {
+          "Item": "iron_pickaxe",
+          "Qty": 3
+        },
+        {
+          "Item": "steel_pickaxe",
+          "Qty": 3
+        },
+        {
+          "Item": "hammer",
+          "Qty": 4
+        },
+        {
+          "Item": "coal",
+          "Qty": 200
+        },
+        {
+          "Item": "cooked_trout",
+          "Qty": 30
+        },
+        {
+          "Item": "bread",
+          "Qty": 30
+        },
+        {
+          "Item": "tinderbox",
+          "Qty": 3
+        }
+      ]
+    }
+  ],
+  "Quests": [
+    {
+      "Id": "the_road_to_goldhallow",
+      "Name": "The Road to Goldhallow",
+      "Difficulty": "Novice",
+      "StartNpc": "gatewarden_osric",
+      "StartLocation": "brindlegate",
+      "Summary": "The Gatewarden has a letter for the Goldsmiths' Guild and no one to carry it up the Vale road.",
+      "Region": "carnel",
+      "Series": "The Gilded Vale",
+      "SeriesPart": 1,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "gatewarden_osric",
+          "Journal": "Speak to Gatewarden Osric at Brindlegate.",
+          "Dialogue": [
+            "Gatewarden Osric: The guild wants hands. I want this letter off my desk. Goldhallow's up the Vale road; follow the wagons."
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "goldhallow_plaza",
+          "Journal": "Follow the Vale road north to Goldhallow.",
+          "Dialogue": [
+            "The road tops a rise and the Vale opens below: green fields, grey peaks, and a walled city that glitters in the sun."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "guildmistress_vey",
+          "Journal": "Give the Gatewarden's letter to Guildmistress Vey in Goldhallow Square.",
+          "Dialogue": [
+            "Guildmistress Vey: Osric's hand. He says you can be trusted with a sword. We'll see.",
+            "Guildmistress Vey: Welcome to Goldhallow. There's a Tradehall here now, and more work in the diggings than there are miners."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 600,
+        "Xp": [
+          {
+            "Skill": "agility",
+            "Amount": 800
+          },
+          {
+            "Skill": "mining",
+            "Amount": 400
+          }
+        ],
+        "Items": [
+          {
+            "Item": "cooked_trout",
+            "Qty": 5
+          }
+        ]
+      },
+      "RequiredCombat": 0
+    },
+    {
+      "Id": "claim_jumpers",
+      "Name": "Claim Jumpers",
+      "Difficulty": "Intermediate",
+      "StartNpc": "guildmistress_vey",
+      "StartLocation": "goldhallow_plaza",
+      "Summary": "Claim jumpers have stolen the guild's assay seal and are stamping their own gold with it. Get it back.",
+      "Region": "carnel",
+      "Series": "The Gilded Vale",
+      "SeriesPart": 2,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "guildmistress_vey",
+          "Journal": "Speak to Guildmistress Vey in Goldhallow Square.",
+          "Dialogue": [
+            "Guildmistress Vey: Someone walked out of the Assay Forge with our seal. Now there's gold on the Tradehall with our stamp and none of our weight.",
+            "Guildmistress Vey: The claim jumpers camp above the diggings. Their boss will have it."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "claim_jumper",
+          "Qty": 6,
+          "Journal": "Defeat 6 claim jumpers above the Carnel Diggings."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "claim_boss",
+          "Qty": 1,
+          "Journal": "Defeat a claim boss and take the assay seal.",
+          "Item": "assay_seal",
+          "DropChance": 1.0
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "guildmistress_vey",
+          "Item": "assay_seal",
+          "Qty": 1,
+          "Journal": "Bring the assay seal back to Guildmistress Vey.",
+          "Dialogue": [
+            "Guildmistress Vey: Our seal. I'll have every bar they stamped melted down. Thank you."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 2000,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 2500
+          },
+          {
+            "Skill": "strength",
+            "Amount": 2500
+          },
+          {
+            "Skill": "defense",
+            "Amount": 2000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "cooked_salmon",
+            "Qty": 10
+          }
+        ]
+      },
+      "RequiredCombat": 26,
+      "RequiredQuests": [
+        "the_road_to_goldhallow"
+      ]
+    },
+    {
+      "Id": "the_assayers_proof",
+      "Name": "The Assayer's Proof",
+      "Difficulty": "Intermediate",
+      "StartNpc": "foreman_ottilie",
+      "StartLocation": "shalebrook",
+      "Summary": "Foreman Ottilie wants the guild to buy Shalebrook gold, and the guild wants proof the seam is honest.",
+      "Region": "carnel",
+      "Series": "The Gilded Vale",
+      "SeriesPart": 3,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "foreman_ottilie",
+          "Journal": "Speak to Foreman Ottilie in Shalebrook.",
+          "Dialogue": [
+            "Foreman Ottilie: Ten gold ore and three sapphires. Vey will weigh them herself, and then she'll have to buy from us."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "foreman_ottilie",
+          "Item": "gold_ore",
+          "Qty": 10,
+          "Journal": "Bring Foreman Ottilie 10 gold ore.",
+          "Dialogue": [
+            "Foreman Ottilie: Good colour. Now the stones."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "foreman_ottilie",
+          "Item": "sapphire",
+          "Qty": 3,
+          "Journal": "Bring Foreman Ottilie 3 sapphires.",
+          "Dialogue": [
+            "Foreman Ottilie: That'll do. Shalebrook gold under the guild's own seal. Here's your share."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 2400,
+        "Xp": [
+          {
+            "Skill": "mining",
+            "Amount": 6000
+          },
+          {
+            "Skill": "crafting",
+            "Amount": 2000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "gold_bar",
+            "Qty": 2
+          }
+        ]
+      },
+      "RequiredCombat": 0,
+      "RequiredQuests": [
+        "claim_jumpers"
+      ],
+      "Requirements": [
+        {
+          "Skill": "mining",
+          "Level": 40
+        }
+      ]
+    },
+    {
+      "Id": "boars_in_the_fold",
+      "Name": "Boars in the Fold",
+      "Difficulty": "Novice",
+      "StartNpc": "shepherd_edda",
+      "StartLocation": "wrenfold",
+      "Summary": "Boars from Bearback Slopes keep breaking into Wrenfold's folds. Shepherd Edda wants them thinned out.",
+      "Region": "carnel",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "shepherd_edda",
+          "Journal": "Speak to Shepherd Edda in Wrenfold.",
+          "Dialogue": [
+            "Shepherd Edda: Five boars. Bearback Slopes, east of the gate. They come for the lambs' feed and leave the gates in splinters."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "bristleback_boar",
+          "Qty": 5,
+          "Journal": "Defeat 5 bristleback boars on Bearback Slopes."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "shepherd_edda",
+          "Journal": "Return to Shepherd Edda in Wrenfold.",
+          "Dialogue": [
+            "Shepherd Edda: Quiet nights again. Take this, and some bread for the road."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 350,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 600
+          },
+          {
+            "Skill": "strength",
+            "Amount": 600
+          }
+        ],
+        "Items": [
+          {
+            "Item": "bread",
+            "Qty": 5
+          }
+        ]
+      },
+      "RequiredCombat": 8
+    },
+    {
+      "Id": "contract_claim_jumpers",
+      "Name": "Contract: Claim Jumpers",
+      "Difficulty": "Intermediate",
+      "StartNpc": "bountymaster_hale",
+      "StartLocation": "goldhallow_plaza",
+      "Summary": "The claim jumpers always come back to the high hollow. The guild pays Hale, and Hale pays you.",
+      "Region": "carnel",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "bountymaster_hale",
+          "Journal": "Take the contract from Bountymaster Hale.",
+          "Dialogue": [
+            "Bountymaster Hale: Above the diggings. Six of them."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "claim_jumper",
+          "Qty": 6,
+          "Journal": "Defeat 6 claim jumpers above the Carnel Diggings."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "bountymaster_hale",
+          "Journal": "Return to Bountymaster Hale for your pay.",
+          "Dialogue": [
+            "Bountymaster Hale: The diggings are quiet for a day or two. Your pay."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 450,
+        "Xp": [
+          {
+            "Skill": "slaying",
+            "Amount": 1700
+          }
+        ],
+        "Items": []
+      },
+      "RequiredCombat": 24,
+      "Repeatable": true,
+      "CooldownHours": 20
+    }
+  ]
+}

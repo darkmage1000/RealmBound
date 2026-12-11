@@ -123,12 +123,9 @@ namespace RealmBound.Core.Sim
                 a.Gear.Worn[EquipSlot.Ammo] = itemId; a.Gear.AmmoQty = qty;
                 return true;
             }
-            int freeNeeded = 0;
+            int freeNeeded = SwapRoom(sim.Db, a, d);
             var prev = a.Gear.Get(d.Slot);
-            if (prev != null) freeNeeded++;
-            string shieldToRemove = null;
-            if (d.TwoHanded && a.Gear.Get(EquipSlot.Shield) != null) { shieldToRemove = a.Gear.Get(EquipSlot.Shield); freeNeeded++; }
-            if (d.Slot == EquipSlot.Shield && a.Gear.Def(sim.Db, EquipSlot.Weapon)?.TwoHanded == true) freeNeeded++;
+            string shieldToRemove = d.TwoHanded ? a.Gear.Get(EquipSlot.Shield) : null;
             a.Inv.Remove(itemId, 1);
             if (a.Inv.FreeSlots < freeNeeded) { a.Inv.Add(sim.Db, itemId, 1); return false; }
             if (prev != null) a.Inv.Add(sim.Db, prev, 1);
@@ -139,6 +136,28 @@ namespace RealmBound.Core.Sim
             // wielding a real weapon picks your fighting style; a pickaxe or axe for gathering does not
             if (d.Slot == EquipSlot.Weapon && d.ToolType == null && d.Category != "tool") a.PreferredStyle = d.WeaponStyle == CombatStyle.None ? CombatStyle.Melee : d.WeaponStyle;
             return true;
+        }
+
+        /// <summary>
+        /// Pack slots that putting this on frees up gear into: the old item in that slot, plus the shield a two-handed bow
+        /// takes off (or the two-handed weapon a shield does). The item itself leaves the pack.
+        /// </summary>
+        public static int SwapRoom(ContentDb db, Adventurer a, ItemDef d)
+        {
+            if (d == null || d.Slot == EquipSlot.Ammo || d.Slot == EquipSlot.None) return 0;
+            int n = a.Gear.Get(d.Slot) != null ? 1 : 0;
+            if (d.TwoHanded && a.Gear.Get(EquipSlot.Shield) != null) n++;
+            if (d.Slot == EquipSlot.Shield && a.Gear.Def(db, EquipSlot.Weapon)?.TwoHanded == true) n++;
+            return n;
+        }
+
+        /// <summary>Is there room in the pack for what putting this on takes off?</summary>
+        public static bool RoomToEquip(ContentDb db, Adventurer a, string itemId)
+        {
+            var d = db.Item(itemId);
+            if (d == null) return true;
+            int freed = a.Inv.Count(itemId) == 1 || !d.Stackable ? 1 : 0;
+            return a.Inv.FreeSlots + freed >= SwapRoom(db, a, d);
         }
 
         public static bool Unequip(Simulation sim, Adventurer a, EquipSlot slot)

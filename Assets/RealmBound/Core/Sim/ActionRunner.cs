@@ -52,13 +52,7 @@ namespace RealmBound.Core.Sim
                 && a.Location != null && act.Location == a.Location && LiveAmbusher(a) is MonsterDef amb)
             {
                 a.Log(_s.Tick, $"Was set upon by a {amb.Name.ToLower()} at {Db.LocName(a.Location)}");
-                // caught with a bow and nothing to shoot: draw a melee weapon from the pack, or fight bare-handed
-                if (!GameRules.CombatReady(Db, a, out _, out _, out _) && a.Gear.Def(Db, EquipSlot.Weapon)?.WeaponStyle == CombatStyle.Ranged)
-                {
-                    var melee = a.Inv.Slots.Select(s => Db.Item(s.Id)).Where(d => d != null && d.Slot == EquipSlot.Weapon && d.WeaponStyle == CombatStyle.Melee && GameRules.CanEquip(Db, a, d))
-                        .OrderByDescending(d => d.AttackBonus + d.StrengthBonus).FirstOrDefault();
-                    if (melee != null) GameRules.Equip(_s, a, melee.Id); else if (a.Inv.FreeSlots > 0) GameRules.Unequip(_s, a, EquipSlot.Weapon);
-                }
+                DrawForAFight(a);
                 a.Action = act = new ActionState { Kind = ActionKind.Fight, Location = a.Location, Target = amb.Id, NodeIndex = -1, Count = 1, StartTick = _s.Tick,
                                                    Reason = $"fighting off a {amb.Name.ToLower()}", ActivityId = $"combat:{amb.Id}@{a.Location}" };
             }
@@ -93,13 +87,26 @@ namespace RealmBound.Core.Sim
                     GameRules.RechargePrayer(a);
                     result = StepResult.Completed; return 3;
                 case ActionKind.Equip:
-                    foreach (var id in (act.Item ?? "").Split(';').Where(x => x.Length > 0))
                     {
-                        // "-Weapon" takes off whatever is in that slot (same rule a player uses to unequip)
-                        if (id[0] == '-') { if (System.Enum.TryParse<EquipSlot>(id.Substring(1), out var slot)) GameRules.Unequip(_s, a, slot); }
-                        else GameRules.Equip(_s, a, id);
+                        int worn = 0, tried = 0; string stuck = null;
+                        foreach (var id in (act.Item ?? "").Split(';').Where(x => x.Length > 0))
+                        {
+                            tried++;
+                            bool ok;
+                            // "-Weapon" takes off whatever is in that slot (same rule a player uses to unequip)
+                            if (id[0] == '-') ok = System.Enum.TryParse<EquipSlot>(id.Substring(1), out var slot) && GameRules.Unequip(_s, a, slot);
+                            else ok = GameRules.Equip(_s, a, id);
+                            if (ok) worn++; else stuck = stuck ?? id;
+                        }
+                        // nothing went on (no room in the pack for what it would take off): say so, rather than "done" and the same swap again
+                        if (tried > 0 && worn == 0)
+                        {
+                            result = StepResult.Failed;
+                            Fail(a, stuck[0] == '-' ? "no room in the pack to take that off" : "no room in the pack to swap in " + Db.ItemName(stuck));
+                            return 1;
+                        }
+                        result = StepResult.Completed; return 1;
                     }
-                    result = StepResult.Completed; return 1;
                 case ActionKind.TakeTask:
                     result = TakeSlayingTask(a, out var smsg) ? StepResult.Completed : StepResult.Failed;
                     if (result == StepResult.Failed) Fail(a, smsg);
@@ -326,6 +333,19 @@ namespace RealmBound.Core.Sim
         /// A guard walking his beat here comes for a thief who's just been caught: a fight he won't finish. He beats them down
         /// to a quarter of their life points and lets them go with a warning (see <see cref="GameRules.ArrestFloor"/>).
         /// </summary>
+        /// <summary>
+        /// Set upon (by a monster, or a guard who caught them stealing) with a bow and nothing to shoot: draw a melee weapon
+        /// from the pack, or fight bare-handed. (A thief with an empty training bow used to fail the fight outright, over and over.)
+        /// </summary>
+        void DrawForAFight(Adventurer a)
+        {
+            if (GameRules.CombatReady(Db, a, out _, out _, out _) || a.Gear.Def(Db, EquipSlot.Weapon)?.WeaponStyle != CombatStyle.Ranged) return;
+            var melee = a.Inv.Slots.Select(s => Db.Item(s.Id)).Where(d => d != null && d.Slot == EquipSlot.Weapon && d.WeaponStyle == CombatStyle.Melee && GameRules.CanEquip(Db, a, d))
+                .OrderByDescending(d => d.AttackBonus + d.StrengthBonus).FirstOrDefault();
+            if (melee != null && GameRules.Equip(_s, a, melee.Id)) return;
+            if (a.Inv.FreeSlots > 0) GameRules.Unequip(_s, a, EquipSlot.Weapon);
+        }
+
         bool CallTheGuard(Adventurer a, string loc)
         {
             if (loc == null || a.Delve != null || !Db.Locations.TryGetValue(loc, out var l)) return false;
@@ -340,6 +360,7 @@ namespace RealmBound.Core.Sim
                         && o.Action.Kind == ActionKind.Fight && o.Action.Target == md.Id && o.Action.NodeIndex == i && o.Action.Location == loc) continue;   // busy with someone else
                     ReleaseNode(a);
                     mi.EngagedBy = a.Id;
+                    if (!a.IsHuman) DrawForAFight(a);
                     a.Action = new ActionState { Kind = ActionKind.Fight, Location = loc, Target = md.Id, NodeIndex = i, Count = 1, StartTick = _s.Tick,
                                                  NextAttackTick = _s.Tick + 2, MonsterNextAttackTick = _s.Tick + 1, Arrest = true, HumanDriven = a.IsHuman,
                                                  Reason = "a guard caught them stealing", ActivityId = $"combat:{md.Id}@{loc}" };
