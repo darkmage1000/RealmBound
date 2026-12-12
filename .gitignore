@@ -120,6 +120,8 @@ InitTestScene*.unity*
 Tools/HeadlessSim/bin/
 Tools/HeadlessSim/obj/
 *.rbworld
+# realms recorded for each public release (made by the tests; nobody plays them)
+!/Assets/RealmBound/Tests/Editor/Shipped/*.rbworld
 *.rbworld.bak*
 !Tools/HeadlessSim/HeadlessSim.csproj
 

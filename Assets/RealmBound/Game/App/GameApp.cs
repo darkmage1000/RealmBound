@@ -73,6 +73,7 @@ namespace RealmBound.Game.App
             DontDestroyOnLoad(gameObject);
             Screen.sleepTimeout = SleepTimeout.SystemSetting;
             if (Application.isMobilePlatform) Screen.orientation = ScreenOrientation.LandscapeLeft;
+            if (!string.IsNullOrEmpty(Application.buildGUID)) SaveSystem.AppBuild = Application.version + " " + Application.buildGUID;   // a new one for every build
             var packs = Resources.LoadAll<TextAsset>("Content").OrderBy(t => t.name).Select(t => t.text).ToList();
             Db = ContentDb.Load(packs);
             foreach (var w in Db.Warnings) Debug.LogWarning("[Content] " + w);
@@ -146,6 +147,7 @@ namespace RealmBound.Game.App
         public List<SaveInfo> ListRealms()
         {
             Directory.CreateDirectory(SavesDir);
+            if (!Busy) foreach (var r in SaveSystem.RecoverInterrupted(SavesDir)) Debug.LogWarning("Brought back " + r + " after an interrupted save");
             return Directory.GetFiles(SavesDir, "*" + SaveSystem.Extension).Select(SaveSystem.Inspect).OrderByDescending(s => s.SavedUtc).ToList();
         }
 

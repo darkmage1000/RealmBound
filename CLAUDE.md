@@ -57,6 +57,12 @@ foreach ($seed in 7, 23) {
 }
 ```
 
+## Public releases and players' saves
+Other people play the GitHub release, so an update must never break or lose a realm (owner's condition for publishing, December 12, 2026).
+- Never remove, rename or change the type of a saved field, enum value, item, place, quest (or quest step), recipe or other content ID that has shipped. If it has to change, add a migration in `SaveSystem.Migrations`, raise `SaveFormat.CurrentVersion`, and list the old name in `SaveSafetyTests.Migrated`.
+- `Tests/Editor/Shipped` holds one realm and one list of names per public release. Never edit or delete them. Before each new public release, call `SaveSafetyTests.Record("buildNN")` through MCP `execute_code` and commit the pair.
+- Every release: higher `bundleVersionCode`, same package name, release keystore. Never ask players to uninstall (it deletes their realms).
+
 ## Rules of the road
 - Never let AI bypass rules or fabricate items/coins/xp/news/player counts.
 - New content must be plannable by the AI and registered by the director automatically (it is, if it goes through ContentDb). Check new quests with `--quests` (AI planning only follows quest prerequisite chains about three deep). Every new item needs a use (EveryItemHasAUse test).

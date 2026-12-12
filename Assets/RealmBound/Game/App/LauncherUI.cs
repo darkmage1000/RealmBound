@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using RealmBound.Core.Model;
@@ -312,6 +313,8 @@ namespace RealmBound.Game.App
         }
 
         // ===================== realm & saves =====================
+        readonly Dictionary<string, SaveInfo> _copyInfo = new Dictionary<string, SaveInfo>();   // backups never change, so each is read once
+
         void SavesTab()
         {
             var list = UiKit.ScrollList(_content, out _);
@@ -370,6 +373,26 @@ namespace RealmBound.Game.App
                     catch (Exception e) { _status = "Import failed (nothing was changed): " + e.Message; }
                     Rebuild();
                 }, UiKit.PlayCol, 13).Size(40, 90);
+            }
+            var kept = SaveSystem.BackupsDir(GameApp.SavesDir);
+            var copies = Directory.Exists(kept) ? Directory.GetFiles(kept, "*" + SaveSystem.Extension).Select(f => _copyInfo.TryGetValue(f, out var ci0) ? ci0 : _copyInfo[f] = SaveSystem.Inspect(f)).OrderByDescending(x => x.SavedUtc).ToList() : new List<SaveInfo>();
+            if (copies.Count > 0)
+            {
+                UiKit.Label(list, "<b>Backups</b> <color=#a09080>(yours, and the copy kept of each realm before a game update)</color>", 17, UiKit.Gold).Size(34);
+                foreach (var info in copies)
+                {
+                    var ci = info; bool auto = Path.GetFileName(ci.Path).Contains("_before_update_");
+                    var rw = UiKit.Row(list, 40, 6);
+                    var lbl = UiKit.Label(rw.transform, $"{ci.WorldName ?? Path.GetFileName(ci.Path)}{(auto ? " before an update" : "")} — {(ci.Valid ? $"{ci.HumanName ?? "no character"}, saved {ci.SavedUtc.ToLocalTime():g}" : "<color=#d06050>damaged</color>")}", 14);
+                    lbl.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                    if (!ci.Valid) continue;
+                    UiKit.Button(rw.transform, "Bring back", () =>
+                    {
+                        try { var p = SaveSystem.Import(ci.Path, GameApp.SavesDir); _status = "Brought back as a separate realm: " + Path.GetFileName(p) + ". Load it above."; }
+                        catch (Exception e) { _status = "Couldn't bring it back (nothing was changed): " + e.Message; }
+                        Rebuild();
+                    }, UiKit.PlayCol, 13).Size(40, 110);
+                }
             }
             UiKit.Label(list, _status, 14, UiKit.Gold).Size(40);
         }

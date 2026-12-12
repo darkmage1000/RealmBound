@@ -2,6 +2,12 @@
 
 ## Unreleased: AI sailors, delves, divination and bridges
 
+- **Realms are safe across updates (Android build 54).**
+  - The first time a new build opens a realm, it keeps a copy of the file from before the update (the newest three per realm). **Launcher → Realm & saves → Backups** brings one back as a separate realm; your manual backups are listed there too.
+  - Saving swaps the new file in with one step, so a realm can't go missing if the phone closes the game mid-save. A realm whose file did go missing comes back from its newest good backup.
+  - An older version of the game leaves a realm from a newer one alone and says to update. Before, it could open an older backup and save over the newer realm.
+  - `SaveSafetyTests` checks, for every public release, a realm saved by that build (a player with one of everything and every quest under way) and the list of everything its saves may name (2,589 fields, items, places, quests and more). Removing or renaming any of them fails the tests.
+  - Checked by hand: realms made by 0.3.0 and four later versions, and two real phone realms, all open in this version and run on for a game day.
 - **Nothing stands inside anything else; fountains are solid (Android build 53).** The world's plan now knows the footprint of every building, fountain, stall, tent, boulder and tree, and everything is placed around them.
   - **Resources:** rocks, trees, patches and stalls keep clear of buildings, waystones, work stations, scenery and each other. The Azure Spire's essence rocks no longer overlap the waystone and front steps. Resources also stay on ground you can walk to: two coal rocks at Frostvein Mine sat up a slope too steep to climb.
   - **Fountains:** every city and market-town fountain, and Velmora Estate's, blocks your way. Quest givers, idlers and passing travellers keep out of the water; travellers walk round the rim.

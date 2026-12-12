@@ -17,6 +17,8 @@ namespace RealmBound.Core.Persistence
         public string Format = "RealmBound.World";
         public int Version;
         public string Platform;
+        /// <summary>Which build of the game wrote this (null before build 54).</summary>
+        public string Build;
         public DateTime SavedUtc;
         public string WorldName = "";
         public int Population;
@@ -47,6 +49,12 @@ namespace RealmBound.Core.Persistence
     {
         public const string Extension = ".rbworld";
         public const int BackupsKept = 5;
+        public const int UpdateCopiesKept = 3;
+        const string UpdateMark = "_before_update_";
+
+        /// <summary>This build of the game, set at startup. When a realm was last saved by another build, the file is copied aside before this
+        /// build ever writes to it (the rotating backups only reach back about ten minutes).</summary>
+        public static string AppBuild;
 
         static readonly Dictionary<int, Action<JObject>> Migrations = new Dictionary<int, Action<JObject>>
         {
@@ -91,7 +99,7 @@ namespace RealmBound.Core.Persistence
             var json = JsonConvert.SerializeObject(state, ContentDb.JsonSettings());
             var env = new SaveEnvelope
             {
-                Version = SaveFormat.CurrentVersion, Platform = platform, SavedUtc = state.LastSavedUtc, WorldName = worldName,
+                Version = SaveFormat.CurrentVersion, Platform = platform, Build = AppBuild, SavedUtc = state.LastSavedUtc, WorldName = worldName,
                 Population = state.Adventurers.Count, Tick = state.Tick,
                 HumanName = HumanLabel(state), Checksum = Sha(json), Json = json
             };
@@ -115,12 +123,17 @@ namespace RealmBound.Core.Persistence
                 return JsonConvert.DeserializeObject<SaveEnvelope>(sr.ReadToEnd());
         }
 
-        public static WorldState Deserialize(byte[] data)
+        /// <summary>The realm was saved by a later version of the game: nothing is wrong with the file, the game needs updating.</summary>
+        public class NewerVersionException : IOException { public NewerVersionException(string m) : base(m) { } }
+
+        public static WorldState Deserialize(byte[] data) => Deserialize(data, out _);
+
+        static WorldState Deserialize(byte[] data, out SaveEnvelope env)
         {
-            var env = ReadEnvelope(data);
+            env = ReadEnvelope(data);
             if (env == null || env.Format != "RealmBound.World") throw new InvalidDataException("Not a RealmBound world file.");
             if (Sha(env.Json) != env.Checksum) throw new InvalidDataException("World file is corrupted (checksum mismatch).");
-            if (env.Version > SaveFormat.CurrentVersion) throw new InvalidDataException($"World was saved by a newer version (v{env.Version}).");
+            if (env.Version > SaveFormat.CurrentVersion) throw new NewerVersionException("this realm was saved by a newer version of the game. Update the game to open it.");
             string json = env.Json;
             if (env.Version < SaveFormat.CurrentVersion)
             {
@@ -147,9 +160,57 @@ namespace RealmBound.Core.Persistence
             File.WriteAllBytes(tmp, bytes);
             // verify what we wrote before replacing anything
             Deserialize(File.ReadAllBytes(tmp));
-            if (File.Exists(path)) RotateBackups(path);
-            if (File.Exists(path)) File.Delete(path);
-            File.Move(tmp, path);
+            if (!File.Exists(path)) { File.Move(tmp, path); return; }
+            RotateBackups(path);
+            SwapIn(tmp, path);
+        }
+
+        /// <summary>Puts the new file in place of the old one in a single step, so the realm never goes missing if the game is killed mid-save.</summary>
+        static void SwapIn(string tmp, string path)
+        {
+            try { File.Replace(tmp, path, null); }
+            catch (Exception) when (File.Exists(tmp))   // a disk that can't swap: the two-step way (RecoverInterrupted covers the gap)
+            {
+                if (File.Exists(path)) File.Delete(path);
+                File.Move(tmp, path);
+            }
+        }
+
+        /// <summary>Realms whose main file went missing because the game was killed in the middle of a save come back from the new file or the newest good backup.</summary>
+        public static List<string> RecoverInterrupted(string savesDir)
+        {
+            var back = new List<string>();
+            if (!Directory.Exists(savesDir)) return back;
+            var names = Directory.GetFiles(savesDir).Select(f => { int i = f.LastIndexOf(Extension + ".", StringComparison.Ordinal); return i < 0 ? null : f.Substring(0, i + Extension.Length); })
+                .Where(f => f != null).Distinct().ToList();
+            foreach (var path in names)
+            {
+                if (File.Exists(path)) continue;
+                foreach (var from in new[] { path + ".tmp" }.Concat(Enumerable.Range(1, BackupsKept).Select(i => $"{path}.bak{i}")))
+                {
+                    if (!File.Exists(from)) continue;
+                    try { if (!Inspect(from).Valid) continue; File.Copy(from, path); back.Add(path); break; } catch { }
+                }
+            }
+            return back;
+        }
+
+        public static string BackupsDir(string savesDir) => Path.Combine(savesDir, "Backups");
+
+        /// <summary>Keeps the realm exactly as the previous build left it (the newest few per realm).</summary>
+        static void KeepBeforeUpdate(string path, SaveEnvelope env)
+        {
+            if (AppBuild == null || env.Build == AppBuild) return;
+            try
+            {
+                var dir = BackupsDir(Path.GetDirectoryName(path)); Directory.CreateDirectory(dir);
+                var mark = Path.GetFileNameWithoutExtension(path) + UpdateMark;
+                var dst = Path.Combine(dir, mark + env.SavedUtc.ToString("yyyyMMdd_HHmmss") + Extension);
+                if (!File.Exists(dst)) File.Copy(path, dst);
+                foreach (var old in Directory.GetFiles(dir, mark + "*" + Extension).OrderByDescending(f => f, StringComparer.Ordinal).Skip(UpdateCopiesKept)) File.Delete(old);
+            }
+            catch (IOException) { }   // no room for a copy: the realm still opens
+            catch (UnauthorizedAccessException) { }
         }
 
         static void RotateBackups(string path)
@@ -167,7 +228,8 @@ namespace RealmBound.Core.Persistence
         public static WorldState Load(string path, out string recoveredFrom)
         {
             recoveredFrom = null;
-            try { return Deserialize(File.ReadAllBytes(path)); }
+            try { var st = Deserialize(File.ReadAllBytes(path), out var env); KeepBeforeUpdate(path, env); return st; }
+            catch (NewerVersionException) { throw; }   // an older copy would open, then overwrite the newer realm
             catch (Exception)
             {
                 for (int i = 1; i <= BackupsKept; i++)
