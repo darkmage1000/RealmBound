@@ -2,6 +2,7 @@
 
 ## Unreleased: AI sailors, delves, divination and bridges
 
+- **Delete realms, backups and copies (Android build 56).** Each has a **Delete** button under **Realm & saves**. It takes two separate taps, because deleting can't be undone. Deleting a realm leaves its backups and Downloads copies, which have their own buttons. If the realm was loaded, the game opens your most recent other one. The screen also keeps its place after each tap, and messages stay in view at the top.
 - **Copies of your realm in the phone's Downloads (Android build 55).** Uninstalling the game deletes the realms inside it, but not these.
   - On Android 10 and newer, the game keeps copies in `Downloads/RealmBound` by itself while you play (at most every ten minutes, the last one from each of the newest three days). Turn it off under **Realm & saves**.
   - **Save to phone** puts one there when you ask, and the game never tidies those away. **Save to Drive...** opens the phone's file picker to keep one anywhere (Android 8 and 9 use this).

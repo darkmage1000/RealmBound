@@ -195,6 +195,14 @@ namespace RealmBound.Core.Persistence
             return back;
         }
 
+        /// <summary>Deletes a realm for good, with its rotating backups (or it would be taken for an interrupted save and come back).
+        /// The main file goes last, so stopping halfway leaves a whole realm. Copies in the Backups folder or elsewhere stay.</summary>
+        public static void DeleteRealm(string path)
+        {
+            foreach (var f in new[] { path + ".tmp" }.Concat(Enumerable.Range(1, BackupsKept).Select(i => $"{path}.bak{i}")).Append(path))
+                if (File.Exists(f)) File.Delete(f);
+        }
+
         public static string BackupsDir(string savesDir) => Path.Combine(savesDir, "Backups");
 
         /// <summary>Keeps the realm exactly as the previous build left it (the newest few per realm).</summary>

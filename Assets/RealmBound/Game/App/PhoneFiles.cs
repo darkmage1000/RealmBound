@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using RealmBound.Core.Persistence;
 using UnityEngine;
 
@@ -48,6 +49,21 @@ namespace RealmBound.Game.App
             Send("save", path, SaveSystem.CopyName(path, DateTime.Now, true), "auto");
         }
 
+        /// <summary>Names of the copies this install has in Downloads/RealmBound, newest first. (Copies from before a reinstall belong to the phone's Files app.)</summary>
+        public static List<string> Copies()
+        {
+            if (!HasDownloads) return new List<string>();
+            try { return Java.CallStatic<string>("list", Activity).Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries).OrderByDescending(When, StringComparer.Ordinal).ToList(); }
+            catch (Exception e) { Debug.LogWarning("Phone files: " + e.Message); return new List<string>(); }
+        }
+        static string When(string name) { int i = name.IndexOf("_20", StringComparison.Ordinal); return i < 0 ? name : name.Substring(i); }
+
+        public static void DeleteCopy(string name)
+        {
+            try { Java.CallStatic("drop", Activity, name); Status = $"Deleted {name} from Downloads."; }
+            catch (Exception e) { Status = "The phone couldn't do that: " + e.Message; }
+        }
+
         public static void SaveToDownloads(string path) { Status = "Saving a copy to Downloads..."; Send("save", path, SaveSystem.CopyName(path, DateTime.Now, false), "saved"); }
         public static void SaveSomewhere(string path) { Status = "Choose where to keep the copy."; Send("pickToSave", path, SaveSystem.CopyName(path, DateTime.Now, false)); }
         public static void BringBack() { Status = "Choose a realm file (its name ends in .rbworld)."; Send("pickToOpen", Picked); }
@@ -71,7 +87,7 @@ namespace RealmBound.Game.App
             {
                 case "auto":
                     PlayerPrefs.SetString("rb.lastphonecopy", DateTime.Now.ToString("g"));
-                    try { Java.CallStatic("drop", Activity, string.Join("\n", SaveSystem.CopiesToDrop(_autoPath, Java.CallStatic<string>("list", Activity).Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries)))); }
+                    try { Java.CallStatic("drop", Activity, string.Join("\n", SaveSystem.CopiesToDrop(_autoPath, Copies()))); }
                     catch (Exception e) { Debug.LogWarning("Phone files: " + e.Message); }
                     return false;
                 case "auto-failed": Debug.LogWarning("Copy to Downloads failed: " + text); return false;

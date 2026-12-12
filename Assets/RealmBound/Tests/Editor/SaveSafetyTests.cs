@@ -214,6 +214,24 @@ namespace RealmBound.Tests
         }
 
         [Test]
+        public void ADeletedRealmStaysDeletedAndTakesNothingElseWithIt()
+        {
+            string P(string n) => Path.Combine(_tmp, n + SaveSystem.Extension);
+            var st = Small();
+            foreach (var n in new[] { "Vale", "Vale_1" }) for (int i = 0; i < SaveSystem.BackupsKept + 2; i++) SaveSystem.Write(P(n), st, "test", n);
+            var copy = SaveSystem.ManualBackup(P("Vale"));
+            File.WriteAllBytes(P("Vale") + ".tmp", File.ReadAllBytes(P("Vale")));
+            int others = Directory.GetFiles(_tmp, "Vale_1*").Length;
+
+            SaveSystem.DeleteRealm(P("Vale"));
+            Assert.IsEmpty(SaveSystem.RecoverInterrupted(_tmp), "it came back");
+            Assert.IsEmpty(Directory.GetFiles(_tmp).Where(f => Path.GetFileName(f).StartsWith("Vale.")));
+            Assert.AreEqual(1 + SaveSystem.BackupsKept, others);
+            Assert.AreEqual(others, Directory.GetFiles(_tmp, "Vale_1*").Length, "the other realm is whole");
+            Assert.AreEqual("Vale.rbworld", Path.GetFileName(SaveSystem.Import(copy, _tmp, "Vale.rbworld")), "a backup still brings it back");
+        }
+
+        [Test]
         public void AnOlderGameLeavesANewerRealmAlone()
         {
             var path = Path.Combine(_tmp, "Vale" + SaveSystem.Extension);

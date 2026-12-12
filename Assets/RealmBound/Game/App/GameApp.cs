@@ -207,6 +207,21 @@ namespace RealmBound.Game.App
             Busy = false;
         }
 
+        /// <summary>Deletes a realm from the launcher. If it was the loaded one, the realm played before it is opened instead.</summary>
+        public bool DeleteRealm(string path, out string why)
+        {
+            why = null;
+            if (InWorld) { why = "Log out first."; return false; }
+            if (Busy) { why = "Wait until the realm has finished loading."; return false; }
+            bool loaded = path == SavePath;
+            if (loaded) { Sim = null; SavePath = null; RealmName = ""; Layout = null; }   // nothing may save it again
+            try { SaveSystem.DeleteRealm(path); }
+            catch (Exception e) { why = "Couldn't delete it: " + e.Message; }
+            if (GameSettings.LastWorldFile == path) GameSettings.LastWorldFile = "";
+            if (loaded) AutoLoad();
+            return why == null;
+        }
+
         static string FormatSpan(TimeSpan t) => t.TotalDays >= 1 ? $"{t.TotalDays:0.#} days" : t.TotalHours >= 1 ? $"{t.TotalHours:0.#} hours" : $"{t.TotalMinutes:0} minutes";
 
         public void SaveWorld()

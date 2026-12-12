@@ -88,7 +88,9 @@ namespace RealmBound.Game.App
 
         void Rebuild()
         {
-            UiKit.Clear(_content);
+            // the saves screen stays where it was scrolled to
+            float scrolled = _tab == "saves" && _savesScroll ? _savesScroll.content.anchoredPosition.y : 0;
+            UiKit.Clear(_content); _savesScroll = null;
             if (_tab != "character") DestroyPreview();
             switch (_tab)
             {
@@ -101,6 +103,7 @@ namespace RealmBound.Game.App
                 case "settings": SettingsTab(); break;
                 case "notes": NotesTab(); break;
             }
+            if (scrolled > 0 && _savesScroll) { Canvas.ForceUpdateCanvases(); _savesScroll.content.anchoredPosition = new Vector2(0, scrolled); }
         }
 
         // ===================== play (the mock's layout) =====================
@@ -317,10 +320,31 @@ namespace RealmBound.Game.App
         // ===================== realm & saves =====================
         readonly Dictionary<string, SaveInfo> _copyInfo = new Dictionary<string, SaveInfo>();   // backups never change, so each is read once
 
+        ScrollRect _savesScroll;
+
+        /// <summary>Deleting can't be undone, so it takes two separate taps: the first asks, and it forgets after a few seconds.</summary>
+        static void DeleteButton(Transform row, float height, Action delete)
+        {
+            float asked = -100;
+            Button b = null;
+            b = UiKit.Button(row, "Delete", () =>
+            {
+                float since = Time.unscaledTime - asked;
+                if (since > 0.5f && since < 5f) { delete(); return; }
+                if (since <= 0.5f) return;   // a double tap isn't an answer
+                asked = Time.unscaledTime; b.SetLabel("Tap again to delete"); b.GetComponent<Image>().color = UiKit.Red;
+                Later(b, 5f, () => { b.SetLabel("Delete"); b.GetComponent<Image>().color = UiKit.ButtonCol; });
+            }, null, 13);
+            b.Size(height, 84);
+        }
+        static void Later(Button b, float seconds, Action then) { GameApp.I.StartCoroutine(Wait()); System.Collections.IEnumerator Wait() { yield return new WaitForSecondsRealtime(seconds); if (b) then(); } }
+
         void SavesTab()
         {
-            var list = UiKit.ScrollList(_content, out _);
-            ((RectTransform)list.parent).Fill();
+            var list = UiKit.ScrollList(_content, out _savesScroll);
+            bool told = !string.IsNullOrEmpty(_status);
+            ((RectTransform)list.parent).Anchor(Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, told ? -34 : 0));
+            if (told) UiKit.Label(_content, _status, 15, UiKit.Gold, TextAnchor.MiddleLeft).rectTransform.Anchor(new Vector2(0, 1), Vector2.one, new Vector2(6, -32), Vector2.zero);   // always in view
             if (PhoneFiles.OnPhone)
             {
                 var top = UiKit.Row(list, 40);
@@ -328,7 +352,6 @@ namespace RealmBound.Game.App
                 if (PhoneFiles.HasDownloads)
                     UiKit.Button(top.transform, $"Keep copies in Downloads by itself: {(GameSettings.DownloadsCopy ? "ON" : "OFF")}", () => { GameSettings.DownloadsCopy = !GameSettings.DownloadsCopy; Rebuild(); }, GameSettings.DownloadsCopy ? UiKit.PlayCol : (Color?)null, 15);
                 UiKit.Label(list, "<color=#a09080>Uninstalling the game deletes the realms inside it, but not copies in Downloads/RealmBound." + (PhoneFiles.HasDownloads && PhoneFiles.LastCopy != "" ? " Last copy: " + PhoneFiles.LastCopy + "." : "") + "</color>", 14).Size(26);
-                if (!string.IsNullOrEmpty(_status)) UiKit.Label(list, _status, 15, UiKit.Gold).Size(30);
             }
             UiKit.Label(list, "<b>Create a new realm</b>", 20, UiKit.Gold).Size(30);
             UiKit.Label(list, $"A realm is a complete living world: its AI adventurers, economy, history and your character. History is simulated with the same rules as live play, so veterans earn their levels. Larger populations and longer histories take longer to create.", 14, UiKit.Dim).Size(44);
@@ -373,6 +396,12 @@ namespace RealmBound.Game.App
                     catch (Exception e) { _status = "Backup unusable: " + e.Message; }
                     Rebuild();
                 }, null, 13).Size(52, 80);
+                DeleteButton(rw.transform, 52, () =>
+                {
+                    var name = Path.GetFileNameWithoutExtension(rr.Path).Replace('_', ' ');
+                    _status = App.DeleteRealm(rr.Path, out var why) ? $"Deleted {name}. Any backups or copies of it are still listed below." : why;
+                    Rebuild();
+                });
             }
             if (!PhoneFiles.OnPhone || Directory.Exists(GameApp.ExportDir))   // phones hide this folder; the buttons above do its job
             {
@@ -404,16 +433,32 @@ namespace RealmBound.Game.App
                     var rw = UiKit.Row(list, 40, 6);
                     var lbl = UiKit.Label(rw.transform, $"{ci.WorldName ?? Path.GetFileName(ci.Path)}{(auto ? " before an update" : "")} — {(ci.Valid ? $"{ci.HumanName ?? "no character"}, saved {ci.SavedUtc.ToLocalTime():g}" : "<color=#d06050>damaged</color>")}", 14);
                     lbl.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-                    if (!ci.Valid) continue;
-                    UiKit.Button(rw.transform, "Bring back", () =>
+                    if (ci.Valid) UiKit.Button(rw.transform, "Bring back", () =>
                     {
                         try { var p = SaveSystem.Import(ci.Path, GameApp.SavesDir); _status = "Brought back as a separate realm: " + Path.GetFileName(p) + ". Load it above."; }
                         catch (Exception e) { _status = "Couldn't bring it back (nothing was changed): " + e.Message; }
                         Rebuild();
                     }, UiKit.PlayCol, 13).Size(40, 110);
+                    DeleteButton(rw.transform, 40, () =>
+                    {
+                        try { File.Delete(ci.Path); _copyInfo.Remove(ci.Path); _status = "Deleted the backup."; }
+                        catch (Exception e) { _status = "Couldn't delete it: " + e.Message; }
+                        Rebuild();
+                    });
                 }
             }
-            UiKit.Label(list, _status, 14, UiKit.Gold).Size(40);
+            var phone = PhoneFiles.Copies();
+            if (phone.Count > 0)
+            {
+                UiKit.Label(list, "<b>Copies in Downloads/RealmBound</b>", 17, UiKit.Gold).Size(34);
+                foreach (var name in phone)
+                {
+                    var n = name; var rw = UiKit.Row(list, 40, 6);
+                    var lbl = UiKit.Label(rw.transform, n, 14);
+                    lbl.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                    DeleteButton(rw.transform, 40, () => { PhoneFiles.DeleteCopy(n); _status = PhoneFiles.Status; Rebuild(); });
+                }
+            }
         }
 
         // ===================== settings =====================
