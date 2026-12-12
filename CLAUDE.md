@@ -28,6 +28,8 @@ On December 6, 2026, **Android 0.5.0 (build 24)** updated the owner’s Galaxy S
 
 APK: `Builds/Android/RealmBound-24.apk` (55,561,554 bytes). SHA-256: `3D044A01EAA256503E5355F4103D4F5A2A25F1FE3DD9C04D7135A29A35FB3570`.
 
+**Signing (since build 49, December 11, 2026):** every APK is signed with the release keystore `C:/Users/akwil/OneDrive/RealmBound-Signing/realmbound-release.keystore` (alias `realmbound`; SHA-256 `6C:98:2C:E9:...:65:AA`; a copy is in `C:/Users/akwil/RealmBound-Backups/signing`). Unity doesn't keep keystore passwords between editor sessions: before an Android build, read the password from `README-signing.txt` in that folder and set `PlayerSettings.Android.keystorePass` and `keyaliasPass` through MCP `execute_code`. Never put the password in the repo. A build signed with any other key can't update the installed game without an uninstall, which deletes the owner's realm. The owner's phone realm from before the key change is backed up in `C:/Users/akwil/OneDrive/RealmBound-Backups/phone-2026-12-11` (SHA256SUMS.txt alongside). Don't `adb push` files bigger than about 100 MB in one go over Wi-Fi (the adb server crashes); split them and `cat` them together on the phone.
+
 The owner uses **wireless debugging only**. Connect to the IP and port currently shown on the Galaxy’s main Wireless debugging screen. Use the pairing screen only if the PC needs pairing again. For updates, use `adb -s <device> install -r <apk>` to preserve the installed realm data.
 
 ## Tradehall buyer participation

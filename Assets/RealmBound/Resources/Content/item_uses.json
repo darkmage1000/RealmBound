@@ -24,7 +24,7 @@
     { "Id": "bake_herb_fish_pie", "Name": "Herb fish pie", "Skill": "cooking", "Level": 34, "Station": "range",
       "Inputs": [ { "Item": "flour", "Qty": 1 }, { "Item": "raw_salmon", "Qty": 1 }, { "Item": "brightleaf", "Qty": 1 } ], "Outputs": [ { "Item": "fish_pie", "Qty": 2 } ], "Xp": 70, "Ticks": 4 },
     { "Id": "smelt_iron_flux", "Name": "Iron bar (limestone flux)", "Skill": "smithing", "Level": 15, "Station": "furnace",
-      "Inputs": [ { "Item": "iron_ore", "Qty": 1 }, { "Item": "limestone", "Qty": 1 } ], "Outputs": [ { "Item": "iron_bar", "Qty": 1 } ], "Xp": 15, "Ticks": 4 },
+      "Inputs": [ { "Item": "iron_ore", "Qty": 1 }, { "Item": "limestone", "Qty": 1 } ], "Outputs": [ { "Item": "iron_bar", "Qty": 1 } ], "Xp": 21, "Ticks": 4 },
     { "Id": "craft_salamander_boots", "Name": "Salamander boots", "Skill": "crafting", "Level": 68, "Tool": "needle",
       "Inputs": [ { "Item": "salamander_hide", "Qty": 1 }, { "Item": "thread", "Qty": 2 } ], "Outputs": [ { "Item": "salamander_boots", "Qty": 1 } ], "Xp": 120, "Ticks": 4 },
     { "Id": "grind_glimmer_essence", "Name": "Glimmer essence", "Skill": "runebinding", "Level": 1,

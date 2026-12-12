@@ -93,7 +93,7 @@ Builds target **Windows x64** and **Android** (IL2CPP ARM64, API 26+). Saves go 
 | Chat | Enter | Chat box |
 | Pack, Gear, Skills, Quests, Friends, Group | I (or B), G, K, J, F, L | Tabs |
 | World map | M, or click the minimap | Tap the minimap |
-| Hide or show the HUD | H | **Hide all** |
+| Hide or show the HUD | H | **Settings → Hide all** |
 | AI inspector, population dashboard | F9, F10 | Buttons |
 
 ## Project layout
