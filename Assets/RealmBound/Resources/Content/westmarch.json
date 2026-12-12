@@ -129,7 +129,7 @@
           "Qty": 3
         }
       ],
-      "Xp": 4,
+      "Xp": 8,
       "Ticks": 3
     }
   ],
@@ -476,7 +476,7 @@
       "Links": [
         "millbrook"
       ],
-      "Nodes": [
+      "Nodes": [ { "Node": "grouse_run", "Count": 2 },
         {
           "Node": "bird_snare_spot",
           "Count": 3
@@ -641,7 +641,7 @@
         "millbrook",
         "blackfen"
       ],
-      "Nodes": [
+      "Nodes": [ {"Node": "estuary_run", "Count": 2},
         {
           "Node": "net_spot",
           "Count": 2

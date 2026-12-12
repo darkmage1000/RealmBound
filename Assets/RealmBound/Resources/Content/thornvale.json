@@ -114,9 +114,7 @@
       "Products": [
         "logs"
       ],
-      "ProductXp": [
-        25
-      ],
+      "ProductXp": [32],
       "BaseChance": 0.45,
       "LevelScaling": 0.012,
       "ToolScaling": 0.06,
@@ -130,14 +128,12 @@
       "Id": "oak_tree",
       "Name": "Oak tree",
       "Skill": "woodcutting",
-      "Level": 15,
+      "Level": 10,
       "ToolType": "axe",
       "Products": [
         "oak_logs"
       ],
-      "ProductXp": [
-        38
-      ],
+      "ProductXp": [50],
       "BaseChance": 0.32,
       "LevelScaling": 0.01,
       "ToolScaling": 0.06,
@@ -199,14 +195,8 @@
         "raw_silverfin",
         "raw_sandeel"
       ],
-      "ProductLevels": [
-        1,
-        15
-      ],
-      "ProductXp": [
-        10,
-        40
-      ],
+      "ProductLevels": [1, 10],
+      "ProductXp": [16, 40],
       "BaseChance": 0.4,
       "LevelScaling": 0.01,
       "AttemptTicks": 5,
@@ -219,17 +209,14 @@
       "Id": "fly_spot",
       "Name": "Lure fishing spot",
       "Skill": "fishing",
-      "Level": 20,
+      "Level": 12,
       "ToolType": "flyrod",
       "Bait": "feather",
       "Products": [
         "raw_trout",
         "raw_salmon"
       ],
-      "ProductLevels": [
-        20,
-        30
-      ],
+      "ProductLevels": [12, 30],
       "ProductXp": [
         50,
         70
@@ -597,7 +584,7 @@
           "Qty": 1
         }
       ],
-      "Xp": 1,
+      "Xp": 5,
       "Ticks": 2,
       "CoinCost": 3
     },
@@ -623,7 +610,7 @@
           "Qty": 1
         }
       ],
-      "Xp": 14,
+      "Xp": 20,
       "Ticks": 3
     },
     {
@@ -1943,7 +1930,7 @@
         "haverley_fields",
         "old_barrow"
       ],
-      "Nodes": [
+      "Nodes": [ {"Node": "estuary_run", "Count": 2},
         {
           "Node": "net_spot",
           "Count": 3

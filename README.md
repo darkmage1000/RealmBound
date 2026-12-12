@@ -123,7 +123,7 @@ Useful flags:
 - `--deaths`, `--stuck`, `--gear`, `--drops`, `--bands`, `--banks`: what killed AI, plan loops, gear by slot, drop uses, fights per level band and bank distances.
 
 ## Status
-RealmBound is in active development and plays end to end on PC and Android (Android 0.5.0, build 50). Four cities, parties, clans, three raid bosses, two PvP zones, two arenas and a team minigame, realm events, nine world types and several characters per realm are in. Not built yet: a standalone launcher executable and an installer.
+RealmBound is in active development and plays end to end on PC and Android (Android 0.5.0, build 51). Four cities, parties, clans, three raid bosses, two PvP zones, two arenas and a team minigame, realm events, nine world types and several characters per realm are in. Not built yet: a standalone launcher executable and an installer.
 
 On a Galaxy S26+ the built-in benchmark ran at a steady 40 fps on the Balanced profile at nine busy spots (sim under 0.2 ms a frame). Heat over long sessions and the other profiles haven't been measured. For the honest details, see:
 - [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md): what's done and what's next;

@@ -3,7 +3,7 @@
     "attack": 5.07, "strength": 5.07, "defense": 4.3, "constitution": 5.07, "ranged": 4.99, "magic": 2.05,
     "mining": 1.67, "woodcutting": 0.87, "fishing": 1.71, "smithing": 0.53, "cooking": 1.1, "crafting": 0.49, "fletching": 0.92,
     "prayer": 0.67, "agility": 3.35, "thieving": 2.6, "farming": 3.29, "hunter": 2.47, "firemaking": 0.59, "herbalism": 0.59, "runebinding": 3.39,
-    "slaying": 11.93, "construction": 0.56, "summoning": 0.62, "divination": 0.98, "invention": 0.19, "archaeology": 0.1, "necromancy": 0.64, "delving": 3.9, "sailing": 1.5
+    "slaying": 11.93, "construction": 0.56, "summoning": 0.62, "divination": 0.98, "invention": 0.19, "archaeology": 1.0, "necromancy": 0.64, "delving": 3.9, "sailing": 1.5
   },
   "Skills": [
     { "Id": "attack", "Name": "Attack", "Category": "Combat", "Color": "#c0392b", "Description": "Accuracy with melee weapons; unlocks better weapons." },

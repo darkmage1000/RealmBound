@@ -50,6 +50,11 @@ Ordered from the weakest start to the healthiest.
 5. **The opposite problem.** Fletching gives 81k XP an hour at level 1, and construction jumps to 138k at 30. Prayer can be done at full speed from level 1 with bought bonemeal.
 6. **Things to check in play, not on paper:** whether block XP lets Defence be trained on a boss at level 1, and whether gathering fails too often at low levels (the copper and tin chance is 42%).
 
+## Progress
+
+- **Build 50:** smelting (smithing) raised.
+- **Build 51:** archaeology, runebinding, fishing, woodcutting and divination starts fixed (details in the changelog). Then agility, hunter, herbalism and invention got a second early method, necromancy and summoning a better climb, and construction's level-30 jump was trimmed. Last, sailing got a level-20 voyage and better-paid voyages, and crafting, thieving, mining and delving had their small or out-of-order starts fixed. Combat, slaying, prayer and farming are left for play-testing. The table above shows the numbers from before these changes.
+
 ## Suggested order for tomorrow
 
 1. Fix the worst starts: archaeology, runebinding, fishing, woodcutting, divination.

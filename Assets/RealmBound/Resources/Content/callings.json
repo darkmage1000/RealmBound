@@ -808,9 +808,7 @@
       "Products": [
         "pale_memory"
       ],
-      "ProductXp": [
-        4
-      ],
+      "ProductXp": [8],
       "ProductQty": [
         1
       ],
@@ -830,9 +828,7 @@
       "Products": [
         "flickering_memory"
       ],
-      "ProductXp": [
-        11
-      ],
+      "ProductXp": [16],
       "ProductQty": [
         1
       ],
@@ -1015,9 +1011,7 @@
       "Name": "Barrow passages",
       "Skill": "delving",
       "Level": 1,
-      "ProductXp": [
-        30
-      ],
+      "ProductXp": [36],
       "BaseChance": 0.85,
       "LevelScaling": 0.003,
       "AttemptTicks": 30,
@@ -1096,9 +1090,7 @@
       "Skill": "sailing",
       "Level": 1,
       "ToolType": "boat",
-      "ProductXp": [
-        36
-      ],
+      "ProductXp": [60],
       "BaseChance": 0.85,
       "LevelScaling": 0.003,
       "ToolScaling": 0.04,
@@ -1146,15 +1138,14 @@
         }
       ]
     },
+    {"Id": "estuary_run", "Name": "Estuary run", "Skill": "sailing", "Level": 20, "ToolType": "boat", "ProductXp": [130], "BaseChance": 0.82, "LevelScaling": 0.003, "ToolScaling": 0.04, "AttemptTicks": 38, "DepleteChance": 0.0, "RespawnTicks": 1, "Color": "#3070a8", "Model": "fishspot", "Finds": [{"Item": "oak_logs", "Min": 2, "Max": 4, "Weight": 28}, {"Item": "plank", "Min": 2, "Max": 3, "Weight": 18}, {"Item": "raw_salmon", "Min": 1, "Max": 2, "Weight": 20}, {"Item": "feather", "Min": 8, "Max": 15, "Weight": 14}, {"Item": "coins", "Min": 25, "Max": 70, "Weight": 14}, {"Item": "sapphire", "Min": 1, "Max": 1, "Weight": 4}]},
     {
       "Id": "reef_run",
       "Name": "Reef run",
       "Skill": "sailing",
       "Level": 35,
       "ToolType": "boat",
-      "ProductXp": [
-        145
-      ],
+      "ProductXp": [195],
       "BaseChance": 0.8,
       "LevelScaling": 0.003,
       "ToolScaling": 0.04,
@@ -1847,7 +1838,7 @@
           "Qty": 1
         }
       ],
-      "Xp": 14,
+      "Xp": 20,
       "Ticks": 3
     },
     {
@@ -1876,7 +1867,7 @@
           "Qty": 1
         }
       ],
-      "Xp": 24,
+      "Xp": 30,
       "Ticks": 3
     },
     {
@@ -1905,7 +1896,7 @@
           "Qty": 1
         }
       ],
-      "Xp": 42,
+      "Xp": 48,
       "Ticks": 3
     },
     {
@@ -2712,6 +2703,7 @@
       "Xp": 70,
       "Ticks": 4
     },
+    { "Id": "tinker_clockwork_toy", "Name": "Clockwork toy", "Skill": "invention", "Level": 12, "Station": "workbench", "Inputs": [ { "Item": "simple_parts", "Qty": 7 }, { "Item": "bronze_wire", "Qty": 2 } ], "Xp": 105, "Ticks": 4 },
     {
       "Id": "tinker_spring_mechanism",
       "Name": "Spring mechanism",
@@ -2913,8 +2905,8 @@
           "Qty": 1
         }
       ],
-      "Xp": 35,
-      "Ticks": 4
+      "Xp": 11,
+      "Ticks": 6
     },
     {
       "Id": "present_restored_barrow_urn",
@@ -2928,8 +2920,8 @@
           "Qty": 1
         }
       ],
-      "Xp": 70,
-      "Ticks": 3
+      "Xp": 16,
+      "Ticks": 8
     },
     {
       "Id": "restore_restored_trinket",
@@ -2953,8 +2945,8 @@
           "Qty": 1
         }
       ],
-      "Xp": 80,
-      "Ticks": 4
+      "Xp": 28,
+      "Ticks": 6
     },
     {
       "Id": "present_restored_trinket",
@@ -2968,8 +2960,8 @@
           "Qty": 1
         }
       ],
-      "Xp": 170,
-      "Ticks": 3
+      "Xp": 40,
+      "Ticks": 8
     },
     {
       "Id": "restore_restored_glyph_stone",
@@ -2993,8 +2985,8 @@
           "Qty": 1
         }
       ],
-      "Xp": 150,
-      "Ticks": 4
+      "Xp": 52,
+      "Ticks": 6
     },
     {
       "Id": "present_restored_glyph_stone",
@@ -3008,8 +3000,8 @@
           "Qty": 1
         }
       ],
-      "Xp": 320,
-      "Ticks": 3
+      "Xp": 75,
+      "Ticks": 8
     },
     {
       "Id": "restore_restored_delver_idol",
@@ -3033,8 +3025,8 @@
           "Qty": 1
         }
       ],
-      "Xp": 250,
-      "Ticks": 4
+      "Xp": 84,
+      "Ticks": 6
     },
     {
       "Id": "present_restored_delver_idol",
@@ -3048,8 +3040,8 @@
           "Qty": 1
         }
       ],
-      "Xp": 540,
-      "Ticks": 3
+      "Xp": 120,
+      "Ticks": 8
     },
     {
       "Id": "restore_restored_warden_crest",
@@ -3073,8 +3065,8 @@
           "Qty": 1
         }
       ],
-      "Xp": 400,
-      "Ticks": 4
+      "Xp": 126,
+      "Ticks": 6
     },
     {
       "Id": "present_restored_warden_crest",
@@ -3088,8 +3080,8 @@
           "Qty": 1
         }
       ],
-      "Xp": 880,
-      "Ticks": 3
+      "Xp": 180,
+      "Ticks": 8
     },
     {
       "Id": "mix_ghostly_ink",
@@ -3116,7 +3108,7 @@
           "Qty": 1
         }
       ],
-      "Xp": 12,
+      "Xp": 16,
       "Ticks": 3
     },
     {
@@ -3191,7 +3183,7 @@
           "Qty": 3
         }
       ],
-      "Xp": 45,
+      "Xp": 65,
       "Ticks": 5
     },
     {
@@ -3210,7 +3202,7 @@
           "Qty": 2
         }
       ],
-      "Xp": 120,
+      "Xp": 160,
       "Ticks": 5
     },
     {
@@ -3292,7 +3284,7 @@
           "Qty": 1
         }
       ],
-      "Xp": 40,
+      "Xp": 55,
       "Ticks": 4
     },
     {
