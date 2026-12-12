@@ -875,6 +875,20 @@ namespace RealmBound.Game.UI
             }
         }
 
+        float _nextSoundscape; World.DayNight _dayNightRef;
+        /// <summary>Twice a second: the music and background sound for where the player is (see <see cref="Audio.Soundscape"/>).</summary>
+        void UpdateSoundscape()
+        {
+            if (Time.unscaledTime < _nextSoundscape) return;
+            _nextSoundscape = Time.unscaledTime + 0.5f;
+            if (!_dayNightRef) _dayNightRef = FindFirstObjectByType<World.DayNight>();
+            float hour = _dayNightRef ? _dayNightRef.Hour : 12f;
+            bool night = hour < 5.5f || hour >= 20.5f;
+            Db.Locations.TryGetValue(_sim.Human?.Location ?? "", out var loc);
+            var (music, bed) = Audio.Soundscape.Pick(Db, loc, night, World.DungeonView.I != null && World.DungeonView.I.Inside);
+            Audio.Sfx.SetScene(music, bed);
+        }
+
         public void CloseContextMenu() { if (_ctx) Destroy(_ctx.gameObject); _ctx = null; }
 
         // ===================== per-frame =====================
@@ -883,6 +897,7 @@ namespace RealmBound.Game.UI
             if (_sim == null) return;
             Tooltip.Follow();
             UpdateVoiceSettings();
+            UpdateSoundscape();
             if (_hover) _hover.text = _player.HoverText;
             _banner.gameObject.SetActive(Time.time < _bannerUntil);
             if (_marker && Time.time > _markerUntil) _marker.SetActive(false);

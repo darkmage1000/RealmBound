@@ -102,7 +102,7 @@ Builds target **Windows x64** and **Android** (IL2CPP ARM64, API 26+). Saves go 
 | `Assets/RealmBound/Core` | The whole simulation in pure C# with no UnityEngine dependency. Every rule lives here, and the player and the AI use the same code paths. |
 | `Assets/RealmBound/Game` | The Unity client: procedural world, characters, UI and launcher. It changes game state only through `Simulation.Player`. |
 | `Assets/RealmBound/Resources/Content` | All game content as JSON (see `docs/CONTENT_PIPELINE.md`). |
-| `Assets/RealmBound/Tests/Editor` | NUnit EditMode tests (309, all passing). |
+| `Assets/RealmBound/Tests/Editor` | NUnit EditMode tests (313, all passing). |
 | `Tools/HeadlessSim` | Runs the Core simulation without Unity, for fast multi-day checks. |
 | `docs/` | Design, architecture, roadmap, changelog and known issues. |
 
@@ -123,7 +123,7 @@ Useful flags:
 - `--deaths`, `--stuck`, `--gear`, `--drops`, `--bands`, `--banks`: what killed AI, plan loops, gear by slot, drop uses, fights per level band and bank distances.
 
 ## Status
-RealmBound is in active development and plays end to end on PC and Android (Android 0.5.0, build 51). Four cities, parties, clans, three raid bosses, two PvP zones, two arenas and a team minigame, realm events, nine world types and several characters per realm are in. Not built yet: a standalone launcher executable and an installer.
+RealmBound is in active development and plays end to end on PC and Android (Android 0.5.0, build 52). Four cities, parties, clans, three raid bosses, two PvP zones, two arenas and a team minigame, realm events, nine world types and several characters per realm are in. Not built yet: a standalone launcher executable and an installer.
 
 On a Galaxy S26+ the built-in benchmark ran at a steady 40 fps on the Balanced profile at nine busy spots (sim under 0.2 ms a frame). Heat over long sessions and the other profiles haven't been measured. For the honest details, see:
 - [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md): what's done and what's next;
