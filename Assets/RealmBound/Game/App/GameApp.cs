@@ -212,10 +212,13 @@ namespace RealmBound.Game.App
         public void SaveWorld()
         {
             if (Sim == null || SavePath == null || NoSave) return;
-            try { SaveSystem.Write(SavePath, Sim.State, Platform, RealmName); }
+            try { SaveSystem.Write(SavePath, Sim.State, Platform, RealmName); if (Sim.Human != null) PhoneFiles.KeepCopy(SavePath); }
             catch (Exception e) { LastError = "Save failed: " + e.Message; Debug.LogException(e); }
             _nextSave = Time.unscaledTime + 120f;
         }
+
+        /// <summary>Answers from the phone's file helper (RealmFiles.java).</summary>
+        public void OnPhoneFile(string message) { if (PhoneFiles.Answer(message)) _launcher.ShowSaves(); }
 
         public void CreateCharacter(string name, Appearance look, bool ironman)
         {

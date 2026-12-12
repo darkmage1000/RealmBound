@@ -2,6 +2,10 @@
 
 ## Unreleased: AI sailors, delves, divination and bridges
 
+- **Copies of your realm in the phone's Downloads (Android build 55).** Uninstalling the game deletes the realms inside it, but not these.
+  - On Android 10 and newer, the game keeps copies in `Downloads/RealmBound` by itself while you play (at most every ten minutes, the last one from each of the newest three days). Turn it off under **Realm & saves**.
+  - **Save to phone** puts one there when you ask, and the game never tidies those away. **Save to Drive...** opens the phone's file picker to keep one anywhere (Android 8 and 9 use this).
+  - **Bring back a saved realm** picks a copy and adds it as a separate realm. Nothing already on the phone is overwritten, and a file that isn't a realm is refused.
 - **Realms are safe across updates (Android build 54).**
   - The first time a new build opens a realm, it keeps a copy of the file from before the update (the newest three per realm). **Launcher → Realm & saves → Backups** brings one back as a separate realm; your manual backups are listed there too.
   - Saving swaps the new file in with one step, so a realm can't go missing if the phone closes the game mid-save. A realm whose file did go missing comes back from its newest good backup.

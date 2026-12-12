@@ -265,11 +265,36 @@ namespace RealmBound.Core.Persistence
             return dst;
         }
 
-        /// <summary>Import validates the file fully before copying it into the saves folder.</summary>
-        public static string Import(string source, string savesDir)
+        // ---------------- copies outside the game's own folder (the phone's Downloads) ----------------
+        const string AutoMark = "_auto_", SavedMark = "_saved_", Stamp = "yyyy-MM-dd_HHmmss";
+        public const int AutoCopyDays = 3;
+
+        /// <summary>The name for a copy of a realm: one the game keeps by itself, or one the player asked for (never tidied away).</summary>
+        public static string CopyName(string path, DateTime now, bool auto) => Path.GetFileNameWithoutExtension(path) + (auto ? AutoMark : SavedMark) + now.ToString(Stamp, System.Globalization.CultureInfo.InvariantCulture) + Extension;
+
+        /// <summary>Which of the game's own copies of a realm are no longer needed: it keeps the last one of each of the newest three days.</summary>
+        public static List<string> CopiesToDrop(string path, IEnumerable<string> names)
+        {
+            var mark = Path.GetFileNameWithoutExtension(path) + AutoMark; int dayEnd = mark.Length + 10;
+            var mine = names.Where(n => n.StartsWith(mark, StringComparison.Ordinal) && n.Length > dayEnd).OrderByDescending(n => n, StringComparer.Ordinal).ToList();
+            var keep = new HashSet<string>(mine.GroupBy(n => n.Substring(0, dayEnd)).Take(AutoCopyDays).Select(g => g.First()));
+            return mine.Where(n => !keep.Contains(n)).ToList();
+        }
+
+        /// <summary>The realm a copy was made from: "Thornvale_auto_2026-12-12_115400 (1).rbworld" → "Thornvale".</summary>
+        public static string RealmNameOf(string file)
+        {
+            var name = Path.GetFileNameWithoutExtension(file);
+            foreach (var mark in new[] { AutoMark, SavedMark, UpdateMark }) { int i = name.LastIndexOf(mark, StringComparison.Ordinal); if (i > 0) name = name.Substring(0, i); }
+            name = new string(name.Where(c => char.IsLetterOrDigit(c) || c == ' ' || c == '_').ToArray()).Trim().Replace(' ', '_');
+            return name.Length == 0 ? "Realm" : name;
+        }
+
+        /// <summary>Import validates the file fully before copying it into the saves folder, always as a separate realm.</summary>
+        public static string Import(string source, string savesDir, string called = null)
         {
             var st = Deserialize(File.ReadAllBytes(source));
-            var name = Path.GetFileNameWithoutExtension(source);
+            var name = RealmNameOf(called ?? source);
             var dst = Path.Combine(savesDir, name + Extension);
             int n = 1;
             while (File.Exists(dst)) dst = Path.Combine(savesDir, $"{name}_{n++}{Extension}");

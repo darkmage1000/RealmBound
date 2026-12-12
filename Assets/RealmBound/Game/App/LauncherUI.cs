@@ -60,6 +60,8 @@ namespace RealmBound.Game.App
         }
 
         public void Hide() { _root.gameObject.SetActive(false); DestroyPreview(); }
+        /// <summary>The phone answered about a realm file: show it on the saves screen.</summary>
+        public void ShowSaves() { _status = PhoneFiles.Status; if (_root.gameObject.activeSelf) { _tab = "saves"; Rebuild(); } }
         public void Show() { _root.gameObject.SetActive(true); _tab = "play"; Rebuild(); }
 
         void Update()
@@ -319,6 +321,15 @@ namespace RealmBound.Game.App
         {
             var list = UiKit.ScrollList(_content, out _);
             ((RectTransform)list.parent).Fill();
+            if (PhoneFiles.OnPhone)
+            {
+                var top = UiKit.Row(list, 40);
+                UiKit.Button(top.transform, "Bring back a saved realm (from Downloads, Drive...)", () => { PhoneFiles.BringBack(); _status = PhoneFiles.Status; Rebuild(); }, null, 15);
+                if (PhoneFiles.HasDownloads)
+                    UiKit.Button(top.transform, $"Keep copies in Downloads by itself: {(GameSettings.DownloadsCopy ? "ON" : "OFF")}", () => { GameSettings.DownloadsCopy = !GameSettings.DownloadsCopy; Rebuild(); }, GameSettings.DownloadsCopy ? UiKit.PlayCol : (Color?)null, 15);
+                UiKit.Label(list, "<color=#a09080>Uninstalling the game deletes the realms inside it, but not copies in Downloads/RealmBound." + (PhoneFiles.HasDownloads && PhoneFiles.LastCopy != "" ? " Last copy: " + PhoneFiles.LastCopy + "." : "") + "</color>", 14).Size(26);
+                if (!string.IsNullOrEmpty(_status)) UiKit.Label(list, _status, 15, UiKit.Gold).Size(30);
+            }
             UiKit.Label(list, "<b>Create a new realm</b>", 20, UiKit.Gold).Size(30);
             UiKit.Label(list, $"A realm is a complete living world: its AI adventurers, economy, history and your character. History is simulated with the same rules as live play, so veterans earn their levels. Larger populations and longer histories take longer to create.", 14, UiKit.Dim).Size(44);
             var nameIn = UiKit.Input(list, "Realm name", null, 16); nameIn.text = _realmName; nameIn.onValueChanged.AddListener(value => _realmName = value); nameIn.Size(36);
@@ -342,7 +353,12 @@ namespace RealmBound.Game.App
                 lbl.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
                 UiKit.Button(rw.transform, "Load", () => { if (App.InWorld) return; App.LoadRealm(rr.Path); _tab = "play"; Rebuild(); }, null, 13).Size(52, 70);
                 UiKit.Button(rw.transform, "Backup", () => { _status = "Backup written: " + SaveSystem.ManualBackup(rr.Path); Rebuild(); }, null, 13).Size(52, 80);
-                UiKit.Button(rw.transform, "Export", () =>
+                if (PhoneFiles.OnPhone)
+                {
+                    if (PhoneFiles.HasDownloads) UiKit.Button(rw.transform, "Save to\nphone", () => { if (current) App.SaveWorld(); PhoneFiles.SaveToDownloads(rr.Path); _status = PhoneFiles.Status; Rebuild(); }, UiKit.PlayCol, 13).Size(52, 80);
+                    UiKit.Button(rw.transform, "Save to\nDrive...", () => { if (current) App.SaveWorld(); PhoneFiles.SaveSomewhere(rr.Path); _status = PhoneFiles.Status; Rebuild(); }, null, 13).Size(52, 80);
+                }
+                else UiKit.Button(rw.transform, "Export", () =>
                 {
                     Directory.CreateDirectory(GameApp.ExportDir);
                     var dst = Path.Combine(GameApp.ExportDir, Path.GetFileName(rr.Path));
@@ -358,6 +374,8 @@ namespace RealmBound.Game.App
                     Rebuild();
                 }, null, 13).Size(52, 80);
             }
+            if (!PhoneFiles.OnPhone || Directory.Exists(GameApp.ExportDir))   // phones hide this folder; the buttons above do its job
+            {
             UiKit.Label(list, "<b>Import a realm</b> <color=#a09080>(PC ⇄ Android: copy a .rbworld file into the folder below, then import)</color>", 17, UiKit.Gold).Size(34);
             UiKit.Label(list, $"<color=#a09080>Import/export folder: {GameApp.ExportDir}\nSaves folder: {GameApp.SavesDir}</color>", 13).Size(40);
             Directory.CreateDirectory(GameApp.ExportDir);
@@ -373,6 +391,7 @@ namespace RealmBound.Game.App
                     catch (Exception e) { _status = "Import failed (nothing was changed): " + e.Message; }
                     Rebuild();
                 }, UiKit.PlayCol, 13).Size(40, 90);
+            }
             }
             var kept = SaveSystem.BackupsDir(GameApp.SavesDir);
             var copies = Directory.Exists(kept) ? Directory.GetFiles(kept, "*" + SaveSystem.Extension).Select(f => _copyInfo.TryGetValue(f, out var ci0) ? ci0 : _copyInfo[f] = SaveSystem.Inspect(f)).OrderByDescending(x => x.SavedUtc).ToList() : new List<SaveInfo>();

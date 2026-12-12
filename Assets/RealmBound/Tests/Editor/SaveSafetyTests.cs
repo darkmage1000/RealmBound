@@ -189,6 +189,31 @@ namespace RealmBound.Tests
         }
 
         [Test]
+        public void CopiesInDownloadsAreTidiedAndComeBackUnderTheirOwnName()
+        {
+            var d = new DateTime(2026, 12, 12, 9, 5, 0);
+            string N(string realm, int day, int hour, bool auto = true) => SaveSystem.CopyName("/x/" + realm + ".rbworld", d.AddDays(day).AddHours(hour), auto);
+            Assert.AreEqual("Vale_auto_2026-12-12_090500.rbworld", N("Vale", 0, 0));
+            var all = new List<string> { N("Vale", -4, 0), N("Vale", -2, 0), N("Vale", -1, 0), N("Vale", -1, 2), N("Vale", 0, 0), N("Vale", 0, 1), N("Vale", 0, 3), N("Vale", -9, 0, false), N("Vale_1", -9, 0), "holiday.rbworld" };
+            CollectionAssert.AreEquivalent(new[] { N("Vale", -4, 0), N("Vale", -1, 0), N("Vale", 0, 0), N("Vale", 0, 1) }, SaveSystem.CopiesToDrop("/x/Vale.rbworld", all));
+            Assert.IsEmpty(SaveSystem.CopiesToDrop("/x/Vale.rbworld", new string[0]));
+
+            Assert.AreEqual("Vale", SaveSystem.RealmNameOf("Vale_auto_2026-12-12_090500 (1).rbworld"));
+            Assert.AreEqual("Vale_1", SaveSystem.RealmNameOf("Vale_1_saved_2026-12-12_090500.rbworld"));
+            Assert.AreEqual("Vale", SaveSystem.RealmNameOf("Vale_before_update_20261212_013313.rbworld"));
+            Assert.AreEqual("Realm", SaveSystem.RealmNameOf("...rbworld"));
+
+            // a picked file arrives under a working name; a realm already there is never overwritten
+            var picked = Path.Combine(_tmp, "picked.tmp"); var saves = Path.Combine(_tmp, "Realms");
+            File.WriteAllBytes(picked, SaveSystem.Serialize(Small(), "test", "Vale"));
+            Assert.AreEqual("Vale.rbworld", Path.GetFileName(SaveSystem.Import(picked, saves, N("Vale", 0, 0))));
+            Assert.AreEqual("Vale_1.rbworld", Path.GetFileName(SaveSystem.Import(picked, saves, N("Vale", 0, 0))));
+            File.WriteAllText(picked, "a photo, not a realm");
+            Assert.Catch(() => SaveSystem.Import(picked, saves, "photo.jpg"));
+            Assert.AreEqual(2, Directory.GetFiles(saves).Length);
+        }
+
+        [Test]
         public void AnOlderGameLeavesANewerRealmAlone()
         {
             var path = Path.Combine(_tmp, "Vale" + SaveSystem.Extension);
