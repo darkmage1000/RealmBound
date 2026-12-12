@@ -19,6 +19,44 @@ namespace RealmBound.Game.Player
 
         public static NavMeshDataInstance Bake(WorldLayout L, Transform worldRoot, Vector3 around)
         {
+            var sources = Sources(L, worldRoot, out var mesh);
+            var b = L.Bounds;
+            var settings = Settings();
+            var bounds = new Bounds(new Vector3(b.center.x, 0, b.center.y), new Vector3(b.width, 160, b.height));
+            var data = NavMeshBuilder.BuildNavMeshData(settings, sources, Patch(around), Vector3.zero, Quaternion.identity);
+            var inst = NavMesh.AddNavMeshData(data);
+            Ready = false;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var op = _op = NavMeshBuilder.UpdateNavMeshDataAsync(data, settings, sources, bounds);
+            op.completed += _ =>
+            {
+                if (_op == op) { Ready = true; _op = null; BackgroundMs = (float)sw.Elapsed.TotalMilliseconds; }
+                Object.Destroy(mesh);
+            };
+            return inst;
+        }
+
+        /// <summary>Just the ground around one spot, right now (for checks in the editor).</summary>
+        public static NavMeshDataInstance BakePatch(WorldLayout L, Transform worldRoot, Vector3 around)
+        {
+            if (_checkRoot != worldRoot) { _checkRoot = worldRoot; _checkSources = Sources(L, worldRoot, out _); }
+            return NavMesh.AddNavMeshData(NavMeshBuilder.BuildNavMeshData(Settings(), _checkSources, Patch(around), Vector3.zero, Quaternion.identity));
+        }
+        static Transform _checkRoot; static List<NavMeshBuildSource> _checkSources;
+
+        static Bounds Patch(Vector3 around) => new Bounds(new Vector3(around.x, 0, around.z), new Vector3(PatchSize, 160, PatchSize));
+
+        static NavMeshBuildSettings Settings()
+        {
+            var settings = NavMesh.GetSettingsByID(0);
+            settings.agentRadius = 0.35f; settings.agentHeight = 1.8f; settings.agentClimb = 0.7f; settings.agentSlope = 42f;
+            // half the agent radius per voxel: plenty for doorways and bridges, and less than half the bake time of the default (radius / 3)
+            settings.overrideVoxelSize = true; settings.voxelSize = 0.175f;
+            return settings;
+        }
+
+        static List<NavMeshBuildSource> Sources(WorldLayout L, Transform worldRoot, out Mesh mesh)
+        {
             var sources = new List<NavMeshBuildSource>();
             // walkable ground mesh without underwater triangles
             var verts = new List<Vector3>(); var tris = new List<int>();
@@ -40,7 +78,7 @@ namespace RealmBound.Game.Player
                     tris.Add(idx[i, j]); tris.Add(idx[i, j + 1]); tris.Add(idx[i + 1, j + 1]);
                     tris.Add(idx[i, j]); tris.Add(idx[i + 1, j + 1]); tris.Add(idx[i + 1, j]);
                 }
-            var mesh = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            mesh = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
             mesh.SetVertices(verts); mesh.SetTriangles(tris, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
             sources.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Mesh, sourceObject = mesh, transform = Matrix4x4.identity, area = 0 });
             // bridge decks are walkable ground over the water
@@ -67,23 +105,7 @@ namespace RealmBound.Game.Player
                 foreach (var w in L.Tower.Walkable) sources.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Box, transform = Matrix4x4.TRS(w.Center, w.Rot, Vector3.one), size = w.Size, area = 0 });
                 foreach (var w in L.Tower.Blocked) sources.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.ModifierBox, transform = Matrix4x4.TRS(w.Center, w.Rot, Vector3.one), size = w.Size, area = 1 });
             }
-            var settings = NavMesh.GetSettingsByID(0);
-            settings.agentRadius = 0.35f; settings.agentHeight = 1.8f; settings.agentClimb = 0.7f; settings.agentSlope = 42f;
-            // half the agent radius per voxel: plenty for doorways and bridges, and less than half the bake time of the default (radius / 3)
-            settings.overrideVoxelSize = true; settings.voxelSize = 0.175f;
-            var bounds = new Bounds(new Vector3(b.center.x, 0, b.center.y), new Vector3(b.width, 160, b.height));
-            var patch = new Bounds(new Vector3(around.x, 0, around.z), new Vector3(PatchSize, 160, PatchSize));
-            var data = NavMeshBuilder.BuildNavMeshData(settings, sources, patch, Vector3.zero, Quaternion.identity);
-            var inst = NavMesh.AddNavMeshData(data);
-            Ready = false;
-            var sw = System.Diagnostics.Stopwatch.StartNew();
-            var op = _op = NavMeshBuilder.UpdateNavMeshDataAsync(data, settings, sources, bounds);
-            op.completed += _ =>
-            {
-                if (_op == op) { Ready = true; _op = null; BackgroundMs = (float)sw.Elapsed.TotalMilliseconds; }
-                Object.Destroy(mesh);
-            };
-            return inst;
+            return sources;
         }
 
         /// <summary>Leaving the world: whatever is still baking no longer matters.</summary>

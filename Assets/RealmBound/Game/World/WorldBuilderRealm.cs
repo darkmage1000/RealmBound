@@ -25,8 +25,9 @@ namespace RealmBound.Game.World
             var centre = _L.Center(pz.Id);
             float reach = _L.TownReach(pz);
             bool market = _L.IsMarketTown(pz);   // a market town (Brackenford): fountain and stalls, but no walls
-            var mb = new MeshBuilder();
+            var mb = new MeshBuilder { Parts = new List<(int, Matrix4x4)>() };
             void At(Vector3 p, float yaw = 0) => mb.M = Matrix4x4.TRS(p, Quaternion.Euler(0, yaw, 0), Vector3.one);
+            void StallCollider() => AddCollider(g, mb.M.GetColumn(3) + (Vector4)Vector3.up, new Vector3(2.7f, 2.2f, 1.4f), mb.M.rotation.eulerAngles.y);
 
             if (pz.City)
             {
@@ -37,9 +38,9 @@ namespace RealmBound.Game.World
                     float a = i * Mathf.PI / 3 + 0.3f;
                     var p = new Vector3(pz.X + Mathf.Cos(a) * 11.5f, 0, pz.Z + Mathf.Sin(a) * 11.5f);
                     mb.M = Matrix4x4.TRS(_L.Ground(p.x, p.z), Quaternion.LookRotation(new Vector3(pz.X, 0, pz.Z) - p), Vector3.one);
-                    Props.Stall(mb, MeshKit.Hex(cloth[i]), i + 10);
+                    Props.Stall(mb, MeshKit.Hex(cloth[i]), i + 10); StallCollider();
                 }
-                AddCollider(g, centre + Vector3.up, new Vector3(6, 2, 6));
+                AddFountainCollider(g, centre);
                 BuildCityWalls(pz, g);
                 MapMarkers.Add((centre, pz.Name.Replace(" Plaza", ""), MeshKit.Hex("#f0d080")));
             }
@@ -52,14 +53,16 @@ namespace RealmBound.Game.World
                     float a = i * Mathf.PI / 2 + Mathf.PI / 4;
                     var p = new Vector3(pz.X + Mathf.Cos(a) * 10.5f, 0, pz.Z + Mathf.Sin(a) * 10.5f);
                     mb.M = Matrix4x4.TRS(_L.Ground(p.x, p.z), Quaternion.LookRotation(new Vector3(pz.X, 0, pz.Z) - p), Vector3.one);
-                    Props.Stall(mb, MeshKit.Hex(cloth[i]), i);
+                    Props.Stall(mb, MeshKit.Hex(cloth[i]), i); StallCollider();
                 }
-                AddCollider(g, centre + Vector3.up, new Vector3(6, 2, 6));
+                AddFountainCollider(g, centre);
             }
             else
             {
                 var side = new Vector3(1, 0, 0);
-                At(_L.Ground(pz.X + side.x * 7f, pz.Z + 7f)); RealmProps.Well(mb);
+                var well = _L.ClearSpot(_L.Ground(pz.X + side.x * 7f, pz.Z + 7f), 1.4f, 10f, 2.5f);
+                At(well); RealmProps.Well(mb);
+                AddCollider(g, well + Vector3.up, new Vector3(2f, 2f, 2f));
             }
 
             // lamp posts round the square
@@ -75,6 +78,7 @@ namespace RealmBound.Game.World
                 var li = lgo.AddComponent<Light>(); li.type = LightType.Point; li.range = 11; li.intensity = 0; li.color = MeshKit.Hex("#ffcf80"); li.shadows = LightShadows.None;
                 NightLights.Add(li);
             }
+            _L.AddScenery(mb);
             if (mb.V.Count > 0) MeshKit.Spawn(pz.Id + "_square", mb.Build(pz.Id), g, Vector3.zero);
 
             // houses: palette from the region (stone and slate in the mountains, timber and thatch in the farmland...)

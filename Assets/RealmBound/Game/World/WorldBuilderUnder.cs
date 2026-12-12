@@ -66,7 +66,7 @@ namespace RealmBound.Game.World
             Block(o + new Vector3(H + T / 2, WallH / 2, 0), new Vector3(T, WallH, H * 2));
             Block(o + new Vector3(0, WallH / 2, -H - T / 2), new Vector3(H * 2 + T * 2, WallH, T));
             // rough rock against the walls, a few timber props holding up the dark, veins of essence glittering in the stone
-            var deco = new MeshBuilder();
+            var deco = new MeshBuilder { Parts = new List<(int, Matrix4x4)>() };
             var rnd = new System.Random(l.Id.GetHashCode());
             for (int i = 0; i < 28; i++)
             {
@@ -97,6 +97,7 @@ namespace RealmBound.Game.World
             for (int i = 0; i < 6; i++) deco.Box(new Vector3(0, 0.2f + i * 0.4f, 0.4f + (5 - i) * 0.5f), new Vector3(3f, 0.4f, 0.5f), Color.Lerp(Props.Stone, CaveStone, i / 6f));
             deco.Box(new Vector3(-1.8f, 1.4f, 1.6f), new Vector3(0.5f, 2.8f, 3.4f), CaveStone);
             deco.Box(new Vector3(1.8f, 1.4f, 1.6f), new Vector3(0.5f, 2.8f, 3.4f), CaveStone);
+            _L.AddScenery(deco);
             MeshKit.Spawn("hall props", deco.Build(l.Id + "_below"), hall, Vector3.zero);
             sources.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.ModifierBox, transform = Matrix4x4.TRS(o + new Vector3(0, 1.2f, -H + 1.8f), Quaternion.identity, Vector3.one), size = new Vector3(4.4f, 3f, 3.2f), area = 1 });
             var up = MeshKit.Spawn("stairs up", MeshKit.Box(CaveStone), hall, o + new Vector3(0, 0.6f, -H + 2.2f), null, false);

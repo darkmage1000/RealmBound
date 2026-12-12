@@ -2,6 +2,12 @@
 
 ## Unreleased: AI sailors, delves, divination and bridges
 
+- **Nothing stands inside anything else; fountains are solid (Android build 53).** The world's plan now knows the footprint of every building, fountain, stall, tent, boulder and tree, and everything is placed around them.
+  - **Resources:** rocks, trees, patches and stalls keep clear of buildings, waystones, work stations, scenery and each other. The Azure Spire's essence rocks no longer overlap the waystone and front steps. Resources also stay on ground you can walk to: two coal rocks at Frostvein Mine sat up a slope too steep to climb.
+  - **Fountains:** every city and market-town fountain, and Velmora Estate's, blocks your way. Quest givers, idlers and passing travellers keep out of the water; travellers walk round the rim.
+  - **People:** adventurers stand clear of buildings, tents and counters, and walk round them.
+  - **Measured:** overlaps in the whole built world fell from 3,321 to 285. The rest are mostly light touches: benches and furniture indoors, drooping branches, notice boards flat on a wall.
+  - `WorldAudit` (Tests/Editor) builds the world in the editor, lists overlaps, takes pictures of places and checks what can be walked to. `WorldPlacementTests` runs it with the other tests.
 - **Every city has its own tune; dungeons and camps have theirs; more than birds in the background (Android build 52).** All of it is still made in code, with no audio files.
   - **Music by place:** Highcrown plays stately brass over a slow march, Rimehold slow Dorian bells, Corvane a lively lute tune in three, and Goldhallow shimmering Lydian harp. Dungeons, barrows, underground halls and delves get a low Phrygian drone with a heartbeat drum. Outlaw camps (poachers, smugglers, brigands, raiders, claim jumpers, the Mudtooth goblins and the outlaw-held mines) get tense harmonic minor over war drums. The open world keeps its pastoral theme. A city's buildings play the city's tune, and a future city gets a tune made from its name (`Game/Audio/MusicSynth.cs`, `Soundscape.cs`).
   - **Background sound by place and time:** a town's murmur and a far-off smith, a forest with a woodpecker, a stream, waves and gulls on the coast, echoing picks in a mine, gusting wind in the Rimefell and Northreach, a rumble and fire in Emberreach, drips in caves, a camp's crackling fire, and crickets and an owl at night (`AmbientSynth.cs`). All beds sit at the same loudness.

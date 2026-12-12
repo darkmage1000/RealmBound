@@ -313,7 +313,7 @@ namespace RealmBound.Game.Characters
             {
                 // a straight line through a stream or pond (inside a town, or catching up): walk round by the navmesh and its bridges instead
                 _nextWaterCheck = Time.time + 0.5f;
-                _wet = dist > 1f && dist <= 30f && !_P.OnFerry(A) && _L.CrossesWater(pos, target);
+                _wet = dist > 1f && dist <= 30f && !_P.OnFerry(A) && (_L.CrossesWater(pos, target) || _L.CrossesSolid(pos, target));   // or a fountain, stall or building
             }
             bool byNav = _P.FarmGate != null && _P.FarmGate.CrossesFence(pos, target) || dist <= 30f && _L.CrossesWalls(pos, target) || _wet;
             if (byNav)

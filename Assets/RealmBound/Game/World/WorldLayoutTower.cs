@@ -189,12 +189,14 @@ namespace RealmBound.Game.World
 
             // outdoors on the islet, in front of the tower: a fan of free spots
             var outdoor = new List<Vector3>();
-            for (int ring = 0; ring < 3; ring++)
-                for (int k = -3; k <= 3; k++)
+            bool hasStone = _stationPos.TryGetValue(spire.Id + "|waystone", out var stone);
+            for (int ring = 0; ring < 4; ring++)
+                for (int k = -4; k <= 4; k++)
                 {
                     float ang = (t.Yaw + k * 24f + ring * 11f) * Mathf.Deg2Rad, r = 5f + ring * 3.2f;
                     var p = c + new Vector3(Mathf.Sin(ang), 0, Mathf.Cos(ang)) * r;
-                    if (t.InFootprint(p, 1.5f) || Height(p.x, p.z) < 0.5f || RoadDist(p.x, p.z) < 2.2f) continue;
+                    if (t.InFootprint(p, 2.2f) || Height(p.x, p.z) < 0.5f || RoadDist(p.x, p.z) < 2.8f) continue;
+                    if (hasStone && (p - stone).sqrMagnitude < 25f || outdoor.Any(o => (o.x - p.x) * (o.x - p.x) + (o.z - p.z) * (o.z - p.z) < 16f)) continue;   // room round the waystone and between rocks
                     outdoor.Add(Ground(p.x, p.z));
                 }
             int oi = 0;

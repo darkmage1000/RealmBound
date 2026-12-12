@@ -11,7 +11,10 @@ namespace RealmBound.Game.Render
         public readonly List<Vector3> N = new List<Vector3>();
         public readonly List<Color> C = new List<Color>();
         public readonly List<int> T = new List<int>();
-        public Matrix4x4 M = Matrix4x4.identity;
+        Matrix4x4 _m = Matrix4x4.identity;
+        public Matrix4x4 M { get => _m; set { _m = value; Parts?.Add((T.Count, value)); } }
+        /// <summary>When set: where each placement (each change of <see cref="M"/>) starts in <see cref="T"/>, so the layout can tell the props in one merged mesh apart.</summary>
+        public List<(int firstIndex, Matrix4x4 at)> Parts;
 
         public int Count => V.Count;
 

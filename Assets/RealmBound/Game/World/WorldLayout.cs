@@ -74,6 +74,7 @@ namespace RealmBound.Game.World
             foreach (var l in db.LocationList) Place(l);
             FlattenPads();
             PlanTower();
+            PlanSolids();
         }
 
         static readonly List<LocationDef> NoLocs = new List<LocationDef>();
@@ -490,24 +491,40 @@ namespace RealmBound.Game.World
             var p = target + dir * dist;
             if (Height(p.x, p.z) < 0.1f) { p = target + dir * (dist + 3.5f); }
             if (Tower != null && Tower.InFootprint(p, 0.5f)) return new Vector3(p.x, StandHeight(p, target.y), p.z);
+            // something else in the way on that side (the next rock, a tent): come at it from the nearest free side
+            var own = new Vector2(target.x, target.z);
+            if (Occupied(p.x, p.z, 0.2f, own) && InteriorAt(target) == null)
+                for (int k = 1; k <= 12; k++)
+                {
+                    var q = target + Quaternion.Euler(0, (k % 2 == 0 ? -1 : 1) * ((k + 1) / 2) * 30f, 0) * dir * dist;
+                    if (Occupied(q.x, q.z, 0.2f, own) || BelowAt(q) == null && Height(q.x, q.z) < 0.1f) continue;
+                    p = q; break;
+                }
             return Ground(p.x, p.z);
         }
 
         /// <summary>Stable idle spot inside a location for a given adventurer.</summary>
         public Vector3 IdleSpot(string loc, int adventurerId)
         {
+            if (_idle.TryGetValue((loc, adventurerId), out var known)) return known;   // asked for every frame
+            if (_idle.Count > 20000) _idle.Clear();
+            return _idle[(loc, adventurerId)] = FindIdleSpot(loc, adventurerId);
+        }
+
+        Vector3 FindIdleSpot(string loc, int adventurerId)
+        {
             var indoor = IndoorIdle(loc, adventurerId);
             if (indoor.HasValue) return indoor.Value;
             var l = Db.Locations[loc];
             var r = new System.Random(adventurerId * 7919 + loc.GetHashCode());
-            if (l.Underground && Below.ContainsKey(loc)) return BelowIdle(loc, r);
+            if (l.Underground && Below.ContainsKey(loc)) return ClearSpot(BelowIdle(loc, r), 0.4f);
             int floor = TowerFloorOf(loc);
             if (floor >= 1 || floor == 0 && r.NextDouble() < 0.35) return Tower.SpotOn(floor, r);   // some browse the altar hall
             float a = (float)r.NextDouble() * Mathf.PI * 2, d = (float)(0.3 + r.NextDouble() * 0.7) * l.Radius * 0.8f;
             var p = new Vector3(l.X + Mathf.Cos(a) * d, 0, l.Z + Mathf.Sin(a) * d);
             if (Height(p.x, p.z) < 0.2f) p = new Vector3(l.X, 0, l.Z);
             if (floor == 0 && Tower.InFootprint(p, 1f)) return Tower.SpotOn(0, r);
-            return Ground(p.x, p.z);
+            return ClearSpot(Ground(p.x, p.z), 0.4f, level: true);
         }
 
         /// <summary>Position along a travel route at fraction t (0..1) of total distance.</summary>
@@ -532,11 +549,12 @@ namespace RealmBound.Game.World
                     var p = Vector3.Lerp(pts[i], pts[i + 1], u);
                     // keep to the road itself (it bows to one side), so walkers cross water on its bridges, not beside them
                     if (RoadBetween(route[i], route[i + 1], u, out var onRoad)) { p.x = onRoad.x; p.z = onRoad.y; }
+                    if (RoundFountain(route, pts, i, u, seg, ref p)) return Ground(p.x, p.z);
                     var along = pts[i + 1] - pts[i];
                     if (OntoBridge(ref p, ref along)) along = along.normalized;   // the road bows; the deck runs straight: keep to the deck's middle
                     var side = Vector3.Cross(Vector3.up, along.normalized) * ((Mathf.Abs(salt) % 5) - 2) * 0.4f;   // a little apart, still on the deck
                     p += side;
-                    return Ground(p.x, p.z);
+                    return ferry ? Ground(p.x, p.z) : ClearSpot(Ground(p.x, p.z), 0.3f, 10f);   // round a tent, a counter or a building in the way
                 }
                 acc += seg;
             }

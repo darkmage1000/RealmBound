@@ -29,6 +29,7 @@ namespace RealmBound.Game.World
 
         public void Build()
         {
+            _L.ClearScenery();
             BuildTerrain();
             BuildWater();
             BuildTownBuildings();
@@ -37,6 +38,7 @@ namespace RealmBound.Game.World
             BuildBridges();
             BuildFerries();
             BuildScatter();
+            _L.Settle();   // now that the scenery is up: everyone and everything that stands somewhere moves clear of it
             BuildNodes();
             BuildStationsAndNpcs();
         }
@@ -199,6 +201,14 @@ namespace RealmBound.Game.World
             go.transform.rotation = Quaternion.Euler(0, yaw, 0);
             var bc = go.AddComponent<BoxCollider>(); bc.size = size;
             go.layer = 0;
+            _L.AddSolid(worldCenter, new Vector2(size.x, size.z), yaw);
+        }
+
+        /// <summary>A fountain's basin: eight sides, so you can walk right up to its edge but not through it.</summary>
+        void AddFountainCollider(Transform parent, Vector3 centre)
+        {
+            float across = WorldLayout.FountainR * 2, wide = across * 0.4142f;   // two crossed pairs of boxes make an octagon
+            for (int i = 0; i < 4; i++) AddCollider(parent, centre + Vector3.up, new Vector3(across, 2.4f, wide), i * 45f);
         }
 
         public static TextMesh Label(string text, Vector3 pos, float scale, Transform parent, Color? color = null)
@@ -221,7 +231,7 @@ namespace RealmBound.Game.World
             bool member = _L.Buildings.ContainsKey(l.Id) || !string.IsNullOrEmpty(l.Inside);   // a building in another town (or a tower floor): labelled with its building
             var g = Group(l.Name);
             var c = _L.Center(l.Id);
-            var mb = new MeshBuilder();
+            var mb = new MeshBuilder { Parts = new List<(int, Matrix4x4)>() };
             var r = new System.Random(l.Id.GetHashCode());
             Vector3 Around(float minR, float maxR)
             {
@@ -229,7 +239,7 @@ namespace RealmBound.Game.World
                 {
                     float a = (float)r.NextDouble() * Mathf.PI * 2, d = minR + (float)r.NextDouble() * (maxR - minR);
                     var p = new Vector3(l.X + Mathf.Cos(a) * d, 0, l.Z + Mathf.Sin(a) * d);
-                    if (!_L.IsWater(p.x, p.z) && RoadDist(p.x, p.z) > 3) return _L.Ground(p.x, p.z);
+                    if (!_L.IsWater(p.x, p.z) && RoadDist(p.x, p.z) > 3 && !NearStation(p)) return _L.Ground(p.x, p.z);
                 }
                 return c;
             }
@@ -305,7 +315,7 @@ namespace RealmBound.Game.World
                 case "velmora_estate":
                 {
                     At(_L.Ground(l.X, l.Z + l.Radius + 7), 180); Props.House(mb, 16, 10, 5.2f, Props.Plaster, Props.RoofBlue, 31);
-                    At(c); Props.Fountain(mb);
+                    At(c); Props.Fountain(mb); AddFountainCollider(g, c);
                     mb.M = Matrix4x4.identity;
                     for (int i = 0; i < 16; i++)   // hedge ring with a gap toward the manor
                     {
@@ -380,6 +390,7 @@ namespace RealmBound.Game.World
             // monster grounds nobody dressed by hand get a look that fits what lives there
             if (mb.V.Count == dressed && g.childCount == kids && l.Monsters.Count > 0 && !l.Underground && string.IsNullOrEmpty(l.Inside) && !l.Pvp) DressLair(l, g, mb, r, c);
             if (!member) Label(l.Name, c + Vector3.up * (l.City ? 9f : 6f), l.City ? 1.6f : 1.1f, g, new Color(0.95f, 0.95f, 0.85f));
+            _L.AddScenery(mb);
             if (mb.V.Count > 0) MeshKit.Spawn(l.Id + "_props", mb.Build(l.Id), g, Vector3.zero);
             if (!member) MapMarkers.Add((c, l.Name, l.DangerLevel > 0 ? MeshKit.Hex("#e06050") : MeshKit.Hex("#e8e0c8")));
         }
@@ -470,12 +481,12 @@ namespace RealmBound.Game.World
                             {
                                 string kind = ground == "autumn" ? (rnd.NextDouble() < 0.6 ? "maple" : "oak") : ground == "dead" || ground == "ash" || (ground == "swamp" && rnd.NextDouble() < 0.6) ? "dead" : ground == "swamp" ? "willow" : ground == "snow" || h > 11 || WorldLayout.Snowfield(px, pz) > 0.5f ? "pine" : rnd.NextDouble() < 0.3 ? "oak" : rnd.NextDouble() < 0.25 ? "pine" : "normal";
                                 Props.Tree(mb, kind, rnd.Next(), 1.1f);
-                                colliders.Add(pos);
+                                colliders.Add(pos); _L.AddScenery(pos, 0.5f);
                             }
                             else if (roll < density + 0.1) Props.Bush(mb, rnd.Next());
                             else if (roll < density + 0.18 && ground == "grass" && WorldLayout.Snowfield(px, pz) < 0.5f) Props.Flowers(mb, rnd.Next());
                             else if (roll < density + 0.3 && ground == "swamp") RealmProps.Reeds(mb, rnd.Next());
-                            else if (roll < density + 0.21) Props.Rock(mb, Props.Stone, rnd.Next(), true, 0.6f + (float)rnd.NextDouble());
+                            else if (roll < density + 0.21) { int rs = rnd.Next(); float size = 0.6f + (float)rnd.NextDouble(); Props.Rock(mb, Props.Stone, rs, true, size); _L.AddScenery(pos, size * 0.8f); }
                         }
                     if (mb.V.Count == 0) continue;
                     var go = MeshKit.Spawn("scatter", mb.Build("scatter"), g, Vector3.zero);
@@ -591,9 +602,8 @@ namespace RealmBound.Game.World
             // bank booths and Tradehall counters
             foreach (var l in _db.LocationList.Where(x => (x.Bank || x.Exchange) && !_L.Interiors.ContainsKey(x.Id) && !x.Underground))
             {
-                var c = _L.Center(l.Id);
-                var toSq = (Vector3.zero - c); toSq.y = 0; var facing = toSq.sqrMagnitude < 1 ? Vector3.back : toSq.normalized;
-                var p = l.Stations.Count > 0 ? c + facing * 4f : c - facing * 2.8f;   // outposts: booth in front of the forge row
+                var facing = _L.CounterFacing(l);
+                var p = _L.BoothPos(l.Id);
                 var mb = new MeshBuilder(); Props.Counter(mb, l.Exchange ? 5f : 3.5f, l.Exchange ? MeshKit.Hex("#c9a45c") : MeshKit.Hex("#7d1f1f"));
                 var go = MeshKit.Spawn(l.Exchange ? "Tradehall counter" : "Bank booth", mb.Build("counter"), g, _L.Ground(p.x, p.z));
                 go.transform.rotation = Quaternion.LookRotation(facing);
@@ -630,11 +640,8 @@ namespace RealmBound.Game.World
             {
                 if (_L.Interiors.ContainsKey(shop.Location)) continue;
                 var l = _db.Locations[shop.Location];
-                var c = _L.Center(l.Id);
-                var toSq = (Vector3.zero - c); toSq.y = 0; var facing = toSq.sqrMagnitude < 1 ? Vector3.back : toSq.normalized;
-                var side = Vector3.Cross(Vector3.up, facing);
-                var off = l.Stations.Count > 0 ? side * -5.5f + facing * 1.5f : side * -2.6f - facing * 1.5f;   // keep clear of station rows
-                var p = _L.Ground(c.x + off.x, c.z + off.z);
+                var facing = _L.CounterFacing(l);
+                var p = _L.ShopPos(shop);
                 var mb = new MeshBuilder(); Props.Counter(mb, 2.4f, MeshKit.Hex("#a07a4a"));
                 var counter = MeshKit.Spawn(shop.Name + " counter", mb.Build("counter"), g, p);
                 counter.transform.rotation = Quaternion.LookRotation(facing);
