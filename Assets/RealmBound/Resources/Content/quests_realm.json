@@ -1,0 +1,5286 @@
+{
+  "Items": [
+    {
+      "Id": "lampwick_bundle",
+      "Name": "Bundle of lamp wicks",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "Good cotton wicks, all chewed through.",
+      "Color": "#d8ccaa",
+      "Model": "thread",
+      "QuestItem": true,
+      "Tradeable": false
+    },
+    {
+      "Id": "brood_sac",
+      "Name": "Brood mother's silk sac",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "Heavy, sticky, and empty. You hope it's empty.",
+      "Color": "#c8c0d0",
+      "Model": "hide",
+      "QuestItem": true,
+      "Tradeable": false
+    },
+    {
+      "Id": "fen_lantern",
+      "Name": "Drowned lantern",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "A lamp from the King's Road, full of fen water. Still lit.",
+      "Color": "#a0e0a0",
+      "Model": "hide",
+      "QuestItem": true,
+      "Tradeable": false
+    },
+    {
+      "Id": "queens_scale",
+      "Name": "Mere Queen's scale",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "Dark green, as big as a plate.",
+      "Color": "#2a6a5a",
+      "Model": "hide",
+      "QuestItem": true,
+      "Tradeable": false
+    },
+    {
+      "Id": "terrace_heart",
+      "Name": "Carved hearthstone",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "A stone from the middle of a walking wall. There are initials cut in it.",
+      "Color": "#9a9a84",
+      "Model": "fragment",
+      "QuestItem": true,
+      "Tradeable": false
+    },
+    {
+      "Id": "clinker_core",
+      "Name": "Clinker's core",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "A lump of slag that won't go out.",
+      "Color": "#ff8040",
+      "Model": "fragment",
+      "QuestItem": true,
+      "Tradeable": false
+    },
+    {
+      "Id": "humming_ice",
+      "Name": "Shard of humming ice",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "Hold it to your ear.",
+      "Color": "#b8d8e8",
+      "Model": "fragment",
+      "QuestItem": true,
+      "Tradeable": false
+    },
+    {
+      "Id": "knights_oath",
+      "Name": "Hollow knight's oath",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "A strip of lead, stamped with a promise.",
+      "Color": "#8a8d91",
+      "Model": "hide",
+      "QuestItem": true,
+      "Tradeable": false
+    },
+    {
+      "Id": "harvest_writ",
+      "Name": "Harvest accounts",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "Forty years of Goldfurrow's harvests, in six different hands.",
+      "Color": "#d8ccaa",
+      "Model": "hide",
+      "QuestItem": true,
+      "Tradeable": false
+    },
+    {
+      "Id": "sealed_invitation",
+      "Name": "Sealed invitation",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "No name, no date, and a wax seal shaped like a keyhole.",
+      "Color": "#3a3440",
+      "Model": "hide",
+      "QuestItem": true,
+      "Tradeable": false
+    }
+  ],
+  "Quests": [
+    {
+      "Id": "the_dispatch_south",
+      "Name": "The Dispatch South",
+      "Difficulty": "Intermediate",
+      "StartNpc": "quartermaster_brenna",
+      "StartLocation": "cragmoor_outpost",
+      "Summary": "Quartermaster Brenna has a sealed letter for the Vizier of Zarathel, a city across the southern sea that nobody at Cragmoor has ever seen.",
+      "RequiredCombat": 40,
+      "Series": "The Glass City",
+      "SeriesPart": 1,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "quartermaster_brenna",
+          "Journal": "Speak to Quartermaster Brenna at Cragmoor Outpost.",
+          "Dialogue": [
+            "Quartermaster Brenna: There's a city south of here, across the water. Zarathel. They wrote to us. Us!",
+            "Quartermaster Brenna: They want to know what we know about the volcano. This is everything. It's two pages."
+          ],
+          "Gives": [
+            {
+              "Item": "cragmoor_dispatch",
+              "Qty": 1
+            }
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "stormbreak_cove",
+          "Journal": "Go to Stormbreak Cove, south of Cragmoor, and find the ferry.",
+          "Dialogue": [
+            "A long, low boat with a striped sail is tied up at the end of the jetty. It wasn't here last month."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "ferrywoman_tamra",
+          "Journal": "Cross to Sandhaven and speak to Tamra the ferrywoman.",
+          "Dialogue": [
+            "Tamra: You're the first from your side who wasn't sick over mine. The city's an hour south. Follow the road and don't leave it."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "vizier_samira",
+          "Item": "cragmoor_dispatch",
+          "Qty": 1,
+          "Journal": "Take the dispatch to Vizier Samira in Zarathel Square.",
+          "Dialogue": [
+            "Vizier Samira: Two pages. Your Quartermaster is either very brief or very worried.",
+            "Vizier Samira: The volcano made this city. I would like to know if it plans to unmake it. Stay a while. I can always use somebody who arrives when they say they will."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 1000,
+        "Xp": [
+          {
+            "Skill": "agility",
+            "Amount": 2500
+          },
+          {
+            "Skill": "sailing",
+            "Amount": 1500
+          }
+        ],
+        "Items": [
+          {
+            "Item": "cooked_swordfish",
+            "Qty": 5
+          }
+        ]
+      },
+      "CompletionDialogue": [
+        "Vizier Samira: Thank you. The city is open to you."
+      ]
+    },
+    {
+      "Id": "riders_in_the_dunes",
+      "Name": "Riders in the Dunes",
+      "Difficulty": "Experienced",
+      "StartNpc": "caravanmaster_rashad",
+      "StartLocation": "caravans_rest",
+      "Summary": "Raiders know the route and the cargo of every caravan before it leaves. Rashad wants to know who tells them.",
+      "RequiredCombat": 58,
+      "RequiredQuests": [
+        "the_dispatch_south"
+      ],
+      "Series": "The Glass City",
+      "SeriesPart": 2,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "caravanmaster_rashad",
+          "Journal": "Speak to Rashad at Caravan's Rest.",
+          "Dialogue": [
+            "Rashad: Four caravans this month. They pass up the wool and take the glass. Every time! Nobody's that lucky.",
+            "Rashad: Somebody in the city is selling my routes. Their chief will have it written down. They always do."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "dunestalker",
+          "Qty": 6,
+          "Journal": "Defeat 6 dunestalkers at the camp east of Caravan's Rest."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "dunestalker_archer",
+          "Qty": 3,
+          "Journal": "Defeat 3 dunestalker archers."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "dunestalker_chief",
+          "Qty": 1,
+          "Journal": "Defeat the dunestalker chief and take the ledger.",
+          "Item": "caravan_ledger",
+          "DropChance": 1.0
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "caravanmaster_rashad",
+          "Journal": "Show Rashad what you found.",
+          "Dialogue": [
+            "Rashad: Dates, cargoes, and... oh. Oh, that's the customs clerk. I went to that man's wedding.",
+            "Rashad: Take it to the Vizier. If I take it I'll stop at his house on the way."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "vizier_samira",
+          "Item": "caravan_ledger",
+          "Qty": 1,
+          "Journal": "Take the ledger to Vizier Samira.",
+          "Dialogue": [
+            "Vizier Samira: Eleven caravans. He'll be counting camels for Rashad until he has paid back every one."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 5500,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 9000
+          },
+          {
+            "Skill": "strength",
+            "Amount": 9000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 7200
+          },
+          {
+            "Skill": "ranged",
+            "Amount": 5000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "cooked_brineback",
+            "Qty": 6
+          }
+        ]
+      }
+    },
+    {
+      "Id": "what_the_sand_gave_back",
+      "Name": "What the Sand Gave Back",
+      "Difficulty": "Experienced",
+      "StartNpc": "loremaster_nadir",
+      "StartLocation": "house_of_dials",
+      "Summary": "The dead of the necropolis were buried facing the sun. Loremaster Nadir says they've started to turn round.",
+      "RequiredCombat": 62,
+      "RequiredQuests": [
+        "the_dispatch_south"
+      ],
+      "Series": "The Glass City",
+      "SeriesPart": 3,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "loremaster_nadir",
+          "Journal": "Speak to Loremaster Nadir in the House of Dials.",
+          "Dialogue": [
+            "Loremaster Nadir: The Sun Kings sealed their dead in with clay discs. One to a door. Last week I found a door with no disc, and no dead behind it.",
+            "Loremaster Nadir: Go and look. If any of them are walking, bring me the seals from the priests."
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "sunken_necropolis",
+          "Journal": "Go to the Sunken Necropolis, south of the city.",
+          "Dialogue": [
+            "Rows of doors, half buried. Every one of them is open, and every footprint leads out."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "sunbound_dead",
+          "Qty": 5,
+          "Journal": "Lay 5 of the sunbound dead to rest."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "tomb_priest",
+          "Qty": 3,
+          "Journal": "Take 3 tomb seals from the tomb priests.",
+          "Item": "tomb_seal",
+          "DropChance": 0.6
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "loremaster_nadir",
+          "Item": "tomb_seal",
+          "Qty": 3,
+          "Journal": "Bring the tomb seals to Loremaster Nadir.",
+          "Dialogue": [
+            "Loremaster Nadir: Not broken. Unstuck, from the inside. Somebody asked them to come out.",
+            "Loremaster Nadir: There was a first king, before the others. They scratched his name off everything. I think he is calling the rest."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 6000,
+        "Xp": [
+          {
+            "Skill": "prayer",
+            "Amount": 12000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 8000
+          },
+          {
+            "Skill": "archaeology",
+            "Amount": 6000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "sanctity_brew",
+            "Qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "Id": "glass_that_walks",
+      "Name": "Glass that Walks",
+      "Difficulty": "Master",
+      "StartNpc": "glassblower_oriel",
+      "StartLocation": "zarathel_glassworks",
+      "Summary": "The Glassworks has run out of good sand. The best is out in the Glassfields, and it has started getting up.",
+      "RequiredCombat": 68,
+      "RequiredQuests": [
+        "the_dispatch_south"
+      ],
+      "Series": "The Glass City",
+      "SeriesPart": 4,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "glassblower_oriel",
+          "Journal": "Speak to Oriel at the Glassworks.",
+          "Dialogue": [
+            "Oriel: You can't make sunglass. You can only find it. My finders came back yesterday without their cart, and one of them without his boots.",
+            "Oriel: They said the ground stood up. I said bring me some."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "glass_golem",
+          "Qty": 4,
+          "Journal": "Break 4 glass golems in the Glassfields, west of Palmwell."
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "glassblower_oriel",
+          "Item": "sunglass_shard",
+          "Qty": 6,
+          "Journal": "Bring Oriel 6 sunglass shards.",
+          "Dialogue": [
+            "Oriel: Look at that. It's warm! It isn't holding heat, it's making it. Somebody lit this from a long way off.",
+            "Oriel: There are bigger ones further in. I need to know if they're lit too."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "glass_colossus",
+          "Qty": 2,
+          "Journal": "Break 2 glass colossi."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "glassblower_oriel",
+          "Journal": "Tell Oriel about the colossi.",
+          "Dialogue": [
+            "Oriel: All facing the same way? Toward the old hall, I'd bet. Nadir needs to hear this. I need to sit down."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 7000,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 11000
+          },
+          {
+            "Skill": "strength",
+            "Amount": 11000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 8800
+          },
+          {
+            "Skill": "crafting",
+            "Amount": 8000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "gold_bar",
+            "Qty": 3
+          }
+        ]
+      }
+    },
+    {
+      "Id": "a_lantern_for_the_dead",
+      "Name": "A Lantern for the Dead",
+      "Difficulty": "Master",
+      "StartNpc": "loremaster_nadir",
+      "StartLocation": "house_of_dials",
+      "Summary": "There is a hall that only opens to its own light. Nadir wants to make a lamp that lies to it.",
+      "RequiredCombat": 72,
+      "RequiredQuests": [
+        "what_the_sand_gave_back",
+        "glass_that_walks"
+      ],
+      "Series": "The Glass City",
+      "SeriesPart": 5,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "loremaster_nadir",
+          "Journal": "Speak to Loremaster Nadir.",
+          "Dialogue": [
+            "Loremaster Nadir: The Hall of the First Sun opens for the noon light and nothing else. So we'll bring our own noon. Oriel can blow the glass."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "glassblower_oriel",
+          "Item": "gold_bar",
+          "Qty": 2,
+          "Journal": "Take 2 gold bars to Oriel for the lantern's frame.",
+          "Dialogue": [
+            "Oriel: Gold for the frame, sunglass for the pane. It's the best thing I've ever made, and it's going in a tomb. There. Now it needs a light in it."
+          ],
+          "Gives": [
+            {
+              "Item": "sun_lantern",
+              "Qty": 1
+            }
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "mirage_flats",
+          "Journal": "Carry the lantern to the Mirage Flats, north-east of the city.",
+          "Dialogue": [
+            "The air folds. For a moment there are two of you, and only one is holding the lantern."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "zephra",
+          "Journal": "Speak to Old Zephra.",
+          "Dialogue": [
+            "Old Zephra: The djinn have been drinking daylight out here since before there were clocks. Spill some. The glass will know what to do."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "mirage_djinn",
+          "Qty": 3,
+          "Journal": "Defeat 3 mirage djinn and let the lantern drink the light."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "zephra",
+          "Journal": "Show Old Zephra the lantern.",
+          "Dialogue": [
+            "Old Zephra: There. Noon, in a bottle. Tell Nadir the dial by the fig tree is the right one. It will annoy them."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "loremaster_nadir",
+          "Item": "sun_lantern",
+          "Qty": 1,
+          "Journal": "Bring the lit lantern to Loremaster Nadir.",
+          "Dialogue": [
+            "Loremaster Nadir: By the fig tree? The small one? ...Nineteen years I've been polishing the others.",
+            "Loremaster Nadir: I've put the lantern in the hall's door. It's open. Please don't go in alone, or at least don't tell me if you do."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 8000,
+        "Xp": [
+          {
+            "Skill": "divination",
+            "Amount": 12000
+          },
+          {
+            "Skill": "magic",
+            "Amount": 10000
+          },
+          {
+            "Skill": "crafting",
+            "Amount": 7000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "void_rune",
+            "Qty": 40
+          }
+        ]
+      },
+      "CompletionDialogue": [
+        "Loremaster Nadir: The Hall of the First Sun lies south of Caravan's Rest."
+      ]
+    },
+    {
+      "Id": "old_sunfang",
+      "Name": "Old Sunfang",
+      "Difficulty": "Master",
+      "StartNpc": "huntmaster_idris",
+      "StartLocation": "zarathel_plaza",
+      "Summary": "The wyrms are coming closer to the road every week. Idris says it's because something behind them is pushing.",
+      "RequiredCombat": 82,
+      "RequiredQuests": [
+        "riders_in_the_dunes"
+      ],
+      "Series": "The Glass City",
+      "SeriesPart": 6,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "huntmaster_idris",
+          "Journal": "Speak to Huntmaster Idris in Zarathel Square.",
+          "Dialogue": [
+            "Huntmaster Idris: Wyrms don't share. If six of them are sitting in one hole it's because the seventh told them to.",
+            "Huntmaster Idris: My grandmother put a spear in him. He still has the spear."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "sunscale_wyrm",
+          "Qty": 4,
+          "Journal": "Defeat 4 sunscale wyrms in Sunscale Basin."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "old_sunfang",
+          "Qty": 1,
+          "Journal": "Defeat Old Sunfang and take a tooth.",
+          "Item": "sunfang_tooth",
+          "DropChance": 1.0
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "huntmaster_idris",
+          "Item": "sunfang_tooth",
+          "Qty": 1,
+          "Journal": "Bring the tooth to Huntmaster Idris.",
+          "Dialogue": [
+            "Huntmaster Idris: That's him. I'd know that chip anywhere. She described it every night for thirty years.",
+            "Huntmaster Idris: The road's open. I'm going to go and tell a grave something."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 12000,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 18000
+          },
+          {
+            "Skill": "strength",
+            "Amount": 18000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 14400
+          },
+          {
+            "Skill": "ranged",
+            "Amount": 8000
+          },
+          {
+            "Skill": "slaying",
+            "Amount": 7000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "greater_strength_potion",
+            "Qty": 3
+          },
+          {
+            "Item": "greater_defense_potion",
+            "Qty": 3
+          }
+        ]
+      }
+    },
+    {
+      "Id": "noon_without_end",
+      "Name": "Noon Without End",
+      "Difficulty": "Grandmaster",
+      "StartNpc": "vizier_samira",
+      "StartLocation": "zarathel_plaza",
+      "Summary": "The First Sun is awake, and the glass is getting warm. If the hall isn't closed, the city will melt back into the sand it came from.",
+      "RequiredCombat": 84,
+      "RequiredQuests": [
+        "a_lantern_for_the_dead",
+        "old_sunfang"
+      ],
+      "Series": "The Glass City",
+      "SeriesPart": 7,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "vizier_samira",
+          "Journal": "Speak to Vizier Samira.",
+          "Dialogue": [
+            "Vizier Samira: My bath ran hot this morning. From the cold tap. Nadir has the look of somebody who has finally read the last page.",
+            "Vizier Samira: Go and see them. Then do whatever they say, and come back and tell me it's done."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "loremaster_nadir",
+          "Journal": "Speak to Loremaster Nadir.",
+          "Dialogue": [
+            "Loremaster Nadir: He wasn't scratched out because he was forgotten. He was scratched out so he would be. Every time somebody says his name it's noon again in that hall.",
+            "Loremaster Nadir: He doesn't need killing. He needs the sun to go down."
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "hall_of_the_first_sun",
+          "Journal": "Enter the Hall of the First Sun, south of Caravan's Rest.",
+          "Dialogue": [
+            "No roof, no clouds, no shadow anywhere. Somebody stands up from the empty throne."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "the_first_sun",
+          "Qty": 1,
+          "Journal": "Put the First Sun to rest."
+        },
+        {
+          "Kind": "Visit",
+          "Location": "sunken_necropolis",
+          "Journal": "See what has become of the dead in the necropolis.",
+          "Dialogue": [
+            "It's evening here. One by one, the doors are closing."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "loremaster_nadir",
+          "Journal": "Tell Loremaster Nadir.",
+          "Dialogue": [
+            "Loremaster Nadir: Did he say anything? No. Don't tell me. If I know it I'll write it down, and somebody will read it."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "glassblower_oriel",
+          "Item": "sunglass_shard",
+          "Qty": 10,
+          "Journal": "Bring Oriel 10 sunglass shards to seal the hall.",
+          "Dialogue": [
+            "Oriel: One pane, the whole doorway, dark as a cellar. It's already cooling. All of it is."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "vizier_samira",
+          "Journal": "Return to Vizier Samira.",
+          "Dialogue": [
+            "Vizier Samira: It rained. Four minutes, over the spice market. Nobody knew what to do, so they danced.",
+            "Vizier Samira: The city has a cape it gives to people it owes. There are three. This is the fourth."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 25000,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 25000
+          },
+          {
+            "Skill": "strength",
+            "Amount": 25000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 20000
+          },
+          {
+            "Skill": "ranged",
+            "Amount": 15000
+          },
+          {
+            "Skill": "magic",
+            "Amount": 15000
+          },
+          {
+            "Skill": "prayer",
+            "Amount": 15000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "glasswaste_cape",
+            "Qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "Id": "nineteen_dials",
+      "Name": "Nineteen Dials",
+      "Difficulty": "Intermediate",
+      "StartNpc": "loremaster_nadir",
+      "StartLocation": "house_of_dials",
+      "Summary": "Nadir wants to know what time it is in four places at once. You'll have to do the walking.",
+      "Requirements": [
+        {
+          "Skill": "agility",
+          "Level": 25
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "loremaster_nadir",
+          "Journal": "Speak to Loremaster Nadir in the House of Dials.",
+          "Dialogue": [
+            "Loremaster Nadir: Go to the edge of the waste, plant this stick, and shout when the shadow touches the stone. I'll hear you. I've very good ears."
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "palmwell",
+          "Journal": "Measure the shadow at Palmwell.",
+          "Dialogue": [
+            "The shadow touches the stone. You shout. A goat looks at you."
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "sandhaven",
+          "Journal": "Measure the shadow at Sandhaven.",
+          "Dialogue": [
+            "The shadow touches the stone. You shout. A gull takes your stick."
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "caravans_rest",
+          "Journal": "Measure the shadow at Caravan's Rest.",
+          "Dialogue": [
+            "The shadow touches the stone. You shout. Every camel in the yard shouts back."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "loremaster_nadir",
+          "Journal": "Return to Loremaster Nadir.",
+          "Dialogue": [
+            "Loremaster Nadir: I heard the camels. Four different noons! So either the sun is wrong or the desert is bigger on the inside. I'm delighted."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 900,
+        "Xp": [
+          {
+            "Skill": "agility",
+            "Amount": 3000
+          },
+          {
+            "Skill": "archaeology",
+            "Amount": 1500
+          }
+        ],
+        "Items": [
+          {
+            "Item": "bread",
+            "Qty": 8
+          }
+        ]
+      }
+    },
+    {
+      "Id": "the_red_sash",
+      "Name": "The Red Sash",
+      "Difficulty": "Intermediate",
+      "StartNpc": "caravanmaster_rashad",
+      "StartLocation": "caravans_rest",
+      "Summary": "One of Rashad's riders didn't come back from the Long Dunes.",
+      "RequiredCombat": 46,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "caravanmaster_rashad",
+          "Journal": "Speak to Rashad at Caravan's Rest.",
+          "Dialogue": [
+            "Rashad: Her camel came in by itself. Camels don't do that because things went well."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "dust_jackal",
+          "Qty": 5,
+          "Journal": "Search among the dust jackals of the Long Dunes for a sign of the rider."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "carrion_vulture",
+          "Qty": 1,
+          "Journal": "Bring down a vulture carrying something red.",
+          "Item": "riders_sash",
+          "DropChance": 1.0
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "caravanmaster_rashad",
+          "Item": "riders_sash",
+          "Qty": 1,
+          "Journal": "Bring the sash to Rashad.",
+          "Dialogue": [
+            "Rashad: That's hers. Look, though: untied, not torn. She took it off and left it for somebody to find.",
+            "Rashad: ...She walked in an hour ago. She says thank you, and can she have her sash back."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 2600,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 5000
+          },
+          {
+            "Skill": "strength",
+            "Amount": 5000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 4000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "cooked_lobster",
+            "Qty": 8
+          }
+        ]
+      }
+    },
+    {
+      "Id": "supper_worth_crying_over",
+      "Name": "Supper Worth Crying Over",
+      "Difficulty": "Master",
+      "StartNpc": "cook_basma",
+      "StartLocation": "the_cool_shade",
+      "Summary": "Basma is cooking for the Vizier and needs the two hardest things to get in Zarathel: deep-water fish, and spice at an honest price.",
+      "Requirements": [
+        {
+          "Skill": "cooking",
+          "Level": 76
+        },
+        {
+          "Skill": "fishing",
+          "Level": 76
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "cook_basma",
+          "Journal": "Speak to Basma at The Cool Shade.",
+          "Dialogue": [
+            "Basma: The Vizier is coming to dinner. She has eaten here four times and cried twice. I want three."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "cook_basma",
+          "Item": "sunspice",
+          "Qty": 3,
+          "Journal": "Bring Basma 3 sunspice. The Spice Row sells it, or at least has it.",
+          "Dialogue": [
+            "Basma: I won't ask. You're sweating, it's fresh, that's all I need to know."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "cook_basma",
+          "Item": "cooked_stormray",
+          "Qty": 4,
+          "Journal": "Bring Basma 4 cooked stormray.",
+          "Dialogue": [
+            "Basma: Flaky. Good. Now stand back and breathe through your sleeve.",
+            "Basma: Three! Three out of five! And the Vizier's guard had to go outside."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 4000,
+        "Xp": [
+          {
+            "Skill": "cooking",
+            "Amount": 14000
+          },
+          {
+            "Skill": "fishing",
+            "Amount": 7000
+          },
+          {
+            "Skill": "thieving",
+            "Amount": 5000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "sunspiced_stormray",
+            "Qty": 4
+          }
+        ]
+      }
+    },
+    {
+      "Id": "the_queens_rock",
+      "Name": "The Queen's Rock",
+      "Difficulty": "Master",
+      "StartNpc": "gardener_yusra",
+      "StartLocation": "palmwell",
+      "Summary": "Something at Scorpion Flats has got big enough to move the rocks by itself.",
+      "RequiredCombat": 70,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "gardener_yusra",
+          "Journal": "Speak to Yusra at Palmwell.",
+          "Dialogue": [
+            "Yusra: We have a saying here: don't turn over the rocks. Yesterday one turned itself over."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "sand_scorpion",
+          "Qty": 6,
+          "Journal": "Clear 6 sand scorpions from Scorpion Flats."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "scorpion_queen",
+          "Qty": 1,
+          "Journal": "Defeat the scorpion queen."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "gardener_yusra",
+          "Journal": "Tell Yusra the flats are quiet.",
+          "Dialogue": [
+            "Yusra: My children can play out there again. They won't, they're not stupid. But they could."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 6500,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 11000
+          },
+          {
+            "Skill": "strength",
+            "Amount": 11000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 8800
+          },
+          {
+            "Skill": "constitution",
+            "Amount": 6000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "greater_defense_potion",
+            "Qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "Id": "a_kinder_ground",
+      "Name": "A Kinder Ground",
+      "Difficulty": "Master",
+      "StartNpc": "gardener_yusra",
+      "StartLocation": "palmwell",
+      "Summary": "Yusra wants to grow a garden in the middle of the glass, just to see if it can be done.",
+      "Requirements": [
+        {
+          "Skill": "farming",
+          "Level": 68
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "gardener_yusra",
+          "Journal": "Speak to Yusra at Palmwell.",
+          "Dialogue": [
+            "Yusra: Everybody says nothing will grow out there. Nobody has ever tried. Those aren't the same thing."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "gardener_yusra",
+          "Item": "compost",
+          "Qty": 20,
+          "Journal": "Bring Yusra 20 compost.",
+          "Dialogue": [
+            "Yusra: Wonderful. It smells terrible! That's how you know."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "gardener_yusra",
+          "Item": "starbloom",
+          "Qty": 6,
+          "Journal": "Bring Yusra 6 starbloom.",
+          "Dialogue": [
+            "Yusra: For the edges. They drink at night, when nobody else is thirsty."
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "glassfields",
+          "Journal": "Plant the garden in the Glassfields.",
+          "Dialogue": [
+            "You scrape a bed in the broken glass and set the starbloom in it. They look ridiculous. One of them opens."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "gardener_yusra",
+          "Journal": "Tell Yusra about the garden.",
+          "Dialogue": [
+            "Yusra: One opened? One is plenty. One is how it starts."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 4500,
+        "Xp": [
+          {
+            "Skill": "farming",
+            "Amount": 15000
+          },
+          {
+            "Skill": "herbalism",
+            "Amount": 5000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "starbloom_seed",
+            "Qty": 4
+          }
+        ]
+      }
+    },
+    {
+      "Id": "easy_pickings",
+      "Name": "Easy Pickings",
+      "Difficulty": "Master",
+      "StartNpc": "prospector_kell",
+      "StartLocation": "shardfall_mine",
+      "Summary": "Kell found the richest pit in the realm and has been there by himself for a month.",
+      "Requirements": [
+        {
+          "Skill": "mining",
+          "Level": 70
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "prospector_kell",
+          "Journal": "Speak to Kell at Shardfall Mine.",
+          "Dialogue": [
+            "Kell: It's all just lying there! I've dug more than I can carry and I can carry a lot. I haven't talked to anyone since the new moon. How are you? How's your mother?"
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "prospector_kell",
+          "Item": "emberite_ore",
+          "Qty": 8,
+          "Journal": "Mine 8 emberite ore with Kell.",
+          "Dialogue": [
+            "Kell: See? SEE? Don't you love it here?"
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "prospector_kell",
+          "Item": "coal",
+          "Qty": 20,
+          "Journal": "Bring Kell 20 coal.",
+          "Dialogue": [
+            "Kell: For the fire. It gets cold at night. And quiet. Really quiet."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "caravanmaster_rashad",
+          "Journal": "Ask Rashad to send somebody up to the mine.",
+          "Dialogue": [
+            "Rashad: By himself? A month? I'll send my cousin. He never stops talking. It'll do them both good."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 4200,
+        "Xp": [
+          {
+            "Skill": "mining",
+            "Amount": 15000
+          },
+          {
+            "Skill": "smithing",
+            "Amount": 5000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "emberite_bar",
+            "Qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "Id": "tamras_toll",
+      "Name": "Tamra's Toll",
+      "Difficulty": "Experienced",
+      "StartNpc": "ferrywoman_tamra",
+      "StartLocation": "sandhaven",
+      "Summary": "The ferry is free. Tamra's opinion of your fishing is extra.",
+      "Requirements": [
+        {
+          "Skill": "fishing",
+          "Level": 62
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "ferrywoman_tamra",
+          "Journal": "Speak to Tamra at Sandhaven.",
+          "Dialogue": [
+            "Tamra: You northerners fish like you're asking permission. Go on. Six brineback. Show me."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "ferrywoman_tamra",
+          "Item": "raw_brineback",
+          "Qty": 6,
+          "Journal": "Bring Tamra 6 raw brineback.",
+          "Dialogue": [
+            "Tamra: Hm. Hm! I've seen worse. I've been worse. Sit, I'll show you the knot."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 2400,
+        "Xp": [
+          {
+            "Skill": "fishing",
+            "Amount": 10000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "cooked_brineback",
+            "Qty": 6
+          }
+        ]
+      }
+    },
+    {
+      "Id": "the_polite_stranger",
+      "Name": "The Polite Stranger",
+      "Difficulty": "Master",
+      "StartNpc": "zephra",
+      "StartLocation": "mirage_flats",
+      "Summary": "Old Zephra says you've already helped her. Now you just have to do it.",
+      "RequiredCombat": 66,
+      "Requirements": [
+        {
+          "Skill": "magic",
+          "Level": 60
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "zephra",
+          "Journal": "Speak to Old Zephra on the Mirage Flats.",
+          "Dialogue": [
+            "Old Zephra: You were so kind yesterday, about the runes. Which you'll bring me shortly."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "zephra",
+          "Item": "chaos_rune",
+          "Qty": 40,
+          "Journal": "Bring Old Zephra 40 chaos runes.",
+          "Dialogue": [
+            "Old Zephra: Just like you said! Now, you told me what you saw from the top of the spires, but I've forgotten. Go and look again."
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "skyglass_spires",
+          "Journal": "Go to the Skyglass Spires, south-west of the city.",
+          "Dialogue": [
+            "From here the whole waste is one sheet of light. In the middle of it, very small, somebody is waving at you."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "shard_sprite",
+          "Qty": 4,
+          "Journal": "Defeat 4 shard sprites, as you said you would."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "zephra",
+          "Journal": "Return to Old Zephra.",
+          "Dialogue": [
+            "Old Zephra: That was me, waving. I'll do it tomorrow. Thank you for everything. It's lovely to meet you."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 4800,
+        "Xp": [
+          {
+            "Skill": "magic",
+            "Amount": 12000
+          },
+          {
+            "Skill": "divination",
+            "Amount": 8000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "storm_rune",
+            "Qty": 60
+          }
+        ]
+      }
+    },
+    {
+      "Id": "contract_dunestalkers",
+      "Name": "Contract: Dunestalkers",
+      "Difficulty": "Experienced",
+      "StartNpc": "huntmaster_idris",
+      "StartLocation": "zarathel_plaza",
+      "Summary": "The caravans pay for every raider who won't be riding tomorrow.",
+      "RequiredCombat": 56,
+      "Repeatable": true,
+      "CooldownHours": 20,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "huntmaster_idris",
+          "Journal": "Take the contract from Huntmaster Idris.",
+          "Dialogue": [
+            "Huntmaster Idris: Six riders and two bows. The caravans are paying."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "dunestalker",
+          "Qty": 6,
+          "Journal": "Defeat 6 dunestalkers."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "dunestalker_archer",
+          "Qty": 2,
+          "Journal": "Defeat 2 dunestalker archers."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "huntmaster_idris",
+          "Journal": "Return to Huntmaster Idris for your pay.",
+          "Dialogue": [
+            "Huntmaster Idris: The road's quiet. Enjoy it, it won't last."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 1000,
+        "Xp": [
+          {
+            "Skill": "slaying",
+            "Amount": 3600
+          }
+        ],
+        "Items": []
+      }
+    },
+    {
+      "Id": "contract_sunbound",
+      "Name": "Contract: The Restless Dead",
+      "Difficulty": "Experienced",
+      "StartNpc": "huntmaster_idris",
+      "StartLocation": "zarathel_plaza",
+      "Summary": "The dead keep getting up. Somebody has to keep putting them back.",
+      "RequiredCombat": 60,
+      "Repeatable": true,
+      "CooldownHours": 20,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "huntmaster_idris",
+          "Journal": "Take the contract from Huntmaster Idris.",
+          "Dialogue": [
+            "Huntmaster Idris: Six. Be respectful about it. They were here first."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "sunbound_dead",
+          "Qty": 6,
+          "Journal": "Put 6 of the sunbound dead back to rest."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "huntmaster_idris",
+          "Journal": "Return to Huntmaster Idris for your pay.",
+          "Dialogue": [
+            "Huntmaster Idris: They'll be up again by the week's end. So will you."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 1150,
+        "Xp": [
+          {
+            "Skill": "slaying",
+            "Amount": 4200
+          }
+        ],
+        "Items": []
+      }
+    },
+    {
+      "Id": "contract_glass_golems",
+      "Name": "Contract: Walking Glass",
+      "Difficulty": "Master",
+      "StartNpc": "huntmaster_idris",
+      "StartLocation": "zarathel_plaza",
+      "Summary": "Golems have been wandering onto the Palmwell road.",
+      "RequiredCombat": 70,
+      "Repeatable": true,
+      "CooldownHours": 20,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "huntmaster_idris",
+          "Journal": "Take the contract from Huntmaster Idris.",
+          "Dialogue": [
+            "Huntmaster Idris: Five of them. Bring something heavy. Arrows just make them pretty."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "glass_golem",
+          "Qty": 5,
+          "Journal": "Break 5 glass golems."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "huntmaster_idris",
+          "Journal": "Return to Huntmaster Idris for your pay.",
+          "Dialogue": [
+            "Huntmaster Idris: I could hear you from here. Good work."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 1600,
+        "Xp": [
+          {
+            "Skill": "slaying",
+            "Amount": 5600
+          }
+        ],
+        "Items": []
+      }
+    },
+    {
+      "Id": "contract_sunscales",
+      "Name": "Contract: Sunscales",
+      "Difficulty": "Master",
+      "StartNpc": "huntmaster_idris",
+      "StartLocation": "zarathel_plaza",
+      "Summary": "The best-paid contract on the board, and the least often collected.",
+      "RequiredCombat": 84,
+      "Repeatable": true,
+      "CooldownHours": 20,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "huntmaster_idris",
+          "Journal": "Take the contract from Huntmaster Idris.",
+          "Dialogue": [
+            "Huntmaster Idris: Four wyrms. If you get three, the pay is nothing and the funeral's nice."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "sunscale_wyrm",
+          "Qty": 4,
+          "Journal": "Defeat 4 sunscale wyrms."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "huntmaster_idris",
+          "Journal": "Return to Huntmaster Idris for your pay.",
+          "Dialogue": [
+            "Huntmaster Idris: Four! Sit down before you fall down."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 2800,
+        "Xp": [
+          {
+            "Skill": "slaying",
+            "Amount": 8600
+          }
+        ],
+        "Items": []
+      }
+    },
+    {
+      "Id": "the_lamps_go_out",
+      "Name": "The Lamps Go Out",
+      "Difficulty": "Novice",
+      "StartNpc": "carter_bryn",
+      "StartLocation": "brackenford_square",
+      "Summary": "The lamps on the west road keep going out. Bryn has a cart full of eggs and strong feelings about it.",
+      "Series": "The Dark Between Lamps",
+      "SeriesPart": 1,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "carter_bryn",
+          "Journal": "Speak to Bryn in Brackenford Square.",
+          "Dialogue": [
+            "Bryn: Three lamps dark between here and the inn. I hit a hole last night and lost forty eggs. Forty! Somebody find out who's doing it."
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "crossroads_inn",
+          "Journal": "Follow the west road to the Crossroads Inn.",
+          "Dialogue": [
+            "The last three lamps are out. The glass isn't broken. There's just no wick left in any of them."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "innkeep_bertil",
+          "Journal": "Ask Bertil about the lamps.",
+          "Dialogue": [
+            "Bertil: I fill them, I light them, and by midnight something has eaten the wick. Not stolen. Eaten. Here, look at these."
+          ],
+          "Gives": [
+            {
+              "Item": "lampwick_bundle",
+              "Qty": 1
+            }
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "baker_wenna",
+          "Item": "lampwick_bundle",
+          "Qty": 1,
+          "Journal": "Show the chewed wicks to Wenna in Fernley. She'd know a moth when she saw one.",
+          "Dialogue": [
+            "Wenna: That's moths. Great big ones. I get them in the flour. But moths don't come this far out of the woods unless something's chased them."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "carter_bryn",
+          "Journal": "Tell Bryn what you found.",
+          "Dialogue": [
+            "Bryn: Moths. Forty eggs, because of moths. Tell Warden Cael, will you? If something's loose in those woods, Cael will want to know."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 250,
+        "Xp": [
+          {
+            "Skill": "agility",
+            "Amount": 700
+          },
+          {
+            "Skill": "firemaking",
+            "Amount": 600
+          }
+        ],
+        "Items": [
+          {
+            "Item": "tinderbox",
+            "Qty": 1
+          },
+          {
+            "Item": "logs",
+            "Qty": 10
+          }
+        ]
+      }
+    },
+    {
+      "Id": "cobwebs",
+      "Name": "Cobwebs",
+      "Difficulty": "Intermediate",
+      "StartNpc": "warden_cael",
+      "StartLocation": "whisperwood",
+      "Summary": "The moths are running from something. Warden Cael has found a corner of the wood that isn't green any more.",
+      "RequiredCombat": 20,
+      "RequiredQuests": [
+        "the_lamps_go_out"
+      ],
+      "Series": "The Dark Between Lamps",
+      "SeriesPart": 2,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "warden_cael",
+          "Journal": "Speak to Warden Cael in Whisperwood.",
+          "Dialogue": [
+            "Warden Cael: North-west of here there's a hollow. I used to eat my lunch there. Yesterday I couldn't see the trees for silk."
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "cobweb_hollow",
+          "Journal": "Go to Cobweb Hollow, north-west of Whisperwood.",
+          "Dialogue": [
+            "Everything is wrapped. Trees, stones, something the size of a deer. The silk is warm."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "webspinner",
+          "Qty": 5,
+          "Journal": "Defeat 5 webspinners."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "bark_beetle",
+          "Qty": 3,
+          "Journal": "Clear 3 bark beetles from the trees."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "warden_cael",
+          "Journal": "Return to Warden Cael.",
+          "Dialogue": [
+            "Warden Cael: That many? Then there's a mother. There's always a mother. Come back when you've some better boots."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 900,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 2200
+          },
+          {
+            "Skill": "strength",
+            "Amount": 2200
+          },
+          {
+            "Skill": "defense",
+            "Amount": 1760
+          },
+          {
+            "Skill": "woodcutting",
+            "Amount": 1200
+          }
+        ],
+        "Items": [
+          {
+            "Item": "silk",
+            "Qty": 6
+          }
+        ]
+      }
+    },
+    {
+      "Id": "the_brood_mother",
+      "Name": "The Brood Mother",
+      "Difficulty": "Intermediate",
+      "StartNpc": "warden_cael",
+      "StartLocation": "whisperwood",
+      "Summary": "The hollow is spreading. Cael wants the thing at the bottom of it dealt with before spring.",
+      "RequiredCombat": 40,
+      "RequiredQuests": [
+        "cobwebs"
+      ],
+      "Series": "The Dark Between Lamps",
+      "SeriesPart": 3,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "warden_cael",
+          "Journal": "Speak to Warden Cael.",
+          "Dialogue": [
+            "Warden Cael: She's down there. I heard her. She sounded like somebody dragging a wet tent."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "webspinner",
+          "Qty": 4,
+          "Journal": "Fight through 4 webspinners."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "brood_mother",
+          "Qty": 1,
+          "Journal": "Defeat the brood mother and take her silk sac.",
+          "Item": "brood_sac",
+          "DropChance": 1.0
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "warden_cael",
+          "Item": "brood_sac",
+          "Qty": 1,
+          "Journal": "Bring the silk sac to Warden Cael.",
+          "Dialogue": [
+            "Warden Cael: Ugh. It's lighter than it looks. Odd thing: spiders don't hunt moths by lamplight. They were going to the lamps as well.",
+            "Warden Cael: Old Holt on the fen says the lights out there have been moving. I don't like two people telling me about lights."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 2400,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 4500
+          },
+          {
+            "Skill": "strength",
+            "Amount": 4500
+          },
+          {
+            "Skill": "defense",
+            "Amount": 3600
+          },
+          {
+            "Skill": "ranged",
+            "Amount": 2500
+          }
+        ],
+        "Items": [
+          {
+            "Item": "wolfhide_boots",
+            "Qty": 1
+          },
+          {
+            "Item": "defense_potion",
+            "Qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "Id": "lights_on_the_fen",
+      "Name": "Lights on the Fen",
+      "Difficulty": "Experienced",
+      "StartNpc": "ranger_holt",
+      "StartLocation": "millbrook",
+      "Summary": "The missing lamplight has turned up. It's out on the Drowned Road, and it's walking.",
+      "RequiredCombat": 46,
+      "RequiredQuests": [
+        "the_brood_mother"
+      ],
+      "Series": "The Dark Between Lamps",
+      "SeriesPart": 4,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "ranger_holt",
+          "Journal": "Speak to Ranger Holt in Millbrook.",
+          "Dialogue": [
+            "Ranger Holt: There's a causeway past the old chapel. It's been under water since my grandmother's day. At night there are lamps along it, lit. I went close once. Nobody's holding them."
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "drowned_road",
+          "Journal": "Go to the Drowned Road, past the Sunken Chapel.",
+          "Dialogue": [
+            "A row of small green lights, spaced just like the lamps on the King's Road. They move over to let you in."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "fen_light",
+          "Qty": 4,
+          "Journal": "Defeat 4 fen lights."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "fen_light",
+          "Qty": 1,
+          "Journal": "Take the drowned lantern from a fen light.",
+          "Item": "fen_lantern",
+          "DropChance": 1.0
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "bog_serpent",
+          "Qty": 3,
+          "Journal": "Defeat 3 bog serpents on the way back."
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "mag_hollin",
+          "Item": "fen_lantern",
+          "Qty": 1,
+          "Journal": "Show the drowned lantern to Mag Hollin.",
+          "Dialogue": [
+            "Mag Hollin: Put that down, dearie. No, over there. That light isn't lost, it's being collected. Something old and cold wants to be warm.",
+            "Mag Hollin: She'll want the whole road next, and then the houses at the end of it."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 3200,
+        "Xp": [
+          {
+            "Skill": "magic",
+            "Amount": 7000
+          },
+          {
+            "Skill": "prayer",
+            "Amount": 4500
+          },
+          {
+            "Skill": "defense",
+            "Amount": 4500
+          }
+        ],
+        "Items": [
+          {
+            "Item": "prayer_tonic",
+            "Qty": 3
+          }
+        ]
+      }
+    },
+    {
+      "Id": "the_mere_queen",
+      "Name": "The Mere Queen",
+      "Difficulty": "Master",
+      "StartNpc": "ranger_holt",
+      "StartLocation": "millbrook",
+      "Summary": "Something under the Drowned Road has been stealing every light between the fen and Brackenford. It's time somebody turned it off.",
+      "RequiredCombat": 66,
+      "RequiredQuests": [
+        "lights_on_the_fen"
+      ],
+      "Series": "The Dark Between Lamps",
+      "SeriesPart": 5,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "ranger_holt",
+          "Journal": "Speak to Ranger Holt.",
+          "Dialogue": [
+            "Ranger Holt: Mag says she hates the cold. So we'll make it warm, and when she comes up, you're there. That's the plan. I didn't say it was a good one."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "ranger_holt",
+          "Item": "willow_logs",
+          "Qty": 20,
+          "Journal": "Bring Ranger Holt 20 willow logs for the fires.",
+          "Dialogue": [
+            "Ranger Holt: Good and dry. I'll light them along the causeway. You'll know when she's up. Everyone will know."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "mere_queen",
+          "Qty": 1,
+          "Journal": "Defeat the Mere Queen on the Drowned Road.",
+          "Item": "queens_scale",
+          "DropChance": 1.0
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "ranger_holt",
+          "Item": "queens_scale",
+          "Qty": 1,
+          "Journal": "Bring the queen's scale to Ranger Holt.",
+          "Dialogue": [
+            "Ranger Holt: The size of that. And look out there: not a light on the whole fen. It's beautiful. It's just dark."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "innkeep_bertil",
+          "Journal": "Tell Bertil the lamps are safe.",
+          "Dialogue": [
+            "Bertil: Every one of them stayed lit last night. First time in a year. I stood out there like a fool and watched them."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "carter_bryn",
+          "Journal": "Tell Bryn the road is safe.",
+          "Dialogue": [
+            "Bryn: So it was a giant snake. All right. And who do I see about the eggs?"
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 7000,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 11000
+          },
+          {
+            "Skill": "strength",
+            "Amount": 11000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 8800
+          },
+          {
+            "Skill": "slaying",
+            "Amount": 4000
+          },
+          {
+            "Skill": "firemaking",
+            "Amount": 5000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "greater_attack_potion",
+            "Qty": 3
+          },
+          {
+            "Item": "cake",
+            "Qty": 5
+          }
+        ]
+      }
+    },
+    {
+      "Id": "fewer_walls_every_spring",
+      "Name": "Fewer Walls Every Spring",
+      "Difficulty": "Intermediate",
+      "StartNpc": "shepherd_edda",
+      "StartLocation": "wrenfold",
+      "Summary": "Edda's grandfather built forty terrace walls. She has counted them again and there are thirty-four.",
+      "RequiredCombat": 28,
+      "Series": "The Walking Walls",
+      "SeriesPart": 1,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "shepherd_edda",
+          "Journal": "Speak to Shepherd Edda in Wrenfold.",
+          "Dialogue": [
+            "Shepherd Edda: You can't steal a wall. Who'd want to? But I followed the drag marks, and they're not drag marks. They're feet."
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "broken_terrace",
+          "Journal": "Go up to the Broken Terrace, south of Wrenfold.",
+          "Dialogue": [
+            "A gap in the wall, the exact shape of something sitting down."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "terrace_golem",
+          "Qty": 4,
+          "Journal": "Break 4 terrace golems."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "terrace_golem",
+          "Qty": 1,
+          "Journal": "Find the carved hearthstone inside a terrace golem.",
+          "Item": "terrace_heart",
+          "DropChance": 1.0
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "shepherd_edda",
+          "Item": "terrace_heart",
+          "Qty": 1,
+          "Journal": "Bring the hearthstone to Shepherd Edda.",
+          "Dialogue": [
+            "Shepherd Edda: That's his mark. He cut one in the middle of every wall so he'd know his own work.",
+            "Shepherd Edda: They're not running off, are they? They're looking for him."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 1900,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 2800
+          },
+          {
+            "Skill": "strength",
+            "Amount": 2800
+          },
+          {
+            "Skill": "defense",
+            "Amount": 2240
+          },
+          {
+            "Skill": "mining",
+            "Amount": 2500
+          }
+        ],
+        "Items": [
+          {
+            "Item": "cooked_salmon",
+            "Qty": 8
+          }
+        ]
+      }
+    },
+    {
+      "Id": "the_last_terrace",
+      "Name": "The Last Terrace",
+      "Difficulty": "Intermediate",
+      "StartNpc": "shepherd_edda",
+      "StartLocation": "wrenfold",
+      "Summary": "If the walls want their builder back, Edda will have to do the next best thing.",
+      "Requirements": [
+        {
+          "Skill": "mining",
+          "Level": 30
+        }
+      ],
+      "RequiredQuests": [
+        "fewer_walls_every_spring"
+      ],
+      "Series": "The Walking Walls",
+      "SeriesPart": 2,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "shepherd_edda",
+          "Journal": "Speak to Shepherd Edda.",
+          "Dialogue": [
+            "Shepherd Edda: I'm going to build them a wall. One good one, at the top, with his mark in it. They can come home to that."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "foreman_ottilie",
+          "Item": "iron_bar",
+          "Qty": 5,
+          "Journal": "Bring Foreman Ottilie 5 iron bars for wedges.",
+          "Dialogue": [
+            "Foreman Ottilie: A wall for walls to come home to. I've been asked for stranger. No, I haven't."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "shepherd_edda",
+          "Item": "limestone",
+          "Qty": 15,
+          "Journal": "Bring Shepherd Edda 15 limestone.",
+          "Dialogue": [
+            "Shepherd Edda: Good clean stone. Hand me that one. No, the ugly one. Ugly ones hold."
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "broken_terrace",
+          "Journal": "Set the marked stone at the Broken Terrace.",
+          "Dialogue": [
+            "You set the last stone. Behind you, very slowly, something sits down. Then something else does."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "shepherd_edda",
+          "Journal": "Return to Shepherd Edda.",
+          "Dialogue": [
+            "Shepherd Edda: Thirty-nine this morning. And one that's new. Grandfather would be unbearable about it."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 2600,
+        "Xp": [
+          {
+            "Skill": "mining",
+            "Amount": 6500
+          },
+          {
+            "Skill": "crafting",
+            "Amount": 3000
+          },
+          {
+            "Skill": "smithing",
+            "Amount": 2500
+          }
+        ],
+        "Items": [
+          {
+            "Item": "gold_bar",
+            "Qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "Id": "harrier_season",
+      "Name": "Harrier Season",
+      "Difficulty": "Intermediate",
+      "StartNpc": "gatewarden_osric",
+      "StartLocation": "brindlegate",
+      "Summary": "Harriers have learned that wagon drivers drop their lunch if you scream at them.",
+      "RequiredCombat": 24,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "gatewarden_osric",
+          "Journal": "Speak to Gatewarden Osric at Brindlegate.",
+          "Dialogue": [
+            "Gatewarden Osric: They don't want the wagons. They want the cheese. I've had grown men come through that gate crying."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "vale_harrier",
+          "Qty": 5,
+          "Journal": "Drive off 5 vale harriers at the Broken Terrace."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "gatewarden_osric",
+          "Journal": "Return to Gatewarden Osric.",
+          "Dialogue": [
+            "Gatewarden Osric: Three wagons today and everybody still had their lunch. It's the little things."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 800,
+        "Xp": [
+          {
+            "Skill": "ranged",
+            "Amount": 3000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 1200
+          }
+        ],
+        "Items": [
+          {
+            "Item": "steel_arrows",
+            "Qty": 60
+          }
+        ]
+      }
+    },
+    {
+      "Id": "a_gift_for_the_guild",
+      "Name": "A Gift for the Guild",
+      "Difficulty": "Intermediate",
+      "StartNpc": "guildmistress_vey",
+      "StartLocation": "goldhallow_plaza",
+      "Summary": "Every year the guilds of Goldhallow give each other a gift, and every year it is secretly a contest.",
+      "Requirements": [
+        {
+          "Skill": "crafting",
+          "Level": 35
+        },
+        {
+          "Skill": "smithing",
+          "Level": 30
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "guildmistress_vey",
+          "Journal": "Speak to Guildmistress Vey in Goldhallow Square.",
+          "Dialogue": [
+            "Guildmistress Vey: The Miners' Guild gave us a solid silver goose. It was horrible, and we need to beat it."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "guildmistress_vey",
+          "Item": "gold_bar",
+          "Qty": 4,
+          "Journal": "Bring Guildmistress Vey 4 gold bars.",
+          "Dialogue": [
+            "Guildmistress Vey: Good colour. Now something for the eyes."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "guildmistress_vey",
+          "Item": "emerald",
+          "Qty": 2,
+          "Journal": "Bring Guildmistress Vey 2 emeralds.",
+          "Dialogue": [
+            "Guildmistress Vey: Perfect. A little too perfect. They'll think we tried."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "guildmistress_vey",
+          "Item": "ruby_amulet",
+          "Qty": 1,
+          "Journal": "Bring Guildmistress Vey a ruby amulet.",
+          "Dialogue": [
+            "Guildmistress Vey: For its neck."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "foreman_ottilie",
+          "Journal": "Take the finished gift to Foreman Ottilie in Shalebrook.",
+          "Dialogue": [
+            "Foreman Ottilie: It's a goose. It's a bigger goose. With a necklace. ...Tell her she wins. Tell her NOT to do it again."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 3600,
+        "Xp": [
+          {
+            "Skill": "crafting",
+            "Amount": 7000
+          },
+          {
+            "Skill": "smithing",
+            "Amount": 3500
+          }
+        ],
+        "Items": [
+          {
+            "Item": "diamond",
+            "Qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "Id": "the_smoulder",
+      "Name": "The Smoulder",
+      "Difficulty": "Experienced",
+      "StartNpc": "quartermaster_brenna",
+      "StartLocation": "cragmoor_outpost",
+      "Summary": "Smoke is coming out of a hill north of Stormcrest that has no business having any smoke in it.",
+      "RequiredCombat": 56,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "quartermaster_brenna",
+          "Journal": "Speak to Quartermaster Brenna.",
+          "Dialogue": [
+            "Quartermaster Brenna: I've lived next to a volcano for nine years. I know where the smoke goes. It doesn't go there."
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "the_smoulder",
+          "Journal": "Go to the Smoulder, north of Stormcrest Spire.",
+          "Dialogue": [
+            "The grass is black and the ground is warm. Something small and bright ducks behind a rock."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "cinder_scorpion",
+          "Qty": 4,
+          "Journal": "Defeat 4 cinder scorpions."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "ember_sprite",
+          "Qty": 4,
+          "Journal": "Defeat 4 ember sprites."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "quartermaster_brenna",
+          "Journal": "Report to Quartermaster Brenna.",
+          "Dialogue": [
+            "Quartermaster Brenna: Underneath? The whole hill? Right. I'm going to write that down, and then I'm going to have a drink, in that order."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 4200,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 8000
+          },
+          {
+            "Skill": "strength",
+            "Amount": 8000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 6400
+          },
+          {
+            "Skill": "magic",
+            "Amount": 5000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "cooked_brineback",
+            "Qty": 5
+          }
+        ]
+      }
+    },
+    {
+      "Id": "old_clinker",
+      "Name": "Old Clinker",
+      "Difficulty": "Master",
+      "StartNpc": "quartermaster_brenna",
+      "StartLocation": "cragmoor_outpost",
+      "Summary": "The miners have a name for the thing in the Smoulder. They leave coal out for it. Lately it's been coming to collect.",
+      "RequiredCombat": 78,
+      "RequiredQuests": [
+        "the_smoulder"
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "quartermaster_brenna",
+          "Journal": "Speak to Quartermaster Brenna.",
+          "Dialogue": [
+            "Quartermaster Brenna: The lads at Cinderpeak leave it a bucket of coal on payday. For luck. Last week it came down for the bucket, the shed, and Pell's dog. Dog's fine. Shed isn't."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "magma_hulk",
+          "Qty": 3,
+          "Journal": "Clear 3 magma hulks from Cinderpeak Mine."
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "quartermaster_brenna",
+          "Item": "coal",
+          "Qty": 20,
+          "Journal": "Bring Quartermaster Brenna 20 coal for bait.",
+          "Dialogue": [
+            "Quartermaster Brenna: That ought to bring him out. Stand well back from the pile. Then, I suppose, stand well forward."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "old_clinker",
+          "Qty": 1,
+          "Journal": "Defeat Old Clinker at the Smoulder.",
+          "Item": "clinker_core",
+          "DropChance": 1.0
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "quartermaster_brenna",
+          "Item": "clinker_core",
+          "Qty": 1,
+          "Journal": "Bring Clinker's core to Quartermaster Brenna.",
+          "Dialogue": [
+            "Quartermaster Brenna: Still burning. That's the outpost's heating sorted for a hundred years. The lads want to know if they can leave it a bucket on payday."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 9000,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 14000
+          },
+          {
+            "Skill": "strength",
+            "Amount": 14000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 11200
+          },
+          {
+            "Skill": "mining",
+            "Amount": 7000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "emberite_bar",
+            "Qty": 4
+          }
+        ]
+      }
+    },
+    {
+      "Id": "the_knights_who_stayed",
+      "Name": "The Knights Who Stayed",
+      "Difficulty": "Master",
+      "StartNpc": "quartermaster_brenna",
+      "StartLocation": "cragmoor_outpost",
+      "Summary": "The hollow knights of the Vault swore an oath, and nobody living knows what it was. Scholar Ysolde thinks that if they were told it was over, they might listen.",
+      "RequiredCombat": 88,
+      "RequiredQuests": [
+        "ashes_on_the_wind"
+      ],
+      "Series": "The Burning East",
+      "SeriesPart": 3,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "quartermaster_brenna",
+          "Journal": "Speak to Quartermaster Brenna.",
+          "Dialogue": [
+            "Quartermaster Brenna: Two hundred years they've been guarding that door. No relief, no pay. I've been a quartermaster all my life and it makes me want to cry.",
+            "Quartermaster Brenna: There's a scholar in Highcrown who reads dead people's handwriting. Ask her."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "scholar_ysolde",
+          "Journal": "Ask Scholar Ysolde in Highcrown about the oath.",
+          "Dialogue": [
+            "Scholar Ysolde: They'd have carried it. A strip of lead, under the breastplate, next to the heart. Bring me one and I'll tell you what they promised."
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "vault_of_echoes",
+          "Journal": "Go to the Vault of Echoes, east of Frostfang Ridge.",
+          "Dialogue": [
+            "They turn their heads together. One of them, at the back, is half a beat late."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "hollow_knight",
+          "Qty": 5,
+          "Journal": "Defeat 5 hollow knights."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "hollow_knight",
+          "Qty": 1,
+          "Journal": "Take an oath from a hollow knight.",
+          "Item": "knights_oath",
+          "DropChance": 1.0
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "scholar_ysolde",
+          "Item": "knights_oath",
+          "Qty": 1,
+          "Journal": "Bring the oath to Scholar Ysolde.",
+          "Dialogue": [
+            "Scholar Ysolde: 'Until the bell.' That's all it says. 'Until the bell.' They were waiting for somebody to ring the end of the watch."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "sexton_amery",
+          "Journal": "Ask Sexton Amery in Corvane for the use of a bell.",
+          "Dialogue": [
+            "Sexton Amery: There's one under this city that hasn't had anything to do in two centuries. I'll ring it at dusk. They'll hear. Bells like that don't stop at walls."
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "vault_of_echoes",
+          "Journal": "Return to the Vault of Echoes at dusk.",
+          "Dialogue": [
+            "Far away, one long note. One by one, the knights at the door set down their swords."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "quartermaster_brenna",
+          "Journal": "Tell Quartermaster Brenna.",
+          "Dialogue": [
+            "Quartermaster Brenna: Relieved. After all that time. I'm going to put it in the ledger properly: 'Garrison of the Vault, stood down, with thanks.'"
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 16000,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 20000
+          },
+          {
+            "Skill": "strength",
+            "Amount": 20000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 16000
+          },
+          {
+            "Skill": "prayer",
+            "Amount": 14000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "ancient_bonemeal",
+            "Qty": 10
+          }
+        ]
+      }
+    },
+    {
+      "Id": "the_trolls_toll",
+      "Name": "The Troll's Toll",
+      "Difficulty": "Master",
+      "StartNpc": "quartermaster_brenna",
+      "StartLocation": "cragmoor_outpost",
+      "Summary": "The trolls of Frostfang have started charging people to walk past them.",
+      "RequiredCombat": 64,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "quartermaster_brenna",
+          "Journal": "Speak to Quartermaster Brenna.",
+          "Dialogue": [
+            "Quartermaster Brenna: One cow. Each way! Where do they think people keep the cow?"
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "frost_troll",
+          "Qty": 4,
+          "Journal": "Defeat 4 frost trolls on Frostfang Ridge."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "quartermaster_brenna",
+          "Journal": "Return to Quartermaster Brenna.",
+          "Dialogue": [
+            "Quartermaster Brenna: Ridge is free again. If you see a cow up there, it belongs to somebody."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 4600,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 9000
+          },
+          {
+            "Skill": "strength",
+            "Amount": 9000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 7200
+          }
+        ],
+        "Items": [
+          {
+            "Item": "cooked_beef",
+            "Qty": 10
+          }
+        ]
+      }
+    },
+    {
+      "Id": "contract_smoulder",
+      "Name": "Contract: Embers",
+      "Difficulty": "Experienced",
+      "StartNpc": "quartermaster_brenna",
+      "StartLocation": "cragmoor_outpost",
+      "Summary": "Whatever lives in the Smoulder keeps trying to live somewhere else.",
+      "RequiredCombat": 58,
+      "Repeatable": true,
+      "CooldownHours": 20,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "quartermaster_brenna",
+          "Journal": "Take the contract from Quartermaster Brenna.",
+          "Dialogue": [
+            "Quartermaster Brenna: Four with stings, three on fire. Check your boots after."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "cinder_scorpion",
+          "Qty": 4,
+          "Journal": "Defeat 4 cinder scorpions."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "ember_sprite",
+          "Qty": 3,
+          "Journal": "Defeat 3 ember sprites."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "quartermaster_brenna",
+          "Journal": "Return to Quartermaster Brenna for your pay.",
+          "Dialogue": [
+            "Quartermaster Brenna: All your eyebrows, too. Well done."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 1100,
+        "Xp": [
+          {
+            "Skill": "slaying",
+            "Amount": 4000
+          }
+        ],
+        "Items": []
+      }
+    },
+    {
+      "Id": "contract_hulks",
+      "Name": "Contract: Magma Hulks",
+      "Difficulty": "Master",
+      "StartNpc": "quartermaster_brenna",
+      "StartLocation": "cragmoor_outpost",
+      "Summary": "The Cinderpeak miners would like to do some mining.",
+      "RequiredCombat": 74,
+      "Repeatable": true,
+      "CooldownHours": 20,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "quartermaster_brenna",
+          "Journal": "Take the contract from Quartermaster Brenna.",
+          "Dialogue": [
+            "Quartermaster Brenna: Four hulks, Cinderpeak Mine. The miners will be behind you. A long way behind you."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "magma_hulk",
+          "Qty": 4,
+          "Journal": "Defeat 4 magma hulks."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "quartermaster_brenna",
+          "Journal": "Return to Quartermaster Brenna for your pay.",
+          "Dialogue": [
+            "Quartermaster Brenna: They've gone back in. I told them you'd be round again tomorrow."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 1900,
+        "Xp": [
+          {
+            "Skill": "slaying",
+            "Amount": 6400
+          }
+        ],
+        "Items": []
+      }
+    },
+    {
+      "Id": "the_singing_ice",
+      "Name": "The Singing Ice",
+      "Difficulty": "Experienced",
+      "StartNpc": "hermit_corwin",
+      "StartLocation": "greycairn",
+      "Summary": "Forty winters of watching the lights, and Corwin has just heard them.",
+      "RequiredCombat": 54,
+      "RequiredQuests": [
+        "lights_over_aurora"
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "hermit_corwin",
+          "Journal": "Speak to Corwin at Greycairn.",
+          "Dialogue": [
+            "Corwin: It was humming. The ice. Over the hill, south-east. And then the lights hummed back. I know how that sounds. I live on a hill by myself, I know exactly how that sounds."
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "singing_ice",
+          "Journal": "Find the Singing Ice, south-east of Greycairn.",
+          "Dialogue": [
+            "It's true. One low note, under everything. Your teeth know it before your ears do."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "aurora_sprite",
+          "Qty": 4,
+          "Journal": "Defeat 4 aurora sprites that have come down to listen."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "rime_golem",
+          "Qty": 1,
+          "Journal": "Take a shard of humming ice from a rime golem.",
+          "Item": "humming_ice",
+          "DropChance": 1.0
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "hermit_corwin",
+          "Item": "humming_ice",
+          "Qty": 1,
+          "Journal": "Bring the shard to Corwin.",
+          "Dialogue": [
+            "Corwin: ...",
+            "Corwin: Oh. Oh, that's lovely. You know, I think I'll go up there after all. Knees and all."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 3800,
+        "Xp": [
+          {
+            "Skill": "magic",
+            "Amount": 7500
+          },
+          {
+            "Skill": "divination",
+            "Amount": 6000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 5000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "glowing_memory",
+            "Qty": 30
+          }
+        ]
+      }
+    },
+    {
+      "Id": "the_midwinter_barrel",
+      "Name": "The Midwinter Barrel",
+      "Difficulty": "Intermediate",
+      "StartNpc": "brewmistress_hild",
+      "StartLocation": "antler_hall",
+      "Summary": "Hild makes one barrel of midwinter ale a year. This year the recipe is missing a page.",
+      "Requirements": [
+        {
+          "Skill": "cooking",
+          "Level": 30
+        },
+        {
+          "Skill": "farming",
+          "Level": 20
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "brewmistress_hild",
+          "Journal": "Speak to Brewmistress Hild at the Antler Hall.",
+          "Dialogue": [
+            "Brewmistress Hild: Wheat, I know. Then it says 'and the cold thing', and then there's a burn mark. My mother's burn mark. She'd have known."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "brewmistress_hild",
+          "Item": "wheat",
+          "Qty": 20,
+          "Journal": "Bring Hild 20 wheat.",
+          "Dialogue": [
+            "Brewmistress Hild: That's the easy half. Vesna's as old as the hill. She might remember what the cold thing was."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "old_vesna",
+          "Journal": "Ask Old Vesna at Tarnwick.",
+          "Dialogue": [
+            "Old Vesna: Frostcap. Two, no more. I had three once, in my sister's batch. I could see tomorrow."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "brewmistress_hild",
+          "Item": "frostcap",
+          "Qty": 2,
+          "Journal": "Bring Hild 2 frostcap.",
+          "Dialogue": [
+            "Brewmistress Hild: Frostcap! Of course it was! She hid it in plain sight, the old badger."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "keeper_aldous",
+          "Item": "bread",
+          "Qty": 10,
+          "Journal": "Take 10 loaves to Keeper Aldous for the midwinter table.",
+          "Dialogue": [
+            "Keeper Aldous: Bread, ale, and a candle in the window. It's not much to keep the dark out. It's always been enough."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "brewmistress_hild",
+          "Journal": "Return to Hild for the first cup.",
+          "Dialogue": [
+            "Brewmistress Hild: Go on. Well? ...You've gone very quiet. That's how she used to know, too."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 1800,
+        "Xp": [
+          {
+            "Skill": "cooking",
+            "Amount": 5000
+          },
+          {
+            "Skill": "herbalism",
+            "Amount": 3500
+          },
+          {
+            "Skill": "farming",
+            "Amount": 2500
+          }
+        ],
+        "Items": [
+          {
+            "Item": "bone_broth",
+            "Qty": 6
+          }
+        ]
+      }
+    },
+    {
+      "Id": "one_good_salmon",
+      "Name": "One Good Salmon",
+      "Difficulty": "Novice",
+      "StartNpc": "old_vesna",
+      "StartLocation": "tarnwick",
+      "Summary": "Old Vesna has a guest coming and no fish.",
+      "Requirements": [
+        {
+          "Skill": "fishing",
+          "Level": 20
+        },
+        {
+          "Skill": "cooking",
+          "Level": 20
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "old_vesna",
+          "Journal": "Speak to Old Vesna at Tarnwick.",
+          "Dialogue": [
+            "Old Vesna: Sixty years of fishing and the day somebody comes to dinner, nothing. Not one. They know. They know, and they're laughing."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "old_vesna",
+          "Item": "cooked_salmon",
+          "Qty": 3,
+          "Journal": "Bring Old Vesna 3 cooked salmon.",
+          "Dialogue": [
+            "Old Vesna: I'll say I caught them. You'll say nothing. That's what I like about you."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 350,
+        "Xp": [
+          {
+            "Skill": "fishing",
+            "Amount": 1600
+          },
+          {
+            "Skill": "cooking",
+            "Amount": 900
+          }
+        ],
+        "Items": [
+          {
+            "Item": "raw_trout",
+            "Qty": 5
+          }
+        ]
+      }
+    },
+    {
+      "Id": "stones_with_eyes",
+      "Name": "Stones with Eyes",
+      "Difficulty": "Novice",
+      "StartNpc": "drover_maud",
+      "StartLocation": "drovers_rest",
+      "Summary": "Maud's flock won't drink at the river any more. The stones keep moving.",
+      "RequiredCombat": 18,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "drover_maud",
+          "Journal": "Speak to Maud at Drover's Rest.",
+          "Dialogue": [
+            "Maud: They go down, they look at the water, they come back up. Sheep! Sheep aren't frightened of water. They're not frightened of anything, they haven't the brains."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "reedback_crab",
+          "Qty": 5,
+          "Journal": "Defeat 5 reedback crabs at Reedback Shingle."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "drover_maud",
+          "Journal": "Return to Maud.",
+          "Dialogue": [
+            "Maud: Crabs. The size of my table. Well, they're drinking again. Took them an hour to forget, bless them."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 750,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 1800
+          },
+          {
+            "Skill": "strength",
+            "Amount": 1800
+          },
+          {
+            "Skill": "defense",
+            "Amount": 1440
+          }
+        ],
+        "Items": [
+          {
+            "Item": "cooked_lobster",
+            "Qty": 4
+          }
+        ]
+      }
+    },
+    {
+      "Id": "old_reedback",
+      "Name": "Old Reedback",
+      "Difficulty": "Experienced",
+      "StartNpc": "drover_maud",
+      "StartLocation": "drovers_rest",
+      "Summary": "The big rock in the middle of the Shingle wasn't there last year.",
+      "RequiredCombat": 42,
+      "RequiredQuests": [
+        "stones_with_eyes"
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "drover_maud",
+          "Journal": "Speak to Maud.",
+          "Dialogue": [
+            "Maud: You know that big rock on the Shingle, the one with the little tree on it? I tied a ram to the tree. The rock left."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "old_reedback",
+          "Qty": 1,
+          "Journal": "Defeat Old Reedback."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "drover_maud",
+          "Journal": "Return to Maud.",
+          "Dialogue": [
+            "Maud: And the ram? He's where? On the OTHER bank? He's never crossed water in his life. I'm giving him a medal."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 2800,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 4800
+          },
+          {
+            "Skill": "strength",
+            "Amount": 4800
+          },
+          {
+            "Skill": "defense",
+            "Amount": 3840
+          },
+          {
+            "Skill": "constitution",
+            "Amount": 2500
+          }
+        ],
+        "Items": [
+          {
+            "Item": "raw_lobster",
+            "Qty": 12
+          }
+        ]
+      }
+    },
+    {
+      "Id": "dockside_wages",
+      "Name": "Dockside Wages",
+      "Difficulty": "Intermediate",
+      "StartNpc": "dockmaster_jory",
+      "StartLocation": "corvane_docks",
+      "Summary": "The gulls have eaten the dockers' lunch, and the dockers have stopped docking.",
+      "Requirements": [
+        {
+          "Skill": "cooking",
+          "Level": 45
+        },
+        {
+          "Skill": "fishing",
+          "Level": 40
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "dockmaster_jory",
+          "Journal": "Speak to Dockmaster Jory at Corvane Docks.",
+          "Dialogue": [
+            "Dockmaster Jory: Mind the gulls, I said. Nobody minded the gulls. Now I've thirty hungry men and eleven ships."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "dockmaster_jory",
+          "Item": "fish_pie",
+          "Qty": 6,
+          "Journal": "Bring Dockmaster Jory 6 fish pies.",
+          "Dialogue": [
+            "Dockmaster Jory: Pies! With lids on! The gulls can't get at them. You're a genius."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "dockmaster_jory",
+          "Item": "cooked_swordfish",
+          "Qty": 4,
+          "Journal": "Bring Dockmaster Jory 4 cooked swordfish.",
+          "Dialogue": [
+            "Dockmaster Jory: That's the crane crew sorted. They're sensitive."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 1900,
+        "Xp": [
+          {
+            "Skill": "cooking",
+            "Amount": 6000
+          },
+          {
+            "Skill": "fishing",
+            "Amount": 3000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "cooked_lobster",
+            "Qty": 8
+          }
+        ]
+      }
+    },
+    {
+      "Id": "candles_for_the_bells",
+      "Name": "Candles for the Bells",
+      "Difficulty": "Novice",
+      "StartNpc": "sexton_amery",
+      "StartLocation": "corvane_chapel",
+      "Summary": "The sexton lays the city's old bones to rest one box at a time, and has run out of boxes.",
+      "Requirements": [
+        {
+          "Skill": "prayer",
+          "Level": 15
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "sexton_amery",
+          "Journal": "Speak to Sexton Amery in Corvane.",
+          "Dialogue": [
+            "Sexton Amery: People find them when they dig a cellar, and then they bring them to me in a bucket. Nobody should end up in a bucket."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "sexton_amery",
+          "Item": "plank",
+          "Qty": 5,
+          "Journal": "Bring Sexton Amery 5 planks.",
+          "Dialogue": [
+            "Sexton Amery: Good plain boxes. That's all anybody needs."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "sexton_amery",
+          "Item": "big_bones",
+          "Qty": 8,
+          "Journal": "Bring Sexton Amery 8 big bones from the fields around the city.",
+          "Dialogue": [
+            "Sexton Amery: Thank you. I say a name for each of them. I don't know their names, so I use my friends'. I don't think they mind."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 700,
+        "Xp": [
+          {
+            "Skill": "prayer",
+            "Amount": 3500
+          },
+          {
+            "Skill": "construction",
+            "Amount": 1200
+          }
+        ],
+        "Items": [
+          {
+            "Item": "prayer_tonic",
+            "Qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "Id": "ratchets_engine",
+      "Name": "Ratchet's Engine",
+      "Difficulty": "Intermediate",
+      "StartNpc": "ratchet",
+      "StartLocation": "gnarlwick",
+      "Summary": "Ratchet has invented something. It needs a few small parts, a lot of fire, and somewhere to stand that isn't near it.",
+      "Requirements": [
+        {
+          "Skill": "smithing",
+          "Level": 30
+        },
+        {
+          "Skill": "mining",
+          "Level": 30
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "ratchet",
+          "Journal": "Speak to Ratchet in Gnarlwick.",
+          "Dialogue": [
+            "Ratchet: It's a machine! What's it do? It GOES! Where's it go? Away! Bring me bars. Good ones. Steel."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "ratchet",
+          "Item": "steel_bar",
+          "Qty": 4,
+          "Journal": "Bring Ratchet 4 steel bars.",
+          "Dialogue": [
+            "Ratchet: Shiny! Now fire-rocks. Lots."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "ratchet",
+          "Item": "coal",
+          "Qty": 15,
+          "Journal": "Bring Ratchet 15 coal.",
+          "Dialogue": [
+            "Ratchet: Now a big man's hat, for the top, so the bang comes out sideways."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "ratchet",
+          "Item": "iron_helm",
+          "Qty": 1,
+          "Journal": "Bring Ratchet an iron helm.",
+          "Dialogue": [
+            "Ratchet: Perfect. Now YOU go and stand at the pass, and tell me if it comes out there!"
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "gnarl_pass",
+          "Journal": "Stand at Gnarl Pass and wait for the engine.",
+          "Dialogue": [
+            "A long way off, a bang. Something small, round and on fire goes over your head, screaming happily. It's Ratchet."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "ratchet",
+          "Journal": "Return to Ratchet, if there's any of Ratchet to return to.",
+          "Dialogue": [
+            "Ratchet: It WENT! Did you see? Did you SEE? Same time tomorrow!"
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 1600,
+        "Xp": [
+          {
+            "Skill": "smithing",
+            "Amount": 4500
+          },
+          {
+            "Skill": "crafting",
+            "Amount": 2000
+          },
+          {
+            "Skill": "mining",
+            "Amount": 2500
+          }
+        ],
+        "Items": [
+          {
+            "Item": "simple_parts",
+            "Qty": 10
+          }
+        ]
+      }
+    },
+    {
+      "Id": "bad_noise",
+      "Name": "Bad Noise",
+      "Difficulty": "Experienced",
+      "StartNpc": "foreman_durga",
+      "StartLocation": "hammerdeep",
+      "Summary": "The screechers on the crag have learned to imitate the shift bell.",
+      "RequiredCombat": 42,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "foreman_durga",
+          "Journal": "Speak to Foreman Durga at Hammerdeep.",
+          "Dialogue": [
+            "Foreman Durga: Four times yesterday my whole shift put down their tools and went home. Four! It was a BIRD!"
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "crag_screecher",
+          "Qty": 6,
+          "Journal": "Silence 6 crag screechers at Screecher Crag, near Thornwatch."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "foreman_durga",
+          "Journal": "Return to Foreman Durga.",
+          "Dialogue": [
+            "Foreman Durga: Full shift, start to finish. Two of the lads are disappointed. I've got my eye on them."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 2200,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 4500
+          },
+          {
+            "Skill": "strength",
+            "Amount": 4500
+          },
+          {
+            "Skill": "defense",
+            "Amount": 3600
+          },
+          {
+            "Skill": "ranged",
+            "Amount": 2500
+          }
+        ],
+        "Items": [
+          {
+            "Item": "verdite_arrows",
+            "Qty": 40
+          }
+        ]
+      }
+    },
+    {
+      "Id": "breakfast_on_the_crag",
+      "Name": "Breakfast on the Crag",
+      "Difficulty": "Experienced",
+      "StartNpc": "foreman_durga",
+      "StartLocation": "hammerdeep",
+      "Summary": "The crag brutes have been eating the ore carts. Not the ore. The carts.",
+      "RequiredCombat": 48,
+      "Requirements": [
+        {
+          "Skill": "construction",
+          "Level": 15
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "foreman_durga",
+          "Journal": "Speak to Foreman Durga.",
+          "Dialogue": [
+            "Foreman Durga: A cart's oak, iron and axle grease. They start with the wheels. Who starts with the wheels?"
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "crag_brute",
+          "Qty": 5,
+          "Journal": "Defeat 5 crag brutes on the Crag Heights."
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "foreman_durga",
+          "Item": "oak_plank",
+          "Qty": 6,
+          "Journal": "Bring Foreman Durga 6 oak planks to mend what's left.",
+          "Dialogue": [
+            "Foreman Durga: That's one whole cart, out of the bits of nine. She'll do."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 3000,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 6000
+          },
+          {
+            "Skill": "strength",
+            "Amount": 6000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 4800
+          },
+          {
+            "Skill": "construction",
+            "Amount": 3000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "cooked_beef",
+            "Qty": 10
+          }
+        ]
+      }
+    },
+    {
+      "Id": "adept_corwins_homework",
+      "Name": "Adept Corwin's Homework",
+      "Difficulty": "Novice",
+      "StartNpc": "adept_corwin",
+      "StartLocation": "azure_spire",
+      "Summary": "An adept of the Spire has promised to teach forty apprentices about runes, and has three.",
+      "Requirements": [
+        {
+          "Skill": "magic",
+          "Level": 10
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "adept_corwin",
+          "Journal": "Speak to Adept Corwin at the Azure Spire.",
+          "Dialogue": [
+            "Adept Corwin: I had a box. I left it open. There was a draught. Have you ever seen forty air runes leave through a window?"
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "adept_corwin",
+          "Item": "air_rune",
+          "Qty": 30,
+          "Journal": "Bring Adept Corwin 30 air runes.",
+          "Dialogue": [
+            "Adept Corwin: I'm closing the window."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "adept_corwin",
+          "Item": "mind_rune",
+          "Qty": 30,
+          "Journal": "Bring Adept Corwin 30 mind runes.",
+          "Dialogue": [
+            "Adept Corwin: And now nobody in this tower needs to know about it. Sit in on the lesson, if you like. Third row. Not by the window."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 300,
+        "Xp": [
+          {
+            "Skill": "magic",
+            "Amount": 1500
+          },
+          {
+            "Skill": "runebinding",
+            "Amount": 900
+          }
+        ],
+        "Items": [
+          {
+            "Item": "chaos_rune",
+            "Qty": 10
+          }
+        ]
+      }
+    },
+    {
+      "Id": "hesks_second_seam",
+      "Name": "Hesk's Second Seam",
+      "Difficulty": "Novice",
+      "StartNpc": "prospector_hesk",
+      "StartLocation": "stonebrook_camp",
+      "Summary": "Hesk has found another seam and would like a second opinion, ideally from someone holding a pickaxe.",
+      "Requirements": [
+        {
+          "Skill": "mining",
+          "Level": 30
+        },
+        {
+          "Skill": "woodcutting",
+          "Level": 10
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "prospector_hesk",
+          "Journal": "Speak to Hesk at Stonebrook Camp.",
+          "Dialogue": [
+            "Hesk: It looks like coal. It smells like coal. But I've been wrong before, and it was a bear."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "prospector_hesk",
+          "Item": "coal",
+          "Qty": 10,
+          "Journal": "Bring Hesk 10 coal from the seam.",
+          "Dialogue": [
+            "Hesk: Coal! Not a bear! This calls for a proper fire."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "prospector_hesk",
+          "Item": "oak_logs",
+          "Qty": 10,
+          "Journal": "Bring Hesk 10 oak logs.",
+          "Dialogue": [
+            "Hesk: There. That's living. Sit down, your boots are wet."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 450,
+        "Xp": [
+          {
+            "Skill": "mining",
+            "Amount": 2600
+          },
+          {
+            "Skill": "woodcutting",
+            "Amount": 900
+          },
+          {
+            "Skill": "firemaking",
+            "Amount": 900
+          }
+        ],
+        "Items": [
+          {
+            "Item": "steel_bar",
+            "Qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "Id": "adders_on_the_bank",
+      "Name": "Adders on the Bank",
+      "Difficulty": "Novice",
+      "StartNpc": "farmer_hesta",
+      "StartLocation": "greenhollow",
+      "Summary": "Hesta's lambs keep coming home with two little holes in them.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "farmer_hesta",
+          "Journal": "Speak to Farmer Hesta at Greenhollow.",
+          "Dialogue": [
+            "Farmer Hesta: Adders. On the warm bank south of the goblins. My lambs think they're rope. Lambs think everything's rope."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "meadow_adder",
+          "Qty": 4,
+          "Journal": "Clear 4 meadow adders from Adderbank."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "farmer_hesta",
+          "Journal": "Return to Farmer Hesta.",
+          "Dialogue": [
+            "Farmer Hesta: That's the way. Now if you could teach the lambs about rope."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 120,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 400
+          },
+          {
+            "Skill": "strength",
+            "Amount": 400
+          },
+          {
+            "Skill": "constitution",
+            "Amount": 300
+          }
+        ],
+        "Items": [
+          {
+            "Item": "potato_seed",
+            "Qty": 5
+          }
+        ]
+      }
+    },
+    {
+      "Id": "straw_men",
+      "Name": "Straw Men",
+      "Difficulty": "Novice",
+      "StartNpc": "reeve_tamsin",
+      "StartLocation": "goldfurrow_farm",
+      "Summary": "Somebody is moving Goldfurrow's scarecrows at night. The Reeve is beginning to think it's the scarecrows.",
+      "RequiredCombat": 10,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "reeve_tamsin",
+          "Journal": "Speak to Reeve Tamsin at Goldfurrow Farmstead.",
+          "Dialogue": [
+            "Reeve Tamsin: We put up six. This morning there were nine. I don't mind help, but I'd like to know who's paying them."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "harvest_beetle",
+          "Qty": 3,
+          "Journal": "Clear 3 harvest beetles from the Old Threshing Floor."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "straw_man",
+          "Qty": 5,
+          "Journal": "Take apart 5 straw men."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "reeve_tamsin",
+          "Journal": "Return to Reeve Tamsin.",
+          "Dialogue": [
+            "Reeve Tamsin: Beetles in the stuffing? Wearing them? ...I'm going to have a word with whoever sewed the faces on."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 380,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 800
+          },
+          {
+            "Skill": "strength",
+            "Amount": 800
+          },
+          {
+            "Skill": "defense",
+            "Amount": 640
+          },
+          {
+            "Skill": "farming",
+            "Amount": 600
+          }
+        ],
+        "Items": [
+          {
+            "Item": "wheat_seed",
+            "Qty": 10
+          }
+        ]
+      }
+    },
+    {
+      "Id": "forty_harvests",
+      "Name": "Forty Harvests",
+      "Difficulty": "Intermediate",
+      "StartNpc": "reeve_tamsin",
+      "StartLocation": "goldfurrow_farm",
+      "Summary": "The Crown has asked Goldfurrow to prove how much it grows. The Reeve plans to prove it all at once.",
+      "Requirements": [
+        {
+          "Skill": "farming",
+          "Level": 25
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "reeve_tamsin",
+          "Journal": "Speak to Reeve Tamsin.",
+          "Dialogue": [
+            "Reeve Tamsin: Some clerk in Highcrown says we can't possibly grow that much. So we'll send him some. I'd like to see his desk afterwards."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "reeve_tamsin",
+          "Item": "potato",
+          "Qty": 20,
+          "Journal": "Bring Reeve Tamsin 20 potatoes.",
+          "Dialogue": [
+            "Reeve Tamsin: That's the first drawer."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "reeve_tamsin",
+          "Item": "wheat",
+          "Qty": 20,
+          "Journal": "Bring Reeve Tamsin 20 wheat.",
+          "Dialogue": [
+            "Reeve Tamsin: That's the rest of the desk."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "reeve_tamsin",
+          "Item": "marshwort",
+          "Qty": 5,
+          "Journal": "Bring Reeve Tamsin 5 marshwort.",
+          "Dialogue": [
+            "Reeve Tamsin: That's for the smell. Now take him the accounts, and be very polite."
+          ],
+          "Gives": [
+            {
+              "Item": "harvest_writ",
+              "Qty": 1
+            }
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "steward_corvin",
+          "Item": "harvest_writ",
+          "Qty": 1,
+          "Journal": "Take the harvest accounts to Steward Corvin in the Crown Keep.",
+          "Dialogue": [
+            "Steward Corvin: Ah. So that's what's all over my clerk. Tell the Reeve the Crown is satisfied. Tell her the Crown is VERY satisfied."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "reeve_tamsin",
+          "Journal": "Return to Reeve Tamsin.",
+          "Dialogue": [
+            "Reeve Tamsin: Very satisfied! I'm having that painted on the barn."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 1700,
+        "Xp": [
+          {
+            "Skill": "farming",
+            "Amount": 6500
+          },
+          {
+            "Skill": "herbalism",
+            "Amount": 1800
+          }
+        ],
+        "Items": [
+          {
+            "Item": "marshwort_seed",
+            "Qty": 8
+          }
+        ]
+      }
+    },
+    {
+      "Id": "the_kings_toll",
+      "Name": "The King's Toll",
+      "Difficulty": "Novice",
+      "StartNpc": "innkeep_bertil",
+      "StartLocation": "crossroads_inn",
+      "Summary": "Footpads on the King's Road are charging a toll and calling it the King's.",
+      "RequiredCombat": 12,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "innkeep_bertil",
+          "Journal": "Speak to Bertil at the Crossroads Inn.",
+          "Dialogue": [
+            "Bertil: They've got a table. A little cash box. One of them gave my cousin a receipt!"
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "footpad",
+          "Qty": 5,
+          "Journal": "Defeat 5 footpads on the King's Road."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "innkeep_bertil",
+          "Journal": "Return to Bertil.",
+          "Dialogue": [
+            "Bertil: I've kept the table. It's a nice table."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 320,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 900
+          },
+          {
+            "Skill": "strength",
+            "Amount": 900
+          },
+          {
+            "Skill": "defense",
+            "Amount": 720
+          },
+          {
+            "Skill": "thieving",
+            "Amount": 500
+          }
+        ],
+        "Items": [
+          {
+            "Item": "bread",
+            "Qty": 6
+          }
+        ]
+      }
+    },
+    {
+      "Id": "hildas_second_lesson",
+      "Name": "Hilda's Second Lesson",
+      "Difficulty": "Novice",
+      "StartNpc": "smith_hilda",
+      "StartLocation": "smithy",
+      "Summary": "Hilda says anybody can hammer bronze. Iron is where you find out.",
+      "Requirements": [
+        {
+          "Skill": "smithing",
+          "Level": 15
+        }
+      ],
+      "RequiredQuests": [
+        "smiths_apprentice"
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "smith_hilda",
+          "Journal": "Speak to Hilda Ironhand at the smithy.",
+          "Dialogue": [
+            "Hilda Ironhand: Bronze forgives you. Iron remembers. Five bars, and don't let me catch you buying them."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "smith_hilda",
+          "Item": "iron_bar",
+          "Qty": 5,
+          "Journal": "Bring Hilda 5 iron bars.",
+          "Dialogue": [
+            "Hilda Ironhand: One, two, that one's lumpy, four, five. I'll pretend I didn't see three. Now make something with an edge."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "smith_hilda",
+          "Item": "iron_sword",
+          "Qty": 1,
+          "Journal": "Bring Hilda an iron sword.",
+          "Dialogue": [
+            "Hilda Ironhand: Hm. I'd carry it. Don't let that go to your head, I'd carry a stick."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 350,
+        "Xp": [
+          {
+            "Skill": "smithing",
+            "Amount": 2600
+          },
+          {
+            "Skill": "mining",
+            "Amount": 800
+          }
+        ],
+        "Items": [
+          {
+            "Item": "iron_bar",
+            "Qty": 5
+          }
+        ]
+      }
+    },
+    {
+      "Id": "quinns_long_shot",
+      "Name": "Quinn's Long Shot",
+      "Difficulty": "Intermediate",
+      "StartNpc": "fletcher_quinn",
+      "StartLocation": "archery",
+      "Summary": "Quinn has bet a month's takings that a village bow can outshoot a city one.",
+      "Requirements": [
+        {
+          "Skill": "fletching",
+          "Level": 25
+        },
+        {
+          "Skill": "ranged",
+          "Level": 20
+        }
+      ],
+      "RequiredQuests": [
+        "arrows_for_the_watch"
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "fletcher_quinn",
+          "Journal": "Speak to Quinn the Fletcher.",
+          "Dialogue": [
+            "Quinn: I may have said it in front of people. I need a willow bow, a good one, and enough arrows to get lucky with."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "fletcher_quinn",
+          "Item": "willow_shortbow",
+          "Qty": 1,
+          "Journal": "Bring Quinn a willow shortbow.",
+          "Dialogue": [
+            "Quinn: Oh, she sings. Listen to that."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "fletcher_quinn",
+          "Item": "steel_arrows",
+          "Qty": 50,
+          "Journal": "Bring Quinn 50 steel arrows.",
+          "Dialogue": [
+            "Quinn: Forty-nine to miss with, and one for the story.",
+            "Quinn: I WON! Third arrow! I'm keeping the other forty-seven. They're lucky now."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 1100,
+        "Xp": [
+          {
+            "Skill": "fletching",
+            "Amount": 4500
+          },
+          {
+            "Skill": "ranged",
+            "Amount": 2500
+          }
+        ],
+        "Items": [
+          {
+            "Item": "oak_shortbow",
+            "Qty": 1
+          },
+          {
+            "Item": "feather",
+            "Qty": 100
+          }
+        ]
+      }
+    },
+    {
+      "Id": "oswins_order",
+      "Name": "Oswin's Order",
+      "Difficulty": "Intermediate",
+      "StartNpc": "tanner_oswin",
+      "StartLocation": "tannery",
+      "Summary": "A customer from the far north wants boots that can stand up to wolves. Oswin thinks the best way is to make them of wolves.",
+      "RequiredCombat": 22,
+      "Requirements": [
+        {
+          "Skill": "crafting",
+          "Level": 22
+        }
+      ],
+      "RequiredQuests": [
+        "leather_and_lace"
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "tanner_oswin",
+          "Journal": "Speak to Oswin the Tanner.",
+          "Dialogue": [
+            "Oswin: 'Wolf-proof,' he says. I said how would I test that? He said he'd let me know."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "tanner_oswin",
+          "Item": "wolf_pelt",
+          "Qty": 4,
+          "Journal": "Bring Oswin 4 wolf pelts.",
+          "Dialogue": [
+            "Oswin: Thick. Lovely. Smells like regret."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "tanner_oswin",
+          "Item": "wolfhide_boots",
+          "Qty": 1,
+          "Journal": "Bring Oswin a pair of wolfhide boots.",
+          "Dialogue": [
+            "Oswin: You made these? Then why am I still working?"
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 900,
+        "Xp": [
+          {
+            "Skill": "crafting",
+            "Amount": 3800
+          },
+          {
+            "Skill": "ranged",
+            "Amount": 1500
+          }
+        ],
+        "Items": [
+          {
+            "Item": "thread",
+            "Qty": 40
+          },
+          {
+            "Item": "leather",
+            "Qty": 10
+          }
+        ]
+      }
+    },
+    {
+      "Id": "wennas_rival",
+      "Name": "Wenna's Rival",
+      "Difficulty": "Novice",
+      "StartNpc": "baker_wenna",
+      "StartLocation": "fernley",
+      "Summary": "A baker in Highcrown is selling 'Fernley loaves'. Wenna has never been so angry or so flattered.",
+      "Requirements": [
+        {
+          "Skill": "cooking",
+          "Level": 5
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "baker_wenna",
+          "Journal": "Speak to Wenna in Fernley.",
+          "Dialogue": [
+            "Wenna: My loaves! With my cut on top! Go and tell the crier up there that Fernley bread comes from Fernley. And take some, so he knows the difference."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "crier_maddox",
+          "Item": "bread",
+          "Qty": 6,
+          "Journal": "Take 6 loaves to Maddox in Highcrown Plaza.",
+          "Dialogue": [
+            "Maddox: Mmf. Hear ye. Mmf! Hear ye, the bread from Fernley is, mmf, extremely... are there more?"
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "baker_wenna",
+          "Journal": "Return to Wenna.",
+          "Dialogue": [
+            "Wenna: He shouted about it for an hour? With his mouth full? I'm going to need a bigger oven."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 280,
+        "Xp": [
+          {
+            "Skill": "cooking",
+            "Amount": 1500
+          },
+          {
+            "Skill": "agility",
+            "Amount": 700
+          }
+        ],
+        "Items": [
+          {
+            "Item": "cake",
+            "Qty": 3
+          }
+        ]
+      }
+    },
+    {
+      "Id": "brams_big_one",
+      "Name": "Bram's Big One",
+      "Difficulty": "Intermediate",
+      "StartNpc": "fisher_bram",
+      "StartLocation": "saltmarsh_coast",
+      "Summary": "Old Bram has been telling the story of the big one for thirty years. He'd like, just once, to have a fish to go with it.",
+      "Requirements": [
+        {
+          "Skill": "fishing",
+          "Level": 50
+        }
+      ],
+      "RequiredQuests": [
+        "tide_and_tackle"
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "fisher_bram",
+          "Journal": "Speak to Old Bram on the Saltmarsh Coast.",
+          "Dialogue": [
+            "Old Bram: As long as this jetty, it was. Well. As long as half of it. Well. It got away, is the point."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "fisher_bram",
+          "Item": "raw_swordfish",
+          "Qty": 3,
+          "Journal": "Bring Old Bram 3 raw swordfish. He'll pick the longest.",
+          "Dialogue": [
+            "Old Bram: That one. Hold it up. Higher. Now everybody look this way!",
+            "Old Bram: See? SEE? As long as the jetty!"
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 1300,
+        "Xp": [
+          {
+            "Skill": "fishing",
+            "Amount": 6000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "cooked_swordfish",
+            "Qty": 3
+          }
+        ]
+      }
+    },
+    {
+      "Id": "ysoldes_shelf",
+      "Name": "Ysolde's Empty Shelf",
+      "Difficulty": "Novice",
+      "StartNpc": "scholar_ysolde",
+      "StartLocation": "arcanist",
+      "Summary": "Scholar Ysolde has a shelf, a label, and nothing to put above the label.",
+      "Requirements": [
+        {
+          "Skill": "archaeology",
+          "Level": 5
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "scholar_ysolde",
+          "Journal": "Speak to Scholar Ysolde at the Arcanist's shop in Highcrown.",
+          "Dialogue": [
+            "Scholar Ysolde: 'Funeral urn, Old Barrow.' I wrote the card first. I was optimistic. I need somebody who can find the pieces and put them back in the right order."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "scholar_ysolde",
+          "Item": "restored_barrow_urn",
+          "Qty": 1,
+          "Journal": "Restore a barrow urn and bring it to Scholar Ysolde.",
+          "Dialogue": [
+            "Scholar Ysolde: It's beautiful. You can hardly see the join. Is that... is that a thumbprint? From THEM? Oh, that's going on the card."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 260,
+        "Xp": [
+          {
+            "Skill": "archaeology",
+            "Amount": 1500
+          },
+          {
+            "Skill": "magic",
+            "Amount": 600
+          }
+        ],
+        "Items": [
+          {
+            "Item": "chaos_rune",
+            "Qty": 8
+          }
+        ]
+      }
+    },
+    {
+      "Id": "odrics_quiet_hour",
+      "Name": "Odric's Quiet Hour",
+      "Difficulty": "Novice",
+      "StartNpc": "brother_odric",
+      "StartLocation": "chapel_of_dawn",
+      "Summary": "The graves need tending and Brother Odric's back isn't what it was.",
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "brother_odric",
+          "Journal": "Speak to Brother Odric at the Chapel of Dawn.",
+          "Dialogue": [
+            "Brother Odric: People die all over the place, with no thought for who has to bend down. Bring me what you find on the road, would you?"
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "brother_odric",
+          "Item": "bones",
+          "Qty": 12,
+          "Journal": "Bring Brother Odric 12 bones.",
+          "Dialogue": [
+            "Brother Odric: Thank you. I'll do the bending. You do the standing quietly. It's harder than it looks."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 120,
+        "Xp": [
+          {
+            "Skill": "prayer",
+            "Amount": 900
+          }
+        ],
+        "Items": [
+          {
+            "Item": "prayer_tonic",
+            "Qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "Id": "tobins_foxes",
+      "Name": "Tobin's Foxes",
+      "Difficulty": "Intermediate",
+      "StartNpc": "gamekeeper_tobin",
+      "StartLocation": "foxglove_heath",
+      "Summary": "There used to be nine foxes on the Heath. Tobin counts them every morning, and this morning he counted thirty.",
+      "Requirements": [
+        {
+          "Skill": "hunter",
+          "Level": 35
+        }
+      ],
+      "RequiredQuests": [
+        "heath_poachers"
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "gamekeeper_tobin",
+          "Journal": "Speak to Gamekeeper Tobin on Foxglove Heath.",
+          "Dialogue": [
+            "Gamekeeper Tobin: I like foxes. I do. But one of them's got my hat."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "gamekeeper_tobin",
+          "Item": "rabbit_pelt",
+          "Qty": 4,
+          "Journal": "Bring Tobin 4 rabbit pelts for bait.",
+          "Dialogue": [
+            "Gamekeeper Tobin: That'll tempt them off the hen-houses."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "gamekeeper_tobin",
+          "Item": "fox_pelt",
+          "Qty": 3,
+          "Journal": "Bring Tobin 3 fox pelts.",
+          "Dialogue": [
+            "Gamekeeper Tobin: That's about right, then. And would you believe it, my hat. They'd been sleeping in it."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 900,
+        "Xp": [
+          {
+            "Skill": "hunter",
+            "Amount": 5000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "box_trap",
+            "Qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "Id": "marlas_big_night",
+      "Name": "Marla's Big Night",
+      "Difficulty": "Intermediate",
+      "StartNpc": "innkeeper_marla",
+      "StartLocation": "tipsy_trout",
+      "Summary": "A wedding, a wake and the Watch's payday have all landed on the same evening. Marla has one kitchen.",
+      "Requirements": [
+        {
+          "Skill": "cooking",
+          "Level": 25
+        }
+      ],
+      "RequiredQuests": [
+        "supper_tipsy_trout"
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "innkeeper_marla",
+          "Journal": "Speak to Marla at the Tipsy Trout.",
+          "Dialogue": [
+            "Marla: Sixty people. SIXTY. Half of them crying, and I don't know which half yet. Can you cook?"
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "innkeeper_marla",
+          "Item": "bread",
+          "Qty": 10,
+          "Journal": "Bring Marla 10 loaves of bread.",
+          "Dialogue": [
+            "Marla: That's the wake. Wakes want bread."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "innkeeper_marla",
+          "Item": "cooked_trout",
+          "Qty": 8,
+          "Journal": "Bring Marla 8 cooked trout.",
+          "Dialogue": [
+            "Marla: That's the wedding. Keep going."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "innkeeper_marla",
+          "Item": "potato_stew",
+          "Qty": 4,
+          "Journal": "Bring Marla 4 potato stews.",
+          "Dialogue": [
+            "Marla: And that's the Watch. They'd eat the bowl."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "captain_aldric",
+          "Journal": "Ask Captain Aldric to send the Watch over one at a time.",
+          "Dialogue": [
+            "Captain Aldric: One at a time? On payday? ...I'll tell them there's a queue. They respect a queue."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "innkeeper_marla",
+          "Journal": "Return to Marla.",
+          "Dialogue": [
+            "Marla: The widow danced with the groom's father. The Watch did the washing-up. I'm never, ever doing that again. Next year, same date?"
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 900,
+        "Xp": [
+          {
+            "Skill": "cooking",
+            "Amount": 4500
+          },
+          {
+            "Skill": "fishing",
+            "Amount": 1200
+          }
+        ],
+        "Items": [
+          {
+            "Item": "cake",
+            "Qty": 5
+          }
+        ]
+      }
+    },
+    {
+      "Id": "scrappers",
+      "Name": "Scrappers",
+      "Difficulty": "Novice",
+      "StartNpc": "captain_aldric",
+      "StartLocation": "brackenford_square",
+      "Summary": "The Mudtooth goblins have started wearing Brackenford's missing saucepans.",
+      "RequiredCombat": 6,
+      "RequiredQuests": [
+        "mudtooth_menace"
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "captain_aldric",
+          "Journal": "Speak to Captain Aldric in Brackenford Square.",
+          "Dialogue": [
+            "Captain Aldric: It's armour, they say. It's Marla's good pan, I say. I want it back, or at least I want them to stop saluting with it."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "mudtooth_scrapper",
+          "Qty": 4,
+          "Journal": "Defeat 4 Mudtooth scrappers."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "mudtooth_runt",
+          "Qty": 3,
+          "Journal": "Chase off 3 Mudtooth runts."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "captain_aldric",
+          "Journal": "Return to Captain Aldric.",
+          "Dialogue": [
+            "Captain Aldric: Two pans, a colander and a bedpan. I won't tell him what he had on his head if you won't."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 220,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 650
+          },
+          {
+            "Skill": "strength",
+            "Amount": 650
+          },
+          {
+            "Skill": "defense",
+            "Amount": 520
+          }
+        ],
+        "Items": [
+          {
+            "Item": "iron_dagger",
+            "Qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "Id": "the_five_criers",
+      "Name": "The Five Criers",
+      "Difficulty": "Intermediate",
+      "StartNpc": "crier_maddox",
+      "StartLocation": "highcrown_plaza",
+      "Summary": "Every city in the realm says its crier is the loudest. Maddox would like it settled, by somebody with good boots.",
+      "Requirements": [
+        {
+          "Skill": "agility",
+          "Level": 35
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "crier_maddox",
+          "Journal": "Speak to Maddox in Highcrown Plaza.",
+          "Dialogue": [
+            "Maddox: HEAR YE! Sorry. Habit. Go round all the cities and listen to the criers. The whole way round. Then come and tell me it's me."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "guildmistress_vey",
+          "Journal": "Ask about the crier of Goldhallow.",
+          "Dialogue": [
+            "Guildmistress Vey: We don't have one. We have a small gold bell. People come when it rings because they're afraid they'll miss a sale."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "crier_bekka",
+          "Journal": "Listen to Bekka in Rimehold.",
+          "Dialogue": [
+            "Bekka: Hear ye? You have to shout over the wind up here. I once told a man his house was on fire and he thanked me for the weather."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "crier_tamsin",
+          "Journal": "Listen to Tamsin in Corvane.",
+          "Dialogue": [
+            "Tamsin: HEAR YE! That was my indoor voice. A ship turned round last week. It thought I was the lighthouse."
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "stormbreak_cove",
+          "Journal": "Take the ferry from Stormbreak Cove to the far south.",
+          "Dialogue": [
+            "Across the water, very faint, somebody is shouting about a view."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "crier_faroun",
+          "Journal": "Listen to Faroun in Zarathel.",
+          "Dialogue": [
+            "Faroun: You came all this way to listen to me? ...I don't know what to say. I always know what to say!"
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "crier_maddox",
+          "Journal": "Return to Maddox with the verdict.",
+          "Dialogue": [
+            "Maddox: Tamsin? The LIGHTHOUSE? Hm. Well. Is she the most handsome? No, don't tell me. Hear ye! I'm second!"
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 2200,
+        "Xp": [
+          {
+            "Skill": "agility",
+            "Amount": 7000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "gatherers_tonic",
+            "Qty": 4
+          }
+        ]
+      }
+    },
+    {
+      "Id": "a_stone_from_everywhere",
+      "Name": "A Stone from Everywhere",
+      "Difficulty": "Experienced",
+      "StartNpc": "quarrymaster_hobb",
+      "StartLocation": "kingstone_quarry",
+      "Summary": "Hobb is building a wall for his garden. He has decided it needs one of everything.",
+      "Requirements": [
+        {
+          "Skill": "mining",
+          "Level": 55
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "quarrymaster_hobb",
+          "Journal": "Speak to Quarrymaster Hobb at Kingstone Quarry.",
+          "Dialogue": [
+            "Quarrymaster Hobb: Twenty years I've been digging other people's stone. This one's mine. One bit from everywhere. I've drawn it."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "quarrymaster_hobb",
+          "Item": "limestone",
+          "Qty": 10,
+          "Journal": "Bring Hobb 10 limestone.",
+          "Dialogue": [
+            "Quarrymaster Hobb: That's your bottom row."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "foreman_ottilie",
+          "Item": "iron_ore",
+          "Qty": 12,
+          "Journal": "Take 12 iron ore to Foreman Ottilie in Shalebrook and ask for a good slab.",
+          "Dialogue": [
+            "Foreman Ottilie: For Hobb? He taught me to swing a pick. He can have the best slab in the mine. I'll have it carted."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "foreman_dagny",
+          "Item": "coal",
+          "Qty": 15,
+          "Journal": "Take 15 coal to Foreman Dagny in Kettlewick and ask for a bit of the deep seam.",
+          "Dialogue": [
+            "Foreman Dagny: Hobb's wall? Has he still got that drawing? He showed me that drawing when I was twelve."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "foreman_durga",
+          "Journal": "Ask Foreman Durga at Hammerdeep for a stone.",
+          "Dialogue": [
+            "Foreman Durga: Tell the old goat he can have the one I'm sitting on. It's the only comfy one. He'll know what that means."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "prospector_ulla",
+          "Item": "gold_ore",
+          "Qty": 6,
+          "Journal": "Take 6 gold ore to Prospector Ulla at the Frostvein Mine and ask for something from the cold.",
+          "Dialogue": [
+            "Prospector Ulla: There's frost in this one that's never melted. It'll weep all summer. He'll love it."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "quarrymaster_hobb",
+          "Item": "verdite_ore",
+          "Qty": 4,
+          "Journal": "Bring Hobb 4 verdite ore for the top.",
+          "Dialogue": [
+            "Quarrymaster Hobb: Green on top, like grass. There.",
+            "Quarrymaster Hobb: That's Durga's seat, in the middle. Where you'd sit. Look at that. She remembered."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 6000,
+        "Xp": [
+          {
+            "Skill": "mining",
+            "Amount": 16000
+          },
+          {
+            "Skill": "crafting",
+            "Amount": 4000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "diamond",
+            "Qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "Id": "the_long_table",
+      "Name": "The Long Table",
+      "Difficulty": "Master",
+      "StartNpc": "innkeep_bertil",
+      "StartLocation": "crossroads_inn",
+      "Summary": "Bertil wants to give one dinner with a dish from every corner of the realm. He has invited everybody, and he hasn't started.",
+      "Requirements": [
+        {
+          "Skill": "cooking",
+          "Level": 65
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "innkeep_bertil",
+          "Journal": "Speak to Bertil at the Crossroads Inn.",
+          "Dialogue": [
+            "Bertil: Everybody eats at a crossroads. But they all eat my stew. Just once I'd like them to eat each other's dinner."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "innkeep_bertil",
+          "Item": "fish_pie",
+          "Qty": 5,
+          "Journal": "Bring Bertil 5 fish pies.",
+          "Dialogue": [
+            "Bertil: That's the Westmarch. Now go and beg."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "innkeeper_marla",
+          "Journal": "Ask Marla at the Tipsy Trout for a recipe.",
+          "Dialogue": [
+            "Marla: Tell him butter. Whatever it is. Butter. And tell him I'm coming, and I'm sitting at the end near the door."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "brewmistress_hild",
+          "Journal": "Ask Brewmistress Hild in Rimehold for a barrel.",
+          "Dialogue": [
+            "Brewmistress Hild: He can have the one behind the stairs. If anybody has three cups, take their keys. Take their horse."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "cook_basma",
+          "Item": "cooked_swordfish",
+          "Qty": 8,
+          "Journal": "Take 8 cooked swordfish to Basma in Zarathel.",
+          "Dialogue": [
+            "Basma: From the north? No seasoning? This fish died for nothing. Give it here. I'll fix it and I'll bring it myself, and I'll watch them eat it."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "dockmaster_jory",
+          "Item": "cooked_lobster",
+          "Qty": 10,
+          "Journal": "Take 10 cooked lobster to Dockmaster Jory in Corvane to ship up the coast.",
+          "Dialogue": [
+            "Dockmaster Jory: With a lid on. I've learned."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "innkeep_bertil",
+          "Item": "cooked_brineback",
+          "Qty": 6,
+          "Journal": "Bring Bertil 6 cooked brineback for the middle of the table.",
+          "Dialogue": [
+            "Bertil: That's it. That's the table. Oh, it's long. Is it too long?"
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "innkeep_bertil",
+          "Journal": "Sit down at the long table.",
+          "Dialogue": [
+            "Bertil: Basma made the Steward cry. Marla and Hild are arm-wrestling. Nobody's touched my stew!",
+            "Bertil: Best night of my life."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 9000,
+        "Xp": [
+          {
+            "Skill": "cooking",
+            "Amount": 20000
+          },
+          {
+            "Skill": "fishing",
+            "Amount": 8000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "sunspiced_stormray",
+            "Qty": 6
+          }
+        ]
+      }
+    },
+    {
+      "Id": "the_quiet_auction",
+      "Name": "The Quiet Auction",
+      "Difficulty": "Experienced",
+      "StartNpc": "guildmaster_vesna",
+      "StartLocation": "thieves_guild",
+      "Summary": "There's an auction so secret that nobody will say where it is, or when, or what's for sale. Guildmaster Vesna has been invited.",
+      "Requirements": [
+        {
+          "Skill": "thieving",
+          "Level": 45
+        }
+      ],
+      "RequiredQuests": [
+        "lesson_in_lockwork"
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "guildmaster_vesna",
+          "Journal": "Speak to Guildmaster Vesna in the Thieves' Guild.",
+          "Dialogue": [
+            "Guildmaster Vesna: No name, no date. It's either the most exclusive sale in the realm or the rudest. Either way they sent it to me, and I want to know how they knew my address."
+          ],
+          "Gives": [
+            {
+              "Item": "sealed_invitation",
+              "Qty": 1
+            }
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "goldhallow_plaza",
+          "Journal": "Look for the sign of the keyhole in Goldhallow Square.",
+          "Dialogue": [
+            "A keyhole scratched under a fountain's rim, and next to it, a tiny drawing of a hedge."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "gatewarden_osric",
+          "Item": "sealed_invitation",
+          "Qty": 1,
+          "Journal": "Ask Gatewarden Osric about a house with hedges.",
+          "Dialogue": [
+            "Gatewarden Osric: Hedges? Velmora. East. Everyone who goes there comes back with nicer gloves and a story that doesn't add up."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "guildmaster_vesna",
+          "Item": "emerald",
+          "Qty": 3,
+          "Journal": "Bring Guildmaster Vesna 3 emeralds to bid with.",
+          "Dialogue": [
+            "Guildmaster Vesna: You can't go to an auction empty-handed. Well, I can. You can't."
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "velmora_estate",
+          "Journal": "Attend the auction at the Velmora Estate.",
+          "Dialogue": [
+            "Twelve people in masks. One lot. It's a map, and it's of the Thieves' Guild. Somebody coughs. You cough louder, and win."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "guildmaster_vesna",
+          "Item": "silk",
+          "Qty": 8,
+          "Journal": "Return to Guildmaster Vesna with the map, wrapped in 8 silk.",
+          "Dialogue": [
+            "Guildmaster Vesna: They were selling MY house. To MY friends. ...And not one of them bid against you. That's very touching."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 4200,
+        "Xp": [
+          {
+            "Skill": "thieving",
+            "Amount": 11000
+          },
+          {
+            "Skill": "agility",
+            "Amount": 4000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "ruby",
+            "Qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "Id": "proof_of_arms",
+      "Name": "Proof of Arms",
+      "Difficulty": "Experienced",
+      "StartNpc": "pitmaster_orla",
+      "StartLocation": "proving_pit",
+      "Summary": "Pitmaster Orla says anybody can win in a pit. She wants to see you win in the rain.",
+      "RequiredCombat": 56,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "pitmaster_orla",
+          "Journal": "Speak to Pitmaster Orla at the Proving Pit.",
+          "Dialogue": [
+            "Pitmaster Orla: In here the floor's flat and nobody wants to eat you. Out there's different. I've got a list. It gets worse as it goes."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "highwayman",
+          "Qty": 3,
+          "Journal": "Defeat 3 highwaymen on the King's Road."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "grey_wolf",
+          "Qty": 3,
+          "Journal": "Defeat 3 grey wolves in Ambergrove."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "bog_lurker",
+          "Qty": 3,
+          "Journal": "Defeat 3 bog lurkers in Blackfen."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "mossback_ogre",
+          "Qty": 2,
+          "Journal": "Defeat 2 mossback ogres on Mossback Ridge."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "crag_brute",
+          "Qty": 2,
+          "Journal": "Defeat 2 crag brutes on the Crag Heights."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "foreman_durga",
+          "Journal": "Have Foreman Durga sign the list.",
+          "Dialogue": [
+            "Foreman Durga: I'm signing that I saw it. I'm not signing that I enjoyed it."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "thunderhide_troll",
+          "Qty": 1,
+          "Journal": "Defeat a thunderhide troll at Highfang Den."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "pitmaster_orla",
+          "Journal": "Return to Pitmaster Orla.",
+          "Dialogue": [
+            "Pitmaster Orla: All of them. In the rain, some of them, by the smell. Sign the wall. Under mine. No, further under."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 7500,
+        "Xp": [
+          {
+            "Skill": "attack",
+            "Amount": 14000
+          },
+          {
+            "Skill": "strength",
+            "Amount": 14000
+          },
+          {
+            "Skill": "defense",
+            "Amount": 11200
+          },
+          {
+            "Skill": "constitution",
+            "Amount": 8000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "greater_attack_potion",
+            "Qty": 2
+          },
+          {
+            "Item": "greater_strength_potion",
+            "Qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "Id": "every_kind_of_tree",
+      "Name": "Every Kind of Tree",
+      "Difficulty": "Experienced",
+      "StartNpc": "woodwarden_elske",
+      "StartLocation": "pinehollow",
+      "Summary": "Elske has never left Pinehollow. She'd like to see what everybody else's trees are like, a log at a time.",
+      "Requirements": [
+        {
+          "Skill": "woodcutting",
+          "Level": 60
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "woodwarden_elske",
+          "Journal": "Speak to Woodwarden Elske in Pinehollow.",
+          "Dialogue": [
+            "Woodwarden Elske: It's all pine here. Pine, and things pretending to be pine. Bring me some others. I'll put them in a row."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "woodwarden_elske",
+          "Item": "oak_logs",
+          "Qty": 10,
+          "Journal": "Bring Elske 10 oak logs.",
+          "Dialogue": [
+            "Woodwarden Elske: Heavy! Stubborn. I like him."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "woodwarden_elske",
+          "Item": "willow_logs",
+          "Qty": 10,
+          "Journal": "Bring Elske 10 willow logs.",
+          "Dialogue": [
+            "Woodwarden Elske: This one's crying."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "woodwarden_elske",
+          "Item": "maple_logs",
+          "Qty": 10,
+          "Journal": "Bring Elske 10 maple logs.",
+          "Dialogue": [
+            "Woodwarden Elske: Sweet. You can smell it. The bees must be spoiled."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "woodwarden_elske",
+          "Item": "elder_logs",
+          "Qty": 5,
+          "Journal": "Bring Elske 5 elder logs.",
+          "Dialogue": [
+            "Woodwarden Elske: Older than the town. I'm going to sit with this one a while.",
+            "Woodwarden Elske: You know, I think I'll go and see them standing up. After the thaw. Somebody will have to water the pines."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 3600,
+        "Xp": [
+          {
+            "Skill": "woodcutting",
+            "Amount": 12000
+          },
+          {
+            "Skill": "firemaking",
+            "Amount": 3000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "maple_plank",
+            "Qty": 10
+          }
+        ]
+      }
+    },
+    {
+      "Id": "the_rune_ladder",
+      "Name": "The Rune Ladder",
+      "Difficulty": "Experienced",
+      "StartNpc": "archmage_ilvara",
+      "StartLocation": "azure_spire",
+      "Summary": "Archmage Ilvara says every rune is a rung. She'd like to see how far up you get before you look down.",
+      "Requirements": [
+        {
+          "Skill": "runebinding",
+          "Level": 44
+        },
+        {
+          "Skill": "magic",
+          "Level": 40
+        }
+      ],
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "archmage_ilvara",
+          "Journal": "Speak to Archmage Ilvara at the Azure Spire.",
+          "Dialogue": [
+            "Archmage Ilvara: Any fool can buy a rune. I want to see you climb. Start at the bottom, where the essence is."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "archmage_ilvara",
+          "Item": "rune_essence",
+          "Qty": 25,
+          "Journal": "Bring Archmage Ilvara 25 rune essence.",
+          "Dialogue": [
+            "Archmage Ilvara: Stone that hasn't made up its mind. Now, fire."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "archmage_ilvara",
+          "Item": "fire_rune",
+          "Qty": 60,
+          "Journal": "Bring Archmage Ilvara 60 fire runes.",
+          "Dialogue": [
+            "Archmage Ilvara: You've singed your sleeve. Good. That means you did it yourself."
+          ]
+        },
+        {
+          "Kind": "Deliver",
+          "Npc": "archmage_ilvara",
+          "Item": "chaos_rune",
+          "Qty": 40,
+          "Journal": "Bring Archmage Ilvara 40 chaos runes.",
+          "Dialogue": [
+            "Archmage Ilvara: Most people stop at this rung. It's a perfectly nice rung."
+          ]
+        },
+        {
+          "Kind": "Visit",
+          "Location": "whispering_stones",
+          "Journal": "Listen at the Whispering Stones.",
+          "Dialogue": [
+            "They're saying the names of the runes, over and over, very quietly. There's one at the end you don't know."
+          ]
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "archmage_ilvara",
+          "Journal": "Return to Archmage Ilvara.",
+          "Dialogue": [
+            "Archmage Ilvara: You heard it? The last one? Don't say it. Just remember there's always another rung."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 3800,
+        "Xp": [
+          {
+            "Skill": "runebinding",
+            "Amount": 11000
+          },
+          {
+            "Skill": "magic",
+            "Amount": 7000
+          },
+          {
+            "Skill": "mining",
+            "Amount": 2000
+          }
+        ],
+        "Items": [
+          {
+            "Item": "storm_rune",
+            "Qty": 25
+          }
+        ]
+      }
+    },
+    {
+      "Id": "contract_footpads",
+      "Name": "Contract: Footpads",
+      "Difficulty": "Novice",
+      "StartNpc": "innkeep_bertil",
+      "StartLocation": "crossroads_inn",
+      "Summary": "Every week there are more of them on the King's Road, and every week Bertil puts up a jar for whoever goes out.",
+      "RequiredCombat": 10,
+      "Repeatable": true,
+      "CooldownHours": 20,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "innkeep_bertil",
+          "Journal": "Take the contract from Bertil.",
+          "Dialogue": [
+            "Bertil: Five footpads. The jar's heavier than it looks."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "footpad",
+          "Qty": 5,
+          "Journal": "Defeat 5 footpads."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "innkeep_bertil",
+          "Journal": "Return to Bertil for your pay.",
+          "Dialogue": [
+            "Bertil: There's the jar. I'll start another."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 140,
+        "Xp": [
+          {
+            "Skill": "slaying",
+            "Amount": 500
+          }
+        ],
+        "Items": []
+      }
+    },
+    {
+      "Id": "contract_webspinners",
+      "Name": "Contract: Webspinners",
+      "Difficulty": "Intermediate",
+      "StartNpc": "warden_cael",
+      "StartLocation": "whisperwood",
+      "Summary": "The hollow never stays clear for long.",
+      "RequiredCombat": 20,
+      "Repeatable": true,
+      "CooldownHours": 20,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "warden_cael",
+          "Journal": "Take the contract from Warden Cael.",
+          "Dialogue": [
+            "Warden Cael: Six, before they spread. Take a stick for the webs."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "webspinner",
+          "Qty": 6,
+          "Journal": "Defeat 6 webspinners in Cobweb Hollow."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "warden_cael",
+          "Journal": "Return to Warden Cael for your pay.",
+          "Dialogue": [
+            "Warden Cael: I could see green in there this morning. Only a bit."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 260,
+        "Xp": [
+          {
+            "Skill": "slaying",
+            "Amount": 1200
+          }
+        ],
+        "Items": []
+      }
+    },
+    {
+      "Id": "contract_screechers",
+      "Name": "Contract: Screechers",
+      "Difficulty": "Experienced",
+      "StartNpc": "foreman_durga",
+      "StartLocation": "hammerdeep",
+      "Summary": "They've learned the dinner gong as well.",
+      "RequiredCombat": 40,
+      "Repeatable": true,
+      "CooldownHours": 20,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "foreman_durga",
+          "Journal": "Take the contract from Foreman Durga.",
+          "Dialogue": [
+            "Foreman Durga: Six, and quickly. They've got the dinner gong now."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "crag_screecher",
+          "Qty": 6,
+          "Journal": "Defeat 6 crag screechers."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "foreman_durga",
+          "Journal": "Return to Foreman Durga for your pay.",
+          "Dialogue": [
+            "Foreman Durga: Peace. Beautiful, horrible peace."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 620,
+        "Xp": [
+          {
+            "Skill": "slaying",
+            "Amount": 2500
+          }
+        ],
+        "Items": []
+      }
+    },
+    {
+      "Id": "contract_fen_lights",
+      "Name": "Contract: Fen Lights",
+      "Difficulty": "Experienced",
+      "StartNpc": "ranger_holt",
+      "StartLocation": "millbrook",
+      "Summary": "Some lights shouldn't be followed. Holt pays to have them put out.",
+      "RequiredCombat": 46,
+      "Repeatable": true,
+      "CooldownHours": 20,
+      "Steps": [
+        {
+          "Kind": "Talk",
+          "Npc": "ranger_holt",
+          "Journal": "Take the contract from Ranger Holt.",
+          "Dialogue": [
+            "Ranger Holt: Three lights, three snakes. Don't follow the first to the second."
+          ]
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "fen_light",
+          "Qty": 3,
+          "Journal": "Put out 3 fen lights."
+        },
+        {
+          "Kind": "Kill",
+          "Monster": "bog_serpent",
+          "Qty": 3,
+          "Journal": "Defeat 3 bog serpents."
+        },
+        {
+          "Kind": "Talk",
+          "Npc": "ranger_holt",
+          "Journal": "Return to Ranger Holt for your pay.",
+          "Dialogue": [
+            "Ranger Holt: Dark as it should be. Here's your pay, if you can see it."
+          ]
+        }
+      ],
+      "Reward": {
+        "Coins": 760,
+        "Xp": [
+          {
+            "Skill": "slaying",
+            "Amount": 3000
+          }
+        ],
+        "Items": []
+      }
+    }
+  ]
+}

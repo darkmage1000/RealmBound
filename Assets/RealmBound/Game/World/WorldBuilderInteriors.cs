@@ -37,6 +37,9 @@ namespace RealmBound.Game.World
                     break;
             }
 
+            bool waste = l.Region == "zarath";   // Zarathel: white walls, tiled floors, flat roofs and domes
+            if (waste) { wall = DesertProps.White; floor = C(i.Kind == InteriorKind.Workshop ? "#a89878" : "#c8a878"); trim = DesertProps.DarkSandstone; roof = i.Kind == InteriorKind.Tradehall || i.Kind == InteriorKind.Bank ? DesertProps.DomeGold : DesertProps.DomeBlue; }
+
             // ---- the part that always shows: floor, low walls, furniture ----
             var lo = new MeshBuilder();
             const float y0 = -0.5f;   // sink the walls so sloping ground never shows a gap
@@ -69,7 +72,8 @@ namespace RealmBound.Game.World
                 }
                 up.Box(new Vector3(sx * (w / 2 - t / 2), 1.95f, -d * 0.2f), new Vector3(t + 0.06f, 0.9f, 1.0f), Props.Glass);
             }
-            up.Roof(new Vector3(0, H, 0), w, d, i.Kind == InteriorKind.Bank ? 1.4f : H * 0.62f, 0.45f, roof);
+            if (waste) { DesertProps.FlatRoof(up, H, w, d, wall); DesertProps.Dome(up, new Vector3(0, H + 0.1f, 0), Mathf.Min(w, d) * (i.Kind == InteriorKind.Tradehall ? 0.4f : 0.3f), roof); }
+            else up.Roof(new Vector3(0, H, 0), w, d, i.Kind == InteriorKind.Bank ? 1.4f : H * 0.62f, 0.45f, roof);
             Exterior(up, i, l, w, d, H, trim);
             var upGo = MeshKit.Spawn(l.Name + " (roof)", up.Build(l.Id + "_up"), root, i.Center);
             upGo.transform.rotation = i.Rot;

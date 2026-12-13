@@ -40,6 +40,7 @@ namespace RealmBound.Game.Audio
         public static readonly int[] Mixolydian = { 0, 2, 4, 5, 7, 9, 10 };
         public static readonly int[] Lydian = { 0, 2, 4, 6, 7, 9, 11 };
         public static readonly int[] Phrygian = { 0, 1, 3, 5, 7, 8, 10 };
+        public static readonly int[] Hijaz = { 0, 1, 4, 5, 7, 8, 10 };
         public static readonly int[] HarmonicMinor = { 0, 2, 3, 5, 7, 8, 11 };
 
         // ---------------- the themes ----------------
@@ -58,6 +59,9 @@ namespace RealmBound.Game.Audio
         /// <summary>Goldhallow, the jewellers' city: shimmering Lydian harp arpeggios.</summary>
         public static readonly Theme Goldhallow = new Theme { Id = "goldhallow", Root = 155.6f, Scale = Lydian, Chords = new[] { 0, 1, 4, 0, 5, 1, 3, 4 }, Bpm = 76, Lead = Voice.Harp, Pad = Voice.Sine, Rhythm = Drums.Soft, Density = 0.9f, LeadOctave = 4f, Seed = 53 };
 
+        /// <summary>Zarathel, the Glass City: a winding reed melody over plucked strings, swaying and warm.</summary>
+        public static readonly Theme Zarathel = new Theme { Id = "zarathel", Root = 146.8f, Scale = Hijaz, Chords = new[] { 0, 0, 1, 0, 3, 1, 6, 0 }, Bpm = 88, Beats = 4, Lead = Voice.Reed, Pad = Voice.Pluck, Rhythm = Drums.Soft, Density = 0.8f, Seed = 67, PadGain = 0.7f, LeadGain = 0.8f };
+
         /// <summary>Dungeons, barrows and underground halls: a low drone, Phrygian, slow and sparse.</summary>
         public static readonly Theme Dungeon = new Theme { Id = "dungeon", Root = 110f, Scale = Phrygian, Chords = new[] { 0, 1, 0, 6, 0, 1, 5, 6 }, Bpm = 52, Lead = Voice.Bell, Pad = Voice.Reed, Rhythm = Drums.Heartbeat, Density = 0.35f, LeadOctave = 2f, Drone = true, Bass = false, Seed = 71, PadGain = 0.7f, LeadGain = 0.8f };
 
@@ -67,7 +71,7 @@ namespace RealmBound.Game.Audio
         static readonly Dictionary<string, Theme> Named = new Dictionary<string, Theme>
         {
             { Wilds.Id, Wilds }, { Highcrown.Id, Highcrown }, { Rimehold.Id, Rimehold }, { Corvane.Id, Corvane },
-            { Goldhallow.Id, Goldhallow }, { Dungeon.Id, Dungeon }, { Camp.Id, Camp },
+            { Goldhallow.Id, Goldhallow }, { Zarathel.Id, Zarathel }, { Dungeon.Id, Dungeon }, { Camp.Id, Camp },
         };
 
         /// <summary>A theme by id. A city with no theme of its own ("city:&lt;plaza id&gt;") gets one made from its name,

@@ -2,6 +2,12 @@
 
 ## Unreleased: AI sailors, delves, divination and bridges
 
+- **Zarathel, the fifth city, and the Glasswaste (Android build 57).** A desert island across the southern sea, for combat levels 55 to 140. The ferry at Stormbreak Cove, south of Cragmoor, takes you there.
+  - The walled city of **Zarathel** has a Tradehall, banks, shops, its own tune and white flat-roofed houses. Around it are three towns (Sandhaven, Palmwell, Caravan's Rest), an emberite and starmetal mine, a petrified forest, a necropolis to dig and delve, an agility course on glass spires and a raiders' camp.
+  - It fills the levels that were thin: places to train from 55 to 100, and the first crafted ranged and magic armour above level 55 (level 70).
+  - Two bosses: **Old Sunfang** (141) and **The First Sun** (127), whose hall only opens to the lantern you make in the quest.
+- **38 new enemies: 19 in the Glasswaste and 19 in nine new lairs across the mainland.** Every ten levels from 7 to 110 now has at least four places to fight. The lairs run from Adderbank (level 6) to the Smoulder (64 to 107), and four have a boss with its own rare drop. Spiders, crabs, scorpions, beetles, serpents, wyrms, golems, spirits and birds of prey have bodies of their own, and some older monsters now use them too.
+- **71 new quests (150 in all).** Short errands of two or three steps, long journeys of up to nine, and ten new contracts. New stories: **The Glass City** (seven parts), **The Dark Between Lamps** (five parts, level 1 to 65), **The Walking Walls**, and an ending for **The Burning East**. AI can now plan a quest that sits at the end of a long chain.
 - **Delete realms, backups and copies (Android build 56).** Each has a **Delete** button under **Realm & saves**. It takes two separate taps, because deleting can't be undone. Deleting a realm leaves its backups and Downloads copies, which have their own buttons. If the realm was loaded, the game opens your most recent other one. The screen also keeps its place after each tap, and messages stay in view at the top.
 - **Copies of your realm in the phone's Downloads (Android build 55).** Uninstalling the game deletes the realms inside it, but not these.
   - On Android 10 and newer, the game keeps copies in `Downloads/RealmBound` by itself while you play (at most every ten minutes, the last one from each of the newest three days). Turn it off under **Realm & saves**.

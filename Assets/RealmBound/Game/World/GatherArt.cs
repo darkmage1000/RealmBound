@@ -530,6 +530,17 @@ namespace RealmBound.Game.World
                             b.Box(new Vector3(0.2f, 0.12f, 0.71f), new Vector3(0.2f, 0.04f, 0.02f), C("#1a2024"));
                         }
                         break;
+                    case "sunking_dig":   // a stepped stair of sandstone going down, gold at the bottom
+                        for (int i = 0; i < 3; i++) b.Box(new Vector3(0, 0.12f + i * 0.2f, -1.0f - i * 0.16f), new Vector3(2.0f - i * 0.4f, 0.22f, 0.7f - i * 0.1f), C(i % 2 == 0 ? "#d8b888" : "#e8d4ac"));
+                        b.Box(new Vector3(0, 0.34f, -0.72f), new Vector3(0.7f, 0.56f, 0.12f), Black);
+                        b.Box(new Vector3(0, 0.67f, -0.72f), new Vector3(0.96f, 0.12f, 0.2f), C("#e0b040"));
+                        if (finds)
+                        {
+                            b.Sphere(new Vector3(-0.25f, 0.1f, 0.45f), new Vector3(0.2f, 0.12f, 0.26f), 5, 8, C("#e0b040"));   // half a golden face
+                            foreach (var x in new[] { -0.33f, -0.17f }) b.Box(new Vector3(x, 0.2f, 0.5f), new Vector3(0.06f, 0.03f, 0.04f), C("#1a3a5a"));
+                            b.Box(new Vector3(0.45f, 0.06f, 0.25f), new Vector3(0.2f, 0.06f, 0.14f), C("#f0c850"));
+                        }
+                        break;
                     case "warden_dig":   // broken pillars of an old keep; a warden's shield and sword hilt in the trench
                         b.Cylinder(new Vector3(-0.8f, 0, -1.0f), 0.32f, 0.3f, 1.5f, 10, C("#c8bca8"), true, C("#a89c88"));
                         b.Cylinder(new Vector3(0.7f, 0, -1.1f), 0.32f, 0.3f, 0.7f, 10, C("#c8bca8"), true, C("#a89c88"));

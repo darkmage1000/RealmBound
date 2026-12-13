@@ -363,7 +363,7 @@ namespace RealmBound.Game.UI
                     {
                         float wx = b.xMin + x * b.width / W, wz = b.yMin + y * b.height / HH;
                         float h = L.Sample(wx, wz);
-                        Color c = h < 0 ? Color.Lerp(MeshKit.Hex("#5a9ac0"), MeshKit.Hex("#2a5a8a"), Mathf.Clamp01(-h / 3)) : h < 0.9f ? MeshKit.Hex("#d8c890") : Color.Lerp(MeshKit.Hex("#6fa64a"), MeshKit.Hex("#8c8478"), Mathf.Clamp01((h - 11) / 16));
+                        Color c = h < 0 ? Color.Lerp(MeshKit.Hex("#5a9ac0"), MeshKit.Hex("#2a5a8a"), Mathf.Clamp01(-h / 3)) : h < 0.9f ? MeshKit.Hex("#d8c890") : RealmBound.Game.World.WorldLayout.GlasswasteAt(wx, wz) < 1.05f ? Color.Lerp(MeshKit.Hex("#dcb478"), MeshKit.Hex("#c89a60"), Mathf.Clamp01((h - 2f) / 8f)) : Color.Lerp(MeshKit.Hex("#6fa64a"), MeshKit.Hex("#8c8478"), Mathf.Clamp01((h - 11) / 16));
                         tex.SetPixel(x, y, c);
                     }
                 // roads (bridges included) and the dashed ferry crossings

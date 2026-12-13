@@ -1,0 +1,3274 @@
+{
+  "Items": [
+    {
+      "Id": "sunscale",
+      "Name": "Sunscale hide",
+      "Value": 520,
+      "Category": "hide",
+      "Examine": "Shed by the wyrms of the Glasswaste. It holds the day's heat long after dark.",
+      "Color": "#e0a040",
+      "Model": "hide"
+    },
+    {
+      "Id": "sunscale_coif",
+      "Name": "Sunscale coif",
+      "Value": 2100,
+      "Category": "armour",
+      "Examine": "Golden scales, each no bigger than a thumbnail.",
+      "Color": "#e0a040",
+      "Model": "cowl",
+      "Slot": "Head",
+      "EquipReqs": [
+        {
+          "Skill": "ranged",
+          "Level": 70
+        },
+        {
+          "Skill": "defense",
+          "Level": 50
+        }
+      ],
+      "DefMelee": 14,
+      "DefRanged": 19,
+      "RangedBonus": 9
+    },
+    {
+      "Id": "sunscale_body",
+      "Name": "Sunscale body",
+      "Value": 6200,
+      "Category": "armour",
+      "Examine": "Wyrm hide stitched in overlapping rows. Arrows slide off it.",
+      "Color": "#e0a040",
+      "Model": "body",
+      "Slot": "Body",
+      "EquipReqs": [
+        {
+          "Skill": "ranged",
+          "Level": 70
+        },
+        {
+          "Skill": "defense",
+          "Level": 50
+        }
+      ],
+      "DefMelee": 36,
+      "DefRanged": 48,
+      "RangedBonus": 19
+    },
+    {
+      "Id": "sunscale_chaps",
+      "Name": "Sunscale chaps",
+      "Value": 4400,
+      "Category": "armour",
+      "Examine": "Supple enough to ride in, tough enough to fall off in.",
+      "Color": "#d09038",
+      "Model": "legs",
+      "Slot": "Legs",
+      "EquipReqs": [
+        {
+          "Skill": "ranged",
+          "Level": 70
+        },
+        {
+          "Skill": "defense",
+          "Level": 50
+        }
+      ],
+      "DefMelee": 24,
+      "DefRanged": 34,
+      "RangedBonus": 14
+    },
+    {
+      "Id": "sunscale_vambraces",
+      "Name": "Sunscale vambraces",
+      "Value": 2300,
+      "Category": "armour",
+      "Examine": "The string never catches on them.",
+      "Color": "#d09038",
+      "Model": "gloves",
+      "Slot": "Hands",
+      "EquipReqs": [
+        {
+          "Skill": "ranged",
+          "Level": 70
+        }
+      ],
+      "DefMelee": 5,
+      "DefRanged": 9,
+      "RangedBonus": 13
+    },
+    {
+      "Id": "sunscale_boots",
+      "Name": "Sunscale boots",
+      "Value": 2000,
+      "Category": "armour",
+      "Examine": "Made for walking on hot glass.",
+      "Color": "#c88830",
+      "Model": "boots",
+      "Slot": "Feet",
+      "EquipReqs": [
+        {
+          "Skill": "ranged",
+          "Level": 70
+        }
+      ],
+      "DefMelee": 5,
+      "DefRanged": 8,
+      "RangedBonus": 6
+    },
+    {
+      "Id": "tombsilk",
+      "Name": "Tombsilk",
+      "Value": 420,
+      "Category": "cloth",
+      "Examine": "Burial cloth from the necropolis, woven with a thread nobody can spin any more.",
+      "Color": "#d8ceb0",
+      "Model": "thread"
+    },
+    {
+      "Id": "sunpriest_hood",
+      "Name": "Sunpriest's hood",
+      "Value": 1900,
+      "Category": "armour",
+      "Examine": "The gold thread still catches the light.",
+      "Color": "#e8d8a0",
+      "Model": "wizardhat",
+      "Slot": "Head",
+      "EquipReqs": [
+        {
+          "Skill": "magic",
+          "Level": 70
+        }
+      ],
+      "MagicBonus": 9,
+      "DefMagic": 9,
+      "DefMelee": 3
+    },
+    {
+      "Id": "sunpriest_robe",
+      "Name": "Sunpriest's robe",
+      "Value": 5200,
+      "Category": "armour",
+      "Examine": "The priests of the Sun Kings were buried in these. This one is newer.",
+      "Color": "#e8d8a0",
+      "Model": "robe",
+      "Slot": "Body",
+      "EquipReqs": [
+        {
+          "Skill": "magic",
+          "Level": 70
+        }
+      ],
+      "MagicBonus": 20,
+      "DefMagic": 17,
+      "DefMelee": 6
+    },
+    {
+      "Id": "sunpriest_skirt",
+      "Name": "Sunpriest's skirt",
+      "Value": 3800,
+      "Category": "armour",
+      "Examine": "It makes no sound at all.",
+      "Color": "#dccb90",
+      "Model": "legs",
+      "Slot": "Legs",
+      "EquipReqs": [
+        {
+          "Skill": "magic",
+          "Level": 70
+        }
+      ],
+      "MagicBonus": 14,
+      "DefMagic": 13,
+      "DefMelee": 4
+    },
+    {
+      "Id": "sunpriest_gloves",
+      "Name": "Sunpriest's gloves",
+      "Value": 1700,
+      "Category": "armour",
+      "Examine": "Warm in the palm, even at night.",
+      "Color": "#dccb90",
+      "Model": "gloves",
+      "Slot": "Hands",
+      "EquipReqs": [
+        {
+          "Skill": "magic",
+          "Level": 70
+        }
+      ],
+      "MagicBonus": 7,
+      "DefMagic": 6,
+      "DefMelee": 2
+    },
+    {
+      "Id": "sunpriest_sandals",
+      "Name": "Sunpriest's sandals",
+      "Value": 1700,
+      "Category": "armour",
+      "Examine": "They leave no prints in sand.",
+      "Color": "#dccb90",
+      "Model": "boots",
+      "Slot": "Feet",
+      "EquipReqs": [
+        {
+          "Skill": "magic",
+          "Level": 70
+        }
+      ],
+      "MagicBonus": 6,
+      "DefMagic": 6,
+      "DefMelee": 2
+    },
+    {
+      "Id": "sunglass_shard",
+      "Name": "Sunglass shard",
+      "Value": 120,
+      "Category": "gem",
+      "Examine": "Desert sand, melted the day the volcano woke. It glows faintly when you turn it.",
+      "Color": "#ffd890",
+      "Model": "fragment"
+    },
+    {
+      "Id": "sunglass_pendant",
+      "Name": "Sunglass pendant",
+      "Value": 5200,
+      "Category": "armour",
+      "Examine": "A shard of sunglass set in gold. Spells come a little easier in its light.",
+      "Color": "#ffd890",
+      "Model": "amulet",
+      "Slot": "Neck",
+      "EquipReqs": [
+        {
+          "Skill": "magic",
+          "Level": 70
+        }
+      ],
+      "MagicBonus": 10,
+      "DefMagic": 7
+    },
+    {
+      "Id": "sunspice",
+      "Name": "Sunspice",
+      "Value": 90,
+      "Category": "herb",
+      "Examine": "Red, hot, and worth a week's wages by the sack.",
+      "Color": "#d0602e",
+      "Model": "feather"
+    },
+    {
+      "Id": "sunspiced_stormray",
+      "Name": "Sunspiced stormray",
+      "Value": 640,
+      "Category": "food",
+      "Examine": "Zarathel's one great dish. Your eyes water before you taste it.",
+      "Color": "#d08a4a",
+      "Model": "fish",
+      "Heal": 24
+    },
+    {
+      "Id": "sunking_shard",
+      "Name": "Sunking mask shard",
+      "Value": 240,
+      "Category": "artefact",
+      "Examine": "A piece of a golden burial mask.",
+      "Color": "#e0b040",
+      "Model": "fragment"
+    },
+    {
+      "Id": "restored_sunking_mask",
+      "Name": "Restored Sunking mask",
+      "Value": 1900,
+      "Category": "relic",
+      "Examine": "The face of a king nobody remembers the name of.",
+      "Color": "#e0b040",
+      "Model": "goblin"
+    },
+    {
+      "Id": "sunking_khopesh",
+      "Name": "Khopesh of the First Sun",
+      "Value": 52000,
+      "Category": "weapon",
+      "Examine": "The edge is bronze. It should not be this sharp.",
+      "Color": "#f0c050",
+      "Model": "sword",
+      "Slot": "Weapon",
+      "EquipReqs": [
+        {
+          "Skill": "attack",
+          "Level": 70
+        }
+      ],
+      "WeaponStyle": "Melee",
+      "AttackBonus": 86,
+      "StrengthBonus": 82,
+      "AttackSpeed": 4
+    },
+    {
+      "Id": "sunking_sceptre",
+      "Name": "Sceptre of the First Sun",
+      "Value": 48000,
+      "Category": "weapon",
+      "Examine": "Fire answers to it. You never run short of fire runes holding it.",
+      "Color": "#f0c050",
+      "Model": "staff",
+      "Slot": "Weapon",
+      "EquipReqs": [
+        {
+          "Skill": "magic",
+          "Level": 75
+        }
+      ],
+      "WeaponStyle": "Magic",
+      "MagicBonus": 30,
+      "AttackBonus": 8,
+      "DefMagic": 14,
+      "AttackSpeed": 5,
+      "ProvidesRune": "fire_rune"
+    },
+    {
+      "Id": "sunfang_bow",
+      "Name": "Sunfang bow",
+      "Value": 50000,
+      "Category": "weapon",
+      "Examine": "Two of the old wyrm's fangs, bound at the grip.",
+      "Color": "#e89040",
+      "Model": "bow",
+      "Slot": "Weapon",
+      "EquipReqs": [
+        {
+          "Skill": "ranged",
+          "Level": 75
+        }
+      ],
+      "WeaponStyle": "Ranged",
+      "RangedBonus": 64,
+      "AmmoClass": "arrow",
+      "AmmoTier": 6,
+      "AttackSpeed": 4,
+      "TwoHanded": true
+    },
+    {
+      "Id": "mirage_cloak",
+      "Name": "Mirage cloak",
+      "Value": 14000,
+      "Category": "armour",
+      "Examine": "From the corner of your eye, it isn't there.",
+      "Color": "#b8a0e0",
+      "Model": "cape",
+      "Slot": "Cape",
+      "EquipReqs": [
+        {
+          "Skill": "magic",
+          "Level": 65
+        }
+      ],
+      "MagicBonus": 8,
+      "DefMelee": 3,
+      "DefRanged": 3,
+      "DefMagic": 7
+    },
+    {
+      "Id": "chitin_bulwark",
+      "Name": "Chitin bulwark",
+      "Value": 12000,
+      "Category": "armour",
+      "Examine": "A scorpion queen's back plate with a strap on it.",
+      "Color": "#8a5a30",
+      "Model": "shield",
+      "Slot": "Shield",
+      "EquipReqs": [
+        {
+          "Skill": "defense",
+          "Level": 62
+        }
+      ],
+      "DefMelee": 62,
+      "DefRanged": 64,
+      "DefMagic": 24
+    },
+    {
+      "Id": "glasswaste_cape",
+      "Name": "Glasswaste cape",
+      "Value": 0,
+      "Category": "armour",
+      "Examine": "Given by the Vizier of Zarathel to the one who put the First Sun to rest.",
+      "Color": "#e8b858",
+      "Model": "cape",
+      "Slot": "Cape",
+      "Tradeable": false,
+      "AttackBonus": 4,
+      "StrengthBonus": 4,
+      "RangedBonus": 4,
+      "MagicBonus": 4,
+      "DefMelee": 6,
+      "DefRanged": 6,
+      "DefMagic": 6
+    },
+    {
+      "Id": "cragmoor_dispatch",
+      "Name": "Sealed dispatch",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "Quartermaster Brenna's seal, and a smudge of soot.",
+      "Color": "#d8ccaa",
+      "Model": "hide",
+      "QuestItem": true,
+      "Tradeable": false
+    },
+    {
+      "Id": "caravan_ledger",
+      "Name": "Caravan ledger",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "Names, cargoes, and who was paid to look away.",
+      "Color": "#7a5a3a",
+      "Model": "hide",
+      "QuestItem": true,
+      "Tradeable": false
+    },
+    {
+      "Id": "tomb_seal",
+      "Name": "Tomb seal",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "A clay disc stamped with a rising sun. It's warm.",
+      "Color": "#c88a50",
+      "Model": "fragment",
+      "QuestItem": true,
+      "Tradeable": false
+    },
+    {
+      "Id": "sun_lantern",
+      "Name": "Sun lantern",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "Glass from the waste, lit by something that isn't fire.",
+      "Color": "#ffe090",
+      "Model": "hide",
+      "QuestItem": true,
+      "Tradeable": false
+    },
+    {
+      "Id": "riders_sash",
+      "Name": "Rider's sash",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "A caravan rider's red sash, chewed at one end.",
+      "Color": "#b03a2e",
+      "Model": "hide",
+      "QuestItem": true,
+      "Tradeable": false
+    },
+    {
+      "Id": "sunfang_tooth",
+      "Name": "Old Sunfang's tooth",
+      "Value": 0,
+      "Category": "misc",
+      "Examine": "As long as your forearm.",
+      "Color": "#f0e8d0",
+      "Model": "fragment",
+      "QuestItem": true,
+      "Tradeable": false
+    }
+  ],
+  "Nodes": [
+    {
+      "Id": "spice_stall",
+      "Name": "Spice stall",
+      "Skill": "thieving",
+      "Level": 72,
+      "Products": [
+        "sunspice"
+      ],
+      "ProductLevels": [
+        72
+      ],
+      "ProductXp": [
+        128
+      ],
+      "BaseChance": 0.25,
+      "LevelScaling": 0.005,
+      "AttemptTicks": 5,
+      "DepleteChance": 0.35,
+      "RespawnTicks": 110,
+      "Color": "#c8502a",
+      "Model": "stall"
+    },
+    {
+      "Id": "skyglass_course",
+      "Name": "Skyglass run",
+      "Skill": "agility",
+      "Level": 72,
+      "ProductXp": [
+        312
+      ],
+      "BaseChance": 0.73,
+      "LevelScaling": 0.003,
+      "AttemptTicks": 62,
+      "DepleteChance": 0,
+      "RespawnTicks": 1,
+      "Color": "#e8c888",
+      "Model": "course"
+    },
+    {
+      "Id": "sunking_dig",
+      "Name": "Sunken tomb shaft",
+      "Skill": "archaeology",
+      "Level": 70,
+      "ToolType": "mattock",
+      "Products": [
+        "sunking_shard"
+      ],
+      "ProductXp": [
+        150
+      ],
+      "BaseChance": 0.32,
+      "LevelScaling": 0.006,
+      "AttemptTicks": 5,
+      "DepleteChance": 0.4,
+      "RespawnTicks": 42,
+      "Color": "#d8b870",
+      "Model": "digsite"
+    },
+    {
+      "Id": "tomb_delve",
+      "Name": "Tomb of the Sun Kings",
+      "Skill": "delving",
+      "Level": 65,
+      "ProductXp": [
+        305
+      ],
+      "BaseChance": 0.76,
+      "LevelScaling": 0.003,
+      "AttemptTicks": 58,
+      "DepleteChance": 0.0,
+      "RespawnTicks": 1,
+      "Color": "#b89050",
+      "Model": "course"
+    }
+  ],
+  "Recipes": [
+    {
+      "Id": "craft_sunscale_boots",
+      "Name": "Sunscale boots",
+      "Skill": "crafting",
+      "Level": 80,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "sunscale",
+          "Qty": 1
+        },
+        {
+          "Item": "thread",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "sunscale_boots",
+          "Qty": 1
+        }
+      ],
+      "Xp": 125,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_sunscale_coif",
+      "Name": "Sunscale coif",
+      "Skill": "crafting",
+      "Level": 82,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "sunscale",
+          "Qty": 1
+        },
+        {
+          "Item": "thread",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "sunscale_coif",
+          "Qty": 1
+        }
+      ],
+      "Xp": 130,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_sunscale_vambraces",
+      "Name": "Sunscale vambraces",
+      "Skill": "crafting",
+      "Level": 84,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "sunscale",
+          "Qty": 1
+        },
+        {
+          "Item": "thread",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "sunscale_vambraces",
+          "Qty": 1
+        }
+      ],
+      "Xp": 135,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_sunscale_chaps",
+      "Name": "Sunscale chaps",
+      "Skill": "crafting",
+      "Level": 87,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "sunscale",
+          "Qty": 2
+        },
+        {
+          "Item": "thread",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "sunscale_chaps",
+          "Qty": 1
+        }
+      ],
+      "Xp": 240,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_sunscale_body",
+      "Name": "Sunscale body",
+      "Skill": "crafting",
+      "Level": 90,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "sunscale",
+          "Qty": 3
+        },
+        {
+          "Item": "thread",
+          "Qty": 3
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "sunscale_body",
+          "Qty": 1
+        }
+      ],
+      "Xp": 340,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_sunpriest_sandals",
+      "Name": "Sunpriest's sandals",
+      "Skill": "crafting",
+      "Level": 79,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "tombsilk",
+          "Qty": 1
+        },
+        {
+          "Item": "thread",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "sunpriest_sandals",
+          "Qty": 1
+        }
+      ],
+      "Xp": 122,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_sunpriest_gloves",
+      "Name": "Sunpriest's gloves",
+      "Skill": "crafting",
+      "Level": 80,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "tombsilk",
+          "Qty": 1
+        },
+        {
+          "Item": "thread",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "sunpriest_gloves",
+          "Qty": 1
+        }
+      ],
+      "Xp": 124,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_sunpriest_hood",
+      "Name": "Sunpriest's hood",
+      "Skill": "crafting",
+      "Level": 82,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "tombsilk",
+          "Qty": 1
+        },
+        {
+          "Item": "thread",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "sunpriest_hood",
+          "Qty": 1
+        }
+      ],
+      "Xp": 130,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_sunpriest_skirt",
+      "Name": "Sunpriest's skirt",
+      "Skill": "crafting",
+      "Level": 85,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "tombsilk",
+          "Qty": 2
+        },
+        {
+          "Item": "thread",
+          "Qty": 2
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "sunpriest_skirt",
+          "Qty": 1
+        }
+      ],
+      "Xp": 235,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_sunpriest_robe",
+      "Name": "Sunpriest's robe",
+      "Skill": "crafting",
+      "Level": 88,
+      "Tool": "needle",
+      "Inputs": [
+        {
+          "Item": "tombsilk",
+          "Qty": 3
+        },
+        {
+          "Item": "thread",
+          "Qty": 3
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "sunpriest_robe",
+          "Qty": 1
+        }
+      ],
+      "Xp": 335,
+      "Ticks": 4
+    },
+    {
+      "Id": "craft_sunglass_pendant",
+      "Name": "Sunglass pendant",
+      "Skill": "crafting",
+      "Level": 76,
+      "Station": "furnace",
+      "Inputs": [
+        {
+          "Item": "gold_bar",
+          "Qty": 1
+        },
+        {
+          "Item": "sunglass_shard",
+          "Qty": 4
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "sunglass_pendant",
+          "Qty": 1
+        }
+      ],
+      "Xp": 205,
+      "Ticks": 4
+    },
+    {
+      "Id": "cook_sunspiced_stormray",
+      "Name": "Sunspiced stormray",
+      "Skill": "cooking",
+      "Level": 84,
+      "Station": "range",
+      "Inputs": [
+        {
+          "Item": "cooked_stormray",
+          "Qty": 1
+        },
+        {
+          "Item": "sunspice",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "sunspiced_stormray",
+          "Qty": 1
+        }
+      ],
+      "Xp": 90,
+      "Ticks": 4,
+      "FailChanceAtLevel": 0.2,
+      "NoFailLevel": 95,
+      "FailItem": "burnt_food"
+    },
+    {
+      "Id": "restore_restored_sunking_mask",
+      "Name": "Sunking mask",
+      "Skill": "archaeology",
+      "Level": 72,
+      "Station": "restoration_bench",
+      "Inputs": [
+        {
+          "Item": "sunking_shard",
+          "Qty": 3
+        },
+        {
+          "Item": "gold_bar",
+          "Qty": 1
+        }
+      ],
+      "Outputs": [
+        {
+          "Item": "restored_sunking_mask",
+          "Qty": 1
+        }
+      ],
+      "Xp": 104,
+      "Ticks": 6
+    },
+    {
+      "Id": "present_restored_sunking_mask",
+      "Name": "Sunking mask",
+      "Skill": "archaeology",
+      "Level": 72,
+      "Station": "museum_display",
+      "Inputs": [
+        {
+          "Item": "restored_sunking_mask",
+          "Qty": 1
+        }
+      ],
+      "Xp": 148,
+      "Ticks": 8
+    }
+  ],
+  "Monsters": [
+    {
+      "Id": "dust_jackal",
+      "Name": "Dust jackal",
+      "Hitpoints": 62,
+      "Attack": 46,
+      "Strength": 46,
+      "Defense": 40,
+      "MaxHit": 7,
+      "AttackSpeed": 4,
+      "DefMelee": 28,
+      "DefRanged": 24,
+      "DefMagic": 16,
+      "RespawnTicks": 30,
+      "Color": "#c8a468",
+      "Model": "quadruped",
+      "Scale": 1.0,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 8,
+          "Min": 20,
+          "Max": 90
+        },
+        {
+          "Item": "wolf_fang",
+          "Weight": 3
+        },
+        {
+          "Item": "raw_beef",
+          "Weight": 4,
+          "Min": 1,
+          "Max": 3
+        },
+        {
+          "Item": "fox_pelt",
+          "Weight": 2
+        },
+        {
+          "Item": "curved_bone",
+          "Weight": 1
+        }
+      ],
+      "NothingWeight": 8,
+      "Aggressive": true
+    },
+    {
+      "Id": "carrion_vulture",
+      "Name": "Carrion vulture",
+      "Hitpoints": 64,
+      "Attack": 48,
+      "Strength": 46,
+      "Defense": 42,
+      "MaxHit": 7,
+      "AttackSpeed": 4,
+      "DefMelee": 26,
+      "DefRanged": 20,
+      "DefMagic": 18,
+      "RespawnTicks": 30,
+      "Color": "#5a4638",
+      "Model": "flyer",
+      "Scale": 1.2,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "feather",
+          "Weight": 8,
+          "Min": 15,
+          "Max": 60
+        },
+        {
+          "Item": "coins",
+          "Weight": 5,
+          "Min": 20,
+          "Max": 80
+        },
+        {
+          "Item": "raw_bird",
+          "Weight": 5,
+          "Min": 1,
+          "Max": 3
+        },
+        {
+          "Item": "long_bone",
+          "Weight": 1
+        },
+        {
+          "Item": "emerald",
+          "Weight": 1
+        }
+      ],
+      "NothingWeight": 8
+    },
+    {
+      "Id": "sand_scorpion",
+      "Name": "Sand scorpion",
+      "Hitpoints": 70,
+      "Attack": 46,
+      "Strength": 48,
+      "Defense": 46,
+      "MaxHit": 8,
+      "AttackSpeed": 4,
+      "DefMelee": 44,
+      "DefRanged": 40,
+      "DefMagic": 10,
+      "RespawnTicks": 32,
+      "Color": "#b07a3a",
+      "Model": "scorpion",
+      "Scale": 1.25,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 10,
+          "Min": 30,
+          "Max": 120
+        },
+        {
+          "Item": "sapphire",
+          "Weight": 2
+        },
+        {
+          "Item": "emerald",
+          "Weight": 1
+        },
+        {
+          "Item": "eye_of_newt",
+          "Weight": 3,
+          "Min": 5,
+          "Max": 15
+        },
+        {
+          "Item": "sunglass_shard",
+          "Weight": 2
+        },
+        {
+          "Item": "marshwort_seed",
+          "Weight": 2,
+          "Min": 1,
+          "Max": 3
+        },
+        {
+          "Item": "verdite_ore",
+          "Weight": 2,
+          "Min": 1,
+          "Max": 2
+        }
+      ],
+      "NothingWeight": 8
+    },
+    {
+      "Id": "scorpion_queen",
+      "Name": "Scorpion queen",
+      "Hitpoints": 170,
+      "Attack": 60,
+      "Strength": 62,
+      "Defense": 62,
+      "MaxHit": 11,
+      "AttackSpeed": 4,
+      "DefMelee": 60,
+      "DefRanged": 54,
+      "DefMagic": 18,
+      "RespawnTicks": 320,
+      "Color": "#8a4a20",
+      "Model": "scorpion",
+      "Scale": 2.3,
+      "Always": [
+        {
+          "Item": "ancient_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 12,
+          "Min": 200,
+          "Max": 600
+        },
+        {
+          "Item": "ruby",
+          "Weight": 3
+        },
+        {
+          "Item": "diamond",
+          "Weight": 1
+        },
+        {
+          "Item": "sunglass_shard",
+          "Weight": 4,
+          "Min": 2,
+          "Max": 5
+        },
+        {
+          "Item": "greater_defense_potion",
+          "Weight": 2
+        },
+        {
+          "Item": "emberite_ore",
+          "Weight": 3,
+          "Min": 2,
+          "Max": 5
+        }
+      ],
+      "NothingWeight": 2,
+      "Rare": [
+        {
+          "Item": "chitin_bulwark"
+        }
+      ],
+      "RareChance": 18,
+      "DropRolls": 2,
+      "Hostile": true
+    },
+    {
+      "Id": "dunestalker",
+      "Name": "Dunestalker",
+      "Hitpoints": 72,
+      "Attack": 50,
+      "Strength": 50,
+      "Defense": 44,
+      "MaxHit": 8,
+      "AttackSpeed": 4,
+      "DefMelee": 32,
+      "DefRanged": 28,
+      "DefMagic": 14,
+      "RespawnTicks": 32,
+      "Color": "#b89058",
+      "Model": "outlaw",
+      "Scale": 1.0,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 15,
+          "Min": 60,
+          "Max": 200
+        },
+        {
+          "Item": "verdite_bar",
+          "Weight": 2
+        },
+        {
+          "Item": "gold_bar",
+          "Weight": 2
+        },
+        {
+          "Item": "cooked_swordfish",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "sunspice",
+          "Weight": 2
+        },
+        {
+          "Item": "strength_potion",
+          "Weight": 1
+        },
+        {
+          "Item": "ruby",
+          "Weight": 1
+        }
+      ],
+      "NothingWeight": 8,
+      "Hostile": true
+    },
+    {
+      "Id": "dunestalker_archer",
+      "Name": "Dunestalker archer",
+      "Hitpoints": 68,
+      "Attack": 24,
+      "Strength": 24,
+      "Defense": 44,
+      "MaxHit": 8,
+      "AttackSpeed": 4,
+      "DefMelee": 26,
+      "DefRanged": 36,
+      "DefMagic": 16,
+      "RespawnTicks": 32,
+      "Color": "#a07848",
+      "Model": "outlaw",
+      "Scale": 1.0,
+      "Ranged": 62,
+      "AttackStyle": "Ranged",
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 14,
+          "Min": 60,
+          "Max": 180
+        },
+        {
+          "Item": "verdite_arrows",
+          "Weight": 5,
+          "Min": 10,
+          "Max": 30
+        },
+        {
+          "Item": "emberite_arrows",
+          "Weight": 1,
+          "Min": 5,
+          "Max": 15
+        },
+        {
+          "Item": "cooked_swordfish",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "hawkeye_tonic",
+          "Weight": 1
+        },
+        {
+          "Item": "sunspice",
+          "Weight": 2
+        }
+      ],
+      "NothingWeight": 8,
+      "Hostile": true
+    },
+    {
+      "Id": "dunestalker_chief",
+      "Name": "Dunestalker chief",
+      "Hitpoints": 112,
+      "Attack": 56,
+      "Strength": 58,
+      "Defense": 50,
+      "MaxHit": 10,
+      "AttackSpeed": 4,
+      "DefMelee": 44,
+      "DefRanged": 40,
+      "DefMagic": 20,
+      "RespawnTicks": 180,
+      "Color": "#7a3a28",
+      "Model": "outlaw",
+      "Scale": 1.25,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 15,
+          "Min": 250,
+          "Max": 700
+        },
+        {
+          "Item": "emberite_bar",
+          "Weight": 2,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "diamond",
+          "Weight": 1
+        },
+        {
+          "Item": "ruby",
+          "Weight": 2
+        },
+        {
+          "Item": "sunspice",
+          "Weight": 3,
+          "Min": 2,
+          "Max": 6
+        },
+        {
+          "Item": "greater_strength_potion",
+          "Weight": 2
+        }
+      ],
+      "NothingWeight": 3,
+      "Hostile": true
+    },
+    {
+      "Id": "sunbound_dead",
+      "Name": "Sunbound dead",
+      "Hitpoints": 88,
+      "Attack": 50,
+      "Strength": 52,
+      "Defense": 46,
+      "MaxHit": 9,
+      "AttackSpeed": 4,
+      "DefMelee": 36,
+      "DefRanged": 40,
+      "DefMagic": 20,
+      "RespawnTicks": 36,
+      "Color": "#cbbd94",
+      "Model": "mummy",
+      "Scale": 1.0,
+      "Always": [
+        {
+          "Item": "ancient_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "tombsilk",
+          "Weight": 3
+        },
+        {
+          "Item": "coins",
+          "Weight": 8,
+          "Min": 40,
+          "Max": 160
+        },
+        {
+          "Item": "chaos_rune",
+          "Weight": 4,
+          "Min": 8,
+          "Max": 20
+        },
+        {
+          "Item": "sunking_shard",
+          "Weight": 2
+        },
+        {
+          "Item": "gold_bar",
+          "Weight": 1
+        },
+        {
+          "Item": "big_bones",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 2
+        }
+      ],
+      "NothingWeight": 8,
+      "Aggressive": true
+    },
+    {
+      "Id": "tomb_priest",
+      "Name": "Tomb priest",
+      "Hitpoints": 84,
+      "Attack": 24,
+      "Strength": 24,
+      "Defense": 48,
+      "MaxHit": 10,
+      "AttackSpeed": 4,
+      "DefMelee": 28,
+      "DefRanged": 32,
+      "DefMagic": 52,
+      "RespawnTicks": 36,
+      "Color": "#d8a83a",
+      "Model": "wizard",
+      "Scale": 1.0,
+      "Magic": 76,
+      "AttackStyle": "Magic",
+      "Always": [
+        {
+          "Item": "ancient_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "fire_rune",
+          "Weight": 6,
+          "Min": 40,
+          "Max": 120
+        },
+        {
+          "Item": "storm_rune",
+          "Weight": 4,
+          "Min": 4,
+          "Max": 12
+        },
+        {
+          "Item": "chaos_rune",
+          "Weight": 4,
+          "Min": 10,
+          "Max": 25
+        },
+        {
+          "Item": "tombsilk",
+          "Weight": 3
+        },
+        {
+          "Item": "coins",
+          "Weight": 6,
+          "Min": 50,
+          "Max": 180
+        },
+        {
+          "Item": "sanctity_brew",
+          "Weight": 1
+        }
+      ],
+      "NothingWeight": 8,
+      "Aggressive": true
+    },
+    {
+      "Id": "glass_golem",
+      "Name": "Glass golem",
+      "Hitpoints": 110,
+      "Attack": 56,
+      "Strength": 56,
+      "Defense": 56,
+      "MaxHit": 11,
+      "AttackSpeed": 4,
+      "DefMelee": 62,
+      "DefRanged": 66,
+      "DefMagic": 20,
+      "RespawnTicks": 40,
+      "Color": "#d8c890",
+      "Model": "golem",
+      "Scale": 1.35,
+      "Always": [
+        {
+          "Item": "sunglass_shard"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "sunglass_shard",
+          "Weight": 9,
+          "Min": 1,
+          "Max": 4
+        },
+        {
+          "Item": "coins",
+          "Weight": 5,
+          "Min": 50,
+          "Max": 200
+        },
+        {
+          "Item": "emberite_ore",
+          "Weight": 2,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "sapphire",
+          "Weight": 2
+        },
+        {
+          "Item": "starmetal_ore",
+          "Weight": 1
+        }
+      ],
+      "NothingWeight": 8
+    },
+    {
+      "Id": "shard_sprite",
+      "Name": "Shard sprite",
+      "Hitpoints": 96,
+      "Attack": 28,
+      "Strength": 28,
+      "Defense": 50,
+      "MaxHit": 12,
+      "AttackSpeed": 4,
+      "DefMelee": 40,
+      "DefRanged": 26,
+      "DefMagic": 60,
+      "RespawnTicks": 38,
+      "Color": "#ffe0a0",
+      "Model": "spirit",
+      "Scale": 1.0,
+      "Magic": 82,
+      "AttackStyle": "Magic",
+      "Always": [
+        {
+          "Item": "sunglass_shard"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "fire_rune",
+          "Weight": 6,
+          "Min": 40,
+          "Max": 120
+        },
+        {
+          "Item": "storm_rune",
+          "Weight": 4,
+          "Min": 5,
+          "Max": 14
+        },
+        {
+          "Item": "void_rune",
+          "Weight": 1,
+          "Min": 2,
+          "Max": 5
+        },
+        {
+          "Item": "sunglass_shard",
+          "Weight": 5,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "coins",
+          "Weight": 5,
+          "Min": 50,
+          "Max": 200
+        }
+      ],
+      "NothingWeight": 8
+    },
+    {
+      "Id": "glass_colossus",
+      "Name": "Glass colossus",
+      "Hitpoints": 130,
+      "Attack": 64,
+      "Strength": 66,
+      "Defense": 58,
+      "MaxHit": 14,
+      "AttackSpeed": 4,
+      "DefMelee": 70,
+      "DefRanged": 72,
+      "DefMagic": 24,
+      "RespawnTicks": 50,
+      "Color": "#e8b860",
+      "Model": "golem",
+      "Scale": 2.1,
+      "Always": [
+        {
+          "Item": "sunglass_shard"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "sunglass_shard",
+          "Weight": 8,
+          "Min": 2,
+          "Max": 6
+        },
+        {
+          "Item": "coins",
+          "Weight": 6,
+          "Min": 100,
+          "Max": 400
+        },
+        {
+          "Item": "starmetal_ore",
+          "Weight": 2,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "diamond",
+          "Weight": 1
+        },
+        {
+          "Item": "emberite_bar",
+          "Weight": 2
+        }
+      ],
+      "NothingWeight": 8,
+      "Aggressive": true
+    },
+    {
+      "Id": "mirage_djinn",
+      "Name": "Mirage djinn",
+      "Hitpoints": 124,
+      "Attack": 40,
+      "Strength": 40,
+      "Defense": 56,
+      "MaxHit": 14,
+      "AttackSpeed": 4,
+      "DefMelee": 46,
+      "DefRanged": 42,
+      "DefMagic": 66,
+      "RespawnTicks": 44,
+      "Color": "#9a80e0",
+      "Model": "spirit",
+      "Scale": 1.4,
+      "Magic": 88,
+      "AttackStyle": "Magic",
+      "Always": [
+        {
+          "Item": "spirit_shard"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 10,
+          "Min": 100,
+          "Max": 450
+        },
+        {
+          "Item": "void_rune",
+          "Weight": 3,
+          "Min": 4,
+          "Max": 10
+        },
+        {
+          "Item": "storm_rune",
+          "Weight": 4,
+          "Min": 8,
+          "Max": 20
+        },
+        {
+          "Item": "sunspice",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 4
+        },
+        {
+          "Item": "starlit_memory",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 3
+        },
+        {
+          "Item": "diamond",
+          "Weight": 1
+        }
+      ],
+      "NothingWeight": 8,
+      "Rare": [
+        {
+          "Item": "mirage_cloak"
+        }
+      ],
+      "RareChance": 90,
+      "Aggressive": true
+    },
+    {
+      "Id": "sunscale_wyrm",
+      "Name": "Sunscale wyrm",
+      "Hitpoints": 150,
+      "Attack": 70,
+      "Strength": 72,
+      "Defense": 60,
+      "MaxHit": 15,
+      "AttackSpeed": 4,
+      "DefMelee": 48,
+      "DefRanged": 56,
+      "DefMagic": 44,
+      "RespawnTicks": 50,
+      "Color": "#e0a040",
+      "Model": "wyrm",
+      "Scale": 1.5,
+      "Always": [
+        {
+          "Item": "wyrm_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "sunscale",
+          "Weight": 5
+        },
+        {
+          "Item": "coins",
+          "Weight": 14,
+          "Min": 120,
+          "Max": 500
+        },
+        {
+          "Item": "starmetal_ore",
+          "Weight": 3
+        },
+        {
+          "Item": "fire_rune",
+          "Weight": 5,
+          "Min": 40,
+          "Max": 120
+        },
+        {
+          "Item": "voidmoss_seed",
+          "Weight": 1
+        },
+        {
+          "Item": "azure_charm",
+          "Weight": 4
+        },
+        {
+          "Item": "elder_wyrm_bones",
+          "Weight": 2
+        }
+      ],
+      "NothingWeight": 8,
+      "Hostile": true
+    },
+    {
+      "Id": "old_sunfang",
+      "Name": "Old Sunfang",
+      "Hitpoints": 290,
+      "Attack": 78,
+      "Strength": 80,
+      "Defense": 70,
+      "MaxHit": 17,
+      "AttackSpeed": 4,
+      "DefMelee": 62,
+      "DefRanged": 66,
+      "DefMagic": 56,
+      "RespawnTicks": 420,
+      "Color": "#c86820",
+      "Model": "wyrm",
+      "Scale": 2.5,
+      "Always": [
+        {
+          "Item": "elder_wyrm_bones"
+        },
+        {
+          "Item": "sunscale"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 12,
+          "Min": 600,
+          "Max": 1600
+        },
+        {
+          "Item": "sunscale",
+          "Weight": 5,
+          "Min": 2,
+          "Max": 4
+        },
+        {
+          "Item": "starmetal_bar",
+          "Weight": 2,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "diamond",
+          "Weight": 2,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "fire_rune",
+          "Weight": 3,
+          "Min": 100,
+          "Max": 250
+        }
+      ],
+      "NothingWeight": 2,
+      "Rare": [
+        {
+          "Item": "sunfang_bow"
+        }
+      ],
+      "RareChance": 22,
+      "DropRolls": 2,
+      "Hostile": true
+    },
+    {
+      "Id": "the_first_sun",
+      "Name": "The First Sun",
+      "Hitpoints": 260,
+      "Attack": 70,
+      "Strength": 70,
+      "Defense": 66,
+      "MaxHit": 16,
+      "AttackSpeed": 4,
+      "DefMelee": 58,
+      "DefRanged": 54,
+      "DefMagic": 70,
+      "RespawnTicks": 420,
+      "Color": "#ffc040",
+      "Model": "mummy",
+      "Scale": 2.0,
+      "Magic": 90,
+      "AttackStyle": "Magic",
+      "Always": [
+        {
+          "Item": "ancient_bones"
+        },
+        {
+          "Item": "tombsilk"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 12,
+          "Min": 600,
+          "Max": 1600
+        },
+        {
+          "Item": "tombsilk",
+          "Weight": 5,
+          "Min": 2,
+          "Max": 5
+        },
+        {
+          "Item": "fire_rune",
+          "Weight": 4,
+          "Min": 100,
+          "Max": 250
+        },
+        {
+          "Item": "void_rune",
+          "Weight": 3,
+          "Min": 10,
+          "Max": 25
+        },
+        {
+          "Item": "diamond",
+          "Weight": 2,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "sunking_shard",
+          "Weight": 3,
+          "Min": 2,
+          "Max": 4
+        }
+      ],
+      "NothingWeight": 2,
+      "Rare": [
+        {
+          "Item": "sunking_khopesh"
+        },
+        {
+          "Item": "sunking_sceptre"
+        }
+      ],
+      "RareChance": 20,
+      "DropRolls": 2
+    },
+    {
+      "Id": "tomb_scarab",
+      "Name": "Tomb scarab",
+      "Hitpoints": 94,
+      "Attack": 42,
+      "Strength": 42,
+      "Defense": 42,
+      "MaxHit": 9,
+      "AttackSpeed": 4,
+      "DefMelee": 44,
+      "DefRanged": 40,
+      "DefMagic": 24,
+      "RespawnTicks": 32,
+      "Color": "#3a6a6a",
+      "Model": "beetle",
+      "Scale": 0.95,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 10,
+          "Min": 40,
+          "Max": 150
+        },
+        {
+          "Item": "sunking_shard",
+          "Weight": 2
+        },
+        {
+          "Item": "sapphire",
+          "Weight": 2
+        },
+        {
+          "Item": "chaos_rune",
+          "Weight": 4,
+          "Min": 5,
+          "Max": 15
+        }
+      ],
+      "NothingWeight": 8,
+      "Dungeon": "tomb_delve",
+      "Aggressive": true
+    },
+    {
+      "Id": "tomb_guardian",
+      "Name": "Tomb guardian",
+      "Hitpoints": 104,
+      "Attack": 46,
+      "Strength": 46,
+      "Defense": 46,
+      "MaxHit": 10,
+      "AttackSpeed": 4,
+      "DefMelee": 46,
+      "DefRanged": 44,
+      "DefMagic": 30,
+      "RespawnTicks": 32,
+      "Color": "#b89860",
+      "Model": "golem",
+      "Scale": 1.3,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 10,
+          "Min": 60,
+          "Max": 200
+        },
+        {
+          "Item": "sunglass_shard",
+          "Weight": 4,
+          "Min": 1,
+          "Max": 3
+        },
+        {
+          "Item": "sunking_shard",
+          "Weight": 3
+        },
+        {
+          "Item": "gold_bar",
+          "Weight": 2
+        }
+      ],
+      "NothingWeight": 8,
+      "Dungeon": "tomb_delve",
+      "Aggressive": true
+    },
+    {
+      "Id": "the_embalmer",
+      "Name": "The Embalmer",
+      "Hitpoints": 300,
+      "Attack": 54,
+      "Strength": 54,
+      "Defense": 54,
+      "MaxHit": 12,
+      "AttackSpeed": 4,
+      "DefMelee": 44,
+      "DefRanged": 46,
+      "DefMagic": 48,
+      "RespawnTicks": 100,
+      "Color": "#7a9a6a",
+      "Model": "mummy",
+      "Scale": 1.6,
+      "Always": [
+        {
+          "Item": "ancient_bones"
+        },
+        {
+          "Item": "tombsilk"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 12,
+          "Min": 500,
+          "Max": 1300
+        },
+        {
+          "Item": "tombsilk",
+          "Weight": 5,
+          "Min": 2,
+          "Max": 4
+        },
+        {
+          "Item": "sunking_shard",
+          "Weight": 4,
+          "Min": 2,
+          "Max": 4
+        },
+        {
+          "Item": "diamond",
+          "Weight": 2
+        },
+        {
+          "Item": "greater_defense_potion",
+          "Weight": 2,
+          "Min": 1,
+          "Max": 2
+        }
+      ],
+      "NothingWeight": 2,
+      "DropRolls": 2,
+      "Dungeon": "tomb_delve",
+      "Aggressive": true
+    }
+  ],
+  "Locations": [
+    {
+      "Id": "zarathel_plaza",
+      "Name": "Zarathel Square",
+      "Kind": "Town",
+      "Region": "zarath",
+      "X": 345,
+      "Z": -400,
+      "Radius": 16,
+      "Ground": "cobble",
+      "Links": [
+        "sandhaven",
+        "palmwell",
+        "caravans_rest",
+        "sunken_necropolis",
+        "zarathel_tradehall",
+        "zarathel_bank",
+        "zarathel_strongroom",
+        "zarathel_runewright",
+        "zarathel_outfitter",
+        "zarathel_glassworks",
+        "house_of_dials",
+        "spice_row",
+        "the_cool_shade"
+      ],
+      "Nodes": [
+        {
+          "Node": "noble_mark",
+          "Count": 3
+        },
+        {
+          "Node": "guard_pocket",
+          "Count": 3
+        },
+        {
+          "Node": "silk_stall",
+          "Count": 1
+        }
+      ],
+      "Monsters": [
+        {
+          "Monster": "city_guard",
+          "Count": 3,
+          "Tint": "#e0a040"
+        }
+      ],
+      "Stations": [
+        "waystone",
+        "task_board"
+      ],
+      "Npcs": [
+        {
+          "Id": "vizier_samira",
+          "Name": "Vizier Samira",
+          "Role": "Vizier of Zarathel",
+          "Greeting": "Water first, then names, then business. You've had your water."
+        },
+        {
+          "Id": "huntmaster_idris",
+          "Name": "Huntmaster Idris",
+          "Role": "Huntmaster",
+          "Greeting": "Raiders, walking dead, glass that bites. I pay for all of it. Ask about a contract."
+        },
+        {
+          "Id": "crier_faroun",
+          "Name": "Faroun",
+          "Role": "Town crier",
+          "Greeting": "Hear ye! The fifth Tradehall is open in Zarathel: the same book as every other, and a better view!"
+        }
+      ],
+      "Town": "zarathel_plaza",
+      "City": true,
+      "Social": true,
+      "Description": "The Glass City, built where the sand melted. White walls, gold domes, and the only shade for a day's walk in any direction."
+    },
+    {
+      "Id": "zarathel_tradehall",
+      "Name": "Zarathel Tradehall",
+      "Kind": "Exchange",
+      "Region": "zarath",
+      "X": 373,
+      "Z": -381,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "zarathel_plaza"
+      ],
+      "Town": "zarathel_plaza",
+      "Exchange": true,
+      "Description": "The southern Tradehall, under the biggest dome in the city. Its book is the realm's book."
+    },
+    {
+      "Id": "the_cool_shade",
+      "Name": "The Cool Shade",
+      "Kind": "Social",
+      "Region": "zarath",
+      "X": 359,
+      "Z": -363,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "zarathel_plaza"
+      ],
+      "Stations": [
+        "range"
+      ],
+      "Npcs": [
+        {
+          "Id": "cook_basma",
+          "Name": "Basma",
+          "Role": "Cook",
+          "Greeting": "If it doesn't make you cry, I haven't finished seasoning it."
+        }
+      ],
+      "Town": "zarathel_plaza",
+      "Social": true,
+      "Shop": "cool_shade_shop",
+      "Description": "An inn built half underground, where the stone stays cold all day."
+    },
+    {
+      "Id": "zarathel_bank",
+      "Name": "Bank of Zarathel",
+      "Kind": "Bank",
+      "Region": "zarath",
+      "X": 328,
+      "Z": -370,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "zarathel_plaza"
+      ],
+      "Town": "zarathel_plaza",
+      "Bank": true
+    },
+    {
+      "Id": "zarathel_runewright",
+      "Name": "The Ninth Candle",
+      "Kind": "Shop",
+      "Region": "zarath",
+      "X": 314,
+      "Z": -385,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "zarathel_plaza"
+      ],
+      "Town": "zarathel_plaza",
+      "Shop": "zarathel_runewright"
+    },
+    {
+      "Id": "spice_row",
+      "Name": "Spice Row",
+      "Kind": "Landmark",
+      "Region": "zarath",
+      "X": 316,
+      "Z": -411,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "zarathel_plaza"
+      ],
+      "Nodes": [
+        {
+          "Node": "spice_stall",
+          "Count": 4
+        },
+        {
+          "Node": "gem_stall",
+          "Count": 2
+        }
+      ],
+      "Town": "zarathel_plaza",
+      "Description": "Sacks of sunspice stacked to the awnings. The sellers see everything. Nearly everything."
+    },
+    {
+      "Id": "zarathel_outfitter",
+      "Name": "Waste & Wayfarer",
+      "Kind": "Shop",
+      "Region": "zarath",
+      "X": 320,
+      "Z": -428,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "zarathel_plaza"
+      ],
+      "Town": "zarathel_plaza",
+      "Shop": "zarathel_outfitter"
+    },
+    {
+      "Id": "house_of_dials",
+      "Name": "The House of Dials",
+      "Kind": "Station",
+      "Region": "zarath",
+      "X": 336,
+      "Z": -438,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "zarathel_plaza"
+      ],
+      "Stations": [
+        "restoration_bench",
+        "museum_display",
+        "altar"
+      ],
+      "Npcs": [
+        {
+          "Id": "loremaster_nadir",
+          "Name": "Loremaster Nadir",
+          "Role": "Keeper of the Dials",
+          "Greeting": "Nineteen sundials, and no two agree. One of them is right. I've spent my life on which."
+        }
+      ],
+      "Town": "zarathel_plaza",
+      "Description": "The city's museum: sundials in the garden, and cases of things the sand gave back."
+    },
+    {
+      "Id": "zarathel_glassworks",
+      "Name": "The Glassworks",
+      "Kind": "Station",
+      "Region": "zarath",
+      "X": 357,
+      "Z": -437,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "zarathel_plaza"
+      ],
+      "Stations": [
+        "furnace",
+        "anvil"
+      ],
+      "Npcs": [
+        {
+          "Id": "glassblower_oriel",
+          "Name": "Oriel",
+          "Role": "Glassblower",
+          "Greeting": "Stand back from the mouth. No, further. There."
+        }
+      ],
+      "Town": "zarathel_plaza"
+    },
+    {
+      "Id": "zarathel_strongroom",
+      "Name": "The Cool Vault",
+      "Kind": "Bank",
+      "Region": "zarath",
+      "X": 376,
+      "Z": -417,
+      "Radius": 7,
+      "Ground": "cobble",
+      "Links": [
+        "zarathel_plaza"
+      ],
+      "Town": "zarathel_plaza",
+      "Bank": true
+    },
+    {
+      "Id": "sandhaven",
+      "Name": "Sandhaven",
+      "Kind": "Town",
+      "Region": "zarath",
+      "X": 335,
+      "Z": -268,
+      "Radius": 12,
+      "Ground": "sand",
+      "Links": [
+        "stormbreak_cove",
+        "zarathel_plaza",
+        "long_dunes",
+        "mirage_flats"
+      ],
+      "Nodes": [
+        {
+          "Node": "deepwater_spot",
+          "Count": 3
+        },
+        {
+          "Node": "brineback_spot",
+          "Count": 3
+        },
+        {
+          "Node": "harpoon_spot",
+          "Count": 2
+        }
+      ],
+      "Stations": [
+        "range",
+        "waystone"
+      ],
+      "Npcs": [
+        {
+          "Id": "ferrywoman_tamra",
+          "Name": "Tamra",
+          "Role": "Ferrywoman",
+          "Greeting": "Stormbreak and back, no charge. The Vizier pays me by the month, whether I drown or not."
+        }
+      ],
+      "Town": "sandhaven",
+      "Bank": true,
+      "Shop": "sandhaven_store",
+      "Ferry": "stormbreak_cove",
+      "Description": "The ferry from Stormbreak Cove lands here. Fishing boats, a customs shed, and a long hot road south."
+    },
+    {
+      "Id": "palmwell",
+      "Name": "Palmwell",
+      "Kind": "Town",
+      "Region": "zarath",
+      "X": 195,
+      "Z": -400,
+      "Radius": 12,
+      "Ground": "grass",
+      "Links": [
+        "zarathel_plaza",
+        "long_dunes",
+        "petrified_grove",
+        "glassfields",
+        "scorpion_flats"
+      ],
+      "Nodes": [
+        {
+          "Node": "voidmoss_patch",
+          "Count": 2
+        },
+        {
+          "Node": "starbloom_patch",
+          "Count": 2
+        },
+        {
+          "Node": "emberroot_patch",
+          "Count": 3
+        },
+        {
+          "Node": "farmer_pocket",
+          "Count": 2
+        }
+      ],
+      "Stations": [
+        "range",
+        "mill",
+        "waystone"
+      ],
+      "Npcs": [
+        {
+          "Id": "gardener_yusra",
+          "Name": "Yusra",
+          "Role": "Gardener",
+          "Greeting": "Mind the rows. Every one of those plants has had more water this week than you have."
+        }
+      ],
+      "Town": "palmwell",
+      "Bank": true,
+      "Shop": "palmwell_store",
+      "Description": "A village round the only sweet water in the west of the waste. They grow things here that won't grow anywhere kinder."
+    },
+    {
+      "Id": "caravans_rest",
+      "Name": "Caravan's Rest",
+      "Kind": "Town",
+      "Region": "zarath",
+      "X": 495,
+      "Z": -400,
+      "Radius": 12,
+      "Ground": "desert",
+      "Links": [
+        "zarathel_plaza",
+        "shardfall_mine",
+        "dunestalker_camp",
+        "sunscale_basin",
+        "hall_of_the_first_sun"
+      ],
+      "Stations": [
+        "furnace",
+        "anvil",
+        "range",
+        "waystone",
+        "task_board"
+      ],
+      "Npcs": [
+        {
+          "Id": "caravanmaster_rashad",
+          "Name": "Rashad",
+          "Role": "Caravan-master",
+          "Greeting": "Forty years on the glass road and I've never lost a camel. Riders, yes. Never a camel."
+        }
+      ],
+      "Town": "caravans_rest",
+      "Bank": true,
+      "Shop": "caravan_supplies",
+      "Description": "A walled yard where the caravans water and count their camels. They count twice these days."
+    },
+    {
+      "Id": "long_dunes",
+      "Name": "The Long Dunes",
+      "Kind": "Hunting",
+      "Region": "zarath",
+      "X": 250,
+      "Z": -312,
+      "Radius": 16,
+      "Ground": "desert",
+      "Links": [
+        "sandhaven",
+        "palmwell"
+      ],
+      "Monsters": [
+        {
+          "Monster": "dust_jackal",
+          "Count": 6
+        },
+        {
+          "Monster": "carrion_vulture",
+          "Count": 5
+        }
+      ],
+      "DangerLevel": 46,
+      "Description": "Red sand in long waves. Whatever dies out here doesn't lie long."
+    },
+    {
+      "Id": "petrified_grove",
+      "Name": "The Petrified Grove",
+      "Kind": "Forest",
+      "Region": "zarath",
+      "X": 153,
+      "Z": -335,
+      "Radius": 16,
+      "Ground": "desert",
+      "Links": [
+        "palmwell"
+      ],
+      "Nodes": [
+        {
+          "Node": "spiritbark_tree",
+          "Count": 4
+        },
+        {
+          "Node": "elder_tree",
+          "Count": 4
+        },
+        {
+          "Node": "lynx_den",
+          "Count": 2
+        },
+        {
+          "Node": "salamander_pool",
+          "Count": 3
+        }
+      ],
+      "Description": "A forest that turned to stone and went on growing anyway."
+    },
+    {
+      "Id": "scorpion_flats",
+      "Name": "Scorpion Flats",
+      "Kind": "Hunting",
+      "Region": "zarath",
+      "X": 260,
+      "Z": -495,
+      "Radius": 16,
+      "Ground": "desert",
+      "Links": [
+        "palmwell",
+        "skyglass_spires"
+      ],
+      "Monsters": [
+        {
+          "Monster": "sand_scorpion",
+          "Count": 8
+        },
+        {
+          "Monster": "scorpion_queen",
+          "Count": 1
+        }
+      ],
+      "DangerLevel": 50,
+      "Description": "Hard cracked ground, warm to the touch. Don't turn over the rocks."
+    },
+    {
+      "Id": "skyglass_spires",
+      "Name": "The Skyglass Spires",
+      "Kind": "Landmark",
+      "Region": "zarath",
+      "X": 307,
+      "Z": -528,
+      "Radius": 11,
+      "Ground": "desert",
+      "Links": [
+        "scorpion_flats"
+      ],
+      "Nodes": [
+        {
+          "Node": "skyglass_course",
+          "Count": 2
+        }
+      ],
+      "Remote": true,
+      "Description": "Towers of fused sand taller than a ship's mast. The young of Zarathel race across the tops on a dare."
+    },
+    {
+      "Id": "glassfields",
+      "Name": "The Glassfields",
+      "Kind": "Hunting",
+      "Region": "zarath",
+      "X": 167,
+      "Z": -480,
+      "Radius": 18,
+      "Ground": "glass",
+      "Links": [
+        "palmwell"
+      ],
+      "Monsters": [
+        {
+          "Monster": "glass_golem",
+          "Count": 5
+        },
+        {
+          "Monster": "shard_sprite",
+          "Count": 5
+        },
+        {
+          "Monster": "glass_colossus",
+          "Count": 3
+        }
+      ],
+      "DangerLevel": 66,
+      "Description": "Where the fire fell. The ground is a single sheet of amber glass, and some of it gets up and walks."
+    },
+    {
+      "Id": "shardfall_mine",
+      "Name": "Shardfall Mine",
+      "Kind": "Mine",
+      "Region": "zarath",
+      "X": 485,
+      "Z": -318,
+      "Radius": 16,
+      "Ground": "rock",
+      "Links": [
+        "caravans_rest",
+        "mirage_flats"
+      ],
+      "Nodes": [
+        {
+          "Node": "starmetal_rock",
+          "Count": 4
+        },
+        {
+          "Node": "emberite_rock",
+          "Count": 5
+        },
+        {
+          "Node": "deep_gem_rock",
+          "Count": 4
+        },
+        {
+          "Node": "verdite_rock",
+          "Count": 4
+        },
+        {
+          "Node": "coal_rock",
+          "Count": 5
+        }
+      ],
+      "Npcs": [
+        {
+          "Id": "prospector_kell",
+          "Name": "Kell",
+          "Role": "Prospector",
+          "Greeting": "Starmetal, and it's near enough lying about. Don't tell Ulla up north. She'll cry."
+        }
+      ],
+      "Description": "An open pit in the black rock under the glass. The deep seams run closer to the surface here than anywhere in the realm."
+    },
+    {
+      "Id": "mirage_flats",
+      "Name": "The Mirage Flats",
+      "Kind": "Landmark",
+      "Region": "zarath",
+      "X": 417,
+      "Z": -287,
+      "Radius": 15,
+      "Ground": "desert",
+      "Links": [
+        "sandhaven",
+        "shardfall_mine"
+      ],
+      "Nodes": [
+        {
+          "Node": "starlit_wisp",
+          "Count": 4
+        },
+        {
+          "Node": "radiant_wisp",
+          "Count": 3
+        }
+      ],
+      "Monsters": [
+        {
+          "Monster": "mirage_djinn",
+          "Count": 5
+        }
+      ],
+      "Npcs": [
+        {
+          "Id": "zephra",
+          "Name": "Old Zephra",
+          "Role": "Wisp-caller",
+          "Greeting": "You've met me already, tomorrow. You were very polite about it."
+        }
+      ],
+      "DangerLevel": 76,
+      "Description": "The air shimmers even at midnight. Wisps drift here, and other things that are only there when you aren't looking."
+    },
+    {
+      "Id": "sunken_necropolis",
+      "Name": "The Sunken Necropolis",
+      "Kind": "Dungeon",
+      "Region": "zarath",
+      "X": 410,
+      "Z": -510,
+      "Radius": 18,
+      "Ground": "desert",
+      "Links": [
+        "zarathel_plaza"
+      ],
+      "Nodes": [
+        {
+          "Node": "sunking_dig",
+          "Count": 4
+        },
+        {
+          "Node": "tomb_delve",
+          "Count": 2
+        }
+      ],
+      "Monsters": [
+        {
+          "Monster": "sunbound_dead",
+          "Count": 6
+        },
+        {
+          "Monster": "tomb_priest",
+          "Count": 4
+        }
+      ],
+      "DangerLevel": 58,
+      "Remote": true,
+      "Description": "Streets of tombs, half buried. The dead were sealed in facing the sun, and lately they've been turning round."
+    },
+    {
+      "Id": "hall_of_the_first_sun",
+      "Name": "Hall of the First Sun",
+      "Kind": "Dungeon",
+      "Region": "zarath",
+      "X": 485,
+      "Z": -500,
+      "Radius": 14,
+      "Ground": "sand",
+      "Links": [
+        "caravans_rest"
+      ],
+      "Monsters": [
+        {
+          "Monster": "the_first_sun",
+          "Count": 1
+        },
+        {
+          "Monster": "sunbound_dead",
+          "Count": 4
+        }
+      ],
+      "DangerLevel": 84,
+      "RequiresQuest": "a_lantern_for_the_dead",
+      "Description": "A round hall with no roof. At noon the light falls on an empty throne. It is always noon in here."
+    },
+    {
+      "Id": "dunestalker_camp",
+      "Name": "Dunestalkers' Camp",
+      "Kind": "Hunting",
+      "Region": "zarath",
+      "X": 567,
+      "Z": -382,
+      "Radius": 15,
+      "Ground": "desert",
+      "Links": [
+        "caravans_rest"
+      ],
+      "Monsters": [
+        {
+          "Monster": "dunestalker",
+          "Count": 6
+        },
+        {
+          "Monster": "dunestalker_archer",
+          "Count": 4
+        },
+        {
+          "Monster": "dunestalker_chief",
+          "Count": 1
+        }
+      ],
+      "DangerLevel": 56,
+      "Description": "Striped tents behind a ridge, with a clear view of the caravan road. They know what you're carrying."
+    },
+    {
+      "Id": "sunscale_basin",
+      "Name": "Sunscale Basin",
+      "Kind": "Hunting",
+      "Region": "zarath",
+      "X": 548,
+      "Z": -470,
+      "Radius": 17,
+      "Ground": "desert",
+      "Links": [
+        "caravans_rest"
+      ],
+      "Monsters": [
+        {
+          "Monster": "sunscale_wyrm",
+          "Count": 5
+        },
+        {
+          "Monster": "old_sunfang",
+          "Count": 1
+        }
+      ],
+      "DangerLevel": 88,
+      "Description": "A bowl of hot sand ringed with bones. The wyrms lie on the warm side in the morning and the other side by night."
+    }
+  ],
+  "Shops": [
+    {
+      "Id": "cool_shade_shop",
+      "Name": "The Cool Shade",
+      "Location": "the_cool_shade",
+      "Keeper": "Basma",
+      "SellMultiplier": 1.15,
+      "BuyMultiplier": 0.5,
+      "RestockTicks": 120,
+      "Stock": [
+        {
+          "Item": "bread",
+          "Qty": 30
+        },
+        {
+          "Item": "cooked_lobster",
+          "Qty": 20
+        },
+        {
+          "Item": "cooked_swordfish",
+          "Qty": 20
+        },
+        {
+          "Item": "cooked_brineback",
+          "Qty": 8
+        },
+        {
+          "Item": "sunspice",
+          "Qty": 6
+        }
+      ]
+    },
+    {
+      "Id": "zarathel_runewright",
+      "Name": "The Ninth Candle",
+      "Location": "zarathel_runewright",
+      "Keeper": "Ister",
+      "SellMultiplier": 1.15,
+      "BuyMultiplier": 0.5,
+      "RestockTicks": 120,
+      "Stock": [
+        {
+          "Item": "air_rune",
+          "Qty": 1200
+        },
+        {
+          "Item": "water_rune",
+          "Qty": 800
+        },
+        {
+          "Item": "earth_rune",
+          "Qty": 800
+        },
+        {
+          "Item": "fire_rune",
+          "Qty": 1500
+        },
+        {
+          "Item": "mind_rune",
+          "Qty": 800
+        },
+        {
+          "Item": "chaos_rune",
+          "Qty": 120
+        },
+        {
+          "Item": "storm_rune",
+          "Qty": 25
+        },
+        {
+          "Item": "staff_of_fire",
+          "Qty": 2
+        },
+        {
+          "Item": "staff_of_earth",
+          "Qty": 2
+        },
+        {
+          "Item": "wizard_hat",
+          "Qty": 3
+        }
+      ]
+    },
+    {
+      "Id": "zarathel_outfitter",
+      "Name": "Waste & Wayfarer",
+      "Location": "zarathel_outfitter",
+      "Keeper": "Halim",
+      "SellMultiplier": 1.15,
+      "BuyMultiplier": 0.5,
+      "RestockTicks": 120,
+      "Stock": [
+        {
+          "Item": "verdite_arrows",
+          "Qty": 200
+        },
+        {
+          "Item": "steel_arrows",
+          "Qty": 400
+        },
+        {
+          "Item": "maple_shortbow",
+          "Qty": 2
+        },
+        {
+          "Item": "willow_shortbow",
+          "Qty": 2
+        },
+        {
+          "Item": "box_trap",
+          "Qty": 6
+        },
+        {
+          "Item": "snare",
+          "Qty": 4
+        },
+        {
+          "Item": "needle",
+          "Qty": 5
+        },
+        {
+          "Item": "thread",
+          "Qty": 300
+        },
+        {
+          "Item": "mattock",
+          "Qty": 4
+        },
+        {
+          "Item": "verdite_pickaxe",
+          "Qty": 1
+        },
+        {
+          "Item": "verdite_axe",
+          "Qty": 1
+        },
+        {
+          "Item": "prayer_tonic",
+          "Qty": 6
+        }
+      ]
+    },
+    {
+      "Id": "sandhaven_store",
+      "Name": "Sandhaven Chandlery",
+      "Location": "sandhaven",
+      "Keeper": "Nasrin",
+      "SellMultiplier": 1.1,
+      "BuyMultiplier": 0.45,
+      "RestockTicks": 120,
+      "BuysAnything": true,
+      "Stock": [
+        {
+          "Item": "bread",
+          "Qty": 40
+        },
+        {
+          "Item": "cooked_salmon",
+          "Qty": 20
+        },
+        {
+          "Item": "harpoon",
+          "Qty": 5
+        },
+        {
+          "Item": "lobster_pot",
+          "Qty": 5
+        },
+        {
+          "Item": "fly_rod",
+          "Qty": 3
+        },
+        {
+          "Item": "feather",
+          "Qty": 600
+        },
+        {
+          "Item": "tinderbox",
+          "Qty": 4
+        },
+        {
+          "Item": "hammer",
+          "Qty": 4
+        },
+        {
+          "Item": "knife",
+          "Qty": 4
+        },
+        {
+          "Item": "rowboat",
+          "Qty": 1
+        }
+      ]
+    },
+    {
+      "Id": "palmwell_store",
+      "Name": "Palmwell Seeds",
+      "Location": "palmwell",
+      "Keeper": "Dalia",
+      "SellMultiplier": 1.1,
+      "BuyMultiplier": 0.45,
+      "RestockTicks": 120,
+      "Stock": [
+        {
+          "Item": "emberroot_seed",
+          "Qty": 15
+        },
+        {
+          "Item": "frostcap_seed",
+          "Qty": 10
+        },
+        {
+          "Item": "starbloom_seed",
+          "Qty": 5
+        },
+        {
+          "Item": "voidmoss_seed",
+          "Qty": 3
+        },
+        {
+          "Item": "vial_of_water",
+          "Qty": 100
+        },
+        {
+          "Item": "eye_of_newt",
+          "Qty": 80
+        },
+        {
+          "Item": "trowel",
+          "Qty": 4
+        },
+        {
+          "Item": "compost",
+          "Qty": 60
+        },
+        {
+          "Item": "potato_stew",
+          "Qty": 15
+        }
+      ]
+    },
+    {
+      "Id": "caravan_supplies",
+      "Name": "Caravan Supplies",
+      "Location": "caravans_rest",
+      "Keeper": "Leila",
+      "SellMultiplier": 1.15,
+      "BuyMultiplier": 0.45,
+      "RestockTicks": 120,
+      "Stock": [
+        {
+          "Item": "bread",
+          "Qty": 30
+        },
+        {
+          "Item": "cooked_swordfish",
+          "Qty": 15
+        },
+        {
+          "Item": "steel_pickaxe",
+          "Qty": 3
+        },
+        {
+          "Item": "verdite_pickaxe",
+          "Qty": 1
+        },
+        {
+          "Item": "hammer",
+          "Qty": 5
+        },
+        {
+          "Item": "coal",
+          "Qty": 80
+        },
+        {
+          "Item": "steel_arrows",
+          "Qty": 200
+        },
+        {
+          "Item": "steel_nails",
+          "Qty": 200
+        },
+        {
+          "Item": "tinderbox",
+          "Qty": 4
+        }
+      ]
+    }
+  ],
+  "Dungeons": [
+    {
+      "Id": "tomb_delve",
+      "Name": "the Tomb of the Sun Kings",
+      "Intro": "A shaft of noon light follows you down the stair, then stops, as if it had been told to.",
+      "Rooms": [
+        {
+          "Id": "t_stair",
+          "Name": "Processional stair",
+          "Text": "Painted kings walk down the walls beside you. Scarabs scatter from the light.",
+          "Foes": [
+            {
+              "Monster": "tomb_scarab",
+              "Count": 2
+            }
+          ]
+        },
+        {
+          "Id": "t_sand",
+          "Name": "Hourglass hall",
+          "Text": "Sand pours from the ceiling. The floor is thinner than it looks.",
+          "Foes": [
+            {
+              "Monster": "tomb_scarab",
+              "Count": 1
+            },
+            {
+              "Monster": "tomb_guardian",
+              "Count": 1
+            }
+          ],
+          "TrapDamage": 15,
+          "TrapSkill": "agility",
+          "TrapLevel": 70
+        },
+        {
+          "Id": "t_kitchen",
+          "Name": "Offering kitchen",
+          "Text": "Bread for the dead, baked a thousand years ago. They left the silver too.",
+          "Foes": [
+            {
+              "Monster": "tomb_scarab",
+              "Count": 1
+            }
+          ],
+          "Side": true,
+          "From": "t_sand",
+          "Chest": [
+            {
+              "Item": "sunking_shard",
+              "Qty": 2
+            },
+            {
+              "Item": "storm_rune",
+              "Qty": 14
+            }
+          ]
+        },
+        {
+          "Id": "t_dials",
+          "Name": "Chamber of dials",
+          "Text": "Four stone dials, and a guardian with a key on its belt.",
+          "Foes": [
+            {
+              "Monster": "tomb_guardian",
+              "Count": 2
+            }
+          ],
+          "KeyCarrier": "tomb_guardian",
+          "Levers": 4,
+          "Riddle": "Cut round the ceiling: 'First the king is crowned. Then the wave of sand. The star that follows is cold, and the moon forgives everyone.'",
+          "Order": [
+            "Crown",
+            "Wave",
+            "Star",
+            "Moon"
+          ]
+        },
+        {
+          "Id": "t_treasury",
+          "Name": "King's purse",
+          "Text": "What a king takes with him, and what it did for him.",
+          "Foes": [
+            {
+              "Monster": "tomb_guardian",
+              "Count": 1
+            }
+          ],
+          "Side": true,
+          "From": "t_dials",
+          "Locked": true,
+          "Chest": [
+            {
+              "Item": "gold_bar",
+              "Qty": 6
+            },
+            {
+              "Item": "diamond",
+              "Qty": 1
+            },
+            {
+              "Item": "tombsilk",
+              "Qty": 2
+            }
+          ]
+        },
+        {
+          "Id": "t_jars",
+          "Name": "Hall of jars",
+          "Text": "Shelves of sealed jars. Somebody has strung wire between them.",
+          "Foes": [
+            {
+              "Monster": "tomb_scarab",
+              "Count": 2
+            },
+            {
+              "Monster": "tomb_guardian",
+              "Count": 1
+            }
+          ],
+          "TrapDamage": 16,
+          "TrapSkill": "thieving",
+          "TrapLevel": 72
+        },
+        {
+          "Id": "t_table",
+          "Name": "The long table",
+          "Text": "Somebody is still at work. He doesn't look up until you're close.",
+          "Foes": [
+            {
+              "Monster": "the_embalmer",
+              "Count": 1
+            },
+            {
+              "Monster": "tomb_guardian",
+              "Count": 1
+            }
+          ],
+          "Boss": true
+        }
+      ]
+    },
+    {
+      "Id": "tomb_outer",
+      "OuterOf": "tomb_delve",
+      "Name": "the workers' tunnels",
+      "Intro": "The people who dug the tomb had tunnels of their own. They're lower, plainer, and somebody's moved in.",
+      "Rooms": [
+        {
+          "Id": "to_mouth",
+          "Name": "Tunnel mouth",
+          "Text": "Tool marks on the walls, and a smell of lamp oil.",
+          "Foes": [
+            {
+              "Monster": "@weak",
+              "Count": 2
+            }
+          ]
+        },
+        {
+          "Id": "to_props",
+          "Name": "Rotten props",
+          "Text": "The roof leans on three old beams. Walk lightly.",
+          "Foes": [
+            {
+              "Monster": "@weak",
+              "Count": 1
+            },
+            {
+              "Monster": "@mid",
+              "Count": 1
+            }
+          ],
+          "TrapDamage": 10,
+          "TrapSkill": "agility",
+          "TrapLevel": 58
+        },
+        {
+          "Id": "to_tools",
+          "Name": "Tool store",
+          "Text": "Picks, ropes, and a foreman's lunch money.",
+          "Foes": [
+            {
+              "Monster": "@weak",
+              "Count": 1
+            }
+          ],
+          "Side": true,
+          "From": "to_props",
+          "Chest": [
+            {
+              "Item": "chaos_rune",
+              "Qty": 20
+            },
+            {
+              "Item": "sunglass_shard",
+              "Qty": 2
+            }
+          ]
+        },
+        {
+          "Id": "to_shrine",
+          "Name": "Workers' shrine",
+          "Text": "Four levers under a painted sky. The foreman kept the key to the pay chest.",
+          "Foes": [
+            {
+              "Monster": "@mid",
+              "Count": 1
+            },
+            {
+              "Monster": "@strong",
+              "Count": 1
+            }
+          ],
+          "KeyCarrier": "@mid",
+          "Levers": 4,
+          "Riddle": "Scratched by the door: 'We start by the moon, dig till the star fades, run when the sand comes in waves, and the crown takes it all.'",
+          "Order": [
+            "Moon",
+            "Star",
+            "Wave",
+            "Crown"
+          ]
+        },
+        {
+          "Id": "to_pay",
+          "Name": "Pay chest",
+          "Text": "A season's wages, never paid.",
+          "Foes": [],
+          "Side": true,
+          "From": "to_shrine",
+          "Locked": true,
+          "Chest": [
+            {
+              "Item": "gold_bar",
+              "Qty": 2
+            },
+            {
+              "Item": "sunking_shard",
+              "Qty": 1
+            }
+          ]
+        },
+        {
+          "Id": "to_foreman",
+          "Name": "Foreman's gallery",
+          "Text": "A wide gallery where the tunnel meets the tomb wall. Something has made it home.",
+          "Foes": [
+            {
+              "Monster": "@boss",
+              "Count": 1
+            },
+            {
+              "Monster": "@mid",
+              "Count": 1
+            }
+          ],
+          "Boss": true
+        }
+      ]
+    }
+  ]
+}

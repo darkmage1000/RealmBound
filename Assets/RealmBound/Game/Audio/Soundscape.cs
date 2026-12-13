@@ -38,6 +38,7 @@ namespace RealmBound.Game.Audio
                 case "rimehold_plaza": return MusicSynth.Rimehold.Id;
                 case "corvane_plaza": return MusicSynth.Corvane.Id;
                 case "goldhallow_plaza": return MusicSynth.Goldhallow.Id;
+                case "zarathel_plaza": return MusicSynth.Zarathel.Id;
                 default: return "city:" + plazaId;
             }
         }
@@ -64,6 +65,7 @@ namespace RealmBound.Game.Audio
             if (loc.Region == "emberreach" || loc.Ground == "ash") return "ember";
             if (loc.Region == "rimefell" || loc.Region == "northreach" || loc.Ground == "snow") return night ? "night" : "wind";
             if (loc.Ground == "cave") return "cave";
+            if (loc.Region == "zarath" && loc.Kind != LocationKind.Town && loc.Ground != "sand") return "wind";   // the wind over the dunes, day and night
             bool coast = loc.Ground == "sand" || loc.Nodes.Any(n => n.Node == "coastal_voyage" || n.Node == "reef_run" || n.Node == "cage_spot" || n.Node == "harpoon_spot");
             if (coast) return "coast";      // the sea doesn't stop at night
             if (night) return "night";

@@ -42,8 +42,9 @@
   - The high-level **Emberreach**.
   - The **Sunfall Coast**, with the harbour city of **Corvane** (a second Tradehall on the same order book), three towns, a fen, a gem-rich mine and four enemy camps.
   - The snowy **Rimefell** in the north-east, with the hill city of **Rimehold** (a third Tradehall), three towns, Glimmer Tarn, a starmetal mine, four enemy camps and a raid vault.
-  - Roads, bridges, a ferry and enemy camps connect the regions. Thieving is spread across the towns (bakery stalls in the villages, silk stalls in the market towns, gem stalls in the cities), and gathering spots look like what they give.
-- **Quests and contracts.** 79 quests with storylines by region, plus repeatable contracts and smithing commissions.
+  - The **Glasswaste**, a desert island across the southern sea, with the city of **Zarathel** (a fifth Tradehall), three towns, a necropolis, a starmetal mine and the hall of the First Sun.
+  - Roads, bridges, ferries and enemy camps connect the regions. Thieving is spread across the towns (bakery stalls in the villages, silk stalls in the market towns, gem stalls in the cities), and gathering spots look like what they give.
+- **Quests and contracts.** 150 quests, from two-step errands to seven-part stories, plus repeatable contracts and smithing commissions.
 - **Realm events and the Festival Wheel.** Timed contests on the realm clock: a skill contest every hour on every world (Fishing Derby, Timber Race, Ore Rush, Cook-off) and a Monster Cull. The winner spins the Festival Wheel, whose slot sizes set the odds and rarity of tradeable prizes. AI enter too.
 - **Thieving with consequences.** Stolen goods are marked until you bank them, the owner takes them back if you're caught, and in the cities a patrolling guard comes for you (each city dresses its guards in its own colours). Guards can be fought or pickpocketed.
 - **Graves and ghosts.** When you die, your pack stays in a grave for 10 minutes and you wake as a ghost at the nearest waystone.
@@ -68,7 +69,7 @@
   - Up to eight characters in one realm, sharing its AI population. You play one at a time.
 - **Content is data.** Items, monsters, locations, quests and recipes all live in JSON under `Assets/RealmBound/Resources/Content`. The AI can plan with anything added there automatically.
 
-Current content: 523 items, 505 recipes, 79 resource nodes, 104 monsters, 179 locations, 79 quests, 10 designed dungeon floors and 1,002 activities the AI can choose from.
+Current content: 568 items, 528 recipes, 86 resource nodes, 142 monsters, 212 locations, 150 quests, 12 designed dungeon floors and 1,167 activities the AI can choose from.
 
 ![Goldhallow, the jewellers' city in the Carnel Vale](docs/images/goldhallow.jpg)
 
@@ -123,7 +124,7 @@ Useful flags:
 - `--deaths`, `--stuck`, `--gear`, `--drops`, `--bands`, `--banks`: what killed AI, plan loops, gear by slot, drop uses, fights per level band and bank distances.
 
 ## Status
-RealmBound is in active development and plays end to end on PC and Android (Android 0.5.0, build 56). Four cities, parties, clans, three raid bosses, two PvP zones, two arenas and a team minigame, realm events, nine world types and several characters per realm are in. Not built yet: a standalone launcher executable and an installer.
+RealmBound is in active development and plays end to end on PC and Android (Android 0.5.0, build 57). Five cities, parties, clans, three raid bosses, two PvP zones, two arenas and a team minigame, realm events, nine world types and several characters per realm are in. Not built yet: a standalone launcher executable and an installer.
 
 On a Galaxy S26+ the built-in benchmark ran at a steady 40 fps on the Balanced profile at nine busy spots (sim under 0.2 ms a frame). Heat over long sessions and the other profiles haven't been measured. For the honest details, see:
 - [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md): what's done and what's next;

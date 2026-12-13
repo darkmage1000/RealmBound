@@ -6,7 +6,7 @@ using UnityEngine;
 namespace RealmBound.Game.Characters
 {
     /// <summary>Four-legged animals and birds with gait, attack and death animation.</summary>
-    public class CreatureRig : MonoBehaviour
+    public partial class CreatureRig : MonoBehaviour
     {
         public float Speed;
         public bool Dead;
@@ -22,6 +22,7 @@ namespace RealmBound.Game.Characters
             var col = MeshKit.Hex(string.IsNullOrEmpty(tint) ? m.Color : tint);   // a city dresses its guards in its own colours
             if (m.Model == "quadruped" || m.Model == "bird")
                 return Build(parent, m.Model == "bird", col, m.Scale, m.Id);
+            if (Shapes.Contains(m.Model)) return BuildShape(parent, m, col);
             // humanoid monsters reuse the character rig with their own palette
             var look = new Appearance { BodyType = m.Id == "mossback_ogre" ? 2 : 0, HairStyle = m.Id == "bandit" ? 1 : 0, HairColor = 0, Height = 1 };
             Color skin = col, shirt = col * 0.8f, pants = col * 0.6f;
@@ -29,6 +30,8 @@ namespace RealmBound.Game.Characters
             if (m.Id == "skeleton") { skin = MeshKit.Hex("#e8e2d0"); shirt = MeshKit.Hex("#d8d2c0"); pants = MeshKit.Hex("#c8c2b0"); }
             if (m.Id == "goblin") { shirt = MeshKit.Hex("#5a4a2a"); pants = MeshKit.Hex("#4a3a22"); }
             if (m.Id == "deepdelver") { shirt = MeshKit.Hex("#2a3a40"); pants = MeshKit.Hex("#20282c"); }
+            bool mummy = m.Model == "mummy";     // wrapped head to foot in old cloth; the great ones keep their gold
+            if (mummy) { skin = col; shirt = col * 0.92f; pants = col * 0.84f; look.HairStyle = 0; }
             bool wizard = m.Model == "wizard";   // a robed spellcaster: a person in the monster's colours, with a pointed hat and a staff
             bool outlaw = m.Model == "outlaw";   // a person in the monster's colours, armed for how it fights
             if (wizard || outlaw) { skin = Palette.Skin[(m.Id.Length + m.Name.Length) % 4]; shirt = col; pants = col * 0.6f; look.HairStyle = 1 + m.Id.Length % 5; look.HairColor = m.Id.Length % 6; }
@@ -40,6 +43,11 @@ namespace RealmBound.Game.Characters
             {
                 rig.SetArmour(MeshKit.Hex("#8a8d91"), false); rig.SetApron(col); rig.SetLegs(MeshKit.Hex("#5a5e66"));
                 rig.SetHelm("helm", MeshKit.Hex("#b4b8be")); rig.SetWeapon("spear", MeshKit.Hex("#b4b8be")); rig.SetShield(col);
+            }
+            if (mummy)
+            {
+                rig.SetApron(col * 0.78f); rig.SetLegs(col * 0.88f);
+                if (m.Scale >= 1.5f) { rig.SetHelm("circlet", MeshKit.Hex("#f0c050")); rig.SetCape(MeshKit.Hex(m.Magic > 0 ? "#b03a1e" : "#3a4a3a")); }
             }
             if (wizard) { rig.SetRobe(col); rig.SetHelm("wizardhat", col * 0.85f); rig.SetWeapon("staff", MeshKit.Hex(m.Hitpoints >= 60 ? "#ff2a14" : m.Hitpoints >= 30 ? "#b080ff" : "#9ad0ff")); }
             if (outlaw)
@@ -88,11 +96,18 @@ namespace RealmBound.Game.Characters
                 float h = wolf ? 0.75f : 1.0f;
                 r._body = J(go.transform, "body", new Vector3(0, h, 0));
                 MeshKit.Part("torso", r._body, MeshKit.Ball(col), Vector3.zero, wolf ? new Vector3(0.55f, 0.55f, 1.3f) : new Vector3(0.9f, 0.85f, 1.7f));
-                if (!wolf) for (int i = 0; i < 3; i++) MeshKit.Part("spot", r._body, MeshKit.Ball(MeshKit.Hex("#2a2420")), new Vector3((i - 1) * 0.3f, 0.3f, i * 0.4f - 0.4f), new Vector3(0.35f, 0.3f, 0.4f));
+                // only cattle are spotted and horned; goats keep the horns, boars have tusks, everything else has ears
+                bool cattle = kind.Contains("cow"), horned = cattle || kind.Contains("goat"), boar = kind.Contains("boar");
+                if (cattle) for (int i = 0; i < 3; i++) MeshKit.Part("spot", r._body, MeshKit.Ball(MeshKit.Hex("#2a2420")), new Vector3((i - 1) * 0.3f, 0.3f, i * 0.4f - 0.4f), new Vector3(0.35f, 0.3f, 0.4f));
                 r._head = J(r._body, "head", new Vector3(0, wolf ? 0.25f : 0.2f, wolf ? 0.75f : 0.95f));
                 MeshKit.Part("skull", r._head, MeshKit.Ball(col), Vector3.zero, wolf ? new Vector3(0.32f, 0.32f, 0.42f) : new Vector3(0.42f, 0.42f, 0.5f));
-                MeshKit.Part("snout", r._head, MeshKit.Box(wolf ? col * 0.8f : MeshKit.Hex("#e0b0a0")), new Vector3(0, -0.05f, wolf ? 0.28f : 0.25f), wolf ? new Vector3(0.14f, 0.13f, 0.26f) : new Vector3(0.3f, 0.22f, 0.15f));
+                MeshKit.Part("snout", r._head, MeshKit.Box(cattle ? MeshKit.Hex("#e0b0a0") : col * 0.8f), new Vector3(0, -0.05f, wolf ? 0.28f : 0.25f), wolf ? new Vector3(0.14f, 0.13f, 0.26f) : new Vector3(0.3f, 0.22f, 0.15f));
                 if (wolf) { MeshKit.Part("earL", r._head, MeshKit.Box(dark), new Vector3(-0.1f, 0.2f, 0), new Vector3(0.06f, 0.14f, 0.06f)); MeshKit.Part("earR", r._head, MeshKit.Box(dark), new Vector3(0.1f, 0.2f, 0), new Vector3(0.06f, 0.14f, 0.06f)); }
+                else if (!horned)
+                {
+                    MeshKit.Part("earL", r._head, MeshKit.Ball(dark), new Vector3(-0.17f, 0.19f, -0.04f), new Vector3(0.16f, 0.17f, 0.07f)); MeshKit.Part("earR", r._head, MeshKit.Ball(dark), new Vector3(0.17f, 0.19f, -0.04f), new Vector3(0.16f, 0.17f, 0.07f));
+                    if (boar) foreach (var x in new[] { -0.14f, 0.14f }) MeshKit.Part("tusk", r._head, MeshKit.Box(MeshKit.Hex("#f0e8d0")), new Vector3(x, -0.06f, 0.34f), new Vector3(0.05f, 0.18f, 0.05f), Quaternion.Euler(-24, 0, 0));
+                }
                 else { MeshKit.Part("hornL", r._head, MeshKit.Box(MeshKit.Hex("#e8e0c0")), new Vector3(-0.2f, 0.2f, 0), new Vector3(0.18f, 0.05f, 0.05f)); MeshKit.Part("hornR", r._head, MeshKit.Box(MeshKit.Hex("#e8e0c0")), new Vector3(0.2f, 0.2f, 0), new Vector3(0.18f, 0.05f, 0.05f)); }
                 var eye = MeshKit.Box(MeshKit.Hex("#111111"));
                 MeshKit.Part("eL", r._head, eye, new Vector3(-0.1f, 0.06f, 0.18f), Vector3.one * 0.04f);
@@ -137,7 +152,8 @@ namespace RealmBound.Game.Characters
             if (_br) _br.localRotation = Quaternion.Euler(s * amp, 0, 0);
             float peck = Mathf.Sin(_strike * Mathf.PI);
             if (_head) _head.localRotation = Quaternion.Euler((_bird ? 50f : 25f) * peck + (Speed < 0.1f ? Mathf.Sin(Time.time * 0.8f) * 6 : 0), 0, 0);
-            if (_body) _body.localPosition = new Vector3(0, _body.localPosition.y, peck * 0.2f);
+            if (_shape != null) MoveShape(dt);
+            else if (_body) _body.localPosition = new Vector3(0, _body.localPosition.y, peck * 0.2f);
             if (_tail) _tail.localRotation = Quaternion.Euler(0, Mathf.Sin(Time.time * 3) * 15, 0);
         }
     }

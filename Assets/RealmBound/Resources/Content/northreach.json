@@ -450,7 +450,7 @@
       "DefMagic": 2,
       "RespawnTicks": 30,
       "Color": "#3a3030",
-      "Model": "quadruped",
+      "Model": "spider",
       "Scale": 0.6,
       "Always": [
         {

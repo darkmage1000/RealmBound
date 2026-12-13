@@ -63,6 +63,12 @@ Other people play the GitHub release, so an update must never break or lose a re
 - `Tests/Editor/Shipped` holds one realm and one list of names per public release. Never edit or delete them. Before each new public release, call `SaveSafetyTests.Record("buildNN")` through MCP `execute_code` and commit the pair.
 - Every release: higher `bundleVersionCode`, same package name, release keystore. Never ask players to uninstall (it deletes their realms).
 
+## Regions and lairs (build 57)
+- Five cities. The Glasswaste (`zone_zarath.json`, region `zarath`, client in `WorldBuilderDesert.cs`, `DesertProps.cs`) is an island south of the mainland, reached only by the Stormbreak–Sandhaven ferry. Mainland lairs are in `zone_wilds.json` and dressed in `WorldBuilderWilds.cs`; quests from this build are in `quests_realm.json`.
+- Monster `Model` picks the body: `CreatureShapes.cs` has scorpion, spider, crab, beetle, serpent, wyrm, golem, spirit and flyer.
+- Content files merge in name order, and recipe activities anchor to the first place in that order with their station, so a new region's file must sort after the existing ones.
+- Give every quest a level or skill requirement that matches its reward: an ungated quest is done by the whole realm within days and floods it with coins. Check "quest rewards" in a 14-day run.
+
 ## Rules of the road
 - Never let AI bypass rules or fabricate items/coins/xp/news/player counts.
 - New content must be plannable by the AI and registered by the director automatically (it is, if it goes through ContentDb). Check new quests with `--quests` (AI planning only follows quest prerequisite chains about three deep). Every new item needs a use (EveryItemHasAUse test).

@@ -88,6 +88,7 @@ namespace RealmBound.Game.World
             {
                 case "northreach": walls = new[] { MeshKit.Hex("#a8a49a"), MeshKit.Hex("#948f84"), MeshKit.Hex("#b8b2a4") }; roofs = new[] { Props.RoofSlate, MeshKit.Hex("#4a4f58") }; break;
                 case "highcrown": walls = new[] { Props.Plaster, MeshKit.Hex("#e8e0d0"), MeshKit.Hex("#d8c8a8"), RealmProps.CityStone }; roofs = new[] { Props.RoofBlue, Props.RoofSlate, Props.RoofRed }; break;
+                case "zarath": walls = new[] { DesertProps.White }; roofs = new[] { DesertProps.DomeGold }; break;   // flat-roofed houses of their own (below)
                 case "dawnmere": walls = new[] { MeshKit.Hex("#b89a70"), MeshKit.Hex("#a88a60") }; roofs = new[] { Props.Thatch }; break;
                 default:
                     walls = pz.Id == "gullhaven" ? new[] { MeshKit.Hex("#9ab0b8"), MeshKit.Hex("#c8d0d0"), Props.Plaster } : new[] { Props.Plaster, MeshKit.Hex("#d8c8a0"), MeshKit.Hex("#c9b8a0") };
@@ -121,7 +122,8 @@ namespace RealmBound.Game.World
                     }
                 if (pos.y - low > 2.2f) continue;   // too steep to build on
                 var hb = new MeshBuilder();
-                Props.House(hb, w, d, pz.City && rnd.NextDouble() < 0.4 ? 4.4f : 3f, walls[rnd.Next(walls.Length)], roofs[rnd.Next(roofs.Length)], i + 300, pz.Region != "northreach");
+                if (pz.Region == "zarath") DesertProps.House(hb, w, d, pz.City && rnd.NextDouble() < 0.4 ? 4.2f : 3f, i + 300, pz.City);
+                else Props.House(hb, w, d, pz.City && rnd.NextDouble() < 0.4 ? 4.4f : 3f, walls[rnd.Next(walls.Length)], roofs[rnd.Next(roofs.Length)], i + 300, pz.Region != "northreach");
                 var h = MeshKit.Spawn("house", hb.Build("house"), g, pos);
                 h.transform.rotation = Quaternion.Euler(0, yaw, 0);
                 AddCollider(h.transform, pos + Vector3.up * 2, new Vector3(w, 4, d), yaw);
@@ -274,6 +276,8 @@ namespace RealmBound.Game.World
                 if (flicker) go.AddComponent<Flicker>();
             }
 
+            if (l.Region == "zarath") { DressWaste(l, g, mb, r, c); return; }
+            if (DressWilds(l, g, mb, r, c)) return;
             switch (l.Id)
             {
                 // ---- Dawnmere Isle ----

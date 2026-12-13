@@ -1,5 +1,6 @@
 using System.Linq;
 using RealmBound.Core.Content;
+using RealmBound.Game.Characters;
 using RealmBound.Game.Render;
 using UnityEngine;
 
@@ -29,7 +30,7 @@ namespace RealmBound.Game.World
             if (mons.Any(m => m.Model == "bird") || Any("toad")) return LairTheme.Birds;
             if (mons.All(m => m.Id.Contains("boar"))) return LairTheme.Wallow;
             if (mons.Any(m => m.Model == "humanoid" && m.Scale >= 1.4f) || Any("troll", "snowmaw", "ogre", "brute", "giant")) return LairTheme.Brutes;
-            if (mons.Any(m => m.Model == "quadruped")) return LairTheme.Beasts;
+            if (mons.Any(m => m.Model == "quadruped" || CreatureRig.Shapes.Contains(m.Model))) return LairTheme.Beasts;
             return LairTheme.None;
         }
 

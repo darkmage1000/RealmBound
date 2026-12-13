@@ -547,8 +547,8 @@ namespace RealmBound.Headless
             SaveSystem.Write(tmp, sim.State, "headless", "LoadCheck");
             var back = new Simulation(db, SaveSystem.Load(tmp, out _));
             bool ok = back.State.Adventurers.Count == sim.State.Adventurers.Count && back.Tick == sim.Tick
-                      && back.State.Demand.Niches.Count == sim.State.Demand.Niches.Count && back.State.Demand.Contested.Count == sim.State.Demand.Contested.Count;
-            Console.WriteLine($"Saved and reloaded: {(ok ? "ok" : "MISMATCH")} ({back.State.Demand.Niches.Count} niches, {back.State.Demand.Contested.Count} contested spots remembered)");
+                      && back.State.Demand.Niches.Count == sim.State.Demand.Niches.Count && sim.State.Demand.Contested.All(c => c.Value < 0.1f || back.State.Demand.Contested.ContainsKey(c.Key));   // loading fades them one step, which drops the faintest
+            Console.WriteLine($"Saved and reloaded: {(ok ? "ok" : "MISMATCH")} (AI {sim.State.Adventurers.Count}→{back.State.Adventurers.Count}, tick {sim.Tick}→{back.Tick}, niches {sim.State.Demand.Niches.Count}→{back.State.Demand.Niches.Count}, contested spots {sim.State.Demand.Contested.Count}→{back.State.Demand.Contested.Count})");
             foreach (var f in Directory.GetFiles(Path.GetTempPath(), "rb_loadcheck*")) File.Delete(f);
             return ok ? 0 : 4;
         }
@@ -564,6 +564,7 @@ namespace RealmBound.Headless
                     var a = sim.State.Adventurers.First(x => !x.IsHuman);
                     int lvl = SeasonedLevel(db, q.Id, 0);
                     foreach (var s in db.Skills.Keys) if (a.Skills.Level(s) < lvl) a.Skills.AddXp(s, XpTable.XpForLevel(lvl) - a.Skills.GetXp(s));
+                    foreach (var rq in q.Requirements) if (a.Skills.Level(rq.Skill) < rq.Level) a.Skills.AddXp(rq.Skill, XpTable.XpForLevel(rq.Level) - a.Skills.GetXp(rq.Skill));   // and the skills it asks for
                     a.Hitpoints = a.MaxHp; a.Bank.Add(db, "coins", 50000); a.Bank.Add(db, "cooked_lobster", 150);   // a seasoned adventurer keeps food in the bank
                     a.Online = true; a.World = 1;
                     var g = new Goal { Kind = GoalKind.CompleteQuest, Quest = q.Id };

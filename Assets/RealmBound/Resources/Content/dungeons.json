@@ -163,7 +163,7 @@
    "Aggressive": true,
    "RespawnTicks": 30,
    "Color": "#3c3c48",
-   "Model": "quadruped",
+   "Model": "spider",
    "Scale": 0.7,
    "Always": [
     {
@@ -357,7 +357,7 @@
    "Aggressive": true,
    "RespawnTicks": 30,
    "Color": "#263238",
-   "Model": "quadruped",
+   "Model": "serpent",
    "Scale": 1.2,
    "Always": [
     {
@@ -504,7 +504,7 @@
    "Aggressive": true,
    "RespawnTicks": 30,
    "Color": "#7d7468",
-   "Model": "humanoid",
+   "Model": "golem",
    "Scale": 1.7,
    "Always": [
     {

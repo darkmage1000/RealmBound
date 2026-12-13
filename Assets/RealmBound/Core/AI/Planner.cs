@@ -1701,7 +1701,7 @@ namespace RealmBound.Core.AI
             var q = Db.Quests[qid];
             if (_s.Quests.Status(a, qid) == QuestStatus.Completed) return null;
             trace.Add(q.Name);
-            if (depth > 3) return null;
+            if (depth > 8) return null;
             var status = _s.Quests.Status(a, qid);
             if (status == QuestStatus.NotStarted && !_s.Quests.MeetsRequirements(a, q, out var why))
             {

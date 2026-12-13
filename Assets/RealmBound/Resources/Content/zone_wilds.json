@@ -1,0 +1,1417 @@
+{
+  "Items": [
+    {
+      "Id": "broodsilk_cloak",
+      "Name": "Broodsilk cloak",
+      "Value": 4500,
+      "Category": "armour",
+      "Examine": "Spider silk, dyed by moonlight. It never tears.",
+      "Color": "#c8c0d0",
+      "Model": "cape",
+      "Slot": "Cape",
+      "EquipReqs": [
+        {
+          "Skill": "defense",
+          "Level": 30
+        }
+      ],
+      "DefMelee": 6,
+      "DefRanged": 7,
+      "DefMagic": 5,
+      "RangedBonus": 3
+    },
+    {
+      "Id": "reedback_shield",
+      "Name": "Reedback shield",
+      "Value": 6000,
+      "Category": "armour",
+      "Examine": "Half an old crab. There's still a barnacle on it.",
+      "Color": "#6a7a4a",
+      "Model": "shield",
+      "Slot": "Shield",
+      "EquipReqs": [
+        {
+          "Skill": "defense",
+          "Level": 38
+        }
+      ],
+      "DefMelee": 42,
+      "DefRanged": 44,
+      "DefMagic": 14
+    },
+    {
+      "Id": "merequeens_fang",
+      "Name": "Mere Queen's fang",
+      "Value": 16000,
+      "Category": "weapon",
+      "Examine": "Curved, hollow, and longer than your hand. Very quick.",
+      "Color": "#8ac0a0",
+      "Model": "dagger",
+      "Slot": "Weapon",
+      "EquipReqs": [
+        {
+          "Skill": "attack",
+          "Level": 55
+        }
+      ],
+      "WeaponStyle": "Melee",
+      "AttackBonus": 62,
+      "StrengthBonus": 50,
+      "AttackSpeed": 4
+    },
+    {
+      "Id": "clinker_maul",
+      "Name": "Clinker maul",
+      "Value": 26000,
+      "Category": "weapon",
+      "Examine": "A fist of cold slag on an iron haft. It still smokes when it rains.",
+      "Color": "#4a4038",
+      "Model": "hammer",
+      "Slot": "Weapon",
+      "EquipReqs": [
+        {
+          "Skill": "attack",
+          "Level": 65
+        },
+        {
+          "Skill": "strength",
+          "Level": 65
+        }
+      ],
+      "WeaponStyle": "Melee",
+      "AttackBonus": 78,
+      "StrengthBonus": 96,
+      "AttackSpeed": 6,
+      "TwoHanded": true
+    }
+  ],
+  "Monsters": [
+    {
+      "Id": "meadow_adder",
+      "Name": "Meadow adder",
+      "Hitpoints": 10,
+      "Attack": 5,
+      "Strength": 5,
+      "Defense": 4,
+      "MaxHit": 2,
+      "AttackSpeed": 4,
+      "DefMelee": 2,
+      "DefRanged": 2,
+      "DefMagic": 0,
+      "RespawnTicks": 26,
+      "Color": "#7a8a3a",
+      "Model": "serpent",
+      "Scale": 0.55,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 8,
+          "Min": 2,
+          "Max": 12
+        },
+        {
+          "Item": "eye_of_newt",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "brightleaf_seed",
+          "Weight": 1
+        },
+        {
+          "Item": "feather",
+          "Weight": 3,
+          "Min": 2,
+          "Max": 6
+        }
+      ],
+      "NothingWeight": 8
+    },
+    {
+      "Id": "harvest_beetle",
+      "Name": "Harvest beetle",
+      "Hitpoints": 15,
+      "Attack": 9,
+      "Strength": 10,
+      "Defense": 10,
+      "MaxHit": 3,
+      "AttackSpeed": 4,
+      "DefMelee": 10,
+      "DefRanged": 8,
+      "DefMagic": 1,
+      "RespawnTicks": 28,
+      "Color": "#8a5a2a",
+      "Model": "beetle",
+      "Scale": 0.7,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 8,
+          "Min": 4,
+          "Max": 20
+        },
+        {
+          "Item": "wheat",
+          "Weight": 4,
+          "Min": 1,
+          "Max": 3
+        },
+        {
+          "Item": "wheat_seed",
+          "Weight": 2,
+          "Min": 1,
+          "Max": 3
+        },
+        {
+          "Item": "potato_seed",
+          "Weight": 2,
+          "Min": 1,
+          "Max": 3
+        }
+      ],
+      "NothingWeight": 8
+    },
+    {
+      "Id": "straw_man",
+      "Name": "Straw man",
+      "Hitpoints": 18,
+      "Attack": 13,
+      "Strength": 13,
+      "Defense": 10,
+      "MaxHit": 3,
+      "AttackSpeed": 4,
+      "DefMelee": 6,
+      "DefRanged": 10,
+      "DefMagic": 2,
+      "RespawnTicks": 30,
+      "Color": "#d0b050",
+      "Model": "humanoid",
+      "Scale": 1.05,
+      "Always": [
+        {
+          "Item": "wheat"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 8,
+          "Min": 6,
+          "Max": 30
+        },
+        {
+          "Item": "wheat",
+          "Weight": 5,
+          "Min": 1,
+          "Max": 4
+        },
+        {
+          "Item": "thread",
+          "Weight": 3,
+          "Min": 2,
+          "Max": 6
+        },
+        {
+          "Item": "tinderbox",
+          "Weight": 1
+        },
+        {
+          "Item": "flax",
+          "Weight": 2,
+          "Min": 1,
+          "Max": 3
+        }
+      ],
+      "NothingWeight": 8
+    },
+    {
+      "Id": "webspinner",
+      "Name": "Webspinner",
+      "Hitpoints": 26,
+      "Attack": 18,
+      "Strength": 18,
+      "Defense": 17,
+      "MaxHit": 4,
+      "AttackSpeed": 4,
+      "DefMelee": 12,
+      "DefRanged": 10,
+      "DefMagic": 4,
+      "RespawnTicks": 30,
+      "Color": "#5a5266",
+      "Model": "spider",
+      "Scale": 0.85,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 6,
+          "Min": 10,
+          "Max": 40
+        },
+        {
+          "Item": "silk",
+          "Weight": 5
+        },
+        {
+          "Item": "thread",
+          "Weight": 4,
+          "Min": 3,
+          "Max": 10
+        },
+        {
+          "Item": "eye_of_newt",
+          "Weight": 3,
+          "Min": 2,
+          "Max": 5
+        },
+        {
+          "Item": "chaos_rune",
+          "Weight": 1,
+          "Min": 2,
+          "Max": 5
+        }
+      ],
+      "NothingWeight": 8,
+      "Aggressive": true
+    },
+    {
+      "Id": "bark_beetle",
+      "Name": "Bark beetle",
+      "Hitpoints": 30,
+      "Attack": 18,
+      "Strength": 20,
+      "Defense": 22,
+      "MaxHit": 4,
+      "AttackSpeed": 4,
+      "DefMelee": 24,
+      "DefRanged": 22,
+      "DefMagic": 2,
+      "RespawnTicks": 30,
+      "Color": "#4a5a3a",
+      "Model": "beetle",
+      "Scale": 0.95,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 8,
+          "Min": 10,
+          "Max": 45
+        },
+        {
+          "Item": "oak_logs",
+          "Weight": 4,
+          "Min": 1,
+          "Max": 3
+        },
+        {
+          "Item": "willow_logs",
+          "Weight": 2,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "iron_ore",
+          "Weight": 2,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "sapphire",
+          "Weight": 1
+        }
+      ],
+      "NothingWeight": 8
+    },
+    {
+      "Id": "brood_mother",
+      "Name": "Brood mother",
+      "Hitpoints": 88,
+      "Attack": 38,
+      "Strength": 38,
+      "Defense": 36,
+      "MaxHit": 7,
+      "AttackSpeed": 4,
+      "DefMelee": 28,
+      "DefRanged": 24,
+      "DefMagic": 14,
+      "RespawnTicks": 260,
+      "Color": "#6a3a6a",
+      "Model": "spider",
+      "Scale": 2.0,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 10,
+          "Min": 150,
+          "Max": 450
+        },
+        {
+          "Item": "silk",
+          "Weight": 6,
+          "Min": 4,
+          "Max": 10
+        },
+        {
+          "Item": "ruby",
+          "Weight": 2
+        },
+        {
+          "Item": "emerald",
+          "Weight": 3
+        },
+        {
+          "Item": "chaos_rune",
+          "Weight": 4,
+          "Min": 15,
+          "Max": 40
+        },
+        {
+          "Item": "defense_potion",
+          "Weight": 2
+        }
+      ],
+      "NothingWeight": 2,
+      "Rare": [
+        {
+          "Item": "broodsilk_cloak"
+        }
+      ],
+      "RareChance": 14,
+      "DropRolls": 2,
+      "Aggressive": true
+    },
+    {
+      "Id": "reedback_crab",
+      "Name": "Reedback crab",
+      "Hitpoints": 34,
+      "Attack": 19,
+      "Strength": 20,
+      "Defense": 26,
+      "MaxHit": 4,
+      "AttackSpeed": 4,
+      "DefMelee": 30,
+      "DefRanged": 28,
+      "DefMagic": 4,
+      "RespawnTicks": 30,
+      "Color": "#6a7a4a",
+      "Model": "crab",
+      "Scale": 1.05,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 8,
+          "Min": 12,
+          "Max": 50
+        },
+        {
+          "Item": "raw_lobster",
+          "Weight": 4
+        },
+        {
+          "Item": "raw_trout",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "marshwort_seed",
+          "Weight": 2,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "clay",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 3
+        }
+      ],
+      "NothingWeight": 8
+    },
+    {
+      "Id": "old_reedback",
+      "Name": "Old Reedback",
+      "Hitpoints": 96,
+      "Attack": 38,
+      "Strength": 40,
+      "Defense": 44,
+      "MaxHit": 7,
+      "AttackSpeed": 4,
+      "DefMelee": 48,
+      "DefRanged": 46,
+      "DefMagic": 10,
+      "RespawnTicks": 260,
+      "Color": "#4a5a3a",
+      "Model": "crab",
+      "Scale": 2.3,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 10,
+          "Min": 150,
+          "Max": 500
+        },
+        {
+          "Item": "raw_lobster",
+          "Weight": 4,
+          "Min": 3,
+          "Max": 8
+        },
+        {
+          "Item": "raw_swordfish",
+          "Weight": 3,
+          "Min": 2,
+          "Max": 4
+        },
+        {
+          "Item": "emerald",
+          "Weight": 3
+        },
+        {
+          "Item": "ruby",
+          "Weight": 2
+        },
+        {
+          "Item": "steel_bar",
+          "Weight": 3,
+          "Min": 2,
+          "Max": 4
+        }
+      ],
+      "NothingWeight": 2,
+      "Rare": [
+        {
+          "Item": "reedback_shield"
+        }
+      ],
+      "RareChance": 14,
+      "DropRolls": 2
+    },
+    {
+      "Id": "vale_harrier",
+      "Name": "Vale harrier",
+      "Hitpoints": 32,
+      "Attack": 24,
+      "Strength": 22,
+      "Defense": 20,
+      "MaxHit": 4,
+      "AttackSpeed": 4,
+      "DefMelee": 10,
+      "DefRanged": 6,
+      "DefMagic": 8,
+      "RespawnTicks": 28,
+      "Color": "#8a6a4a",
+      "Model": "flyer",
+      "Scale": 0.95,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "feather",
+          "Weight": 8,
+          "Min": 10,
+          "Max": 40
+        },
+        {
+          "Item": "coins",
+          "Weight": 6,
+          "Min": 10,
+          "Max": 50
+        },
+        {
+          "Item": "raw_bird",
+          "Weight": 5,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "sapphire",
+          "Weight": 1
+        }
+      ],
+      "NothingWeight": 8
+    },
+    {
+      "Id": "terrace_golem",
+      "Name": "Terrace golem",
+      "Hitpoints": 44,
+      "Attack": 24,
+      "Strength": 26,
+      "Defense": 30,
+      "MaxHit": 5,
+      "AttackSpeed": 4,
+      "DefMelee": 36,
+      "DefRanged": 38,
+      "DefMagic": 6,
+      "RespawnTicks": 34,
+      "Color": "#9a9a84",
+      "Model": "golem",
+      "Scale": 1.2,
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "limestone",
+          "Weight": 5,
+          "Min": 1,
+          "Max": 3
+        },
+        {
+          "Item": "coins",
+          "Weight": 6,
+          "Min": 20,
+          "Max": 80
+        },
+        {
+          "Item": "clay",
+          "Weight": 3,
+          "Min": 2,
+          "Max": 4
+        },
+        {
+          "Item": "iron_ore",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 3
+        },
+        {
+          "Item": "sapphire",
+          "Weight": 2
+        },
+        {
+          "Item": "gold_ore",
+          "Weight": 2
+        }
+      ],
+      "NothingWeight": 8
+    },
+    {
+      "Id": "crag_screecher",
+      "Name": "Crag screecher",
+      "Hitpoints": 48,
+      "Attack": 36,
+      "Strength": 36,
+      "Defense": 32,
+      "MaxHit": 6,
+      "AttackSpeed": 4,
+      "DefMelee": 20,
+      "DefRanged": 14,
+      "DefMagic": 16,
+      "RespawnTicks": 30,
+      "Color": "#4a4a5a",
+      "Model": "flyer",
+      "Scale": 1.15,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "feather",
+          "Weight": 7,
+          "Min": 15,
+          "Max": 50
+        },
+        {
+          "Item": "coins",
+          "Weight": 7,
+          "Min": 20,
+          "Max": 100
+        },
+        {
+          "Item": "long_bone",
+          "Weight": 2
+        },
+        {
+          "Item": "raw_bird",
+          "Weight": 4,
+          "Min": 1,
+          "Max": 3
+        },
+        {
+          "Item": "emerald",
+          "Weight": 1
+        },
+        {
+          "Item": "steel_arrows",
+          "Weight": 3,
+          "Min": 8,
+          "Max": 20
+        }
+      ],
+      "NothingWeight": 8,
+      "Aggressive": true
+    },
+    {
+      "Id": "fen_light",
+      "Name": "Fen light",
+      "Hitpoints": 50,
+      "Attack": 14,
+      "Strength": 14,
+      "Defense": 32,
+      "MaxHit": 6,
+      "AttackSpeed": 4,
+      "DefMelee": 16,
+      "DefRanged": 14,
+      "DefMagic": 34,
+      "RespawnTicks": 32,
+      "Color": "#a0e0a0",
+      "Model": "spirit",
+      "Scale": 0.85,
+      "Magic": 54,
+      "AttackStyle": "Magic",
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "chaos_rune",
+          "Weight": 6,
+          "Min": 5,
+          "Max": 15
+        },
+        {
+          "Item": "water_rune",
+          "Weight": 5,
+          "Min": 20,
+          "Max": 60
+        },
+        {
+          "Item": "coins",
+          "Weight": 5,
+          "Min": 20,
+          "Max": 90
+        },
+        {
+          "Item": "flickering_memory",
+          "Weight": 4,
+          "Min": 3,
+          "Max": 8
+        },
+        {
+          "Item": "marshwort_seed",
+          "Weight": 2,
+          "Min": 1,
+          "Max": 3
+        }
+      ],
+      "NothingWeight": 8
+    },
+    {
+      "Id": "bog_serpent",
+      "Name": "Bog serpent",
+      "Hitpoints": 56,
+      "Attack": 40,
+      "Strength": 40,
+      "Defense": 36,
+      "MaxHit": 7,
+      "AttackSpeed": 4,
+      "DefMelee": 30,
+      "DefRanged": 28,
+      "DefMagic": 14,
+      "RespawnTicks": 32,
+      "Color": "#4a6a3a",
+      "Model": "serpent",
+      "Scale": 1.25,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 8,
+          "Min": 30,
+          "Max": 120
+        },
+        {
+          "Item": "eye_of_newt",
+          "Weight": 3,
+          "Min": 4,
+          "Max": 10
+        },
+        {
+          "Item": "marshwort",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 3
+        },
+        {
+          "Item": "emerald",
+          "Weight": 2
+        },
+        {
+          "Item": "verdite_ore",
+          "Weight": 1
+        },
+        {
+          "Item": "curved_bone",
+          "Weight": 2
+        }
+      ],
+      "NothingWeight": 8,
+      "Aggressive": true
+    },
+    {
+      "Id": "mere_queen",
+      "Name": "The Mere Queen",
+      "Hitpoints": 150,
+      "Attack": 58,
+      "Strength": 56,
+      "Defense": 52,
+      "MaxHit": 10,
+      "AttackSpeed": 4,
+      "DefMelee": 46,
+      "DefRanged": 42,
+      "DefMagic": 28,
+      "RespawnTicks": 340,
+      "Color": "#2a6a5a",
+      "Model": "serpent",
+      "Scale": 2.5,
+      "Always": [
+        {
+          "Item": "ancient_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 12,
+          "Min": 350,
+          "Max": 900
+        },
+        {
+          "Item": "emerald",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 3
+        },
+        {
+          "Item": "ruby",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "diamond",
+          "Weight": 1
+        },
+        {
+          "Item": "emberroot_seed",
+          "Weight": 2,
+          "Min": 2,
+          "Max": 4
+        },
+        {
+          "Item": "greater_attack_potion",
+          "Weight": 2
+        },
+        {
+          "Item": "verdite_bar",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 3
+        }
+      ],
+      "NothingWeight": 2,
+      "Rare": [
+        {
+          "Item": "merequeens_fang"
+        }
+      ],
+      "RareChance": 18,
+      "DropRolls": 2,
+      "Aggressive": true
+    },
+    {
+      "Id": "aurora_sprite",
+      "Name": "Aurora sprite",
+      "Hitpoints": 58,
+      "Attack": 18,
+      "Strength": 18,
+      "Defense": 40,
+      "MaxHit": 7,
+      "AttackSpeed": 4,
+      "DefMelee": 22,
+      "DefRanged": 18,
+      "DefMagic": 40,
+      "RespawnTicks": 34,
+      "Color": "#80e0c0",
+      "Model": "spirit",
+      "Scale": 1.0,
+      "Magic": 62,
+      "AttackStyle": "Magic",
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "air_rune",
+          "Weight": 6,
+          "Min": 30,
+          "Max": 90
+        },
+        {
+          "Item": "water_rune",
+          "Weight": 5,
+          "Min": 30,
+          "Max": 90
+        },
+        {
+          "Item": "chaos_rune",
+          "Weight": 4,
+          "Min": 8,
+          "Max": 20
+        },
+        {
+          "Item": "glowing_memory",
+          "Weight": 4,
+          "Min": 3,
+          "Max": 8
+        },
+        {
+          "Item": "coins",
+          "Weight": 4,
+          "Min": 30,
+          "Max": 130
+        },
+        {
+          "Item": "spirit_quartz",
+          "Weight": 2
+        }
+      ],
+      "NothingWeight": 8
+    },
+    {
+      "Id": "rime_golem",
+      "Name": "Rime golem",
+      "Hitpoints": 82,
+      "Attack": 48,
+      "Strength": 50,
+      "Defense": 46,
+      "MaxHit": 9,
+      "AttackSpeed": 4,
+      "DefMelee": 50,
+      "DefRanged": 52,
+      "DefMagic": 14,
+      "RespawnTicks": 38,
+      "Color": "#b8d8e8",
+      "Model": "golem",
+      "Scale": 1.35,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 7,
+          "Min": 40,
+          "Max": 160
+        },
+        {
+          "Item": "sapphire",
+          "Weight": 3
+        },
+        {
+          "Item": "spirit_quartz",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "verdite_ore",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "water_rune",
+          "Weight": 4,
+          "Min": 30,
+          "Max": 80
+        },
+        {
+          "Item": "frostcap_seed",
+          "Weight": 2,
+          "Min": 1,
+          "Max": 3
+        }
+      ],
+      "NothingWeight": 8
+    },
+    {
+      "Id": "cinder_scorpion",
+      "Name": "Cinder scorpion",
+      "Hitpoints": 76,
+      "Attack": 50,
+      "Strength": 52,
+      "Defense": 48,
+      "MaxHit": 9,
+      "AttackSpeed": 4,
+      "DefMelee": 46,
+      "DefRanged": 40,
+      "DefMagic": 14,
+      "RespawnTicks": 34,
+      "Color": "#7a2a1a",
+      "Model": "scorpion",
+      "Scale": 1.2,
+      "Always": [
+        {
+          "Item": "big_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 9,
+          "Min": 40,
+          "Max": 160
+        },
+        {
+          "Item": "fire_rune",
+          "Weight": 5,
+          "Min": 30,
+          "Max": 90
+        },
+        {
+          "Item": "brimstone",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 3
+        },
+        {
+          "Item": "coal",
+          "Weight": 4,
+          "Min": 3,
+          "Max": 8
+        },
+        {
+          "Item": "verdite_ore",
+          "Weight": 2,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "ruby",
+          "Weight": 1
+        }
+      ],
+      "NothingWeight": 8,
+      "Aggressive": true
+    },
+    {
+      "Id": "ember_sprite",
+      "Name": "Ember sprite",
+      "Hitpoints": 76,
+      "Attack": 22,
+      "Strength": 22,
+      "Defense": 46,
+      "MaxHit": 9,
+      "AttackSpeed": 4,
+      "DefMelee": 30,
+      "DefRanged": 24,
+      "DefMagic": 46,
+      "RespawnTicks": 34,
+      "Color": "#ff8040",
+      "Model": "spirit",
+      "Scale": 0.9,
+      "Magic": 76,
+      "AttackStyle": "Magic",
+      "Always": [
+        {
+          "Item": "bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "fire_rune",
+          "Weight": 7,
+          "Min": 40,
+          "Max": 120
+        },
+        {
+          "Item": "chaos_rune",
+          "Weight": 4,
+          "Min": 10,
+          "Max": 25
+        },
+        {
+          "Item": "storm_rune",
+          "Weight": 1,
+          "Min": 2,
+          "Max": 6
+        },
+        {
+          "Item": "glowing_memory",
+          "Weight": 3,
+          "Min": 4,
+          "Max": 10
+        },
+        {
+          "Item": "coins",
+          "Weight": 5,
+          "Min": 40,
+          "Max": 160
+        },
+        {
+          "Item": "emberroot_seed",
+          "Weight": 2,
+          "Min": 1,
+          "Max": 3
+        }
+      ],
+      "NothingWeight": 8
+    },
+    {
+      "Id": "old_clinker",
+      "Name": "Old Clinker",
+      "Hitpoints": 190,
+      "Attack": 66,
+      "Strength": 70,
+      "Defense": 64,
+      "MaxHit": 13,
+      "AttackSpeed": 4,
+      "DefMelee": 66,
+      "DefRanged": 62,
+      "DefMagic": 20,
+      "RespawnTicks": 360,
+      "Color": "#5a4a40",
+      "Model": "golem",
+      "Scale": 2.4,
+      "Always": [
+        {
+          "Item": "ancient_bones"
+        }
+      ],
+      "Drops": [
+        {
+          "Item": "coins",
+          "Weight": 12,
+          "Min": 400,
+          "Max": 1100
+        },
+        {
+          "Item": "emberite_ore",
+          "Weight": 4,
+          "Min": 2,
+          "Max": 5
+        },
+        {
+          "Item": "coal",
+          "Weight": 4,
+          "Min": 10,
+          "Max": 25
+        },
+        {
+          "Item": "ruby",
+          "Weight": 3,
+          "Min": 1,
+          "Max": 2
+        },
+        {
+          "Item": "diamond",
+          "Weight": 2
+        },
+        {
+          "Item": "fire_rune",
+          "Weight": 4,
+          "Min": 80,
+          "Max": 200
+        },
+        {
+          "Item": "emberite_bar",
+          "Weight": 2
+        }
+      ],
+      "NothingWeight": 2,
+      "Rare": [
+        {
+          "Item": "clinker_maul"
+        }
+      ],
+      "RareChance": 20,
+      "DropRolls": 2,
+      "Aggressive": true
+    }
+  ],
+  "Locations": [
+    {
+      "Id": "adderbank",
+      "Name": "Adderbank",
+      "Kind": "Hunting",
+      "Region": "thornvale",
+      "X": 104,
+      "Z": -74,
+      "Radius": 11,
+      "Ground": "grass",
+      "Links": [
+        "mudtooth_camp"
+      ],
+      "Monsters": [
+        {
+          "Monster": "meadow_adder",
+          "Count": 8
+        }
+      ],
+      "DangerLevel": 4,
+      "Description": "A warm south-facing bank. Mind your ankles."
+    },
+    {
+      "Id": "threshing_floor",
+      "Name": "The Old Threshing Floor",
+      "Kind": "Hunting",
+      "Region": "westmarch",
+      "X": -425,
+      "Z": -5,
+      "Radius": 12,
+      "Ground": "field",
+      "Links": [
+        "goldfurrow_farm"
+      ],
+      "Monsters": [
+        {
+          "Monster": "harvest_beetle",
+          "Count": 6
+        },
+        {
+          "Monster": "straw_man",
+          "Count": 6
+        }
+      ],
+      "DangerLevel": 10,
+      "Description": "Nobody has threshed here since the straw men started moving about at dusk."
+    },
+    {
+      "Id": "cobweb_hollow",
+      "Name": "Cobweb Hollow",
+      "Kind": "Hunting",
+      "Region": "thornvale",
+      "X": -116,
+      "Z": 106,
+      "Radius": 13,
+      "Ground": "forest",
+      "Links": [
+        "whisperwood"
+      ],
+      "Monsters": [
+        {
+          "Monster": "webspinner",
+          "Count": 6
+        },
+        {
+          "Monster": "bark_beetle",
+          "Count": 5
+        },
+        {
+          "Monster": "brood_mother",
+          "Count": 1
+        }
+      ],
+      "DangerLevel": 22,
+      "Description": "The trees are grey with silk, and the silk is full of moths."
+    },
+    {
+      "Id": "reedback_shingle",
+      "Name": "Reedback Shingle",
+      "Kind": "Hunting",
+      "Region": "sunfall",
+      "X": 440,
+      "Z": -30,
+      "Radius": 13,
+      "Ground": "riverbank",
+      "Links": [
+        "saltspray_road"
+      ],
+      "Monsters": [
+        {
+          "Monster": "reedback_crab",
+          "Count": 7
+        },
+        {
+          "Monster": "old_reedback",
+          "Count": 1
+        }
+      ],
+      "DangerLevel": 23,
+      "Description": "A stony bend of the Sunwater. Some of the stones have eyes."
+    },
+    {
+      "Id": "broken_terrace",
+      "Name": "The Broken Terrace",
+      "Kind": "Hunting",
+      "Region": "carnel",
+      "X": -664,
+      "Z": 290,
+      "Radius": 14,
+      "Ground": "rock",
+      "Links": [
+        "wrenfold"
+      ],
+      "Monsters": [
+        {
+          "Monster": "terrace_golem",
+          "Count": 6
+        },
+        {
+          "Monster": "vale_harrier",
+          "Count": 5
+        }
+      ],
+      "DangerLevel": 28,
+      "Description": "Old vineyard walls on the western hillside. Every spring there are fewer of them, and more of something else."
+    },
+    {
+      "Id": "screecher_crag",
+      "Name": "Screecher Crag",
+      "Kind": "Hunting",
+      "Region": "northreach",
+      "X": 50,
+      "Z": 222,
+      "Radius": 13,
+      "Ground": "rock",
+      "Links": [
+        "thornwatch"
+      ],
+      "Monsters": [
+        {
+          "Monster": "crag_screecher",
+          "Count": 7
+        }
+      ],
+      "DangerLevel": 42,
+      "Description": "Bare rock and bad noise. They come down in threes."
+    },
+    {
+      "Id": "drowned_road",
+      "Name": "The Drowned Road",
+      "Kind": "Hunting",
+      "Region": "westmarch",
+      "X": -722,
+      "Z": 48,
+      "Radius": 14,
+      "Ground": "swamp",
+      "Links": [
+        "sunken_chapel"
+      ],
+      "Monsters": [
+        {
+          "Monster": "fen_light",
+          "Count": 5
+        },
+        {
+          "Monster": "bog_serpent",
+          "Count": 5
+        },
+        {
+          "Monster": "mere_queen",
+          "Count": 1
+        }
+      ],
+      "DangerLevel": 46,
+      "Description": "A causeway that goes out into the fen and doesn't come back. Lights move along it at night."
+    },
+    {
+      "Id": "singing_ice",
+      "Name": "The Singing Ice",
+      "Kind": "Hunting",
+      "Region": "rimefell",
+      "X": 282,
+      "Z": 418,
+      "Radius": 12,
+      "Ground": "snow",
+      "Links": [
+        "greycairn"
+      ],
+      "Monsters": [
+        {
+          "Monster": "aurora_sprite",
+          "Count": 5
+        },
+        {
+          "Monster": "rime_golem",
+          "Count": 5
+        }
+      ],
+      "DangerLevel": 54,
+      "Description": "The ice hums under your feet. When the lights are out, it hums back at them."
+    },
+    {
+      "Id": "the_smoulder",
+      "Name": "The Smoulder",
+      "Kind": "Hunting",
+      "Region": "emberreach",
+      "X": 342,
+      "Z": 208,
+      "Radius": 15,
+      "Ground": "ash",
+      "Links": [
+        "stormcrest_spire"
+      ],
+      "Monsters": [
+        {
+          "Monster": "ember_sprite",
+          "Count": 5
+        },
+        {
+          "Monster": "cinder_scorpion",
+          "Count": 5
+        },
+        {
+          "Monster": "old_clinker",
+          "Count": 1
+        }
+      ],
+      "DangerLevel": 62,
+      "Description": "The ground has been on fire underneath since the volcano woke. It burns slow, and it isn't empty."
+    }
+  ]
+}

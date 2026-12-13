@@ -51,14 +51,15 @@ namespace RealmBound.Game.World
             { "grass", MeshKit.Hex("#5c9a3c") }, { "forest", MeshKit.Hex("#4f8a38") }, { "dirt", MeshKit.Hex("#7d6244") }, { "cobble", MeshKit.Hex("#8a8378") },
             { "rock", MeshKit.Hex("#8c8478") }, { "sand", MeshKit.Hex("#d9c792") }, { "riverbank", MeshKit.Hex("#7aa34c") }, { "autumn", MeshKit.Hex("#a3893f") },
             { "dead", MeshKit.Hex("#6f6c56") }, { "cave", MeshKit.Hex("#55504a") }, { "snow", MeshKit.Hex("#e6ecf0") }, { "ash", MeshKit.Hex("#4a4440") },
-            { "field", MeshKit.Hex("#a39a4e") }, { "swamp", MeshKit.Hex("#4e5a36") }
+            { "field", MeshKit.Hex("#a39a4e") }, { "swamp", MeshKit.Hex("#4e5a36") }, { "desert", MeshKit.Hex("#dcb478") }, { "glass", MeshKit.Hex("#e8b060") }
         };
 
         float RoadDist(float x, float z) => _L.RoadDist(x, z);
 
         Color GroundColor(float x, float z, float h, Vector3 n)
         {
-            Color c = GroundCol["grass"];
+            bool waste = WorldLayout.GlasswasteAt(x, z) < 1.05f;   // the Glasswaste: sand wherever nothing else is
+            Color bare = waste ? GroundCol["desert"] : GroundCol["grass"], c = bare;
             float bestW = 0; string locGround = null;
             foreach (var l in _db.LocationList)
             {
@@ -66,7 +67,7 @@ namespace RealmBound.Game.World
                 float r = l.Radius * (l.Ground == "forest" || l.Ground == "autumn" || l.Ground == "swamp" ? 2.6f : l.Ground == "field" ? 1.9f : 1.5f);
                 if (d > r) continue;
                 float w = 1 - d / r;
-                if (w > bestW && GroundCol.TryGetValue(l.Ground, out var gc)) { c = Color.Lerp(GroundCol["grass"], gc, Mathf.SmoothStep(0, 1, w * 1.6f)); bestW = w; locGround = l.Ground; }
+                if (w > bestW && GroundCol.TryGetValue(l.Ground, out var gc)) { c = Color.Lerp(bare, gc, Mathf.SmoothStep(0, 1, w * 1.6f)); bestW = w; locGround = l.Ground; }
             }
             float snowfield = WorldLayout.Snowfield(x, z);   // the Rimefell is white even down in Glimmer Tarn's bowl
             if (snowfield > 0) c = Color.Lerp(c, GroundCol["snow"], snowfield * (locGround == "cave" || locGround == "rock" || locGround == "dirt" ? 0.55f : 0.92f));
@@ -77,17 +78,17 @@ namespace RealmBound.Game.World
                 float inner = pz.City ? _L.TownReach(pz) - 10f : market ? 22f : 14f;
                 town = Mathf.Max(town, Mathf.Clamp01(1 - (Vector2.Distance(new Vector2(x, z), new Vector2(pz.X, pz.Z)) - inner) / (market ? 10f : 8f)) * (pz.City ? 0.85f : market ? 1f : 0.7f));
             }
-            if (town > 0) c = Color.Lerp(c, GroundCol["cobble"], town);
+            if (town > 0) c = Color.Lerp(c, waste ? MeshKit.Hex("#d0b48c") : GroundCol["cobble"], town);
             if (Vector2.Distance(new Vector2(x, z), WorldLayout.Fen) < WorldLayout.FenR) c = Color.Lerp(c, GroundCol["swamp"], Mathf.Clamp01((WorldLayout.FenR - Vector2.Distance(new Vector2(x, z), WorldLayout.Fen)) / 40f) * 0.8f);
             float rd = RoadDist(x, z);
-            if (rd < 3.2f) c = Color.Lerp(GroundCol["dirt"], c, Mathf.SmoothStep(0, 1, (rd - 1.6f) / 1.6f));
+            if (rd < 3.2f) c = Color.Lerp(waste ? MeshKit.Hex("#c09a68") : GroundCol["dirt"], c, Mathf.SmoothStep(0, 1, (rd - 1.6f) / 1.6f));
             if (h < 0.9f) c = Color.Lerp(GroundCol["sand"], c, Mathf.Clamp01((h - 0.1f) / 0.8f));
             if (h < -0.2f) c = Color.Lerp(MeshKit.Hex("#8a7a5a"), MeshKit.Hex("#6a6048"), Mathf.Clamp01(-h / 3));
             float slope = 1 - n.y;
             if (slope > 0.25f) c = Color.Lerp(c, GroundCol["rock"], Mathf.Clamp01((slope - 0.25f) * 3));
-            if (h > 13f) c = Color.Lerp(c, GroundCol["rock"], Mathf.Clamp01((h - 13f) / 6f));
+            if (h > 13f && !waste) c = Color.Lerp(c, GroundCol["rock"], Mathf.Clamp01((h - 13f) / 6f));
             if (h > 20f && locGround != "ash") c = Color.Lerp(c, GroundCol["snow"], Mathf.Clamp01((h - 20f) / 4f));   // snowy Emberreach peaks
-            if (x > 300f && z < 10f && locGround != "sand") c = Color.Lerp(c, GroundCol["ash"], Mathf.Clamp01((x - 300f) / 30f) * Mathf.Clamp01((10f - z) / 30f) * 0.8f);   // volcanic slopes
+            if (x > 300f && z < 10f && !waste && locGround != "sand") c = Color.Lerp(c, GroundCol["ash"], Mathf.Clamp01((x - 300f) / 30f) * Mathf.Clamp01((10f - z) / 30f) * 0.8f);   // volcanic slopes
             float noise = Mathf.PerlinNoise(x * 0.15f, z * 0.15f) * 0.12f - 0.06f;
             return new Color(Mathf.Clamp01(c.r + noise), Mathf.Clamp01(c.g + noise * 1.2f), Mathf.Clamp01(c.b + noise * 0.6f), 1);
         }
@@ -449,11 +450,16 @@ namespace RealmBound.Game.World
         {
             var g = Group("Scenery");
             var b = _L.Bounds;
-            const float chunk = 60f, cell = 5.5f;
+            const float chunk = 60f, cell = 5.5f, Mainland = -345f;   // the mainland is laid out first, on its own dice, so new land further south never moves a tree
             var rnd = new System.Random(99);
-            for (float cx = b.xMin; cx < b.xMax; cx += chunk)
-                for (float cz = b.yMin; cz < b.yMax; cz += chunk)
+            var chunks = new List<(float, float)>();
+            for (float cx = b.xMin; cx < b.xMax; cx += chunk) for (float cz = Mainland; cz < b.yMax; cz += chunk) chunks.Add((cx, cz));
+            int mainland = chunks.Count;
+            for (float cx = b.xMin; cx < b.xMax; cx += chunk) for (float cz = b.yMin; cz < Mainland - 1f; cz += chunk) chunks.Add((cx, cz));
+            for (int at = 0; at < chunks.Count; at++)
                 {
+                    var (cx, cz) = chunks[at];
+                    if (at == mainland) rnd = new System.Random(57);
                     var mb = new MeshBuilder();
                     var colliders = new List<Vector3>();
                     for (float x = cx; x < cx + chunk; x += cell)
@@ -473,6 +479,7 @@ namespace RealmBound.Game.World
                             }
                             if (inLoc) continue;
                             if (ground == "grass" && Vector2.Distance(new Vector2(px, pz), WorldLayout.Fen) < WorldLayout.FenR) ground = "swamp";
+                            if (WorldLayout.GlasswasteAt(px, pz) < 1.05f) { DesertScatter(mb, new Vector3(px, h, pz), colliders, rnd); continue; }
                             double roll = rnd.NextDouble();
                             float density = ground == "forest" ? 0.5f : ground == "autumn" ? 0.45f : ground == "field" ? 0f : ground == "swamp" ? 0.14f : h > 22 ? 0.03f : h > 12 ? 0.1f : 0.08f;
                             var pos = new Vector3(px, h, pz);

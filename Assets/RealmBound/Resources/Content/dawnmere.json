@@ -397,7 +397,7 @@
       "DefMagic": 0,
       "RespawnTicks": 30,
       "Color": "#d98a5a",
-      "Model": "quadruped",
+      "Model": "crab",
       "Scale": 0.5,
       "Always": [
         {

@@ -788,7 +788,7 @@
       "DefMagic": 70,
       "RespawnTicks": 50,
       "Color": "#8ac0e0",
-      "Model": "quadruped",
+      "Model": "wyrm",
       "Scale": 1.5,
       "Always": [
         {
@@ -863,7 +863,7 @@
       "DefMagic": 75,
       "RespawnTicks": 400,
       "Color": "#5a90c0",
-      "Model": "quadruped",
+      "Model": "wyrm",
       "Scale": 2.4,
       "Always": [
         {
