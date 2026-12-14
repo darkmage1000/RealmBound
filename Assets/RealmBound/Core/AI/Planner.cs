@@ -1486,7 +1486,7 @@ namespace RealmBound.Core.AI
                     float p = GameRules.GatherChance(n, a.Skills.Level(n.Skill), tool?.ToolTier ?? 1);
                     if (n.Products.Count == 0) continue;
                     // time per haul includes waiting for an emptied rock or stall to come back (shared over the spot's nodes)
-                    float perHaul = n.AttemptTicks / Math.Max(0.01f, p) + n.DepleteChance * n.RespawnTicks / Math.Max(1, _s.NodeCount(act.Location, n.Id));
+                    float perHaul = n.AttemptTicks / Math.Max(0.01f, p) + n.EmptiesPerHaul * n.RespawnTicks / Math.Max(1, _s.NodeCount(act.Location, n.Id));
                     rate = (SaleValue(a, n.Products[0]) * (n.ProductQty.Count > 0 ? Math.Max(1, n.ProductQty[0]) : 1) - (n.Bait != null ? _s.Exchange.Guide(n.Bait) : 0)) / perHaul;
                     rate /= 1f + _s.Director.Demand.Contested(act.Id, a.World);   // others keep finding it all taken
                     if (Artisans.Is(a) && Artisans.IsGatherSkill(n.Skill)) rate *= 0.15f;   // they'd rather pick pockets, fight or trade than mine for money

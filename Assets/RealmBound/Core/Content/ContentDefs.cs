@@ -92,6 +92,11 @@ namespace RealmBound.Core.Content
         public int AttemptTicks = 4;
         public float DepleteChance = 1f;      // chance the node depletes after a success
         public int RespawnTicks = 10;
+        /// <summary>A rock holds this much ore (StockMin to StockMax, different each time it refills). Everyone mining it draws from the same pile until it's empty. 0 = the node uses DepleteChance instead.</summary>
+        public int StockMin, StockMax;
+        public bool HasStock => StockMax > 0;
+        /// <summary>How often one haul empties the node, on average.</summary>
+        public float EmptiesPerHaul => HasStock ? 2f / (StockMin + StockMax) : DepleteChance;
         public string Color = "#888888";
         public string Model = "rock";
         public string Minigame;               // a delve entrance that runs this minigame (waves for points) instead of a Delving floor

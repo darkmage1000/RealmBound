@@ -54,7 +54,8 @@ namespace RealmBound.Core.Sim
         /// <summary>Adventurers the client is rendering: stepped one unit at a time so visuals match.</summary>
         public readonly HashSet<int> Materialized = new HashSet<int>();
         // node occupancy: key "world|loc|node|idx" -> adventurer
-        public readonly Dictionary<string, int> NodeUsers = new Dictionary<string, int>();
+        readonly Dictionary<string, List<int>> _nodeUsers = new Dictionary<string, List<int>>();
+        readonly Dictionary<string, Dictionary<int, int>> _nodeShares = new Dictionary<string, Dictionary<int, int>>();   // who got how much from each rock since it last refilled
         public long WakeCount;
 
         public long Tick => State.Tick;
@@ -106,7 +107,7 @@ namespace RealmBound.Core.Sim
             }
             foreach (var a in state.Adventurers)
                 if (!a.IsHuman && a.Online && a.Action.Kind == ActionKind.Gather && a.Action.NodeIndex >= 0)
-                    NodeUsers[NodeKey(a.World, a.Action.Location, a.Action.Target, a.Action.NodeIndex)] = a.Id;
+                    JoinNode(a);
             Shops.EnsureStock();
             Director.Refresh();
             if (!state.ArtisansChecked) { Artisans.EnsureShare(this); state.ArtisansChecked = true; }   // a realm from before artisans existed
@@ -298,9 +299,102 @@ namespace RealmBound.Core.Sim
         public long NodeRespawnAt(int world, string loc, string node, int idx) =>
             State.DepletedUntil.TryGetValue(NodeKey(world, loc, node, idx), out var until) ? until : 0;
 
-        /// <summary>Find a free, non-depleted instance. Prefer instances nobody else is working.</summary>
+        /// <summary>Counts an adventurer as working the node their action points at.</summary>
+        public void JoinNode(Adventurer a)
+        {
+            var key = NodeKey(a.World, a.Action.Location, a.Action.Target, a.Action.NodeIndex);
+            if (!_nodeUsers.TryGetValue(key, out var l)) _nodeUsers[key] = l = new List<int>(2);
+            if (!l.Contains(a.Id)) l.Add(a.Id);
+        }
+
+        public void LeaveNode(Adventurer a)
+        {
+            var key = NodeKey(a.World, a.Action.Location, a.Action.Target, a.Action.NodeIndex);
+            if (_nodeUsers.TryGetValue(key, out var l) && l.Remove(a.Id) && l.Count == 0) _nodeUsers.Remove(key);
+        }
+
+        /// <summary>Everyone else working this node right now.</summary>
+        public List<Adventurer> OthersAt(int world, string loc, string node, int idx, int self)
+        {
+            var o = new List<Adventurer>();
+            if (_nodeUsers.TryGetValue(NodeKey(world, loc, node, idx), out var l))
+                foreach (int id in l)
+                    if (id != self && ById.TryGetValue(id, out var u) && u.Online && u.World == world && u.Action.Kind == ActionKind.Gather
+                        && u.Action.NodeIndex == idx && u.Action.Target == node && u.Action.Location == loc) o.Add(u);
+            return o;
+        }
+
+        /// <summary>How much ore a rock holds when full: set by when it last ran out, so it's known before anyone swings and the same after a reload.</summary>
+        public int NodeStock(int world, string loc, string node, int idx)
+        {
+            var n = Db.Nodes[node];
+            if (!n.HasStock) return 0;
+            var key = NodeKey(world, loc, node, idx);
+            uint h = 2166136261;
+            foreach (char c in key) h = (h ^ c) * 16777619;
+            State.DepletedUntil.TryGetValue(key, out var until);
+            h = (h ^ (uint)until) * 16777619; h ^= h >> 15;
+            return n.StockMin + (int)(h % (uint)(n.StockMax - n.StockMin + 1));
+        }
+
+        /// <summary>Ore left in a rock (0 while it's empty, or for nodes that don't hold a fixed amount).</summary>
+        public int NodeLeft(int world, string loc, string node, int idx)
+        {
+            if (!Db.Nodes[node].HasStock || !NodeAvailable(world, loc, node, idx)) return 0;
+            State.NodeTaken.TryGetValue(NodeKey(world, loc, node, idx), out var taken);
+            return Math.Max(1, NodeStock(world, loc, node, idx) - taken);
+        }
+
+        /// <summary>Takes one ore out of a rock for this adventurer. True if that was the last of it.</summary>
+        public bool TakeFromNode(Adventurer a, string loc, string node, int idx)
+        {
+            var key = NodeKey(a.World, loc, node, idx);
+            int left = NodeLeft(a.World, loc, node, idx);
+            if (!State.NodeTaken.TryGetValue(key, out var taken)) _nodeShares.Remove(key);   // a fresh rock: a fresh tally
+            if (!_nodeShares.TryGetValue(key, out var shares)) _nodeShares[key] = shares = new Dictionary<int, int>(2);
+            shares[a.Id] = (shares.TryGetValue(a.Id, out var had) ? had : 0) + 1;
+            State.NodeTaken[key] = taken + 1;
+            return left <= 1;
+        }
+
+        /// <summary>How much this adventurer has had from a rock since it last refilled, and who else had the most.</summary>
+        public int ShareOf(int self, int world, string loc, string node, int idx, out Adventurer rival, out int rivalGot)
+        {
+            rival = null; rivalGot = 0;
+            if (!_nodeShares.TryGetValue(NodeKey(world, loc, node, idx), out var shares)) return 0;
+            foreach (var kv in shares)
+                if (kv.Key != self && kv.Value > rivalGot && ById.TryGetValue(kv.Key, out var r)) { rival = r; rivalGot = kv.Value; }
+            return shares.TryGetValue(self, out var mine) ? mine : 0;
+        }
+
+        /// <summary>
+        /// A rock to mine. Everyone there shares the ore, and the better miner gets more of it, so an adventurer weighs up how much
+        /// is left against who's already on it: a strong miner will jump on a beginner's full rock rather than take the dregs of a free one.
+        /// Pushy ones muscle in wherever they'd out-mine whoever is there, and sociable ones like company, even with free rocks about.
+        /// </summary>
+        int FindRock(Adventurer a, string loc, ResourceNodeDef n)
+        {
+            int count = NodeCount(loc, n.Id), best = -1, start = Rng.Range(0, Math.Max(1, count));
+            float mine = GameRules.GatherChance(n, a.Skills.Level(n.Skill), GameRules.CarriedTool(Db, a, n.ToolType)?.ToolTier ?? 1), bestShare = 0;
+            bool pushy = Rng.Chance(a.P.Competitiveness * 0.5f * (1f - a.P.Generosity * 0.5f)), company = !pushy && Rng.Chance(a.P.Sociability * 0.25f);
+            for (int k = 0; k < count; k++)
+            {
+                int i = (start + k) % count;
+                int left = NodeLeft(a.World, loc, n.Id, i);
+                if (left <= 0) continue;
+                float all = mine;
+                foreach (var u in OthersAt(a.World, loc, n.Id, i, a.Id)) all += GameRules.GatherChance(n, u.Skills.Level(n.Skill), GameRules.CarriedTool(Db, u, n.ToolType)?.ToolTier ?? 1);
+                float share = left * mine / all;
+                if (all > mine && (company || pushy && mine > (all - mine) * 1.1f)) share *= 3f;
+                if (share > bestShare) { bestShare = share; best = i; }
+            }
+            return best;
+        }
+
+        /// <summary>Find a free, non-depleted instance. Prefer instances nobody else is working (rocks: see FindRock).</summary>
         public int FindNode(int world, string loc, string node, int self)
         {
+            if (Db.Nodes[node].HasStock) return FindRock(ById[self], loc, Db.Nodes[node]);
             int count = NodeCount(loc, node);
             int fallback = -1;
             int start = Rng.Range(0, Math.Max(1, count));
@@ -308,9 +402,7 @@ namespace RealmBound.Core.Sim
             {
                 int i = (start + k) % count;
                 if (!NodeAvailable(world, loc, node, i)) continue;
-                var key = NodeKey(world, loc, node, i);
-                if (NodeUsers.TryGetValue(key, out var u) && u != self && ById.TryGetValue(u, out var ua) && ua.Online
-                    && ua.Action.Kind == ActionKind.Gather && ua.Action.NodeIndex == i) { if (fallback < 0) fallback = i; continue; }
+                if (OthersAt(world, loc, node, i, self).Count > 0) { if (fallback < 0) fallback = i; continue; }
                 return i;
             }
             return fallback;
@@ -319,6 +411,7 @@ namespace RealmBound.Core.Sim
         public void Deplete(int world, string loc, string node, int idx, int respawn)
         {
             State.DepletedUntil[NodeKey(world, loc, node, idx)] = Tick + respawn;
+            State.NodeTaken.Remove(NodeKey(world, loc, node, idx));
         }
 
         // ---------------- monster instances ----------------

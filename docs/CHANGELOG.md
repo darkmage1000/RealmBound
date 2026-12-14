@@ -2,6 +2,11 @@
 
 ## Unreleased: AI sailors, delves, divination and bridges
 
+- **Rocks hold several ore, and everyone mining one shares it (Android build 58).** Copper and tin hold 6 to 10, iron 5 to 8, coal 4 to 6, gold and verdite 3 to 5, and the rarest 2 to 4.
+  - One click mines a rock until it's empty. Each swing is a roll based on your Mining level and pickaxe, so a better miner takes most of a shared rock.
+  - Tap a rock to see how much is left, and Examine it to see who's on it and their level. While you mine, the bar above the rock and the line at the top show what's left and who you're up against. When it runs out you're told who got what.
+  - Pushy adventurers jump on your rock if they'd beat you to the ore, and sociable ones like company. You can do the same to them.
+  - Rocks take longer to refill than before, to match, so the realm makes about as much ore as it did. Essence rocks still never run out.
 - **Zarathel, the fifth city, and the Glasswaste (Android build 57).** A desert island across the southern sea, for combat levels 55 to 140. The ferry at Stormbreak Cove, south of Cragmoor, takes you there.
   - The walled city of **Zarathel** has a Tradehall, banks, shops, its own tune and white flat-roofed houses. Around it are three towns (Sandhaven, Palmwell, Caravan's Rest), an emberite and starmetal mine, a petrified forest, a necropolis to dig and delve, an agility course on glass spires and a raiders' camp.
   - It fills the levels that were thin: places to train from 55 to 100, and the first crafted ranged and magic armour above level 55 (level 70).

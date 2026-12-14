@@ -17,7 +17,10 @@ namespace RealmBound.Game.World
         NodeMotion _motion;
         Vector3 _home;
         float _next;
-        bool _available = true;
+        bool _available = true, _low;
+        GameObject _worked, _bar;
+        Transform _fill;
+        static Camera _cam;
         public bool Available => _available;
 
         public void Init(Simulation sim, string loc, ResourceNodeDef def, int index)
@@ -148,6 +151,40 @@ namespace RealmBound.Game.World
             _empty.SetActive(stage == 0); _sprout.SetActive(stage == 1); _young.SetActive(stage == 2);
         }
 
+        /// <summary>A rock that holds a set amount of ore: it loses its ore as it's mined, and while anyone is on it a bar shows how much is left.</summary>
+        void ShowOre(int world)
+        {
+            if (_cam == null) _cam = Camera.main;
+            if (_cam == null || (_cam.transform.position - transform.position).sqrMagnitude > 70 * 70) { if (_bar != null) _bar.SetActive(false); return; }
+            int left = _sim.NodeLeft(world, Location, Def.Id, Index), stock = _sim.NodeStock(world, Location, Def.Id, Index);
+            bool low = left > 0 && left * 2 <= stock;
+            if (low != _low)
+            {
+                _low = low;
+                if (low && _worked == null)
+                {
+                    var b = new MeshBuilder();
+                    Props.OreRock(b, Def.Products[0], MeshKit.Hex(Def.Color), (Location + Def.Id + Index).GetHashCode(), false, 0.4f);
+                    _worked = MeshKit.Spawn("worked", b.Build(Def.Id + "_w"), transform, transform.position);
+                    _worked.transform.rotation = transform.rotation;
+                }
+            }
+            if (_worked != null) _worked.SetActive(low);
+            _full.SetActive(left > 0 && !low);
+            bool mined = left > 0 && _sim.OthersAt(world, Location, Def.Id, Index, -1).Count > 0;
+            if (mined && _bar == null)
+            {
+                _bar = new GameObject("ore"); _bar.transform.SetParent(transform, false); _bar.transform.localPosition = new Vector3(0, 1.9f, 0);
+                _bar.AddComponent<Billboard>();
+                MeshKit.Part("bg", _bar.transform, MeshKit.Box(new Color(0.1f, 0.1f, 0.12f)), Vector3.zero, new Vector3(1.08f, 0.16f, 0.02f));
+                _fill = MeshKit.Part("fill", _bar.transform, MeshKit.Box(new Color(0.95f, 0.72f, 0.25f)), Vector3.zero, Vector3.one).transform;
+            }
+            if (_bar == null) return;
+            _bar.SetActive(mined);
+            float f = Mathf.Clamp01(left / (float)Mathf.Max(1, stock));
+            _fill.localScale = new Vector3(f, 0.1f, 0.02f); _fill.localPosition = new Vector3(-(1 - f) * 0.5f, 0, -0.012f);
+        }
+
         void Update()
         {
             if (_ripple != null)
@@ -161,10 +198,10 @@ namespace RealmBound.Game.World
             int world = _sim.Human?.World ?? 1;
             bool avail = _sim.NodeAvailable(world, Location, Def.Id, Index);
             if (!avail && _sprout != null) ShowRegrowth(world);
-            if (avail == _available) return;
+            if (avail == _available) { if (Def.HasStock) ShowOre(world); return; }
             _available = avail;
             if (_sprout != null) { _full.SetActive(avail); if (avail) { _empty.SetActive(false); _sprout.SetActive(false); _young.SetActive(false); } }
-            else if (_empty != null) { _full.SetActive(avail); _empty.SetActive(!avail); }
+            else if (_empty != null) { _full.SetActive(avail); _empty.SetActive(!avail); if (Def.HasStock) ShowOre(world); }
             else if (_full != null) _full.SetActive(avail);   // salvage spots vanish while they respawn
         }
     }

@@ -700,6 +700,9 @@ namespace RealmBound.Core.Sim
         public static int ArrestFloor(Adventurer a) => Math.Max(1, a.MaxHp / 4);
 
         /// <summary>What you see when you start working a rock, tree, stall or spot.</summary>
+        /// <summary>"Joren", "Joren and Mira" or "Joren, Mira and 2 others".</summary>
+        public static string Names(List<Adventurer> l) => l.Count == 0 ? "nobody" : l.Count == 1 ? l[0].Name : l.Count == 2 ? $"{l[0].Name} and {l[1].Name}" : $"{l[0].Name}, {l[1].Name} and {l.Count - 2} other{(l.Count == 3 ? "" : "s")}";
+
         public static string StartGatherText(ResourceNodeDef n)
         {
             string name = n.Name.ToLower();

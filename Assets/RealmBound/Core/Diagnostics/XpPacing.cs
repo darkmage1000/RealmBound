@@ -147,9 +147,9 @@ namespace RealmBound.Core.Diagnostics
                 qty += w * (elig[k] < n.ProductQty.Count ? Math.Max(1, n.ProductQty[elig[k]]) : 1) * (n.Products[elig[k]] == "coins" ? 0 : 1);
             }
             if (wsum > 0) { xp /= wsum; qty /= wsum; }
-            double ticksPer = n.AttemptTicks / p + (n.DepleteChance > 0.5 ? 2 : 0);
+            double ticksPer = n.AttemptTicks / p + (n.HasStock ? 2 * n.EmptiesPerHaul : n.DepleteChance > 0.5 ? 2 : 0);
             // a solo player rotating between nodes can't beat their respawn
-            if (n.DepleteChance > 0 && count > 0) ticksPer = Math.Max(ticksPer, n.RespawnTicks * n.DepleteChance / count);
+            if (n.EmptiesPerHaul > 0 && count > 0) ticksPer = Math.Max(ticksPer, n.RespawnTicks * n.EmptiesPerHaul / count);
             bool stacks = elig.All(i => n.Products[i] == "coins" || db.Item(n.Products[i]).Stackable);
             if (qty <= 0 || stacks) return xp / ticksPer * Simulation.TicksPerHour;   // laps, coins, stackable products (no bank trips)
             double perTrip = Inventory / qty;

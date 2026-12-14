@@ -213,6 +213,17 @@ namespace RealmBound.Game.Player
         }
 
         // ---------------- options per target ----------------
+        /// <summary>" It has 5 ore left. Joren (level 42) is mining it."</summary>
+        string OreText(Interactable it, ResourceNodeDef nd)
+        {
+            if (!nd.HasStock) return "";
+            int left = _sim.NodeLeft(H.World, it.Location, it.Id, it.Index);
+            if (left <= 0) return " It's empty for now.";
+            var on = _sim.OthersAt(H.World, it.Location, it.Id, it.Index, H.Id).OrderByDescending(x => x.Skills.Level(nd.Skill)).ToList();
+            return $" It has {left} ore left." + (on.Count == 0 ? "" : " " + string.Join(", ", on.Take(3).Select(x => $"{x.Name} (level {x.Skills.Level(nd.Skill)})"))
+                + (on.Count > 3 ? $" and {on.Count - 3} more" : "") + (on.Count == 1 ? " is" : " are") + " mining it.");
+        }
+
         public List<(string label, Action act)> Options(Interactable it)
         {
             var o = new List<(string, Action)>();
@@ -226,8 +237,9 @@ namespace RealmBound.Game.Player
                         o.Add(($"Enter-dungeon <color=#ffd060>{nd.Name}</color>", () => GoAndDo(it, () => { if (_sim.Player.EnterDelve(it.Location, it.Id)) Sfx.Play("quest", 0.5f); _hud.Game(_sim.Player.Message); })));
                     if (Sailing.IsVoyage(nd))
                         o.Add(($"Sail <color=#ffd060>{nd.Name}</color>", () => GoAndDo(it, () => { if (_sim.Player.StartVoyage(it.Location, it.Id)) Sfx.Play("splash", 0.6f); _hud.Game(_sim.Player.Message); })));
-                    o.Add(($"{verb} <color=#ffd060>{nd.Name}</color>", () => GoAndDo(it, () => { if (!_sim.Player.StartGather(it.Location, it.Id, it.Index)) _hud.Game(_sim.Player.Message); else _hud.Game(_sim.Player.Message); })));
-                    o.Add(($"Examine <color=#ffd060>{nd.Name}</color>", () => _hud.Game($"{nd.Name}: {db.Skills[nd.Skill].Name} level {nd.Level}" + (nd.ToolType != null ? $", needs a {nd.ToolType}" : "") + (nd.Bait != null ? $" and {db.ItemName(nd.Bait).ToLower()}s" : "") + ".")));
+                    int ore = _sim.NodeLeft(H.World, it.Location, it.Id, it.Index);
+                    o.Add(($"{verb} <color=#ffd060>{nd.Name}</color>{(ore > 0 ? $" ({ore} left)" : "")}", () => GoAndDo(it, () => { if (!_sim.Player.StartGather(it.Location, it.Id, it.Index)) _hud.Game(_sim.Player.Message); else _hud.Game(_sim.Player.Message); })));
+                    o.Add(($"Examine <color=#ffd060>{nd.Name}</color>", () => _hud.Game($"{nd.Name}: {db.Skills[nd.Skill].Name} level {nd.Level}" + (nd.ToolType != null ? $", needs a {nd.ToolType}" : "") + (nd.Bait != null ? $" and {db.ItemName(nd.Bait).ToLower()}s" : "") + "." + OreText(it, nd))));
                     break;
                 case InteractKind.Monster:
                     var md = db.Monsters[it.Id];

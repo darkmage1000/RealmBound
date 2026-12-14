@@ -17,7 +17,7 @@
       "ToolScaling": 0.06,
       "AttemptTicks": 4,
       "DepleteChance": 1,
-      "RespawnTicks": 4,
+      "StockMin": 6, "StockMax": 10, "RespawnTicks": 30,
       "Color": "#c87533",
       "Model": "rock"
     },
@@ -38,7 +38,7 @@
       "ToolScaling": 0.06,
       "AttemptTicks": 4,
       "DepleteChance": 1,
-      "RespawnTicks": 4,
+      "StockMin": 6, "StockMax": 10, "RespawnTicks": 30,
       "Color": "#cfd2d4",
       "Model": "rock"
     },
@@ -59,7 +59,7 @@
       "ToolScaling": 0.06,
       "AttemptTicks": 4,
       "DepleteChance": 1,
-      "RespawnTicks": 9,
+      "StockMin": 5, "StockMax": 8, "RespawnTicks": 55,
       "Color": "#7b4a3a",
       "Model": "rock"
     },
@@ -80,7 +80,7 @@
       "ToolScaling": 0.05,
       "AttemptTicks": 4,
       "DepleteChance": 1,
-      "RespawnTicks": 40,
+      "StockMin": 4, "StockMax": 6, "RespawnTicks": 190,
       "Color": "#262626",
       "Model": "rock"
     },
@@ -101,7 +101,7 @@
       "ToolScaling": 0.05,
       "AttemptTicks": 4,
       "DepleteChance": 1,
-      "RespawnTicks": 120,
+      "StockMin": 3, "StockMax": 5, "RespawnTicks": 450,
       "Color": "#2e8b57",
       "Model": "rock"
     },

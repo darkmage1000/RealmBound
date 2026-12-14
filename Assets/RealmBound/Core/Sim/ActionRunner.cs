@@ -144,11 +144,7 @@ namespace RealmBound.Core.Sim
         public void ReleaseNode(Adventurer a)
         {
             var act = a.Action;
-            if (act.Kind == ActionKind.Gather && act.NodeIndex >= 0)
-            {
-                var key = Simulation.NodeKey(a.World, act.Location, act.Target, act.NodeIndex);
-                if (_s.NodeUsers.TryGetValue(key, out var u) && u == a.Id) _s.NodeUsers.Remove(key);
-            }
+            if (act.Kind == ActionKind.Gather && act.NodeIndex >= 0) _s.LeaveNode(a);
             if (act.Kind == ActionKind.Fight && !Delving.IsDelve(act) && act.NodeIndex >= 0 && act.Location != null && _s.Db.Monsters.ContainsKey(act.Target ?? ""))
             {
                 var m = _s.Monster(a.World, act.Location, act.Target, act.NodeIndex);
@@ -392,6 +388,13 @@ namespace RealmBound.Core.Sim
             return true;
         }
 
+        /// <summary>" You got 3 of its ore and Joren got 5.", or nothing if they had the rock to themselves.</summary>
+        string RockTally(Adventurer a, int idx)
+        {
+            int mine = _s.ShareOf(a.Id, a.World, a.Action.Location, a.Action.Target, idx, out var rival, out int theirs);
+            return rival == null ? "" : $" You got {mine} and {rival.Name} got {theirs}.";
+        }
+
         long Gather(Adventurer a, bool fine, out StepResult r)
         {
             var act = a.Action;
@@ -410,7 +413,7 @@ namespace RealmBound.Core.Sim
             if (act.HumanDriven && act.NodeIndex >= 0 && !_s.NodeAvailable(a.World, act.Location, act.Target, act.NodeIndex))
             {
                 // the player chose this rock/tree: when it's gone, they stop (like any MMO)
-                r = StepResult.Completed; LastMessage = n.Model == "rock" ? "The rock has been depleted." : "There's nothing left here.";
+                r = StepResult.Completed; LastMessage = n.HasStock ? "The rock is empty." + RockTally(a, act.NodeIndex) : n.Model == "rock" ? "The rock has been depleted." : "There's nothing left here.";
                 return 1;
             }
             if (act.NodeIndex < 0 || !_s.NodeAvailable(a.World, act.Location, act.Target, act.NodeIndex))
@@ -425,7 +428,7 @@ namespace RealmBound.Core.Sim
                     return 5;
                 }
                 act.NodeIndex = idx;
-                _s.NodeUsers[Simulation.NodeKey(a.World, act.Location, act.Target, idx)] = a.Id;
+                _s.JoinNode(a);
                 if (fine) return 2; // walk to the rock/tree
             }
 
@@ -477,7 +480,9 @@ namespace RealmBound.Core.Sim
             }
             _s.AddXp(a, n.Skill, GameRules.ProductXp(n, pi));
             act.Done++;
-            if (_s.Rng.Chance(n.DepleteChance))
+            int worked = act.NodeIndex;
+            bool emptied = n.HasStock ? _s.TakeFromNode(a, act.Location, act.Target, act.NodeIndex) : _s.Rng.Chance(n.DepleteChance);
+            if (emptied)
             {
                 _s.Deplete(a.World, act.Location, act.Target, act.NodeIndex, n.RespawnTicks);
                 ReleaseNode(a);
@@ -488,6 +493,7 @@ namespace RealmBound.Core.Sim
             if (act.HumanDriven && act.NodeIndex < 0) r = StepResult.Completed;
             if (a.IsHuman) LastMessage = prod == null ? $"You complete the {n.Name.ToLower()}." : prod == "coins" ? "You steal some coins. (Stolen until banked.)"
                                        : n.Skill == "thieving" ? $"You steal some {Db.ItemName(prod).ToLower()}. (Stolen until banked.)" : $"You get some {Db.ItemName(prod).ToLower()}.";
+            if (a.IsHuman && n.HasStock && emptied) LastMessage += " That was the last of it." + RockTally(a, worked);
             if (a.IsHuman && prod != null && r == StepResult.Completed && !a.Inv.CanAdd(Db, n.Products[0], 1) && GameRules.SpotRecipe(Db, n) is RecipeDef spot)
                 LastMessage = $"Your pack is full. Weave your {Db.ItemName(spot.Inputs[0].Item).ToLower()} into {Db.ItemName(spot.Outputs[0].Item).ToLower()} (Crafting) to make room.";
             return ticks;

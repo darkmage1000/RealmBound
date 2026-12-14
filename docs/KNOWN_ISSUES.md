@@ -58,6 +58,7 @@
 - A few arrowhead bids still wait (about 1.4-1.8k units after a week at 1,000 adventurers, was over 5k). Arrowheads come only from smiths, who rarely make them to sell.
 - Deaths vary a lot between 7-day, 1,000-adventurer runs (about 120–250). Most are quest and combat fights (dire boars on The Runaway Familiar, smugglers on Flour and Falsehoods, cave spiders in Hammerdeep Mine). `--deaths` shows what the victims were doing.
 
+- Rock sharing depends on company. With a player online in World 1 of a 500-crowd realm, about one rock in five was shared wherever two or more adventurers mined the same ore; in worlds nobody is playing in, miners are spread out and it is rare.
 - AI take no contracts or commissions in a fresh realm: none were done in a 14-day, 1,000-adventurer run, in build 56 or build 57, even at the low camps.
 - `HeadlessSim --quests` gives each quest one try. Long gathering quests sometimes run out of time (the Crown plate commission: about 1 try in 50, the same as before build 57), so the Unity test allows a second world.
 

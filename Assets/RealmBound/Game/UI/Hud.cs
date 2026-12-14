@@ -967,12 +967,22 @@ namespace RealmBound.Game.UI
             var a = H.Action;
             switch (a.Kind)
             {
-                case ActionKind.Gather: return $"<color=#ffd060>{Db.Nodes[a.Target].Name}: {a.Done} gathered</color>";
+                case ActionKind.Gather: return $"<color=#ffd060>{Db.Nodes[a.Target].Name}: {a.Done} gathered{OreLeft(a)}</color>";
                 case ActionKind.Craft: return $"<color=#ffd060>{Db.Pretty(Db.Recipes[a.Target])} ({a.Done}{(a.Count > 0 ? "/" + a.Count : "")})</color>";
                 case ActionKind.Fight: return $"<color=#ff8060>Fighting {Db.Monsters[a.Target].Name}</color>";
                 case ActionKind.Duel: return DuelLine() ?? "";
             }
             return "";
+        }
+
+        /// <summary>" · 4 left · shared with Joren": what's left in the rock you're mining, and who you're up against for it.</summary>
+        string OreLeft(ActionState a)
+        {
+            if (!Db.Nodes[a.Target].HasStock || a.NodeIndex < 0) return "";
+            int left = _sim.NodeLeft(H.World, a.Location, a.Target, a.NodeIndex);
+            if (left <= 0) return "";
+            var rivals = _sim.OthersAt(H.World, a.Location, a.Target, a.NodeIndex, H.Id);
+            return $" · {left} left" + (rivals.Count == 0 ? "" : rivals.Count == 1 ? $" · shared with {rivals[0].Name}" : $" · shared with {rivals.Count} others");
         }
 
         /// <summary>Banner Clash: the queue, the scoreboard while you play, and the result for a little while after.</summary>

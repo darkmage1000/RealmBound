@@ -184,6 +184,7 @@ namespace RealmBound.Core.Model
 
         public List<Adventurer> Adventurers = new List<Adventurer>();
         public Dictionary<string, long> DepletedUntil = new Dictionary<string, long>();
+        public Dictionary<string, int> NodeTaken = new Dictionary<string, int>();   // ore already mined from rocks that aren't empty yet
         public Dictionary<string, MonsterInstance> MonsterStates = new Dictionary<string, MonsterInstance>();
         public HashSet<string> OpenGates = new HashSet<string>();
         public Dictionary<string, Dictionary<string, int>> ShopStock = new Dictionary<string, Dictionary<string, int>>();
