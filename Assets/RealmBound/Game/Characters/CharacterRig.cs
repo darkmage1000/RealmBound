@@ -666,9 +666,10 @@ namespace RealmBound.Game.Characters
                         la = Quaternion.Euler(-120 + swing * 100, 0, -10); le = Quaternion.Euler(-40, 0, 0);
                         Torso.localRotation = Quaternion.Euler(10 + swing * 18, 0, 0); break;
                     case RigAction.Chop:
-                        ra = Quaternion.Euler(-80, 0, 60 - swing * 110); re = Quaternion.Euler(-20, 0, 0);
-                        la = Quaternion.Euler(-70, 0, 40 - swing * 80); le = Quaternion.Euler(-30, 0, 0);
-                        Torso.localRotation = Quaternion.Euler(6, 25 - swing * 45, 0); break;
+                        // one-handed: the axe hand winds up high and out, then cuts down and across; the free arm hangs loose for balance
+                        ra = Quaternion.Euler(-160 + swing * 125, 0, 40 - swing * 50); re = Quaternion.Euler(-40 + swing * 30, 0, 0);
+                        la = Quaternion.Euler(-12 + swing * 8, 0, -14); le = Quaternion.Euler(-25, 0, 0);
+                        Torso.localRotation = Quaternion.Euler(4 + swing * 10, 15 - swing * 30, 0); break;
                     case RigAction.Fish:
                         ra = Quaternion.Euler(-55 + Mathf.Sin(t * 0.3f) * 6, 0, 8); re = Quaternion.Euler(-30, 0, 0);
                         la = Quaternion.Euler(-45, 0, -8); le = Quaternion.Euler(-50, 0, 0); break;
