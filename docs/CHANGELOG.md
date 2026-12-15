@@ -2,6 +2,7 @@
 
 ## Unreleased: AI sailors, delves, divination and bridges
 
+- **Trees hold several logs, and everyone chopping one shares them (Android build 59).** Before, a plain tree fell after one or two logs, and any tree could fall after the first. Now a plain tree gives 4 to 7 logs, an oak 6 to 10, and willow, maple, elder and spiritbark 8 to 12. Trees share like rocks do: the better woodcutter with the better axe gets more of a shared tree, and pushy adventurers jump on yours. Tap a tree to see how many logs are left; a green bar shows over its crown while it's being cut. Trees take a little longer to grow back.
 - **Rocks hold several ore, and everyone mining one shares it (Android build 58).** Copper and tin hold 6 to 10, iron 5 to 8, coal 4 to 6, gold and verdite 3 to 5, and the rarest 2 to 4.
   - One click mines a rock until it's empty. Each swing is a roll based on your Mining level and pickaxe, so a better miner takes most of a shared rock.
   - Tap a rock to see how much is left, and Examine it to see who's on it and their level. While you mine, the bar above the rock and the line at the top show what's left and who you're up against. When it runs out you're told who got what.

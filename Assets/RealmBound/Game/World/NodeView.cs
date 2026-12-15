@@ -157,7 +157,7 @@ namespace RealmBound.Game.World
             if (_cam == null) _cam = Camera.main;
             if (_cam == null || (_cam.transform.position - transform.position).sqrMagnitude > 70 * 70) { if (_bar != null) _bar.SetActive(false); return; }
             int left = _sim.NodeLeft(world, Location, Def.Id, Index), stock = _sim.NodeStock(world, Location, Def.Id, Index);
-            bool low = left > 0 && left * 2 <= stock;
+            bool rock = Def.Model == "rock", low = rock && left > 0 && left * 2 <= stock;
             if (low != _low)
             {
                 _low = low;
@@ -170,14 +170,15 @@ namespace RealmBound.Game.World
                 }
             }
             if (_worked != null) _worked.SetActive(low);
-            _full.SetActive(left > 0 && !low);
+            if (rock) _full.SetActive(left > 0 && !low);
             bool mined = left > 0 && _sim.OthersAt(world, Location, Def.Id, Index, -1).Count > 0;
             if (mined && _bar == null)
             {
-                _bar = new GameObject("ore"); _bar.transform.SetParent(transform, false); _bar.transform.localPosition = new Vector3(0, 1.9f, 0);
+                _bar = new GameObject("ore"); _bar.transform.SetParent(transform, false); var crown = rock ? null : _full.GetComponentInChildren<Renderer>();   // a tree's bar sits just over its crown, where the camera can see it
+                _bar.transform.localPosition = new Vector3(0, crown != null ? crown.bounds.max.y - transform.position.y + 0.35f : 1.9f, 0);
                 _bar.AddComponent<Billboard>();
                 MeshKit.Part("bg", _bar.transform, MeshKit.Box(new Color(0.1f, 0.1f, 0.12f)), Vector3.zero, new Vector3(1.08f, 0.16f, 0.02f));
-                _fill = MeshKit.Part("fill", _bar.transform, MeshKit.Box(new Color(0.95f, 0.72f, 0.25f)), Vector3.zero, Vector3.one).transform;
+                _fill = MeshKit.Part("fill", _bar.transform, MeshKit.Box(rock ? new Color(0.95f, 0.72f, 0.25f) : new Color(0.55f, 0.85f, 0.35f)), Vector3.zero, Vector3.one).transform;
             }
             if (_bar == null) return;
             _bar.SetActive(mined);

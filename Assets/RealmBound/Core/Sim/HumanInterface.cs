@@ -50,12 +50,12 @@ namespace RealmBound.Core.Sim
             var nd = Db.Nodes[node];
             H.Location = loc;
             if (!_s.Actions.CanGather(H, nd, out var why)) { Message = why; return false; }
-            if (!_s.NodeAvailable(H.World, loc, node, idx)) { Message = nd.Model == "rock" ? "There is no ore currently available in this rock." : "Nothing to gather here right now."; return false; }
+            if (!_s.NodeAvailable(H.World, loc, node, idx)) { Message = nd.Model == "rock" ? "There is no ore currently available in this rock." : nd.Skill == "woodcutting" ? "That tree has been cut down. It will grow back soon." : "Nothing to gather here right now."; return false; }
             Begin(new ActionState { Kind = ActionKind.Gather, Location = loc, Target = node, NodeIndex = idx, ActivityId = $"gather:{node}@{loc}" });
             _s.JoinNode(H);
             Message = GameRules.StartGatherText(nd);
             var rivals = nd.HasStock ? _s.OthersAt(H.World, loc, node, idx, H.Id) : null;
-            if (rivals != null && rivals.Count > 0) Message += $" You're sharing it with {GameRules.Names(rivals)}: whoever mines faster gets more.";
+            if (rivals != null && rivals.Count > 0) Message += $" You're sharing it with {GameRules.Names(rivals)}: whoever {GameRules.WorksWord(nd)} faster gets more.";
             return true;
         }
 

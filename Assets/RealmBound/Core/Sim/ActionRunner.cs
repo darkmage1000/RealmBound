@@ -413,7 +413,7 @@ namespace RealmBound.Core.Sim
             if (act.HumanDriven && act.NodeIndex >= 0 && !_s.NodeAvailable(a.World, act.Location, act.Target, act.NodeIndex))
             {
                 // the player chose this rock/tree: when it's gone, they stop (like any MMO)
-                r = StepResult.Completed; LastMessage = n.HasStock ? "The rock is empty." + RockTally(a, act.NodeIndex) : n.Model == "rock" ? "The rock has been depleted." : "There's nothing left here.";
+                r = StepResult.Completed; LastMessage = n.HasStock ? GameRules.EmptiedText(n) + RockTally(a, act.NodeIndex) : n.Model == "rock" ? "The rock has been depleted." : "There's nothing left here.";
                 return 1;
             }
             if (act.NodeIndex < 0 || !_s.NodeAvailable(a.World, act.Location, act.Target, act.NodeIndex))
@@ -493,7 +493,7 @@ namespace RealmBound.Core.Sim
             if (act.HumanDriven && act.NodeIndex < 0) r = StepResult.Completed;
             if (a.IsHuman) LastMessage = prod == null ? $"You complete the {n.Name.ToLower()}." : prod == "coins" ? "You steal some coins. (Stolen until banked.)"
                                        : n.Skill == "thieving" ? $"You steal some {Db.ItemName(prod).ToLower()}. (Stolen until banked.)" : $"You get some {Db.ItemName(prod).ToLower()}.";
-            if (a.IsHuman && n.HasStock && emptied) LastMessage += " That was the last of it." + RockTally(a, worked);
+            if (a.IsHuman && n.HasStock && emptied) LastMessage += (n.Skill == "woodcutting" ? " The tree falls." : " That was the last of it.") + RockTally(a, worked);
             if (a.IsHuman && prod != null && r == StepResult.Completed && !a.Inv.CanAdd(Db, n.Products[0], 1) && GameRules.SpotRecipe(Db, n) is RecipeDef spot)
                 LastMessage = $"Your pack is full. Weave your {Db.ItemName(spot.Inputs[0].Item).ToLower()} into {Db.ItemName(spot.Outputs[0].Item).ToLower()} (Crafting) to make room.";
             return ticks;

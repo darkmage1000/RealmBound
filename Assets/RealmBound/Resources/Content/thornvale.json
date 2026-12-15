@@ -119,8 +119,8 @@
       "LevelScaling": 0.012,
       "ToolScaling": 0.06,
       "AttemptTicks": 4,
-      "DepleteChance": 0.7,
-      "RespawnTicks": 14,
+      "DepleteChance": 1,
+      "StockMin": 4, "StockMax": 7, "RespawnTicks": 30,
       "Color": "#3d7a33",
       "Model": "tree"
     },
@@ -138,8 +138,8 @@
       "LevelScaling": 0.01,
       "ToolScaling": 0.06,
       "AttemptTicks": 4,
-      "DepleteChance": 0.15,
-      "RespawnTicks": 16,
+      "DepleteChance": 1,
+      "StockMin": 6, "StockMax": 10, "RespawnTicks": 24,
       "Color": "#4f7d2b",
       "Model": "oak"
     },
@@ -159,8 +159,8 @@
       "LevelScaling": 0.009,
       "ToolScaling": 0.05,
       "AttemptTicks": 4,
-      "DepleteChance": 0.12,
-      "RespawnTicks": 16,
+      "DepleteChance": 1,
+      "StockMin": 8, "StockMax": 12, "RespawnTicks": 22,
       "Color": "#7fa04a",
       "Model": "willow"
     },
@@ -180,8 +180,8 @@
       "LevelScaling": 0.008,
       "ToolScaling": 0.05,
       "AttemptTicks": 4,
-      "DepleteChance": 0.1,
-      "RespawnTicks": 35,
+      "DepleteChance": 1,
+      "StockMin": 8, "StockMax": 12, "RespawnTicks": 40,
       "Color": "#c0562f",
       "Model": "maple"
     },

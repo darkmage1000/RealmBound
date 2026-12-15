@@ -727,8 +727,8 @@
       "LevelScaling": 0.007,
       "ToolScaling": 0.04,
       "AttemptTicks": 4,
-      "DepleteChance": 0.1,
-      "RespawnTicks": 40,
+      "DepleteChance": 1,
+      "StockMin": 8, "StockMax": 12, "RespawnTicks": 45,
       "Color": "#6a4a5a",
       "Model": "elder"
     },
@@ -748,8 +748,8 @@
       "LevelScaling": 0.007,
       "ToolScaling": 0.04,
       "AttemptTicks": 4,
-      "DepleteChance": 0.1,
-      "RespawnTicks": 60,
+      "DepleteChance": 1,
+      "StockMin": 8, "StockMax": 12, "RespawnTicks": 65,
       "Color": "#c8d0e8",
       "Model": "spiritbark"
     },

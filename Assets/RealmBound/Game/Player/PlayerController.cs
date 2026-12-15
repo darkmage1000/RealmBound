@@ -218,10 +218,10 @@ namespace RealmBound.Game.Player
         {
             if (!nd.HasStock) return "";
             int left = _sim.NodeLeft(H.World, it.Location, it.Id, it.Index);
-            if (left <= 0) return " It's empty for now.";
+            if (left <= 0) return nd.Skill == "woodcutting" ? " It's a stump for now." : " It's empty for now.";
             var on = _sim.OthersAt(H.World, it.Location, it.Id, it.Index, H.Id).OrderByDescending(x => x.Skills.Level(nd.Skill)).ToList();
-            return $" It has {left} ore left." + (on.Count == 0 ? "" : " " + string.Join(", ", on.Take(3).Select(x => $"{x.Name} (level {x.Skills.Level(nd.Skill)})"))
-                + (on.Count > 3 ? $" and {on.Count - 3} more" : "") + (on.Count == 1 ? " is" : " are") + " mining it.");
+            return $" It has {left} {GameRules.StockWord(nd)} left." + (on.Count == 0 ? "" : " " + string.Join(", ", on.Take(3).Select(x => $"{x.Name} (level {x.Skills.Level(nd.Skill)})"))
+                + (on.Count > 3 ? $" and {on.Count - 3} more" : "") + (on.Count == 1 ? " is" : " are") + $" {GameRules.WorkWord(nd)} it.");
         }
 
         public List<(string label, Action act)> Options(Interactable it)

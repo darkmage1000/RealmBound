@@ -67,7 +67,7 @@ Other people play the GitHub release, so an update must never break or lose a re
 - Five cities. The Glasswaste (`zone_zarath.json`, region `zarath`, client in `WorldBuilderDesert.cs`, `DesertProps.cs`) is an island south of the mainland, reached only by the Stormbreak–Sandhaven ferry. Mainland lairs are in `zone_wilds.json` and dressed in `WorldBuilderWilds.cs`; quests from this build are in `quests_realm.json`.
 - Monster `Model` picks the body: `CreatureShapes.cs` has scorpion, spider, crab, beetle, serpent, wyrm, golem, spirit and flyer.
 - Content files merge in name order, and recipe activities anchor to the first place in that order with their station, so a new region's file must sort after the existing ones.
-- Mining rocks use `StockMin`/`StockMax` (ore per rock) instead of `DepleteChance`; the ore taken so far is saved in `WorldState.NodeTaken`. Ore supply per rock is stock divided by `RespawnTicks`, so change the two together. `Simulation.FindRock` decides which rock an AI picks.
+- Mining rocks and trees (since build 59) use `StockMin`/`StockMax` (ore or logs per node) instead of `DepleteChance`; the ore taken so far is saved in `WorldState.NodeTaken`. Ore supply per rock is stock divided by `RespawnTicks`, so change the two together. `Simulation.FindRock` decides which rock an AI picks.
 - Give every quest a level or skill requirement that matches its reward: an ungated quest is done by the whole realm within days and floods it with coins. Check "quest rewards" in a 14-day run.
 
 ## Rules of the road

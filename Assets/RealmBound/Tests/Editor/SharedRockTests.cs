@@ -34,6 +34,22 @@ namespace RealmBound.Tests
         }
 
         [Test]
+        public void EveryTreeHoldsSeveralLogsForEveryoneChoppingIt()
+        {
+            var trees = Db.Nodes.Values.Where(n => n.Skill == "woodcutting").ToList();
+            Assert.GreaterOrEqual(trees.Count, 6);
+            foreach (var n in trees)
+            {
+                Assert.IsTrue(n.HasStock, n.Id);
+                Assert.GreaterOrEqual(n.StockMin, 4, n.Id);
+                Assert.GreaterOrEqual(n.StockMax, n.StockMin, n.Id);
+            }
+            Assert.AreEqual("logs", GameRules.StockWord(Db.Nodes["oak_tree"]));
+            Assert.AreEqual("The tree falls.", GameRules.EmptiedText(Db.Nodes["oak_tree"]));
+            Assert.AreEqual("The rock is empty.", GameRules.EmptiedText(Db.Nodes[Rock]));
+        }
+
+        [Test]
         public void EveryOreRockHoldsSeveralAndRunsOut()
         {
             foreach (var n in Db.Nodes.Values.Where(n => n.Skill == "mining" && n.DepleteChance > 0))

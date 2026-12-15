@@ -703,6 +703,13 @@ namespace RealmBound.Core.Sim
         /// <summary>"Joren", "Joren and Mira" or "Joren, Mira and 2 others".</summary>
         public static string Names(List<Adventurer> l) => l.Count == 0 ? "nobody" : l.Count == 1 ? l[0].Name : l.Count == 2 ? $"{l[0].Name} and {l[1].Name}" : $"{l[0].Name}, {l[1].Name} and {l.Count - 2} other{(l.Count == 3 ? "" : "s")}";
 
+        /// <summary>Words for a node that holds a set amount (rocks and trees): "ore"/"logs", "mining"/"chopping", "mines"/"chops".</summary>
+        public static string StockWord(ResourceNodeDef n) => n.Skill == "woodcutting" ? "logs" : "ore";
+        public static string WorkWord(ResourceNodeDef n) => n.Skill == "woodcutting" ? "chopping" : "mining";
+        public static string WorksWord(ResourceNodeDef n) => n.Skill == "woodcutting" ? "chops" : "mines";
+        /// <summary>"The rock is empty." / "The tree falls."</summary>
+        public static string EmptiedText(ResourceNodeDef n) => n.Skill == "woodcutting" ? "The tree falls." : "The rock is empty.";
+
         public static string StartGatherText(ResourceNodeDef n)
         {
             string name = n.Name.ToLower();
