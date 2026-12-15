@@ -2,6 +2,7 @@
 
 ## Unreleased: AI sailors, delves, divination and bridges
 
+- **Patch notes for players (Android build 61).** The launcher's Patch notes tab had shown the 0.1.0 notes since the first build. It now lists what changed in builds 54 to 61, newest first, in short lines for players (`Resources/PatchNotes.txt`; `# ` is the title, `## ` a heading, blank lines separate). Each paragraph is its own label sized to its wrapped text, so long lines aren't cut off on a phone. Update it with every build.
 - **The axe swings in one hand (Android build 60).** Woodcutters raise the axe overhead and bring it down into the trunk with one arm, the other hanging free, instead of swinging with both arms together.
 - **Trees hold several logs, and everyone chopping one shares them (Android build 59).** Before, a plain tree fell after one or two logs, and any tree could fall after the first. Now a plain tree gives 4 to 7 logs, an oak 6 to 10, and willow, maple, elder and spiritbark 8 to 12. Trees share like rocks do: the better woodcutter with the better axe gets more of a shared tree, and pushy adventurers jump on yours. Tap a tree to see how many logs are left; a green bar shows over its crown while it's being cut. Trees take a little longer to grow back.
 - **Rocks hold several ore, and everyone mining one shares it (Android build 58).** Copper and tin hold 6 to 10, iron 5 to 8, coal 4 to 6, gold and verdite 3 to 5, and the rarest 2 to 4.

@@ -1,29 +1,40 @@
-<b><color=#e8c26a>RealmBound 0.1.0 — "First Light" (first playable milestone)</color></b>
+# RealmBound 0.5.0, build 61
 
-<b>The realm</b>
-• The starting region of Thornvale: the town of Brackenford (bank, Tradehall, general store, forge, cookhouse, tannery, arcanist, fletcher, tailor, the Tipsy Trout inn) and 13 wilderness areas from Haverley Fields to the sealed Gloomhollow Depths.
-• Day and night (one realm day per real hour), lamplit streets, rivers and coast, procedural stylised art and an original synthesised score.
+Newest changes first.
 
-<b>Skills (13)</b>
-Attack, Strength, Defense, Constitution, Ranged, Magic, Mining, Woodcutting, Fishing, Smithing, Cooking, Crafting, Fletching — levels 1-99 with multiple training methods each.
+## Build 61
+• These patch notes are up to date, newest first.
 
-<b>Living population</b>
-• Hundreds of persistent AI adventurers with names, looks, personalities, voices, play schedules, ambitions, goals and plans.
-• They follow exactly the same rules as you: tools, levels, travel, banking, inventory space, food, deaths and real loot.
-• A population director keeps every activity in use where the population allows, by making under-served activities more appealing to people with a reason to do them — never by teleporting or spawning anyone.
-• World chat, local chat, trade adverts, help questions and answers, private messages — all about real events.
-• Friendships and rivalries form through shared time, help and trades.
+## Build 60
+• Woodcutters swing the axe with one hand.
 
-<b>Economy</b>
-• The Tradehall: buy and sell orders with escrow, matching, a 2% seller tax, guide prices and history charts.
-• Shops with limited stock, a general store that buys anything at a floor price, and coin and item sinks.
+## Build 59: trees
+• Trees give several logs before they fall: 4 to 7 from a plain tree, up to 12 from the best ones.
+• Everyone chopping a tree shares its logs. The better woodcutter with the better axe gets more.
+• Tap a tree to see how many logs are left. A green bar shows over it while it's being cut.
 
-<b>Quests (8)</b>
-Mudtooth Menace, The Smith's Apprentice, Supper at the Tipsy Trout, Tide and Tackle, Leather and Lace, Arrows for the Watch, Wolves of Ambergrove, The Barrow Whisper (unlocks Gloomhollow Depths).
+## Build 58: rocks
+• Rocks hold several ore, and everyone mining one shares it. A higher Mining level and a better pickaxe win you more of it.
+• One tap mines a rock until it's empty. Tap a rock to see what's left, or Examine it to see who else is mining it.
+• Pushy adventurers may jump on your rock, and you can do the same to them.
 
-<b>Persistence</b>
-• Versioned, checksummed realm files with rotating backups; export/import between PC and Android.
-• The realm keeps living while the game is closed (configurable).
+## Build 57: Zarathel and the Glasswaste
+• <b>Zarathel</b>, the fifth city, stands on a desert island for combat levels 55 to 140. Take the ferry from Stormbreak Cove, south of Cragmoor.
+• The island has three towns, a mine, a petrified forest, a necropolis, an agility course and a raiders' camp. Its bosses are Old Sunfang and The First Sun.
+• Nine new lairs across the mainland, from level 6 to 107. Every ten levels now has at least four places to fight.
+• 38 new enemies, among them spiders, crabs, scorpions, serpents, wyrms, golems and spirits.
+• 71 new quests, 150 in all. New stories include The Glass City, The Dark Between Lamps and The Walking Walls.
 
-<b>Not in this version (planned)</b>
-Clans, parties, bosses, raids, dungeons with mechanics, PvP and the wilderness, housing, minigames, Prayer/Agility/Thieving/Farming and other skills, specialised world types, the standalone Windows launcher executable and installer.
+## Builds 54 to 56: your realm is safe
+• Updating never deletes your realm. Install the new version over the old one, and <b>don't uninstall the game first</b>, because uninstalling deletes the realms inside it.
+• Before a new version opens your realm, the game keeps a copy of it. Find it under Realm & saves, in Backups.
+• On Android 10 and newer, the game also keeps copies in your phone's Downloads/RealmBound folder, where uninstalling won't delete them. Use "Bring back a saved realm" to load one.
+• Realms, backups and copies each have a Delete button. It takes two taps.
+
+## Earlier in 0.5.0
+• Music for every city, dungeon and camp, and background sound that changes with the place and the time of day.
+• Goldhallow, the fourth city, and the Carnel Vale.
+• The early levels of many skills train faster, among them Archaeology, Runebinding, Fishing, Woodcutting, Smithing and Agility.
+• Party with AI adventurers, trade with them face to face and ask them for favours.
+• Realm events with a prize wheel, city guards who chase thieves, and a busier Tradehall.
+• Buildings, trees and rocks no longer stand inside each other, and fountains are solid.

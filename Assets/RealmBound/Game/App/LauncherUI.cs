@@ -536,11 +536,26 @@ namespace RealmBound.Game.App
 
         void NotesTab()
         {
-            var list = UiKit.ScrollList(_content, out _);
+            var list = UiKit.ScrollList(_content, out _, 8);
             ((RectTransform)list.parent).Fill();
             var notes = Resources.Load<TextAsset>("PatchNotes");
-            var t = UiKit.Label(list, notes != null ? notes.text : "No patch notes found.", 15, UiKit.TextCol, TextAnchor.UpperLeft);
-            t.Size(Mathf.Max(600, 21 * (notes != null ? notes.text.Split('\n').Length + 4 : 4)));
+            if (notes == null) { UiKit.Label(list, "No patch notes found.", 16, UiKit.TextCol, TextAnchor.UpperLeft); return; }
+            // one label per paragraph, sized by the layout to its wrapped text, so long lines on a phone are never cut off;
+            // "# " is the title and "## " a heading, then the lines under it
+            foreach (var para in notes.text.Replace("\r", "").Split(new[] { "\n\n" }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string p = para.Trim('\n');
+                if (p.StartsWith("# ")) { UiKit.Label(list, p.Substring(2), 22, UiKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold); continue; }
+                if (p.StartsWith("## "))
+                {
+                    int nl = p.IndexOf('\n');
+                    string head = nl < 0 ? p.Substring(3) : p.Substring(3, nl - 3);
+                    UiKit.Label(list, head, 18, UiKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
+                    if (nl < 0) continue;
+                    p = p.Substring(nl + 1);
+                }
+                UiKit.Label(list, p, 16, UiKit.TextCol, TextAnchor.UpperLeft);
+            }
         }
 
         // ===================== procedural hero art =====================
