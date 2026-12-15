@@ -1,6 +1,10 @@
-# RealmBound 0.5.0, build 61
+# RealmBound 0.5.0, build 62
 
 Newest changes first.
+
+## Build 62: farming
+• Greenhollow, by Brackenford, grows only the first crops now: potatoes, wheat, flax and brightleaf. Marshwort and emberroot grow at Goldfurrow Farmstead and Orrin's Ford, and frostcap at Pinehollow and Rimegate.
+• The trowel has a look of its own, a short grip and a pointed blade, so it no longer looks like the axe.
 
 ## Build 61
 • These patch notes are up to date, newest first.

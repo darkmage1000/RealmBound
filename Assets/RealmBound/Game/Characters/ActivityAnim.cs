@@ -13,7 +13,7 @@ namespace RealmBound.Game.Characters
                 case "mining": tool = "pickaxe"; return RigAction.Mine;
                 case "woodcutting": tool = "axe"; return RigAction.Chop;
                 case "fishing": tool = nd.ToolType == "net" ? "net" : nd.ToolType == "harpoon" ? "spear" : "rod"; return RigAction.Fish;
-                case "farming": tool = "hammer"; return RigAction.Craft;
+                case "farming": tool = "trowel"; return RigAction.Craft;
                 case "hunter": tool = null; return RigAction.Craft;
                 case "thieving": tool = null; return (nd.Model == "npc" || nd.Model == "guard") ? RigAction.Wave : RigAction.Craft;
                 case "agility": tool = null; running = true; return RigAction.Idle;

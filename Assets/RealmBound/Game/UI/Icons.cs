@@ -105,7 +105,7 @@ namespace RealmBound.Game.UI
         }
 
         /// <summary>Weapons and tools are drawn head-down in the design grid; these get turned so the business end points up.</summary>
-        static readonly HashSet<string> Upright = new HashSet<string> { "sword", "dagger", "battleaxe", "axe", "pickaxe", "hammer", "spear", "staff", "rod", "arrows", "needle" };
+        static readonly HashSet<string> Upright = new HashSet<string> { "sword", "dagger", "battleaxe", "axe", "pickaxe", "hammer", "trowel", "spear", "staff", "rod", "arrows", "needle" };
 
         static Color C(string h) => MeshKit.Hex(h);
         static Color L(Color c, float toWhite) => Color.Lerp(c, Color.white, toWhite);
@@ -483,6 +483,12 @@ namespace RealmBound.Game.UI
                 case "pickaxe":
                     p.Line(14, 40, 30, 14, 1.8f, wood);
                     p.Poly(c, 17, 7, 30, 14, 42, 21, 41, 24, 30, 18, 16, 9);
+                    break;
+                case "trowel":   // a short fat grip, a metal neck and a flat pointed blade: nothing like the axe's long haft and side head
+                    p.Line(9, 42, 17, 34, 3.2f, wood);
+                    p.Line(17, 34, 21, 30, 1.2f, D(c, 0.7f));
+                    p.Poly(c, 19, 29, 31, 27, 41, 7, 21, 17);
+                    p.Line(20, 28, 39, 9, 0.6f, L(c, 0.45f));
                     break;
                 case "hammer":
                     p.Line(14, 40, 28, 18, 1.8f, wood);

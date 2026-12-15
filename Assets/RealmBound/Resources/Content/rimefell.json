@@ -1365,6 +1365,10 @@
         {
           "Node": "silk_stall",
           "Count": 2
+        },
+        {
+          "Node": "frostcap_patch",
+          "Count": 2
         }
       ],
       "Ground": "rock",

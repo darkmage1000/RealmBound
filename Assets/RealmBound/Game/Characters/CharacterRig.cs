@@ -590,6 +590,10 @@ namespace RealmBound.Game.Characters
                 case "battleaxe": b.Box(new Vector3(0, 0.25f, 0), new Vector3(0.05f, 0.95f, 0.05f), wood); b.Box(new Vector3(0.12f, 0.6f, 0), new Vector3(0.24f, 0.3f, 0.03f), c); b.Box(new Vector3(-0.08f, 0.6f, 0), new Vector3(0.12f, 0.2f, 0.03f), c); break;
                 case "pickaxe": b.Box(new Vector3(0, 0.25f, 0), new Vector3(0.05f, 0.8f, 0.05f), wood); b.Box(new Vector3(0, 0.62f, 0), new Vector3(0.55f, 0.06f, 0.05f), c); break;
                 case "axe": b.Box(new Vector3(0, 0.22f, 0), new Vector3(0.05f, 0.72f, 0.05f), wood); b.Box(new Vector3(0.1f, 0.5f, 0), new Vector3(0.18f, 0.22f, 0.03f), c); break;
+                case "trowel":   // short grip, neck, then a flat blade narrowing to a point
+                    b.Box(new Vector3(0, 0.02f, 0), new Vector3(0.045f, 0.14f, 0.045f), wood); b.Box(new Vector3(0, 0.11f, 0), new Vector3(0.015f, 0.05f, 0.015f), new Color(c.r * 0.7f, c.g * 0.7f, c.b * 0.7f));
+                    b.Box(new Vector3(0, 0.18f, 0), new Vector3(0.12f, 0.1f, 0.012f), c); b.Box(new Vector3(0, 0.26f, 0), new Vector3(0.08f, 0.07f, 0.012f), c); b.Box(new Vector3(0, 0.315f, 0), new Vector3(0.04f, 0.05f, 0.012f), c);
+                    break;
                 case "hammer": b.Box(new Vector3(0, 0.12f, 0), new Vector3(0.04f, 0.4f, 0.04f), wood); b.Box(new Vector3(0, 0.33f, 0), new Vector3(0.18f, 0.09f, 0.09f), c); break;
                 case "staff": b.Cylinder(new Vector3(0, -0.5f, 0), 0.025f, 0.025f, 1.65f, 6, wood); b.Sphere(new Vector3(0, 1.2f, 0), Vector3.one * 0.1f, 4, 8, c); break;
                 case "bow":
