@@ -57,6 +57,14 @@ namespace RealmBound.Game.Characters
         }
 
         // ---------------- part meshes (built once per colour and cached) ----------------
+        // Each part is a model made in Blender (Tools/Blender/characters.py, Resources/Models/Characters) when it is
+        // there, recoloured by zone; otherwise the simple procedural piece below.
+        static Mesh Model(string name, params (string, Color)[] zones) => ModelLib.Get("Characters/" + name, zones);
+
+        static Mesh TorsoMesh(Color c, Color collar, bool plate, bool fem) =>
+            Model(plate ? (fem ? "torso_plate_f" : "torso_plate_m") : (fem ? "torso_f" : "torso_m"), ("cloth", c), ("metal", c), ("cloth*0.8", collar), ("metal*0.7", collar))
+            ?? TorsoMesh(c, collar, plate);
+
         /// <summary>Chest: a tapered eight-sided trunk, broad at the shoulders, with a rounded top and a collar.</summary>
         static Mesh TorsoMesh(Color c, Color collar, bool plate) => MeshKit.Cached($"torso{c}{collar}{plate}", () =>
         {
@@ -75,7 +83,7 @@ namespace RealmBound.Game.Characters
         });
 
         /// <summary>The tunic's hem over the hips, flaring a little (longer as a robe).</summary>
-        static Mesh HemMesh(Color c, float length) => MeshKit.Cached($"hem{c}{length}", () =>
+        static Mesh HemMesh(Color c, float length) => Model(length >= 0.5f ? "robe" : length >= 0.18f ? "hem_f" : "hem_m", ("cloth", c)) ?? MeshKit.Cached($"hem{c}{length}", () =>
         {
             var b = new MeshBuilder();
             b.M = Matrix4x4.Scale(new Vector3(1f, 1f, 0.7f));
@@ -83,7 +91,7 @@ namespace RealmBound.Game.Characters
             return b.Build("hem");
         });
 
-        static Mesh BeltMesh(Color leather, Color buckle) => MeshKit.Cached($"belt{leather}{buckle}", () =>
+        static Mesh BeltMesh(Color leather, Color buckle) => Model("belt", ("leather", leather), ("buckle", buckle)) ?? MeshKit.Cached($"belt{leather}{buckle}", () =>
         {
             var b = new MeshBuilder();
             b.M = Matrix4x4.Scale(new Vector3(1f, 1f, 0.66f));
@@ -95,7 +103,7 @@ namespace RealmBound.Game.Characters
         });
 
         /// <summary>A head with a jaw, ears, nose and brow ridge. Eyes, brows and mouth are separate so they can be tinted.</summary>
-        static Mesh HeadMesh(Color skin) => MeshKit.Cached($"head{skin}", () =>
+        static Mesh HeadMesh(Color skin) => Model("head", ("skin", skin)) ?? MeshKit.Cached($"head{skin}", () =>
         {
             var b = new MeshBuilder();
             b.Sphere(new Vector3(0, 0.16f, -0.005f), new Vector3(0.132f, 0.145f, 0.14f), 7, 12, skin);
@@ -108,7 +116,7 @@ namespace RealmBound.Game.Characters
             return b.Build("head");
         });
 
-        static Mesh FaceMesh(Color brows) => MeshKit.Cached($"face{brows}", () =>
+        static Mesh FaceMesh(Color brows) => Model("face", ("brow", brows)) ?? MeshKit.Cached($"face{brows}", () =>
         {
             var b = new MeshBuilder();
             var white = MeshKit.Hex("#f4f0e8"); var iris = MeshKit.Hex("#2a2420");
@@ -125,7 +133,7 @@ namespace RealmBound.Game.Characters
         });
 
         /// <summary>A mitten hand with a thumb, for gripping tools.</summary>
-        static Mesh HandMesh(Color skin) => MeshKit.Cached($"hand{skin}", () =>
+        static Mesh HandMesh(Color skin) => Model("hand", ("skin", skin)) ?? MeshKit.Cached($"hand{skin}", () =>
         {
             var b = new MeshBuilder();
             b.Sphere(new Vector3(0, -0.01f, 0), new Vector3(0.05f, 0.065f, 0.045f), 4, 8, skin);
@@ -135,7 +143,7 @@ namespace RealmBound.Game.Characters
             return b.Build("hand");
         });
 
-        static Mesh SleeveMesh(Color c) => MeshKit.Cached($"sleeve{c}", () =>
+        static Mesh SleeveMesh(Color c) => Model("sleeve", ("cloth", c)) ?? MeshKit.Cached($"sleeve{c}", () =>
         {
             var b = new MeshBuilder();
             b.Sphere(new Vector3(0, 0.005f, 0), new Vector3(0.068f, 0.068f, 0.068f), 4, 8, c);              // shoulder ball
@@ -144,7 +152,7 @@ namespace RealmBound.Game.Characters
             return b.Build("sleeve");
         });
 
-        static Mesh ForearmMesh(Color skin) => MeshKit.Cached($"forearm{skin}", () =>
+        static Mesh ForearmMesh(Color skin) => Model("forearm", ("skin", skin)) ?? MeshKit.Cached($"forearm{skin}", () =>
         {
             var b = new MeshBuilder();
             b.Sphere(Vector3.zero, Vector3.one * 0.052f, 4, 8, skin);
@@ -152,7 +160,7 @@ namespace RealmBound.Game.Characters
             return b.Build("forearm");
         });
 
-        static Mesh ThighMesh(Color c) => MeshKit.Cached($"thigh{c}", () =>
+        static Mesh ThighMesh(Color c) => Model("thigh", ("cloth", c)) ?? MeshKit.Cached($"thigh{c}", () =>
         {
             var b = new MeshBuilder();
             b.Sphere(Vector3.zero, Vector3.one * 0.098f, 4, 8, c);
@@ -160,7 +168,7 @@ namespace RealmBound.Game.Characters
             return b.Build("thigh");
         });
 
-        static Mesh ShinMesh(Color c) => MeshKit.Cached($"shin{c}", () =>
+        static Mesh ShinMesh(Color c) => Model("shin", ("cloth", c)) ?? MeshKit.Cached($"shin{c}", () =>
         {
             var b = new MeshBuilder();
             b.Sphere(Vector3.zero, Vector3.one * 0.076f, 4, 8, c);
@@ -169,7 +177,7 @@ namespace RealmBound.Game.Characters
         });
 
         /// <summary>Boot: a shaft with a turned-down cuff, the foot and a rounded toe.</summary>
-        static Mesh BootMesh(Color leather) => MeshKit.Cached($"boot{leather}", () =>
+        static Mesh BootMesh(Color leather) => Model("boot", ("leather", leather)) ?? MeshKit.Cached($"boot{leather}", () =>
         {
             var b = new MeshBuilder();
             b.Cylinder(new Vector3(0, -0.44f, 0), 0.07f, 0.066f, 0.16f, 8, leather);
@@ -180,7 +188,7 @@ namespace RealmBound.Game.Characters
             return b.Build("boot");
         });
 
-        static Mesh ApronMesh(Color c) => MeshKit.Cached($"apron{c}", () =>
+        static Mesh ApronMesh(Color c) => Model("apron", ("apron", c)) ?? MeshKit.Cached($"apron{c}", () =>
         {
             var b = new MeshBuilder();
             b.Box(new Vector3(0, 0.12f, 0.155f), new Vector3(0.28f, 0.34f, 0.015f), c);
@@ -196,14 +204,16 @@ namespace RealmBound.Game.Characters
             _wide = wide; _fem = look.BodyType == 1;
             _hairCol = Palette.Hair[Mathf.Abs(look.HairColor) % Palette.Hair.Length];
             var collar = _shirt * 0.8f;
+            _models = ModelLib.Has("Characters/torso_m");
             Hips = Joint("hips", transform, new Vector3(0, 0.95f, 0));
-            MeshKit.Part("pelvis", Hips, MeshKit.Ball(_pants), new Vector3(0, -0.02f, 0), new Vector3(0.34f * wide, 0.2f, 0.22f));
+            _pelvis = _models ? MeshKit.Part("pelvis", Hips, Model("pelvis", ("cloth", _pants)), new Vector3(0, -0.02f, 0), new Vector3(wide, 1, 1))
+                              : MeshKit.Part("pelvis", Hips, MeshKit.Ball(_pants), new Vector3(0, -0.02f, 0), new Vector3(0.34f * wide, 0.2f, 0.22f));
             Torso = Joint("torso", Hips, new Vector3(0, 0.08f, 0));
-            _torsoGo = MeshKit.Part("chest", Torso, TorsoMesh(_shirt, collar, false), new Vector3(0, 0.03f, 0), new Vector3(wide * (_fem ? 0.94f : 1.04f), 1f, wide));
-            if (_fem) _bust = MeshKit.Part("bust", Torso, MeshKit.Ball(_shirt), new Vector3(0, 0.34f, 0.075f), new Vector3(0.3f, 0.13f, 0.12f));
+            _torsoGo = MeshKit.Part("chest", Torso, TorsoMesh(_shirt, collar, false, _fem), new Vector3(0, 0.03f, 0), new Vector3(wide * (_fem ? 0.94f : 1.04f), 1f, wide));
+            if (_fem && !_models) _bust = MeshKit.Part("bust", Torso, MeshKit.Ball(_shirt), new Vector3(0, 0.34f, 0.075f), new Vector3(0.3f, 0.13f, 0.12f));
             _hem = MeshKit.Part("hem", Torso, HemMesh(_shirt * 0.92f, _fem ? 0.2f : 0.14f), new Vector3(0, 0.03f, 0), new Vector3(wide, 1f, wide));
             MeshKit.Part("belt", Torso, BeltMesh(MeshKit.Hex("#3a2a1a"), MeshKit.Hex("#d9b44a")), new Vector3(0, 0.03f, 0), new Vector3(wide * 1.02f, 1f, wide * 1.02f));
-            _neck = MeshKit.Part("neck", Torso, MeshKit.Tube(_skin), new Vector3(0, 0.55f, 0), new Vector3(0.1f, 0.09f, 0.1f));
+            _neck = MeshKit.Part("neck", Torso, NeckMesh(_skin), new Vector3(0, 0.55f, 0), _models ? Vector3.one : new Vector3(0.1f, 0.09f, 0.1f));
             Head = Joint("head", Torso, new Vector3(0, 0.58f, 0));
             Head.localScale = Vector3.one * 1.08f;   // a touch of the chunky, readable-at-a-distance style
             _face = MeshKit.Part("face", Head, HeadMesh(_skin), Vector3.zero, Vector3.one);
@@ -236,7 +246,8 @@ namespace RealmBound.Game.Characters
             MeshKit.Part("footR", KneeR, boot, Vector3.zero, Vector3.one);
         }
 
-        float _wide = 1f; bool _fem; Color _hairCol; GameObject _hem, _robe, _apron, _bust;
+        float _wide = 1f; bool _fem, _models; Color _hairCol; GameObject _hem, _robe, _apron, _bust, _pelvis;
+        Mesh NeckMesh(Color skin) => _models ? Model("neck", ("skin", skin)) : MeshKit.Tube(skin);
 
         void BuildHair(Appearance look)
         {
@@ -244,6 +255,9 @@ namespace RealmBound.Game.Characters
             var m = MeshKit.Ball(hc);
             var root = new GameObject("hair").transform; root.SetParent(Head, false);
             _hair = root.gameObject;
+            int style = Mathf.Abs(look.HairStyle) % 7;
+            var model = style == 0 ? null : Model("hair" + style, ("hair", hc));
+            if (model != null) { MeshKit.Part("hair" + style, root, model, Vector3.zero, Vector3.one); return; }
             void P(string n, Mesh mesh, Vector3 at, Vector3 size, Quaternion? r = null) => MeshKit.Part(n, root, mesh, at, size, r);
             switch (Mathf.Abs(look.HairStyle) % 7)
             {
@@ -337,7 +351,7 @@ namespace RealmBound.Game.Characters
 
         public void SetArmour(Color c, bool plate)
         {
-            _torsoGo.GetComponent<MeshFilter>().sharedMesh = TorsoMesh(c, plate ? c * 0.7f : c * 0.8f, plate);
+            _torsoGo.GetComponent<MeshFilter>().sharedMesh = TorsoMesh(c, plate ? c * 0.7f : c * 0.8f, plate, _fem);
             _upperL.GetComponent<MeshFilter>().sharedMesh = SleeveMesh(c);
             _upperR.GetComponent<MeshFilter>().sharedMesh = SleeveMesh(c);
             if (_bust) _bust.GetComponent<MeshFilter>().sharedMesh = MeshKit.Ball(plate ? c * 1.12f : c);
@@ -345,8 +359,10 @@ namespace RealmBound.Game.Characters
             foreach (Transform t in Torso) if (t.name == "pauldron") Destroy(t.gameObject);
             if (plate)
             {
+                var shoulder = Model("pauldron", ("metal", c));
                 foreach (var x in new[] { -0.26f, 0.26f })
                 {
+                    if (shoulder != null) { MeshKit.Part("pauldron", Torso, shoulder, new Vector3(x * _wide, 0.47f, 0), new Vector3(Mathf.Sign(x), 1, 1)); continue; }
                     MeshKit.Part("pauldron", Torso, MeshKit.Ball(c * 1.1f), new Vector3(x * _wide, 0.47f, 0), new Vector3(0.21f, 0.15f, 0.23f));
                     MeshKit.Part("pauldron", Torso, MeshKit.Ball(c * 0.85f), new Vector3(x * _wide * 1.05f, 0.43f, 0), new Vector3(0.19f, 0.06f, 0.21f));
                 }
@@ -359,18 +375,26 @@ namespace RealmBound.Game.Characters
             if (on == _goblin) return;
             _goblin = on;
             var skin = on ? c : _skin;
-            _neck.GetComponent<MeshFilter>().sharedMesh = MeshKit.Tube(skin);
+            _neck.GetComponent<MeshFilter>().sharedMesh = NeckMesh(skin);
             _face.GetComponent<MeshFilter>().sharedMesh = HeadMesh(skin);
             _nose.GetComponent<MeshFilter>().sharedMesh = FaceMesh(on ? skin * 0.6f : _hairCol * 0.85f);
             if (_goblinNose) Destroy(_goblinNose);
-            if (on) _goblinNose = MeshKit.Part("goblin nose", Head, MeshKit.Box(skin * 0.9f), new Vector3(0, 0.13f, 0.16f), new Vector3(0.06f, 0.08f, 0.11f), Quaternion.Euler(-15, 0, 0));
+            var gNose = on ? Model("goblin_nose", ("skin", skin * 0.92f)) : null;
+            if (on && gNose != null) _goblinNose = MeshKit.Part("goblin nose", Head, gNose, Vector3.zero, Vector3.one);
+            else if (on) _goblinNose = MeshKit.Part("goblin nose", Head, MeshKit.Box(skin * 0.9f), new Vector3(0, 0.13f, 0.16f), new Vector3(0.06f, 0.08f, 0.11f), Quaternion.Euler(-15, 0, 0));
             _lowerL.GetComponent<MeshFilter>().sharedMesh = ForearmMesh(skin);
             _lowerR.GetComponent<MeshFilter>().sharedMesh = ForearmMesh(skin);
             _fistL.GetComponent<MeshFilter>().sharedMesh = HandMesh(skin);
             _fistR.GetComponent<MeshFilter>().sharedMesh = HandMesh(skin);
             if (_earL) Destroy(_earL); if (_earR) Destroy(_earR);
             _earL = _earR = null;
-            if (on)
+            var gEar = on ? Model("goblin_ear", ("skin", skin)) : null;
+            if (on && gEar != null)
+            {
+                _earL = MeshKit.Part("earL", Head, gEar, Vector3.zero, new Vector3(-1, 1, 1));
+                _earR = MeshKit.Part("earR", Head, gEar, Vector3.zero, Vector3.one);
+            }
+            else if (on)
             {
                 _earL = MeshKit.Part("earL", Head, MeshKit.Box(skin), new Vector3(-0.16f, 0.17f, -0.01f), new Vector3(0.16f, 0.05f, 0.05f), Quaternion.Euler(0, 15, -28));
                 _earR = MeshKit.Part("earR", Head, MeshKit.Box(skin), new Vector3(0.16f, 0.17f, -0.01f), new Vector3(0.16f, 0.05f, 0.05f), Quaternion.Euler(0, -15, 28));
@@ -381,6 +405,7 @@ namespace RealmBound.Game.Characters
 
         public void SetLegs(Color c)
         {
+            if (_models && _pelvis) _pelvis.GetComponent<MeshFilter>().sharedMesh = Model("pelvis", ("cloth", c));
             _thighL.GetComponent<MeshFilter>().sharedMesh = ThighMesh(c);
             _thighR.GetComponent<MeshFilter>().sharedMesh = ThighMesh(c);
             _shinL.GetComponent<MeshFilter>().sharedMesh = ShinMesh(c * 0.92f);
@@ -390,6 +415,14 @@ namespace RealmBound.Game.Characters
         public void SetHelm(string model, Color c, Color? trim = null, bool glow = false)
         {
             if (_helm) Destroy(_helm);
+            var made = model == "cowl" ? Model("hood", ("cloth", c)) : model == "wizardhat" ? Model("wizardhat", ("cloth", c))
+                     : IsMetalHelm(model) ? Model("helm", ("metal", c)) : null;
+            if (made != null)
+            {
+                _helm = MeshKit.Part("helm", Head, made, Vector3.zero, Vector3.one, null, glow ? MeshKit.Glow(c * 0.35f) : null);
+                if (_hair) _hair.SetActive(false);
+                return;
+            }
             var b = new MeshBuilder();
             var tr = trim ?? MeshKit.Hex("#d9b44a");
             switch (model)
@@ -459,6 +492,10 @@ namespace RealmBound.Game.Characters
             if (_hair) _hair.SetActive(model == "circlet" || model == "garland" || model == "halo");
         }
 
+        static bool IsMetalHelm(string model) =>
+            model != "sunhat" && model != "jester" && model != "garland" && model != "antlers" && model != "spikecrown" && model != "halo"
+            && model != "wizardhat" && model != "cap" && model != "circlet" && model != "cowl";
+
         /// <summary>An open-faced metal helm sized to the head: skull cap, brow band, nose guard, cheek and neck guards, a ridge on top.</summary>
         static void MetalHelm(MeshBuilder b, Color c)
         {
@@ -509,6 +546,8 @@ namespace RealmBound.Game.Characters
         public void SetShield(Color c)
         {
             if (_shield) Destroy(_shield);
+            var made = Model("shield", ("paint", c));
+            if (made != null) { _shield = MeshKit.Part("shield", ElbowL, made, new Vector3(-0.08f, -0.14f, 0), Vector3.one); return; }
             var b = new MeshBuilder();
             b.Box(Vector3.zero, new Vector3(0.06f, 0.5f, 0.4f), c);
             b.Box(new Vector3(-0.035f, 0, 0), new Vector3(0.02f, 0.1f, 0.1f), MeshKit.Hex("#d9b44a"));
@@ -570,6 +609,8 @@ namespace RealmBound.Game.Characters
         public void SetCape(Color c)
         {
             if (_cape) Destroy(_cape);
+            var made = Model("cape", ("cloth", c));
+            if (made != null) { _cape = MeshKit.Part("cape", Torso, made, Vector3.zero, new Vector3(_wide, 1, 1)); return; }
             _cape = MeshKit.Part("cape", Torso, MeshKit.Box(c), new Vector3(0, 0.12f, -0.168f), new Vector3(0.44f * _wide, 0.8f, 0.03f), Quaternion.Euler(8, 0, 0));
         }
 

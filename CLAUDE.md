@@ -70,6 +70,9 @@ Other people play the GitHub release, so an update must never break or lose a re
 - Mining rocks and trees (since build 59) use `StockMin`/`StockMax` (ore or logs per node) instead of `DepleteChance`; the ore taken so far is saved in `WorldState.NodeTaken`. Ore supply per rock is stock divided by `RespawnTicks`, so change the two together. `Simulation.FindRock` decides which rock an AI picks.
 - Give every quest a level or skill requirement that matches its reward: an ungated quest is done by the whole realm within days and floods it with coins. Check "quest rewards" in a 14-day run.
 
+## Character models (build 63)
+- Character parts are modelled by `Tools/Blender/characters.py` in a background Blender (`"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup --python Tools/Blender/characters.py -- --preview <dir>`; never through the owner's open Blender) and exported as `.bytes` to `Resources/Models/Characters`. Material names are colour zones (`cloth`, `cloth*0.8` = darker cloth); `ModelLib.Get` recolours them. Each part sits in the joint frame of the `CharacterRig` piece it replaces; a missing file falls back to the procedural piece.
+
 ## Rules of the road
 - Never let AI bypass rules or fabricate items/coins/xp/news/player counts.
 - New content must be plannable by the AI and registered by the director automatically (it is, if it goes through ContentDb). Check new quests with `--quests` (AI planning only follows quest prerequisite chains about three deep). Every new item needs a use (EveryItemHasAUse test).

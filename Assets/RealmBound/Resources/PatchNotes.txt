@@ -1,6 +1,11 @@
-# RealmBound 0.5.0, build 62
+# RealmBound 0.5.0, build 63
 
 Newest changes first.
+
+## Build 63: a new look for adventurers
+• Adventurers have new, more detailed bodies: faces with eyes, brows, a nose and a mouth, six new hairstyles and beards, shaped tunics, belts with a buckle and pouch, hands, and proper boots.
+• Breastplates, shoulder plates, helmets, hoods, wizard hats, shields, capes, robes and smith's aprons are all remade. Goblins get new noses and ears.
+• Everyone keeps their own colours, and all the moves are the same.
 
 ## Build 62: farming
 • Greenhollow, by Brackenford, grows only the first crops now: potatoes, wheat, flax and brightleaf. Marshwort and emberroot grow at Goldfurrow Farmstead and Orrin's Ford, and frostcap at Pinehollow and Rimegate.
