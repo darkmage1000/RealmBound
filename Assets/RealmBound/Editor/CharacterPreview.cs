@@ -12,14 +12,17 @@ namespace RealmBound.EditorTools
     /// Renders a line-up of characters in edit mode (no play mode, nothing saved): every body type, several hair
     /// styles and skin tones, plate with a helm, a robed mage, a hooded figure, a smith and a goblin. Used to judge
     /// the character models. <c>CharacterPreview.Shot(path, yaw, action)</c> from MCP execute_code.
+    /// <c>weapons</c> ("sword,axe,pickaxe,...") puts one in each character's hand, in order; with action "Auto" each
+    /// then takes the pose it is used in (mining for the pickaxe, chopping for the axe, and so on).
     /// </summary>
     public static class CharacterPreview
     {
-        public static string Shot(string path, float yaw = 180f, string action = "Idle", int width = 1600, int height = 700, float zoom = 1f)
+        public static string Shot(string path, float yaw = 180f, string action = "Idle", int width = 1600, int height = 700, float zoom = 1f, string weapons = null)
         {
             var made = new List<GameObject>();
             var origin = new Vector3(8000, 0, 8000);
-            var act = (RigAction)System.Enum.Parse(typeof(RigAction), action);
+            var act = action == "Auto" ? RigAction.Idle : (RigAction)System.Enum.Parse(typeof(RigAction), action);
+            var held = string.IsNullOrEmpty(weapons) ? new string[0] : weapons.Split(',');
             var looks = new[]
             {
                 (new Appearance { BodyType = 0, SkinTone = 1, HairStyle = 1, HairColor = 2, ShirtColor = 1, PantsColor = 0 }, ""),
@@ -58,7 +61,16 @@ namespace RealmBound.EditorTools
                         case "hood": rig.SetHelm("cowl", MeshKit.Hex("#3f5a3a")); rig.SetCape(MeshKit.Hex("#3f5a3a")); rig.SetWeapon("bow", MeshKit.Hex("#8a6a3a")); break;
                         case "goblin": rig.SetGoblin(true, MeshKit.Hex("#6a9a3a")); break;
                     }
-                    rig.Action = act; rig.ActionRate = 0;
+                    var a = act;
+                    if (i < held.Length)
+                    {
+                        var w = held[i].Trim();
+                        // edit mode can't Destroy the preset weapon the rig would replace, so remove it here
+                        foreach (var t in rig.GetComponentsInChildren<Transform>(true)) if (t && t.name == "weapon") Object.DestroyImmediate(t.gameObject);
+                        rig.SetWeapon(w, MeshKit.Hex(w == "bow" || w == "rod" ? "#8a6a3a" : w == "staff" ? "#9ad0ff" : "#b8c0c8"));
+                        if (action == "Auto") a = AutoAction(w);
+                    }
+                    rig.Action = a; rig.ActionRate = 0;
                     typeof(CharacterRig).GetField("_actT", bf)?.SetValue(rig, 0.3f);
                     typeof(CharacterRig).GetMethod("Update", bf)?.Invoke(rig, null);
                 }
@@ -89,6 +101,21 @@ namespace RealmBound.EditorTools
                 foreach (var g in made) if (g) Object.DestroyImmediate(g);
                 foreach (var o in others) if (o) o.enabled = true;
                 RenderSettings.ambientLight = amb; RenderSettings.ambientMode = ambMode;
+            }
+        }
+
+        static RigAction AutoAction(string weapon)
+        {
+            switch (weapon)
+            {
+                case "pickaxe": return RigAction.Mine;
+                case "axe": return RigAction.Chop;
+                case "hammer": return RigAction.Smith;
+                case "rod": case "net": return RigAction.Fish;
+                case "bow": return RigAction.Ranged;
+                case "staff": return RigAction.Cast;
+                case "trowel": case "dagger": return RigAction.Craft;
+                default: return RigAction.Melee;
             }
         }
     }

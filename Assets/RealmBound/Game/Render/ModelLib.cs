@@ -92,7 +92,7 @@ namespace RealmBound.Game.Render
                 foreach (var z in zones) if (z.zone == m.Zone[i]) { col[i] = z.c; exact = true; }
                 if (exact) continue;
                 foreach (var z in zones)
-                    if (z.zone == m.Base[i]) { var c = z.c * m.Mult[i]; c.a = 1; col[i] = c; }
+                    if (z.zone == m.Base[i]) { var c = z.c * m.Mult[i]; col[i] = new Color(Mathf.Min(c.r, 1f), Mathf.Min(c.g, 1f), Mathf.Min(c.b, 1f), 1f); }
             }
             var colors = new Color[m.V.Length];
             for (int i = 0; i < colors.Length; i++)

@@ -72,6 +72,7 @@ Other people play the GitHub release, so an update must never break or lose a re
 
 ## Character models (build 63)
 - Character parts are modelled by `Tools/Blender/characters.py` in a background Blender (`"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup --python Tools/Blender/characters.py -- --preview <dir>`; never through the owner's open Blender) and exported as `.bytes` to `Resources/Models/Characters`. Material names are colour zones (`cloth`, `cloth*0.8` = darker cloth); `ModelLib.Get` recolours them. Each part sits in the joint frame of the `CharacterRig` piece it replaces; a missing file falls back to the procedural piece.
+- Weapons and tools (build 64) come from `Tools/Blender/weapons.py` into `Resources/Models/Weapons`: grip at the origin, length along Blender +Z, blade towards +X; the "tint" zone takes the item colour.
 
 ## Rules of the road
 - Never let AI bypass rules or fabricate items/coins/xp/news/player counts.

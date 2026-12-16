@@ -1,6 +1,10 @@
-# RealmBound 0.5.0, build 63
+# RealmBound 0.5.0, build 64
 
 Newest changes first.
+
+## Build 64: weapons and tools
+• Every weapon and tool is remade: daggers and swords with a guard and pommel, axes and battleaxes with proper heads, a curved pickaxe, a smith's hammer, the trowel, a spear, a bow with a string, staffs with an orb held in wooden claws, a fishing rod with a reel, and a landing net.
+• Weapons keep the colour of their metal or wood, so a bronze sword still looks bronze.
 
 ## Build 63: a new look for adventurers
 • Adventurers have new, more detailed bodies: faces with eyes, brows, a nose and a mouth, six new hairstyles and beards, shaped tunics, belts with a buckle and pouch, hands, and proper boots.

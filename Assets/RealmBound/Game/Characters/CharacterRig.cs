@@ -622,6 +622,9 @@ namespace RealmBound.Game.Characters
 
         public static GameObject BuildWeapon(string model, Color c, Transform hand)
         {
+            // modelled in Blender (Tools/Blender/weapons.py) when there is one; "tint" takes the item's colour
+            var made = ModelLib.Get("Weapons/" + model, ("tint", c));
+            if (made != null) return MeshKit.Part("weapon", hand, made, Vector3.zero, Vector3.one, Quaternion.Euler(90, 0, 0));
             var b = new MeshBuilder();
             var wood = MeshKit.Hex("#6b4a2f"); var grip = MeshKit.Hex("#3a2a1a"); var gold = MeshKit.Hex("#d9b44a");
             switch (model)
