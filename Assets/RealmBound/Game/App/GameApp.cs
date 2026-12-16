@@ -81,6 +81,7 @@ namespace RealmBound.Game.App
             BuildUiRoot();
             ApplyProfile();
             EnsureCamera();
+            gameObject.AddComponent<RealmBound.Game.UI.FpsCounter>();
             _launcher = gameObject.AddComponent<LauncherUI>();
             _launcher.Init(UiRoot);
             PhoneBench.TryStart(this);

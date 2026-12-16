@@ -618,13 +618,14 @@ namespace RealmBound.Game.Characters
         {
             if (_weapon) Destroy(_weapon);
             _weapon = BuildWeapon(model, c, HandR);
+            _short = model == "dagger"; _spear = model == "spear";
         }
 
         public static GameObject BuildWeapon(string model, Color c, Transform hand)
         {
             // modelled in Blender (Tools/Blender/weapons.py) when there is one; "tint" takes the item's colour
             var made = ModelLib.Get("Weapons/" + model, ("tint", c));
-            if (made != null) return MeshKit.Part("weapon", hand, made, Vector3.zero, Vector3.one, Quaternion.Euler(90, 0, 0));
+            if (made != null) return MeshKit.Part("weapon", hand, made, GripAt(model), Vector3.one, InHand(model));
             var b = new MeshBuilder();
             var wood = MeshKit.Hex("#6b4a2f"); var grip = MeshKit.Hex("#3a2a1a"); var gold = MeshKit.Hex("#d9b44a");
             switch (model)
@@ -653,9 +654,27 @@ namespace RealmBound.Game.Characters
                 case "net": b.Cylinder(Vector3.zero, 0.02f, 0.02f, 0.9f, 5, wood); b.Sphere(new Vector3(0, 1.0f, 0), new Vector3(0.25f, 0.2f, 0.25f), 4, 6, MeshKit.Hex("#c9b18a")); break;
                 default: b.Box(new Vector3(0, 0.1f, 0), new Vector3(0.05f, 0.3f, 0.05f), c); break;
             }
-            var go = MeshKit.Part("weapon", hand, b.Build("weapon:" + model), Vector3.zero, Vector3.one, Quaternion.Euler(90, 0, 0));
+            var go = MeshKit.Part("weapon", hand, b.Build("weapon:" + model), GripAt(model), Vector3.one, InHand(model));
             return go;
         }
+
+        /// <summary>How a weapon sits in the fist: pointing out of it, and for anything with an edge or a head (axes,
+        /// picks, hammers, blades, the trowel) turned so the edge leads the swing instead of facing sideways.</summary>
+        static Quaternion InHand(string model)
+        {
+            switch (model)
+            {
+                case "axe": case "battleaxe": case "pickaxe": case "hammer": case "sword": case "dagger": case "trowel":
+                    return Quaternion.Euler(90, 0, 0) * Quaternion.Euler(0, EdgeTurn, 0);
+                default: return Quaternion.Euler(90, 0, 0);
+            }
+        }
+        public static float EdgeTurn = -90f;
+
+        /// <summary>Where along the weapon the fist holds it: a spear is held part way up the shaft (the butt
+        /// behind the hand), so drawn back its point is short of the foe and the thrust drives it in.</summary>
+        static Vector3 GripAt(string model) => model == "spear" ? new Vector3(0, 0, -SpearGrip) : Vector3.zero;
+        public static float SpearGrip = 0.65f;
 
         /// <summary>Temporarily show a tool for an activity (pickaxe while mining, etc.) without touching gear.</summary>
         GameObject _tool; string _toolModel;
@@ -703,6 +722,7 @@ namespace RealmBound.Game.Characters
             float armAmp = moving ? (running ? 50f : 26f) : 4f;
             Quaternion la = Quaternion.Euler(-s * armAmp, 0, -6f), ra = Quaternion.Euler(s * armAmp, 0, 6f);
             Quaternion le = Quaternion.Euler(moving ? -(running ? 70f : 20f) : -8f, 0, 0), re = le;
+            float wrist = 0;   // bends the right hand: tips a held weapon down along the swing onto what it hits
             if (!moving || Action == RigAction.Melee || Action == RigAction.Ranged || Action == RigAction.Cast)
             {
                 float t = _actT * Mathf.PI * 2;
@@ -710,19 +730,19 @@ namespace RealmBound.Game.Characters
                 switch (Action)
                 {
                     case RigAction.Mine:
-                        ra = Quaternion.Euler(-150 + swing * 130, 0, 10); re = Quaternion.Euler(-30 + swing * 25, 0, 0);
+                        ra = Quaternion.Euler(-150 + swing * MineSwing, 0, 10); re = Quaternion.Euler(-30 + swing * 25, 0, 0); wrist = -20 + swing * MineWrist;
                         la = Quaternion.Euler(-120 + swing * 100, 0, -10); le = Quaternion.Euler(-40, 0, 0);
                         Torso.localRotation = Quaternion.Euler(10 + swing * 18, 0, 0); break;
                     case RigAction.Chop:
                         // one-handed: the axe hand winds up high and out, then cuts down and across; the free arm hangs loose for balance
-                        ra = Quaternion.Euler(-160 + swing * 125, 0, 40 - swing * 50); re = Quaternion.Euler(-40 + swing * 30, 0, 0);
+                        ra = Quaternion.Euler(-160 + swing * ChopSwing, 0, 40 - swing * 50); re = Quaternion.Euler(-40 + swing * 30, 0, 0); wrist = -20 + swing * ChopWrist;
                         la = Quaternion.Euler(-12 + swing * 8, 0, -14); le = Quaternion.Euler(-25, 0, 0);
                         Torso.localRotation = Quaternion.Euler(4 + swing * 10, 15 - swing * 30, 0); break;
                     case RigAction.Fish:
                         ra = Quaternion.Euler(-55 + Mathf.Sin(t * 0.3f) * 6, 0, 8); re = Quaternion.Euler(-30, 0, 0);
                         la = Quaternion.Euler(-45, 0, -8); le = Quaternion.Euler(-50, 0, 0); break;
                     case RigAction.Smith:
-                        ra = Quaternion.Euler(-70 + swing * 55, 0, 6); re = Quaternion.Euler(-50 + swing * 35, 0, 0);
+                        ra = Quaternion.Euler(-75 + swing * SmithSwing, 0, 6); re = Quaternion.Euler(-55 + swing * 30, 0, 0); wrist = -10 + swing * SmithWrist;
                         la = Quaternion.Euler(-40, 0, -8); le = Quaternion.Euler(-60, 0, 0);
                         Torso.localRotation = Quaternion.Euler(14, 0, 0); break;
                     case RigAction.Cook:
@@ -733,9 +753,13 @@ namespace RealmBound.Game.Characters
                         la = Quaternion.Euler(-45 - w, 0, -14); le = Quaternion.Euler(-60, 0, 0);
                         Torso.localRotation = Quaternion.Euler(12, 0, 0); Head.localRotation = Quaternion.Euler(18, 0, 0); break;
                     case RigAction.Melee:
-                        ra = Quaternion.Euler(-40 - (1 - _strike) * 0 - Mathf.Sin(_strike * Mathf.PI) * 100 + _strike * 60, 0, 15); re = Quaternion.Euler(-35, 0, 0);
+                        if (_spear) { SpearThrust(_strike, out ra, out re, out la, out le, out wrist); break; }
+                        MeleeArm(_strike, _short, out var armX, out var elbowX, out wrist);
+                        ra = Quaternion.Euler(armX, 0, 15); re = Quaternion.Euler(elbowX, 0, 0);
                         la = Quaternion.Euler(-30, 0, -12); le = Quaternion.Euler(-60, 0, 0);
-                        Torso.localRotation = Quaternion.Euler(6 + Mathf.Sin(_strike * Mathf.PI) * 10, -Mathf.Sin(_strike * Mathf.PI) * 25, 0); break;
+                        // lean into the blow as it lands, so short weapons reach too
+                        float lunge = Mathf.Exp(-Mathf.Pow((_strike - 0.2f) / 0.15f, 2));
+                        Torso.localRotation = Quaternion.Euler(6 + Mathf.Sin(_strike * Mathf.PI) * 10 + lunge * (_short ? MeleeLeanShort : MeleeLean), -Mathf.Sin(_strike * Mathf.PI) * 25, 0); break;
                     case RigAction.Ranged:
                         la = Quaternion.Euler(-90, 0, -5); le = Quaternion.Euler(0, 0, 0);
                         ra = Quaternion.Euler(-90, 0, 25 + (1 - _strike) * 20); re = Quaternion.Euler(-100 + _strike * 60, 0, 0);
@@ -754,6 +778,65 @@ namespace RealmBound.Game.Characters
             }
             ShoulderL.localRotation = la; ShoulderR.localRotation = ra;
             ElbowL.localRotation = le; ElbowR.localRotation = re;
+            HandR.localRotation = Quaternion.Euler(wrist, 0, 0);
+        }
+
+        // how far each work swing comes down, and how much the wrist snaps the tool onto the target at the bottom
+        public static float MineSwing = 110, MineWrist = 55, ChopSwing = 95, ChopWrist = 60, SmithSwing = 50, SmithWrist = 40;
+        public static float MeleeHitArm = -72, MeleeHitWrist = 68, MeleeLean = 14, MeleeLeanShort = 28, MeleeHitArmShort = -95, MeleeHitWristShort = 88;
+        bool _spear;   // a spear stabs instead of swinging (SpearThrust)
+        public static float SpearHitArm = -88, SpearLean = 18, SpearDip = 8;
+        bool _short;   // a short blade (the dagger): thrust it straight out along the arm, leaning in, so it still lands
+
+        /// <summary>A melee strike as _strike runs from 1 (just struck) to 0: the arm winds up overhead with the
+        /// weapon cocked back, comes down hard to the front with the wrist snapping the blade onto the target, then
+        /// eases back to guard.</summary>
+        static void MeleeArm(float s, bool shortBlade, out float arm, out float elbow, out float wrist)
+        {
+            float hitArm = shortBlade ? MeleeHitArmShort : MeleeHitArm, hitWrist = shortBlade ? MeleeHitWristShort : MeleeHitWrist;
+            if (s > 0.55f)
+            {
+                float u = (1 - s) / 0.45f; u = u * u * (3 - 2 * u);
+                arm = Mathf.Lerp(-40, -155, u); elbow = Mathf.Lerp(-35, -60, u); wrist = Mathf.Lerp(10, -30, u);
+            }
+            else if (s > 0.2f)
+            {
+                float u = (0.55f - s) / 0.35f; u *= u;
+                arm = Mathf.Lerp(-155, hitArm, u); elbow = Mathf.Lerp(-60, -5, u); wrist = Mathf.Lerp(-30, hitWrist, u);
+            }
+            else
+            {
+                float u = (0.2f - s) / 0.2f;
+                arm = Mathf.Lerp(hitArm, -40, u); elbow = Mathf.Lerp(-5, -35, u); wrist = Mathf.Lerp(hitWrist, 10, u);
+            }
+        }
+
+        /// <summary>A spear thrust as _strike runs from 1 (just struck) to 0: drawn back to the hip, driven straight
+        /// out at chest height with a lean, then back to guard. The wrist keeps the point on the target the whole way
+        /// (the spear's pitch is torso lean + shoulder + elbow + wrist, so the wrist takes up the rest), and the
+        /// other hand comes forward under the shaft.</summary>
+        void SpearThrust(float s, out Quaternion ra, out Quaternion re, out Quaternion la, out Quaternion le, out float wrist)
+        {
+            float a, e, lean, yaw;
+            if (s > 0.55f)
+            {
+                float u = (1 - s) / 0.45f; u = u * u * (3 - 2 * u);
+                a = Mathf.Lerp(-30, -12, u); e = Mathf.Lerp(-70, -110, u); lean = Mathf.Lerp(6, 0, u); yaw = Mathf.Lerp(0, -18, u);
+            }
+            else if (s > 0.2f)
+            {
+                float u = (0.55f - s) / 0.35f; u *= u;
+                a = Mathf.Lerp(-12, SpearHitArm, u); e = Mathf.Lerp(-110, 0, u); lean = Mathf.Lerp(0, SpearLean, u); yaw = Mathf.Lerp(-18, 6, u);
+            }
+            else
+            {
+                float u = (0.2f - s) / 0.2f; u = u * u * (3 - 2 * u);
+                a = Mathf.Lerp(SpearHitArm, -30, u); e = Mathf.Lerp(0, -70, u); lean = Mathf.Lerp(SpearLean, 6, u); yaw = Mathf.Lerp(6, 0, u);
+            }
+            wrist = SpearDip - (lean + a + e);
+            ra = Quaternion.Euler(a, 0, 8); re = Quaternion.Euler(e, 0, 0);
+            la = Quaternion.Euler(Mathf.Lerp(-35, -60, Mathf.InverseLerp(-12, SpearHitArm, a)), 0, -14); le = Quaternion.Euler(-45, 0, 0);
+            Torso.localRotation = Quaternion.Euler(lean, yaw, 0);
         }
 
         void Die(float dt)

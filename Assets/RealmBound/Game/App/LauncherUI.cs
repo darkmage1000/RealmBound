@@ -476,6 +476,7 @@ namespace RealmBound.Game.App
                 UiKit.Button(row.transform, $"{GameSettings.ProfileName(p)}\n<size=11>{(v.Fps < 0 ? "no frame limit" : v.Fps + " frames a second")} · {v.MaxAdventurers} nearby</size>", () => { GameSettings.Profile = pp; App.ApplyProfile(); Rebuild(); }, GameSettings.Profile == p ? UiKit.PlayCol : (Color?)null, 14).gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             }
             UiKit.Button(list, $"Show fewer adventurers automatically if the game slows down: {(GameSettings.AutoPerf ? "on" : "off")}", () => { GameSettings.AutoPerf = !GameSettings.AutoPerf; Rebuild(); }, null, 15).Size(36);
+            UiKit.Button(list, $"Frame rate counter on screen: {(GameSettings.ShowFps ? "on" : "off")}", () => { GameSettings.ShowFps = !GameSettings.ShowFps; Rebuild(); }, null, 15).Size(36);
             UiKit.Label(list, "<color=#a09080>Profiles only change rendering and how many adventurers are shown near you. Every adventurer is always simulated and all content stays available.</color>", 14).Size(40);
             if (App.Sim != null)
             {

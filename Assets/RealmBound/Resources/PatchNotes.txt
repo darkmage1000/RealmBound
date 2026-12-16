@@ -1,6 +1,13 @@
-# RealmBound 0.5.0, build 64
+# RealmBound 0.5.0, build 65
 
 Newest changes first.
+
+## Build 65
+• A frame rate counter: switch on "Frame rate counter on screen" in Settings (in the launcher or in the game). It shows frames a second at the top of the screen, and the slowest recent frame so you can spot stutters.
+• Swings land: axes bite into the trunk, picks into the rock, the hammer comes down on the anvil, and swords, axes, daggers and spears strike the monster you're fighting. Before, most swings stopped short in the air.
+• Axe heads, pick heads, hammers and blades now face the way they swing instead of sideways.
+• Spears stab: drawn back to the hip and driven straight into the foe, held part way up the shaft. Daggers finish with a thrust.
+• You and the adventurers stand closer to trees, rocks and anvils to work them, and fighters stand at the right distance for the size and shape of each monster: further from a wyrm's snout, closer to a goblin.
 
 ## Build 64: weapons and tools
 • Every weapon and tool is remade: daggers and swords with a guard and pommel, axes and battleaxes with proper heads, a curved pickaxe, a smith's hammer, the trowel, a spear, a bow with a string, staffs with an orb held in wooden claws, a fishing rod with a reel, and a landing net.

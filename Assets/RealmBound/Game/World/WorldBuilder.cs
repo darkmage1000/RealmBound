@@ -527,6 +527,7 @@ namespace RealmBound.Game.World
                         var it = go.AddComponent<Interactable>();
                         it.Kind = InteractKind.Node; it.Location = l.Id; it.Id = nd.Id; it.Index = i; it.Label = nd.Name;
                         it.Reach = nd.Model == "fishspot" ? 3.2f : nd.Model == "rock" ? 1.9f : 2.2f;
+                        if (nd.Skill == "woodcutting" || nd.Skill == "mining") it.WorkDist = Characters.ActivityAnim.WorkDistance(nd);
                         if (nd.Model == "fishspot") { var sc = go.AddComponent<SphereCollider>(); sc.radius = 1.6f; sc.isTrigger = false; }
                         else if (nd.Model == "rock")
                         {
@@ -587,6 +588,7 @@ namespace RealmBound.Game.World
                 go.transform.rotation = dir.sqrMagnitude > 0.01f ? Quaternion.LookRotation(station == GameRules.TaskBoard && _L.StationFacing(loc, station).HasValue ? -dir : dir) : Quaternion.identity;
                 var it = go.AddComponent<Interactable>();
                 it.Kind = InteractKind.Station; it.Location = loc; it.Id = station; it.Label = Characters.ActivityAnim.Pretty(station); it.Reach = 2.4f;
+                if (station == "anvil") it.WorkDist = Characters.ActivityAnim.StationDistance(station);
                 if (_L.StationFacing(loc, station).HasValue) MarkIndoor(it, pos, dir);
                 var bc = go.AddComponent<BoxCollider>(); bc.center = new Vector3(0, 0.8f, 0); bc.size = new Vector3(2f, 1.6f, 1.8f);
                 if (station == "obelisk" || station == "ritual_circle")

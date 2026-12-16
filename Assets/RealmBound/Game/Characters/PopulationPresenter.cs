@@ -220,7 +220,7 @@ namespace RealmBound.Game.Characters
                     {
                         var mark = Mark(a.World, act.Location, act.Target, act.NodeIndex);   // a patrolling guard: stand by them, wherever they stopped
                         if (mark) return _L.WorkSpot(mark.transform.position, c, a.Id, 1.1f);
-                        return _L.WorkSpot(_L.NodePos(act.Location, act.Target, act.NodeIndex), c, a.Id, _sim.Db.Nodes[act.Target].Model == "fishspot" ? 3.0f : 1.5f);
+                        return _L.WorkSpot(_L.NodePos(act.Location, act.Target, act.NodeIndex), c, a.Id, ActivityAnim.WorkDistance(_sim.Db.Nodes[act.Target]));
                     }
                     break;
                 case ActionKind.Fight:
@@ -231,12 +231,12 @@ namespace RealmBound.Game.Characters
                         var fighter = Fighter(a);
                         if (style != CombatStyle.Melee && monster && fighter && monster.InReach(fighter.position, style)) return fighter.position;
                         var mpos = monster ? monster.transform.position : _L.MonsterHome(act.Location, act.Target, act.NodeIndex);
-                        return _L.WorkSpot(mpos, c, a.Id, style == CombatStyle.Melee ? 1.5f + _sim.Db.Monsters[act.Target].Scale * 0.4f : WorldLayout.DistanceAttackReach - 0.25f);
+                        return _L.WorkSpot(mpos, c, a.Id, style == CombatStyle.Melee ? (monster ? monster.MeleeStand : ActivityAnim.MeleeStand(_sim.Db.Monsters[act.Target], false)) : WorldLayout.DistanceAttackReach - 0.25f);
                     }
                     break;
                 case ActionKind.Craft:
                     var rc = _sim.Db.Recipes[act.Target];
-                    if (rc.Station != "none") return _L.WorkSpot(_L.StationPos(act.Location, rc.Station), c, a.Id, 1.5f);
+                    if (rc.Station != "none") return _L.WorkSpot(_L.StationPos(act.Location, rc.Station), c, a.Id, ActivityAnim.StationDistance(rc.Station));
                     break;
             }
             return _L.IdleSpot(a.Location, a.Id);
@@ -487,6 +487,8 @@ namespace RealmBound.Game.Characters
         MonoBehaviour _rig; Vector3 _home, _wander; float _nextWander;
         NavMeshAgent _walker;
         float _meleeReach, _nextPath;
+        /// <summary>How far from this monster's centre a melee fighter stands.</summary>
+        public float MeleeStand { get; private set; } = 1.5f;
         bool _wasDead;
         long _lastAttack; Transform _hpBar, _hpFill; float _hpShowUntil;
         bool _delve;                       // one of the player's dungeon monsters (index into their DelveRun)
@@ -537,7 +539,8 @@ namespace RealmBound.Game.Characters
             var cc = gameObject.AddComponent<CapsuleCollider>(); cc.center = new Vector3(0, 0.9f * def.Scale, 0); cc.height = 1.8f * def.Scale; cc.radius = 0.5f * def.Scale;
             var it = gameObject.AddComponent<Interactable>();
             it.Kind = InteractKind.Monster; it.Location = _loc; it.Id = def.Id; it.Index = _idx; it.Reach = (1.6f + def.Scale * 0.5f) * (boss ? 1.3f : 1f);
-            _meleeReach = it.Reach + 0.4f;
+            MeleeStand = ActivityAnim.MeleeStand(def, boss);
+            _meleeReach = MeleeStand + 0.45f;   // close enough for a swing to land (see ActivityAnim.MeleeStand)
             it.Label = $"{(boss ? "Boss: " : "")}{def.Name} (level {ContentDb.CombatLevelOf(def)})";
             var bar = new GameObject("hp"); bar.transform.SetParent(transform, false); bar.transform.localPosition = new Vector3(0, 2.2f * def.Scale + 0.3f, 0);
             bar.AddComponent<World.Billboard>();

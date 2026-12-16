@@ -812,6 +812,7 @@ namespace RealmBound.Game.UI
             var off = _sim.State.Settings;
             UiKit.Button(list, $"Realm carries on while you're away: {(off.OfflineProgression ? "on" : "off")} (up to {off.MaxCatchUpHours} hours)", () => { off.OfflineProgression = !off.OfflineProgression; RefreshSide(true); }, null, 14).Size(32);
             ChatVoiceSettings(list);
+            UiKit.Button(list, $"Frame rate counter on screen: {(GameSettings.ShowFps ? "on" : "off")}", () => { GameSettings.ShowFps = !GameSettings.ShowFps; RefreshSide(true); }, null, 14).Size(32);
             UiKit.Button(list, $"Touch joystick: {(GameSettings.ShowJoystick ? "shown" : "hidden")}", () => { GameSettings.ShowJoystick = !GameSettings.ShowJoystick; _joy?.gameObject.SetActive(GameSettings.ShowJoystick); RefreshSide(true); }, null, 14).Size(32);
             UiKit.Button(list, "Save now", () => { GameApp.I.SaveWorld(); Game("World saved."); }, null, 14).Size(32);
             UiKit.Button(list, "Log out to launcher", () => OnLogout?.Invoke(), new Color(0.45f, 0.15f, 0.12f), 15).Size(36);

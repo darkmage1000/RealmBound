@@ -20,6 +20,8 @@ namespace RealmBound.Game.App
         /// <summary>Phones: keep copies of your realm in Downloads, where uninstalling the game doesn't delete them.</summary>
         public static bool DownloadsCopy { get => PlayerPrefs.GetInt("rb.downloadscopy", 1) == 1; set => PlayerPrefs.SetInt("rb.downloadscopy", value ? 1 : 0); }
         public static bool AutoPerf { get => PlayerPrefs.GetInt("rb.autoperf", 1) == 1; set => PlayerPrefs.SetInt("rb.autoperf", value ? 1 : 0); }
+        /// <summary>A frame-rate readout at the top of the screen (Settings, for checking how smoothly the game runs).</summary>
+        public static bool ShowFps { get => PlayerPrefs.GetInt("rb.fps", 0) == 1; set => PlayerPrefs.SetInt("rb.fps", value ? 1 : 0); }
         public static bool ShowJoystick { get => PlayerPrefs.GetInt("rb.joy", Application.isMobilePlatform ? 1 : 0) == 1; set => PlayerPrefs.SetInt("rb.joy", value ? 1 : 0); }
         public static string LastWorldFile { get => PlayerPrefs.GetString("rb.lastworld", ""); set => PlayerPrefs.SetString("rb.lastworld", value); }
         public static int LastServer { get => PlayerPrefs.GetInt("rb.lastserver", 1); set => PlayerPrefs.SetInt("rb.lastserver", value); }

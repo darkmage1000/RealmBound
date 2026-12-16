@@ -73,6 +73,7 @@ Other people play the GitHub release, so an update must never break or lose a re
 ## Character models (build 63)
 - Character parts are modelled by `Tools/Blender/characters.py` in a background Blender (`"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup --python Tools/Blender/characters.py -- --preview <dir>`; never through the owner's open Blender) and exported as `.bytes` to `Resources/Models/Characters`. Material names are colour zones (`cloth`, `cloth*0.8` = darker cloth); `ModelLib.Get` recolours them. Each part sits in the joint frame of the `CharacterRig` piece it replaces; a missing file falls back to the procedural piece.
 - Weapons and tools (build 64) come from `Tools/Blender/weapons.py` into `Resources/Models/Weapons`: grip at the origin, length along Blender +Z, blade towards +X; the "tint" zone takes the item colour.
+- Swings (build 65): `Editor/SwingPreview.Sheet(path)` renders each tool and weapon at wind-up, mid-swing and contact against a tree, rock, anvil or dummy. Where people stand to work or fight is in `ActivityAnim.WorkDistance`/`StationDistance`/`MeleeStand` (AI and player both); pose tunables are statics on `CharacterRig` (`ChopWrist`, `MeleeHitArm`, `SpearGrip`...). Check the sheet after changing either.
 
 ## Rules of the road
 - Never let AI bypass rules or fabricate items/coins/xp/news/player counts.

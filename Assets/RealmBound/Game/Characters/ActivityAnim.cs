@@ -5,6 +5,52 @@ namespace RealmBound.Game.Characters
     /// <summary>One place that decides how a gathering node or recipe looks when performed (player and AI alike).</summary>
     public static class ActivityAnim
     {
+        // ---- where to stand so the swing lands on the thing (AI and player alike; checked with Editor/SwingPreview) ----
+
+        /// <summary>Distance from a node's centre to stand and work it: the axe head reaches the bark of each kind
+        /// of tree, the pick the face of the rock.</summary>
+        public static float WorkDistance(ResourceNodeDef nd)
+        {
+            if (nd.Model == "fishspot") return 3.0f;
+            if (nd.Skill == "woodcutting")
+                switch (nd.Model)
+                {
+                    case "oak": case "elder": return 1.22f;
+                    case "spiritbark": return 1.1f;
+                    case "willow": return 1.06f;
+                    case "maple": return 1.03f;
+                    default: return 0.97f;
+                }
+            if (nd.Skill == "mining" || nd.Model == "rock") return 1.3f;
+            return 1.5f;
+        }
+
+        /// <summary>Distance from a station's centre to work at it: close enough at an anvil for the hammer to land.</summary>
+        public static float StationDistance(string station) => station == "anvil" ? 0.68f : 1.5f;
+
+        /// <summary>Distance from a monster's centre for a melee fighter: a weapon's reach (about a metre) past the
+        /// front of its body, which depends on its shape (a wolf's snout or a wyrm's head sticks out much further
+        /// than a goblin's chest).</summary>
+        public static float MeleeStand(MonsterDef m, bool boss)
+        {
+            float front;
+            switch (m.Model)
+            {
+                case "golem": front = 0.4f; break;
+                case "quadruped": case "spider": front = 1.2f; break;
+                case "crab": front = 1.1f; break;
+                case "serpent": front = 1.3f; break;
+                case "wyrm": front = 1.75f; break;
+                case "scorpion": front = 1.25f; break;
+                case "beetle": front = 0.9f; break;
+                case "flyer": front = 0.8f; break;
+                case "spirit": front = 0.75f; break;
+                case "bird": front = 0.55f; break;
+                default: front = 0.25f; break;   // people and people-shaped things
+            }
+            return 1.0f + front * m.Scale * (boss ? 1.35f : 1f);
+        }
+
         public static RigAction ForNode(ResourceNodeDef nd, out string tool, out bool running)
         {
             running = false;

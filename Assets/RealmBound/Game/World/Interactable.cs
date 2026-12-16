@@ -14,6 +14,8 @@ namespace RealmBound.Game.World
         public int AdventurerId = -1;
         public string Label;
         public float Reach = 2.2f;
+        /// <summary>Where the player stops to work it (trees, rocks, an anvil), so the swing lands; 0 = anywhere in reach.</summary>
+        public float WorkDist;
         /// <summary>Indoors: the building it's in (you must be inside to use it) and where to stand to use it.</summary>
         public string Interior;
         public Vector3? ApproachPoint;

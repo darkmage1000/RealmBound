@@ -574,7 +574,7 @@ namespace RealmBound.Game.Player
             // indoors: you have to be in the same room (no banking through the wall)
             bool sameRoom = _pending.Interior == null || (_L.Interiors.TryGetValue(_pending.Interior, out var room) && room.Contains(transform.position, 0.1f));
             bool close = attacking ? _pending.GetComponent<MonsterView>().InReach(transform.position, GameRules.StyleOf(_sim.Db, H))
-                : d.magnitude <= _pending.Reach + 0.4f && sameRoom;
+                : d.magnitude <= (_pending.WorkDist > 0 ? _pending.WorkDist + 0.15f : _pending.Reach + 0.4f) && sameRoom;
             bool stuck = _approachTarget.HasValue && !attacking && !_agent.pathPending && _agent.remainingDistance < 0.2f && d.magnitude <= _pending.Reach + 2.5f;
             if (close || stuck && sameRoom)
             {
@@ -588,7 +588,7 @@ namespace RealmBound.Game.Player
             {
                 _approachTarget = target;
                 // Aim for walkable ground near the target and stop as soon as it is within reach.
-                var approach = _pending.ApproachPoint ?? target - d.normalized * Mathf.Max(0.8f, _pending.Reach - 0.5f);
+                var approach = _pending.ApproachPoint ?? target - d.normalized * (_pending.WorkDist > 0 ? _pending.WorkDist : Mathf.Max(0.8f, _pending.Reach - 0.5f));
                 if (NavMesh.SamplePosition(approach, out var hit, _pending.ApproachPoint.HasValue ? 1.2f : _pending.Reach + 3f, NavMesh.AllAreas) && _agent.SetDestination(hit.position)) return;
                 _agent.ResetPath();
             }
