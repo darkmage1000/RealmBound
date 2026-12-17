@@ -21,6 +21,9 @@ namespace RealmBound.Game.Characters
         public float Radius = 85f;
         public int MaxAdventurers = 120;
         public int MaxMonsters = 60;
+        /// <summary>New people built per frame. A crowd logging on (or a town coming into view) would otherwise build
+        /// dozens of characters in one frame and stutter; the nearest come first and the rest follow over the next frames.</summary>
+        public int NewPerFrame = 4;
         readonly Dictionary<int, AdventurerView> _views = new Dictionary<int, AdventurerView>();
         readonly Dictionary<string, MonsterView> _monsters = new Dictionary<string, MonsterView>();
         readonly Stack<AdventurerView> _pool = new Stack<AdventurerView>();
@@ -113,12 +116,15 @@ namespace RealmBound.Game.Characters
                 float d = (pos - p).sqrMagnitude;
                 if (d < Radius * Radius) want.Add((a, d));
             }
-            var keep = new HashSet<int>(want.OrderBy(x => x.d).Take(MaxAdventurers).Select(x => x.a.Id));
+            var nearest = want.OrderBy(x => x.d).Take(MaxAdventurers).Select(x => x.a.Id).ToList();
+            var keep = new HashSet<int>(nearest);
             foreach (var id in _views.Keys.ToList())
                 if (!keep.Contains(id)) { var v = _views[id]; _views.Remove(id); _sim.Materialized.Remove(id); v.Release(); _pool.Push(v); }
-            foreach (var id in keep)
+            int built = 0;
+            foreach (var id in nearest)
             {
                 if (_views.ContainsKey(id)) continue;
+                if (built++ >= NewPerFrame) { _nextScan = Time.time; break; }   // more to show: carry on next frame
                 var a = _sim.ById[id];
                 var v = _pool.Count > 0 ? _pool.Pop() : new GameObject("adventurer").AddComponent<AdventurerView>();
                 v.transform.SetParent(transform, false);
