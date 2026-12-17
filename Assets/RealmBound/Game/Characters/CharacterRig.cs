@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace RealmBound.Game.Characters
 {
-    public enum RigAction { Idle, Mine, Chop, Fish, Smith, Cook, Craft, Fletch, Melee, Ranged, Cast, Dead, Wave, Sit }
+    public enum RigAction { Idle, Mine, Chop, Fish, Smith, Cook, Craft, Fletch, Melee, Ranged, Cast, Dead, Wave, Sit, Farm }
 
     public static class Palette
     {
@@ -879,6 +879,15 @@ namespace RealmBound.Game.Characters
                         float k = Mathf.Sin(_strike * Mathf.PI);
                         ra = Quaternion.Euler(-60 - k * 30, 0, 10); re = Quaternion.Euler(-20, 0, 0);
                         la = Quaternion.Euler(-60 - k * 30, 0, -10); le = Quaternion.Euler(-20, 0, 0); break;
+                    case RigAction.Farm:
+                        // down on one knee at the edge of the patch, leaning in, digging the trowel point-first into the soil
+                        // in short stabs; the other hand rests on the raised knee
+                        Hips.localPosition = new Vector3(0, FarmHips, 0);
+                        LegL.localRotation = Quaternion.Euler(-80, 0, -6); KneeL.localRotation = Quaternion.Euler(82, 0, 0);
+                        LegR.localRotation = Quaternion.Euler(-4, 0, 4); KneeR.localRotation = Quaternion.Euler(88, 0, 0);
+                        Torso.localRotation = Quaternion.Euler(FarmLean + swing * 6, -10, 0); Head.localRotation = Quaternion.Euler(22, 5, 0);
+                        ra = Quaternion.Euler(FarmArm + swing * FarmDig, 0, 10); re = Quaternion.Euler(-35 + swing * 15, 0, 0); wrist = FarmWrist + swing * 25;
+                        la = Quaternion.Euler(-55, 0, -14); le = Quaternion.Euler(-45, 0, 0); break;
                     case RigAction.Wave:
                         ra = Quaternion.Euler(-160, 0, 30 + Mathf.Sin(Time.time * 8) * 20); re = Quaternion.Euler(-30, 0, 0); break;
                     case RigAction.Sit:
@@ -893,6 +902,7 @@ namespace RealmBound.Game.Characters
         }
 
         // how far each work swing comes down, and how much the wrist snaps the tool onto the target at the bottom
+        public static float FarmHips = 0.58f, FarmLean = 32, FarmArm = -75, FarmDig = 25, FarmWrist = 100;
         public static float MineSwing = 110, MineWrist = 55, ChopSwing = 95, ChopWrist = 60, SmithSwing = 50, SmithWrist = 40;
         public static float MeleeHitArm = -72, MeleeHitWrist = 68, MeleeLean = 14, MeleeLeanShort = 28, MeleeHitArmShort = -95, MeleeHitWristShort = 88;
         bool _spear;   // a spear stabs instead of swinging (SpearThrust)

@@ -28,6 +28,7 @@ namespace RealmBound.EditorTools
             new Row { Weapon = "battleaxe", Action = RigAction.Melee, Target = "dummy", Hex = "#b8c0c8" },
             new Row { Weapon = "dagger", Action = RigAction.Melee, Target = "dummy", Hex = "#c9d1d8" },
             new Row { Weapon = "spear", Action = RigAction.Melee, Target = "dummy", Hex = "#b8c0c8" },
+            new Row { Weapon = "trowel", Action = RigAction.Farm, Target = "patch", Hex = "#9aa2a8" },
         };
 
         /// <summary>The swing's phase for each column: wind-up, mid-swing, contact.</summary>
@@ -60,6 +61,7 @@ namespace RealmBound.EditorTools
                 case "tree": Props.Tree(b, "oak", 3); break;
                 case "rock": Props.OreRock(b, "copper_ore", MeshKit.Hex("#c47a3a"), 5, false); break;
                 case "anvil": Props.Anvil(b); break;
+                case "patch": GatherArt.Crop(b, "potato", 1, 5); break;
                 default:   // a training dummy the height of a person
                     b.Cylinder(Vector3.zero, 0.05f, 0.05f, 1.0f, 6, MeshKit.Hex("#6b4a2f"));
                     b.Cylinder(new Vector3(0, 0.75f, 0), 0.2f, 0.18f, 0.75f, 8, MeshKit.Hex("#c9b18a"));
@@ -71,7 +73,7 @@ namespace RealmBound.EditorTools
         }
 
         /// <summary>How far from the target's centre each is rendered (the game's work and fight distances).</summary>
-        public static float TreeDist = 1.22f, RockDist = 1.3f, AnvilDist = 0.68f, MeleeDist = 1.25f;   // = ActivityAnim distances for an oak, a rock, an anvil and a person-sized foe
+        public static float TreeDist = 1.22f, RockDist = 1.3f, AnvilDist = 0.68f, MeleeDist = 1.25f, PatchDist = 1.5f;   // = ActivityAnim distances for an oak, a rock, an anvil and a person-sized foe
 
         public static string Sheet(string path, int cell = 420)
         {
@@ -104,7 +106,7 @@ namespace RealmBound.EditorTools
                     holder.transform.position = origin;
                     var rig = CharacterRig.Build(holder.transform, look, "swinger");
                     rig.SetWeapon(row.Weapon, MeshKit.Hex(row.Hex));
-                    float dist = row.Target == "tree" ? TreeDist : row.Target == "rock" ? RockDist : row.Target == "anvil" ? AnvilDist : MeleeDist;
+                    float dist = row.Target == "tree" ? TreeDist : row.Target == "rock" ? RockDist : row.Target == "anvil" ? AnvilDist : row.Target == "patch" ? PatchDist : MeleeDist;
                     var tgt = Target(row.Target, origin + new Vector3(0, 0, dist)); made.Add(tgt);
                     for (int c = 0; c < cols; c++)
                     {

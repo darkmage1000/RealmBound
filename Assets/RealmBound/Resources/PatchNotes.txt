@@ -8,6 +8,7 @@ Newest changes first.
 • Rocks are rough stone with flat broken faces instead of smooth eggs. Ore shows as veins and patches on the facets, and gem, quartz, verdite and starmetal rocks bristle with six-sided crystals.
 • Fish are remade with fins and tails: you'll see trout, salmon and swordfish leaping at fishing spots, and eels with yellow eyes.
 • Furnaces are stone, with an arched mouth, a fire, coals and bellows. Anvils sit on a banded log with tongs and a hammer, and cooking ranges have a fire, a pot of stew and a pan.
+• Farmers kneel at the edge of the patch and dig the trowel point-first into the soil, instead of holding it blade-up like a bench tool.
 • The people you pick pockets from look like everyone else now: a guard with a spear and shield, a farmer in an apron, nobles with circlets and capes.
 
 ## Build 66: monsters and bad guys
