@@ -1,8 +1,8 @@
-# RealmBound 0.5.0, build 67
+# RealmBound 0.5.0, build 68
 
 Newest changes first.
 
-## Build 68: crops, stalls and traps
+## Build 68: crops, stalls, traps, wisps, digs and courses
 • Crop patches are proper raised beds with mounded rows and plank sides. Every crop has its own plants from seedling to harvest: bushy potatoes with white flowers and tubers in the soil, wheat with heavy golden ears, blue-flowered flax, shiny brightleaf rosettes, reeds and cattails in the marsh beds, red feathery emberroot over a glowing root, icy frostcap mushrooms, starblooms and glowing voidmoss. Each plant has its own turn, size and shade.
 • Market stalls have plank counters, posts and a sagging striped awning with a pointed edge. The goods are modelled: loaves, iced cakes and a basket of rolls; bolts and drapes of silk; cut gems on gold stands; sacks and bowls of spice with chillies drying overhead.
 • The practice chest and the Velmora strongbox are chests now, lids open and heaped with gold until robbed (the strongbox is iron-clad with brass).
