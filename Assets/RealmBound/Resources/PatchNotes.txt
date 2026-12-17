@@ -2,6 +2,12 @@
 
 Newest changes first.
 
+## Build 69: buildings and walls
+• Houses are rebuilt. Roofs are clay tiles in courses, overlapping slates or thick thatch with a stitched ridge, with an overhang, bargeboards and a ridge cap. Walls have timber framing with corner braces (or stone quoins in the north), gables filled in under the roof, planked doors with iron straps and a step (some under a little hood), shuttered windows with sills (flower boxes on some), and stone chimneys with clay pots. Tall houses get a second row of windows. Shops, banks and inns you walk into have the same roofs.
+• Zarathel and the Glasswaste have arched doors with studs, lattice windows, onion domes in coloured gores with gold finials, and striped awnings on the roofs.
+• City walls have a walkway, a string course on corbels and merlons with arrow slits. Wall towers have a sloped-out foot, slits, a corbelled top and a pointed roof with a pennant. Every road into a city passes under a gate arch with a raised portcullis and the city's crest.
+• Crown Keep, the Cathedral of the Dawn, the watchtowers, goblin huts and palisade stakes are remade too: the keep with arched windows, pilasters, a gatehouse porch and pennants; the cathedral with buttresses, stained-glass windows, a rose window, a belfry and a gilded spire.
+
 ## Build 68: crops, stalls, traps, wisps, digs and courses
 • Crop patches are proper raised beds with mounded rows and plank sides. Every crop has its own plants from seedling to harvest: bushy potatoes with white flowers and tubers in the soil, wheat with heavy golden ears, blue-flowered flax, shiny brightleaf rosettes, reeds and cattails in the marsh beds, red feathery emberroot over a glowing root, icy frostcap mushrooms, starblooms and glowing voidmoss. Each plant has its own turn, size and shade.
 • Market stalls have plank counters, posts and a sagging striped awning with a pointed edge. The goods are modelled: loaves, iced cakes and a basket of rolls; bolts and drapes of silk; cut gems on gold stands; sacks and bowls of spice with chillies drying overhead.

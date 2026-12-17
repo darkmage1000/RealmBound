@@ -73,7 +73,8 @@ namespace RealmBound.Game.World
                 up.Box(new Vector3(sx * (w / 2 - t / 2), 1.95f, -d * 0.2f), new Vector3(t + 0.06f, 0.9f, 1.0f), Props.Glass);
             }
             if (waste) { DesertProps.FlatRoof(up, H, w, d, wall); DesertProps.Dome(up, new Vector3(0, H + 0.1f, 0), Mathf.Min(w, d) * (i.Kind == InteriorKind.Tradehall ? 0.4f : 0.3f), roof); }
-            else up.Roof(new Vector3(0, H, 0), w, d, i.Kind == InteriorKind.Bank ? 1.4f : H * 0.62f, 0.45f, roof);
+            else if (!Props.PitchedRoof(up, H, w, d, i.Kind == InteriorKind.Bank ? 1.4f : H * 0.62f, 0.45f, roof, wall, false))
+                up.Roof(new Vector3(0, H, 0), w, d, i.Kind == InteriorKind.Bank ? 1.4f : H * 0.62f, 0.45f, roof);
             Exterior(up, i, l, w, d, H, trim);
             var upGo = MeshKit.Spawn(l.Name + " (roof)", up.Build(l.Id + "_up"), root, i.Center);
             upGo.transform.rotation = i.Rot;
@@ -145,7 +146,8 @@ namespace RealmBound.Game.World
                         if (row[k] == "furnace" || row[k] == "range" || row[k] == "bloomery")
                         {
                             var lp = i.ToLocal(_L.StationPos(l.Id, row[k]));
-                            b.Box(new Vector3(lp.x, H + 0.6f, -d / 2 + 0.7f), new Vector3(0.9f, 2.6f, 0.9f), Props.DarkStone);
+                            if (!Props.Building(b, "chimney", new Vector3(lp.x, H - 0.6f, -d / 2 + 0.7f), 0, new Vector3(1.25f, 1.05f, 1.25f), z => z == "chimney" ? Props.DarkStone : (Color?)null))
+                                b.Box(new Vector3(lp.x, H + 0.6f, -d / 2 + 0.7f), new Vector3(0.9f, 2.6f, 0.9f), Props.DarkStone);
                         }
                     break;
                 default:
@@ -153,7 +155,8 @@ namespace RealmBound.Game.World
                     var seed = l.Id.GetHashCode();
                     b.Box(new Vector3(Interior.DoorWidth / 2 + 0.9f, Interior.DoorHeight + 0.4f, d / 2 + 0.5f), new Vector3(0.08f, 0.08f, 1.0f), trim);
                     b.Box(new Vector3(Interior.DoorWidth / 2 + 0.9f, Interior.DoorHeight - 0.05f, d / 2 + 0.85f), new Vector3(0.06f, 0.7f, 0.6f), Color.HSVToRGB(((seed & 0xff) / 255f), 0.5f, 0.6f));
-                    if (i.Kind == InteriorKind.Inn) b.Box(new Vector3(w * 0.25f, H + H * 0.5f, -d * 0.1f), new Vector3(0.7f, 1.8f, 0.7f), Props.DarkStone);
+                    if (i.Kind == InteriorKind.Inn && !Props.Building(b, "chimney", new Vector3(w * 0.25f, H + H * 0.5f - 0.9f, -d * 0.1f), 0, Vector3.one, z => z == "chimney" ? Props.DarkStone : (Color?)null))
+                        b.Box(new Vector3(w * 0.25f, H + H * 0.5f, -d * 0.1f), new Vector3(0.7f, 1.8f, 0.7f), Props.DarkStone);
                     break;
             }
         }

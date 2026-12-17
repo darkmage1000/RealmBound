@@ -112,6 +112,7 @@ namespace RealmBound.Game.World
 
         public static void Keep(MeshBuilder b)
         {
+            if (Props.Building(b, "keep", Vector3.zero, 0, Vector3.one, z => z == "stone" ? CityStone : z == "base" ? WallStone : z == "roof" ? Props.RoofBlue : z == "flag" ? C("#3a5aa0") : z == "gold" ? Props.Gold : z == "door" ? C("#3a2a1a") : (Color?)null)) return;
             b.Box(new Vector3(0, 0.5f, 0), new Vector3(20f, 1f, 16f), WallStone);
             b.Box(new Vector3(0, 7f, 0), new Vector3(16f, 12f, 12f), CityStone);
             for (int i = 0; i < 10; i++) b.Box(new Vector3(-7.2f + i * 1.6f, 13.5f, 6f), new Vector3(0.9f, 1.1f, 0.8f), CityStone);
@@ -128,6 +129,7 @@ namespace RealmBound.Game.World
 
         public static void Cathedral(MeshBuilder b, float w, float d)
         {
+            if (Props.Building(b, "cathedral", Vector3.zero, 0, new Vector3(w / 12f, 1, d / 14f), z => z == "stone" ? CityStone : z == "base" ? WallStone : z == "roof" ? Props.RoofSlate : z == "door" ? C("#4a2f1c") : z == "gold" ? Props.Gold : (Color?)null)) return;
             b.Box(new Vector3(0, 0.3f, 0), new Vector3(w + 1, 0.6f, d + 1), WallStone);
             b.Box(new Vector3(0, 4.6f, 0), new Vector3(w, 8f, d), CityStone);
             b.Roof(new Vector3(0, 8.6f, 0), w, d, 4.2f, 0.3f, Props.RoofSlate);
@@ -137,14 +139,26 @@ namespace RealmBound.Game.World
             b.Box(new Vector3(0, 2.0f, d / 2 + 0.05f), new Vector3(2.2f, 3.4f, 0.15f), C("#4a2f1c"));
         }
 
+        /// <summary>A stretch of city wall len long (along z) and h high, the outside at +x: a plain block below a
+        /// modelled top (walkway, string course on corbels, merlons with arrow slits).</summary>
         public static void WallSegment(MeshBuilder b, float len, float h)
         {
+            int n = Mathf.Clamp(Mathf.RoundToInt(len / 2f), 2, 8);
+            if (ModelLib.Has("Buildings/wall_run_" + n) && h > 2f)
+            {
+                b.Box(new Vector3(0, (h - 1.4f) / 2, 0), new Vector3(1.8f, h - 1.38f, len + 0.3f), WallStone);
+                var foot = WallStone * 0.9f; foot.a = 1;
+                b.Box(new Vector3(0.12f, 0.55f, 0), new Vector3(2.04f, 1.1f, len + 0.3f), foot);   // a sloped-out foot
+                Props.Building(b, "wall_run_" + n, new Vector3(0, h, 0), 0, new Vector3(1, 1, (len + 0.3f) / (n * 2f)), z => z == "stone" ? WallStone : (Color?)null);
+                return;
+            }
             b.Box(new Vector3(0, h / 2, 0), new Vector3(1.8f, h, len + 0.3f), WallStone);
             for (float z = -len / 2 + 0.6f; z < len / 2; z += 1.4f) b.Box(new Vector3(0.5f, h + 0.45f, z), new Vector3(0.6f, 0.9f, 0.8f), WallStone);
         }
 
         public static void WallTower(MeshBuilder b, float h)
         {
+            if (Props.Building(b, "wall_tower", Vector3.zero, 0, new Vector3(1, h / 8.5f, 1), z => z == "stone" ? CityStone : z == "roof" ? Props.RoofBlue : z == "flag" ? C("#3a5aa0") : (Color?)null)) return;
             b.Cylinder(Vector3.zero, 2.6f, 2.4f, h, 10, CityStone, false);
             b.Cylinder(new Vector3(0, h, 0), 2.9f, 2.9f, 0.5f, 10, WallStone);
             b.Cone(new Vector3(0, h + 0.5f, 0), 2.9f, 3.4f, 10, Props.RoofBlue);
@@ -153,6 +167,8 @@ namespace RealmBound.Game.World
         public static void PalisadePost(MeshBuilder b, float h, int seed)
         {
             var r = new System.Random(seed);
+            var log = MeshKit.Vary(C("#6a4a2a"), r, 0.08f);
+            if (Props.Building(b, "stake", Vector3.zero, (seed * 47) % 360, new Vector3(1, h + 0.7f, 1), z => z == "log" ? log : (Color?)null)) return;
             b.Cylinder(Vector3.zero, 0.32f, 0.3f, h, 6, MeshKit.Vary(C("#6a4a2a"), r, 0.08f), false);
             b.Cone(new Vector3(0, h, 0), 0.3f, 0.7f, 6, C("#8a6a40"));
         }
@@ -161,6 +177,9 @@ namespace RealmBound.Game.World
         {
             var r = new System.Random(seed);
             float s = 0.9f + (float)r.NextDouble() * 0.5f;
+            var mud = MeshKit.Vary(Mud, r, 0.1f); var thatch = MeshKit.Vary(C("#8a7a40"), r, 0.1f);
+            if (Props.Building(b, "hut", Vector3.zero, 0, Vector3.one * s, z => z == "mud" ? mud : z == "thatch" ? thatch : (Color?)null)) return;
+            r = new System.Random(seed); r.NextDouble();
             b.Cylinder(Vector3.zero, 2.2f * s, 2.0f * s, 2.0f * s, 9, MeshKit.Vary(Mud, r, 0.1f), false);
             b.Cone(new Vector3(0, 2.0f * s, 0), 2.7f * s, 2.4f * s, 9, MeshKit.Vary(C("#8a7a40"), r, 0.1f));
             b.Box(new Vector3(0, 0.75f, 2.0f * s), new Vector3(1.0f, 1.5f, 0.3f), C("#2a2018"));

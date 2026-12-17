@@ -126,7 +126,9 @@ namespace RealmBound.Game.Render
             int start = V.Count;
             // a mirroring matrix turns the faces inside out; wind them the other way to keep them facing out
             bool flip = M.determinant < 0;
-            for (int i = 0; i < v.Length; i++) Vert(v[i], n[i], c[i]);
+            // normals go through the inverse transpose, so a model stretched to fit (a roof, a wall) still lights right
+            var nm = M.inverse.transpose;
+            for (int i = 0; i < v.Length; i++) { V.Add(M.MultiplyPoint3x4(v[i])); N.Add(nm.MultiplyVector(n[i]).normalized); C.Add(c[i]); }
             for (int i = 0; i < t.Length; i += 3)
             {
                 T.Add(start + t[i]);

@@ -55,6 +55,25 @@ namespace RealmBound.EditorTools
             Mesh("station_tanning", Props.TanningRack); Mesh("station_workbench", b => Props.Workbench(b, Props.Timber)); Mesh("station_sawmill", Props.Sawmill);
             Mesh("station_spinning", Props.SpinningWheel); Mesh("station_bloomery", Props.Bloomery); Mesh("station_mill", Props.Mill);
             Mesh("station_altar", b => Props.Altar(b, MeshKit.Hex("#9ad0ff")));
+            // buildings and walls
+            Mesh("bld_house_thatch", b => Props.House(b, 7, 6, 3f, Props.Plaster, Props.Thatch, 300));
+            Mesh("bld_house_red", b => Props.House(b, 8.5f, 6.5f, 3f, MeshKit.Hex("#e8dcc0"), Props.RoofRed, 301));
+            Mesh("bld_house_slate_tall", b => Props.House(b, 7.5f, 6f, 4.4f, Props.Plaster, Props.RoofSlate, 302));
+            Mesh("bld_house_blue_stone", b => Props.House(b, 6.5f, 5.5f, 3f, MeshKit.Hex("#9aa0a4"), Props.RoofBlue, 303, false));
+            Mesh("bld_house_shop", b => Props.House(b, 10f, 8f, 3.2f, Props.Plaster, MeshKit.Hex("#5b3d8a"), 304));
+            Mesh("bld_house_manor", b => Props.House(b, 16f, 10f, 5.2f, Props.Plaster, Props.RoofBlue, 31));
+            Mesh("bld_desert_city", b => DesertProps.House(b, 7.5f, 6f, 4.2f, 305, true));
+            Mesh("bld_desert_village", b => DesertProps.House(b, 6.5f, 5.5f, 3f, 306, false));
+            Mesh("bld_wall", b => { b.M = Matrix4x4.TRS(new Vector3(0, -0.6f, 0), Quaternion.Euler(0, 90, 0), Vector3.one); RealmProps.WallSegment(b, 10f, 6.1f);
+                                     b.M = Matrix4x4.Translate(new Vector3(5.6f, -0.4f, 0)); RealmProps.WallTower(b, 8.5f); b.M = Matrix4x4.identity; });
+            Mesh("bld_gate", b => { b.M = Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(0, 90, 0), Vector3.one); Props.Building(b, "gate_arch", Vector3.zero, 0, new Vector3(1, 1, 1.2f), z => z == "stone" ? RealmProps.WallStone : (Color?)null);
+                                     foreach (var x in new[] { -6f, 6f }) { b.M = Matrix4x4.Translate(new Vector3(x, -0.4f, 0)); RealmProps.WallTower(b, 8.5f); } b.M = Matrix4x4.identity; });
+            Mesh("bld_dome", b => { DesertProps.House(b, 7f, 6f, 3f, 999, true); DesertProps.Dome(b, new Vector3(0, 3.6f, -0.6f), 1.8f, DesertProps.DomeBlue); });
+            Mesh("bld_keep", RealmProps.Keep);
+            Mesh("bld_cathedral", b => RealmProps.Cathedral(b, 12, 14));
+            Mesh("bld_tower", Props.Tower);
+            Mesh("bld_hut", b => RealmProps.Hut(b, 3));
+            Mesh("bld_palisade", b => { for (int i = 0; i < 6; i++) { b.M = Matrix4x4.Translate(new Vector3(i * 0.62f - 1.6f, 0, 0)); RealmProps.PalisadePost(b, 3.4f + (i % 3) * 0.3f, i); } b.M = Matrix4x4.identity; });
             return list;
         }
 

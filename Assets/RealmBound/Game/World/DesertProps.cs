@@ -152,20 +152,38 @@ namespace RealmBound.Game.World
             b.Box(new Vector3(0, -0.9f, 0), new Vector3(w + 0.4f, 3f, d + 0.4f), DarkSandstone);
             b.Box(new Vector3(0, 0.6f + h / 2, 0), new Vector3(w, h, d), wall);
             FlatRoof(b, 0.6f + h, w, d, wall);
-            b.Box(new Vector3(0, 0.6f + 1.05f, d / 2 + 0.04f), new Vector3(1.3f, 2.1f, 0.12f), C("#5a3a24"));
-            b.Box(new Vector3(0, 0.6f + 2.25f, d / 2 + 0.06f), new Vector3(1.7f, 0.2f, 0.18f), trim);
-            for (int i = -1; i <= 1; i += 2)
+            bool modelled = ModelLib.Has("Buildings/d_door");
+            System.Func<string, Color?> fit = z => z == "trim" ? trim : z == "door" ? C("#5a3a24") : z == "wall" ? wall : (Color?)null;
+            if (modelled)
             {
-                b.Box(new Vector3(i * w * 0.32f, 0.6f + h * 0.62f, d / 2 + 0.03f), new Vector3(0.55f, 0.95f, 0.1f), C("#2a3a44"));
-                b.Box(new Vector3(w / 2 + 0.03f, 0.6f + h * 0.62f, i * d * 0.25f), new Vector3(0.1f, 0.95f, 0.55f), C("#2a3a44"));
-                b.Box(new Vector3(i * w * 0.34f, 0.6f + h - 0.25f, d / 2 + 0.1f), new Vector3(0.14f, 0.14f, 0.5f), C("#7a5a3a"));   // beam ends
+                Props.Building(b, "d_door", new Vector3(0, 0.6f, d / 2), 0, Vector3.one, fit);
+                for (int i = -1; i <= 1; i += 2)
+                {
+                    Props.Building(b, "d_window", new Vector3(i * w * 0.32f, 0.6f + h * 0.62f, d / 2), 0, Vector3.one, fit);
+                    Props.Building(b, "d_window", new Vector3(w / 2, 0.6f + h * 0.62f, i * d * 0.25f), 90, Vector3.one, fit);
+                    if (i < 0) Props.Building(b, "d_window", new Vector3(-w / 2, 0.6f + h * 0.62f, 0), -90, Vector3.one, fit);
+                    b.Box(new Vector3(i * w * 0.34f, 0.6f + h - 0.25f, d / 2 + 0.1f), new Vector3(0.14f, 0.14f, 0.5f), C("#7a5a3a"));   // beam ends
+                }
+            }
+            else
+            {
+                b.Box(new Vector3(0, 0.6f + 1.05f, d / 2 + 0.04f), new Vector3(1.3f, 2.1f, 0.12f), C("#5a3a24"));
+                b.Box(new Vector3(0, 0.6f + 2.25f, d / 2 + 0.06f), new Vector3(1.7f, 0.2f, 0.18f), trim);
+                for (int i = -1; i <= 1; i += 2)
+                {
+                    b.Box(new Vector3(i * w * 0.32f, 0.6f + h * 0.62f, d / 2 + 0.03f), new Vector3(0.55f, 0.95f, 0.1f), C("#2a3a44"));
+                    b.Box(new Vector3(w / 2 + 0.03f, 0.6f + h * 0.62f, i * d * 0.25f), new Vector3(0.1f, 0.95f, 0.55f), C("#2a3a44"));
+                    b.Box(new Vector3(i * w * 0.34f, 0.6f + h - 0.25f, d / 2 + 0.1f), new Vector3(0.14f, 0.14f, 0.5f), C("#7a5a3a"));   // beam ends
+                }
             }
             if (r.NextDouble() < (city ? 0.55 : 0.15)) Dome(b, new Vector3((float)(r.NextDouble() - 0.5) * w * 0.25f, 0.6f + h, -d * 0.1f), Mathf.Min(w, d) * 0.3f, r.NextDouble() < 0.5 ? DomeGold : DomeBlue);
             else if (r.NextDouble() < 0.5)
             {
+                var cloth = C(new[] { "#c8502a", "#3a8a98", "#e0b048" }[r.Next(3)]);
+                if (Props.Building(b, "awning", new Vector3(0, 0.6f + h, 0), 0, Vector3.one, z => z == "cloth" ? cloth : (Color?)null)) return;
                 // an awning on the roof
                 foreach (var x in new[] { -1f, 1f }) foreach (var z in new[] { -0.8f, 0.8f }) b.Box(new Vector3(x, 0.6f + h + 0.9f, z), new Vector3(0.08f, 1.8f, 0.08f), C("#7a5a3a"));
-                b.Box(new Vector3(0, 0.6f + h + 1.8f, 0), new Vector3(2.4f, 0.06f, 2f), C(new[] { "#c8502a", "#3a8a98", "#e0b048" }[r.Next(3)]));
+                b.Box(new Vector3(0, 0.6f + h + 1.8f, 0), new Vector3(2.4f, 0.06f, 2f), cloth);
             }
         }
 
@@ -178,6 +196,7 @@ namespace RealmBound.Game.World
 
         public static void Dome(MeshBuilder b, Vector3 at, float r, Color col)
         {
+            if (Props.Building(b, "dome", at, 0, Vector3.one * r, z => z == "dome" ? col : z == "wall" ? White : z == "gold" ? DomeGold : (Color?)null)) return;
             b.Cylinder(at, r * 1.06f, r * 1.02f, r * 0.45f, 14, White);
             b.Sphere(at + new Vector3(0, r * 0.45f, 0), new Vector3(r, r * 1.1f, r), 8, 14, col);
             b.Cylinder(at + new Vector3(0, r * 1.5f, 0), r * 0.07f, r * 0.02f, r * 0.55f, 5, DomeGold);

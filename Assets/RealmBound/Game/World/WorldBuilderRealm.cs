@@ -196,6 +196,23 @@ namespace RealmBound.Game.World
                     AddCollider(g, tp + Vector3.up * 3f, new Vector3(4.6f, 6f, 4.6f));
                 }
             }
+            // an arch over each road through the wall, from tower to tower (not over rivers)
+            for (int i = 0; i < N; i++)
+            {
+                if (!gate[i] || gate[(i + N - 1) % N]) continue;
+                int j = i; bool wet = false;
+                while (gate[(j + 1) % N] && j - i < N) j++;
+                for (int k = i; k <= j; k++) { var m = (pts[k % N] + pts[k % N + 1]) * 0.5f; wet |= _L.IsWater(m.x, m.z); }
+                var a = pts[i]; var b = pts[(j % N) + 1];
+                var along = b - a; along.y = 0; float span = along.magnitude;
+                if (wet || span < 6f || span > 24f) continue;
+                float baseY = Mathf.Min(a.y, b.y);
+                var mid = (a + b) * 0.5f;
+                if (_L.Ground(mid.x, mid.z).y > baseY + 1.2f) continue;   // the road rises too much under it
+                mb.M = Matrix4x4.TRS(new Vector3(mid.x, baseY, mid.z), Quaternion.Euler(0, Mathf.Atan2(along.x, along.z) * Mathf.Rad2Deg, 0), Vector3.one);
+                Props.Building(mb, "gate_arch", Vector3.zero, 0, new Vector3(1, 1, span / 10f), z => z == "stone" ? RealmProps.WallStone : z == "flag" ? MeshKit.Hex("#3a5aa0") : (Color?)null);
+            }
+            mb.M = Matrix4x4.identity;
             MeshKit.Spawn("walls", mb.Build("walls"), g, Vector3.zero);
         }
 

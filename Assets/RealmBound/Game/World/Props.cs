@@ -312,8 +312,126 @@ namespace RealmBound.Game.World
             }
         }
 
+        /// <summary>Appends a building part modelled in Blender (Tools/Blender/buildings.py), stretched by scale.</summary>
+        public static bool Building(MeshBuilder b, string name, Vector3 at, float yaw, Vector3 scale, System.Func<string, Color?> zone = null)
+        {
+            var old = b.M;
+            b.M = old * Matrix4x4.TRS(at, Quaternion.Euler(0, yaw, 0), scale);
+            bool ok = ModelLib.Append(b, "Buildings/" + name, zone);
+            b.M = old;
+            return ok;
+        }
+
+        static readonly Color[] DoorColours = { C("#6a4a2a"), C("#3d5a3a"), C("#7a2e26"), C("#2e4a6a"), C("#5a3d26"), C("#4a4a50") };
+        static readonly Color[] ShutterColours = { C("#3d6a4a"), C("#2e4a6a"), C("#7a2e26"), C("#6a6a62"), C("#8a6a3a"), C("#5a3d26") };
+
+        /// <summary>The roof part and colour zones for a roof colour: thatch, slate, or clay tiles in that colour.</summary>
+        public static string RoofPart(Color roof) => roof == Thatch ? "roof_thatch" : roof == RoofSlate ? "roof_slate" : "roof_tile";
+
+        /// <summary>A pitched roof modelled in Blender over a w x d box whose walls end at height top (ridge along x).
+        /// Fills the gable ends with the wall colour (with timbers if timber), under the roof.</summary>
+        public static bool PitchedRoof(MeshBuilder b, float top, float w, float d, float rh, float oh, Color roof, Color wall, bool timber)
+        {
+            string part = RoofPart(roof);
+            if (!Building(b, part, new Vector3(0, top, 0), 0, new Vector3(w + 2 * oh, rh, d + 2 * oh), z => z == "timber" ? Timber : z == "roof" ? roof : (Color?)null)) return false;
+            // the gable walls: up to the roof's underside, which runs from the eave to just under the ridge
+            float thick = part == "roof_thatch" ? 0.12f : part == "roof_slate" ? 0.06f : 0.07f, eave = part == "roof_thatch" ? 0.07f : 0.035f;
+            float half = d / 2 + oh, under = (1 - thick) * rh, atWall = Mathf.Max(0, -eave * rh + oh / half * (under + eave * rh));
+            foreach (var sx in new[] { -1f, 1f })
+            {
+                float x = sx * w / 2;
+                var p0 = new Vector3(x, top - 0.01f, -d / 2); var p1 = new Vector3(x, top - 0.01f, d / 2);
+                var p2 = new Vector3(x, top + atWall, d / 2); var p3 = new Vector3(x, top + under, 0); var p4 = new Vector3(x, top + atWall, -d / 2);
+                var g = wall * 0.94f; g.a = 1;
+                if (sx > 0) { b.Tri(p0, p3, p1, g); b.Tri(p1, p3, p2, g); b.Tri(p0, p4, p3, g); }
+                else { b.Tri(p0, p1, p3, g); b.Tri(p1, p2, p3, g); b.Tri(p0, p3, p4, g); }
+                if (timber)
+                {
+                    b.Box(new Vector3(x + sx * 0.04f, top + under / 2, 0), new Vector3(0.12f, under, 0.22f), Timber);   // king post
+                    var old = b.M;
+                    foreach (var sz in new[] { -1f, 1f })   // two struts from the tie beam to the king post
+                    {
+                        var a = new Vector3(x + sx * 0.04f, top + 0.1f, sz * d * 0.32f); var c = new Vector3(x + sx * 0.04f, top + under * 0.62f, 0);
+                        var mid = (a + c) / 2; var dir = c - a;
+                        b.M = old * Matrix4x4.TRS(mid, Quaternion.LookRotation(dir.normalized, Vector3.right), Vector3.one);
+                        b.Box(Vector3.zero, new Vector3(0.12f, 0.18f, dir.magnitude), Timber);
+                    }
+                    b.M = old;
+                }
+            }
+            return true;
+        }
+
+        /// <summary>A house built from the Blender parts: plinth, walls (timber-framed, or stone with quoins), a tiled,
+        /// slated or thatched roof, a planked door, shuttered windows (a storey of them more when it's tall), a chimney.</summary>
+        static bool HouseModel(MeshBuilder b, float w, float d, float h, Color wall, Color roof, int seed, bool timber)
+        {
+            if (!ModelLib.Has("Buildings/" + RoofPart(roof))) return false;
+            var r = new System.Random(seed);
+            float top = 0.6f + h, oh = 0.45f, rh = h * 0.65f;
+            b.Box(new Vector3(0, -0.9f, 0), new Vector3(w + 0.4f, 3f, d + 0.4f), Stone);
+            b.Box(new Vector3(0, 0.6f + h / 2, 0), new Vector3(w, h, d), wall);
+            if (timber)
+            {
+                foreach (var x in new[] { -w / 2, w / 2 }) foreach (var z in new[] { -d / 2, d / 2 })
+                        b.Box(new Vector3(x, 0.6f + h / 2, z), new Vector3(0.3f, h, 0.3f), Timber);
+                b.Box(new Vector3(0, 0.7f, 0), new Vector3(w + 0.1f, 0.2f, d + 0.1f), Timber);              // sill beam
+                b.Box(new Vector3(0, top - 0.1f, 0), new Vector3(w + 0.1f, 0.2f, d + 0.1f), Timber);        // wall plate
+                if (h >= 4f) b.Box(new Vector3(0, 0.6f + h * 0.52f, 0), new Vector3(w + 0.08f, 0.2f, d + 0.08f), Timber);   // floor beam
+                var old = b.M;
+                foreach (var z in new[] { d / 2 + 0.03f, -d / 2 - 0.03f })   // corner braces on the front and back
+                    foreach (var sx in new[] { -1f, 1f })
+                    {
+                        float hb = h >= 4f ? h * 0.52f - 0.1f : h - 0.3f;
+                        var a = new Vector3(sx * (w / 2 - 0.15f), 0.8f, z); var c = new Vector3(sx * (w / 2 - 0.15f - Mathf.Min(1.1f, w * 0.12f)), 0.6f + hb, z);
+                        var dir = c - a;
+                        b.M = old * Matrix4x4.TRS((a + c) / 2, Quaternion.LookRotation(dir.normalized, Vector3.forward), Vector3.one);
+                        b.Box(Vector3.zero, new Vector3(0.16f, 0.08f, dir.magnitude), Timber);
+                    }
+                b.M = old;
+            }
+            else   // stone: paler quoins up the corners
+            {
+                var q = wall * 1.12f; q.a = 1;
+                foreach (var x in new[] { -w / 2, w / 2 }) foreach (var z in new[] { -d / 2, d / 2 })
+                        for (float y = 0.85f; y < top - 0.3f; y += 0.9f)
+                            b.Box(new Vector3(x, y, z), (((int)(y / 0.9f)) % 2 == 0) ? new Vector3(0.62f, 0.4f, 0.36f) : new Vector3(0.36f, 0.4f, 0.62f), q);
+            }
+            PitchedRoof(b, top, w, d, rh, oh, roof, wall, timber);
+            // the door and windows face +z (the builder turns houses to face the square)
+            var doorC = DoorColours[r.Next(DoorColours.Length)]; var shutC = ShutterColours[r.Next(ShutterColours.Length)];
+            System.Func<string, Color?> fit = z => z == "door" ? doorC : z == "shutter" ? shutC : z == "timber" ? Timber : z == "roof" ? roof : (Color?)null;
+            Building(b, w >= 7.5f && r.NextDouble() < 0.6 ? "door_hood" : "door_plain", new Vector3(0, 0.6f, d / 2), 0, Vector3.one, fit);
+            bool tall = h >= 4f, boxes = r.NextDouble() < 0.45;
+            float yLow = tall ? 0.6f + 1.55f : 0.6f + Mathf.Min(1.65f, h * 0.55f), yHigh = top - 1.05f;
+            float room = w / 2 - 1.3f;                                   // from beside the door to the corner
+            bool shutters = room >= 2.0f;
+            int k = Mathf.Max(1, Mathf.FloorToInt(room / (shutters ? 2.4f : 1.6f)));
+            for (int i = 0; i < k; i++)
+                foreach (var sx in new[] { -1f, 1f })
+                {
+                    float x = sx * Mathf.Min(1.3f + (i + 0.5f) * room / k, w / 2 - (shutters ? 1.3f : 0.75f));
+                    Building(b, shutters ? (boxes ? "window_box" : "window") : "window_plain", new Vector3(x, yLow, d / 2), 0, Vector3.one, fit);
+                    if (tall) Building(b, shutters ? "window" : "window_plain", new Vector3(x, yHigh, d / 2), 0, Vector3.one, fit);
+                }
+            if (tall) Building(b, "window_plain", new Vector3(0, yHigh, d / 2), 0, Vector3.one, fit);
+            foreach (var sx in new[] { -1f, 1f })
+            {
+                Building(b, "window_plain", new Vector3(sx * w / 2, yLow, 0), sx * 90, Vector3.one, fit);
+                if (tall) Building(b, "window_plain", new Vector3(sx * w / 2, yHigh, 0), sx * 90, Vector3.one, fit);
+            }
+            Building(b, "window_plain", new Vector3(-w * 0.2f, yLow, -d / 2), 180, Vector3.one, fit);
+            if (r.NextDouble() < 0.7)
+            {
+                float cz = -d * 0.15f, surf = top + rh * (1 - Mathf.Abs(cz) / (d / 2 + oh));
+                Building(b, "chimney", new Vector3(w * 0.28f, surf - 0.5f, cz), 0, Vector3.one, z => z == "chimney" ? DarkStone : (Color?)null);
+            }
+            return true;
+        }
+
         public static void House(MeshBuilder b, float w, float d, float h, Color wall, Color roof, int seed, bool timber = true)
         {
+            if (HouseModel(b, w, d, h, wall, roof, seed, timber)) return;
             var r = new System.Random(seed);
             b.Box(new Vector3(0, -0.9f, 0), new Vector3(w + 0.4f, 3f, d + 0.4f), Stone);     // foundation, deep enough to meet the ground on a slope
             b.Box(new Vector3(0, 0.6f + h / 2, 0), new Vector3(w, h, d), wall);
@@ -743,6 +861,7 @@ namespace RealmBound.Game.World
 
         public static void Tower(MeshBuilder b)
         {
+            if (Building(b, "watchtower", Vector3.zero, 0, Vector3.one, z => z == "door" ? C("#3a2a1a") : (Color?)null)) return;
             b.Cylinder(Vector3.zero, 3.6f, 3.2f, 12f, 12, C("#8a8478"), false);
             for (int i = 0; i < 8; i++)
             {
