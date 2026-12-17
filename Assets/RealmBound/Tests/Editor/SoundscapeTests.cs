@@ -44,14 +44,15 @@ namespace RealmBound.Tests
         [Test]
         public void BackgroundSoundFitsThePlace()
         {
+            // the owner kept only water, coast, mine, cave and ember; elsewhere the music plays alone
             var db = Db();
-            Assert.AreEqual("town", Soundscape.Pick(db, db.Locations["brackenford_square"], false, false).bed);
-            Assert.AreEqual("night", Soundscape.Pick(db, db.Locations["brackenford_square"], true, false).bed);
+            Assert.AreEqual(Soundscape.Quiet, Soundscape.Pick(db, db.Locations["brackenford_square"], false, false).bed);
+            Assert.AreEqual(Soundscape.Quiet, Soundscape.Pick(db, db.Locations["brackenford_square"], true, false).bed);
             Assert.AreEqual("coast", Soundscape.Pick(db, db.Locations["saltmarsh_coast"], false, false).bed);
             Assert.AreEqual("cave", Soundscape.Pick(db, db.Locations["old_barrow"], false, false).bed);
-            Assert.AreEqual("camp", Soundscape.Pick(db, db.Locations["brigand_fort"], false, false).bed);
-            var beds = db.Locations.Values.Select(l => Soundscape.Pick(db, l, false, false).bed).Distinct().ToList();
-            Assert.GreaterOrEqual(beds.Count, 8, "more than birds: " + string.Join(", ", beds));
+            Assert.AreEqual("ember", Soundscape.Pick(db, db.Locations["brigand_fort"], false, false).bed);
+            var beds = db.Locations.Values.Select(l => Soundscape.Pick(db, l, false, false).bed).Distinct().OrderBy(b => b).ToList();
+            CollectionAssert.AreEqual(new[] { "cave", "coast", "ember", "mine", Soundscape.Quiet, "water" }.OrderBy(b => b).ToList(), beds);
         }
 
         [Test]

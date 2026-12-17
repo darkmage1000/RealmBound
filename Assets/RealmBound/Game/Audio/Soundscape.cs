@@ -8,29 +8,35 @@ namespace RealmBound.Game.Audio
     /// city, dungeon or camp gets the right sound with no extra work:
     /// <list type="bullet">
     /// <item>a dungeon, an underground hall or a delve: the dungeon theme over a cave;</item>
-    /// <item>a city (the plaza or any building that belongs to it): that city's own theme over a town's murmur;</item>
-    /// <item>a camp held by hostile people (poachers, brigands, raiders, claim jumpers): the camp theme over a fire;</item>
-    /// <item>anywhere else: the wilds theme, over a bed that fits the land, the kind of place and the time of day.</item>
+    /// <item>a city (the plaza or any building that belongs to it): that city's own theme alone;</item>
+    /// <item>a camp held by hostile people (poachers, brigands, raiders, claim jumpers): the camp theme over crackling fire;</item>
+    /// <item>anywhere else: the wilds theme, over water, the coast, a mine or ember fields where the place has them, and
+    /// otherwise alone (<see cref="Quiet"/>).</item>
     /// </list>
+    /// The owner found the birdsong, town, forest, wind and night beds annoying or pointless (2026-12-17): only water, coast,
+    /// mine, cave and ember are used.
     /// </summary>
     public static class Soundscape
     {
         /// <summary>The music for a boss fight: a lair's monster (<see cref="Boss"/>), or the boss at the end of a delve (<see cref="DelveBoss"/>).</summary>
         public const string Boss = "boss", DelveBoss = "boss_delve";
 
+        /// <summary>No background bed: the music plays alone.</summary>
+        public const string Quiet = "quiet";
+
         public static (string music, string bed) Pick(ContentDb db, LocationDef loc, bool night, bool inDelve, bool bossFight = false)
         {
-            if (bossFight) return (inDelve ? DelveBoss : Boss, inDelve ? "cave" : loc == null ? (night ? "night" : "birds") : Bed(loc, night));
+            if (bossFight) return (inDelve ? DelveBoss : Boss, inDelve ? "cave" : loc == null ? Quiet : Bed(loc));
             if (inDelve) return (MusicSynth.Dungeon.Id, "cave");
-            if (loc == null) return (MusicSynth.Wilds.Id, night ? "night" : "birds");
+            if (loc == null) return (MusicSynth.Wilds.Id, Quiet);
             if (loc.Kind == LocationKind.Dungeon || loc.Underground) return (MusicSynth.Dungeon.Id, "cave");
 
             var plaza = loc.City ? loc : (loc.Town != null && db.Locations.TryGetValue(loc.Town, out var t) && t.City ? t : null);
-            if (plaza != null) return (CityTheme(plaza.Id), night ? "night" : "town");
+            if (plaza != null) return (CityTheme(plaza.Id), Quiet);
 
-            if (IsCamp(db, loc)) return (MusicSynth.Camp.Id, "camp");
+            if (IsCamp(db, loc)) return (MusicSynth.Camp.Id, "ember");
 
-            return (MusicSynth.Wilds.Id, Bed(loc, night));
+            return (MusicSynth.Wilds.Id, Bed(loc));
         }
 
         /// <summary>Each city's theme; a city without one of its own gets a tune made from its name.</summary>
@@ -64,25 +70,16 @@ namespace RealmBound.Game.Audio
             return outlaws * 2 >= all || (loc.Id.Contains("camp") && people * 2 > all);
         }
 
-        static string Bed(LocationDef loc, bool night)
+        static string Bed(LocationDef loc)
         {
             if (loc.Region == "emberreach" || loc.Ground == "ash") return "ember";
-            if (loc.Region == "rimefell" || loc.Region == "northreach" || loc.Ground == "snow") return night ? "night" : "wind";
             if (loc.Ground == "cave") return "cave";
-            if (loc.Region == "zarath" && loc.Kind != LocationKind.Town && loc.Ground != "sand") return "wind";   // the wind over the dunes, day and night
             bool coast = loc.Ground == "sand" || loc.Nodes.Any(n => n.Node == "coastal_voyage" || n.Node == "reef_run" || n.Node == "cage_spot" || n.Node == "harpoon_spot");
-            if (coast) return "coast";      // the sea doesn't stop at night
-            if (night) return "night";
-            switch (loc.Kind)
-            {
-                case LocationKind.Town: case LocationKind.Bank: case LocationKind.Exchange: case LocationKind.Shop: case LocationKind.Social: return "town";
-                case LocationKind.Forest: return "forest";
-                case LocationKind.Fishing: return "water";
-                case LocationKind.Mine: return "mine";
-            }
-            if (loc.Ground == "forest" || loc.Ground == "autumn") return "forest";
-            if (loc.Ground == "riverbank" || loc.Ground == "swamp") return "water";
-            return "birds";
+            if (coast) return "coast";
+            if (loc.Kind == LocationKind.Town || loc.Kind == LocationKind.Bank || loc.Kind == LocationKind.Exchange || loc.Kind == LocationKind.Shop || loc.Kind == LocationKind.Social) return Quiet;
+            if (loc.Kind == LocationKind.Fishing || loc.Ground == "riverbank" || loc.Ground == "swamp") return "water";
+            if (loc.Kind == LocationKind.Mine) return "mine";
+            return Quiet;
         }
     }
 }

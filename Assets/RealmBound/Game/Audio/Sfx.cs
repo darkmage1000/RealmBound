@@ -26,7 +26,7 @@ namespace RealmBound.Game.Audio
         readonly AudioSource[] _music = new AudioSource[2], _ambient = new AudioSource[2];
         int _musicCur, _ambientCur;
         float _musicFade = 1, _ambientFade = 1;               // 0→1 as the newer source takes over
-        string _musicWant = MusicSynth.Wilds.Id, _ambientWant = "birds", _musicHave, _ambientHave;
+        string _musicWant = MusicSynth.Wilds.Id, _ambientWant = Soundscape.Quiet, _musicHave, _ambientHave;
         bool _musicOn = true;
         readonly Dictionary<string, AudioClip> _loops = new Dictionary<string, AudioClip>();
         readonly Dictionary<string, Task<float[]>> _building = new Dictionary<string, Task<float[]>>();
@@ -210,9 +210,10 @@ namespace RealmBound.Game.Audio
                 _music[k] = gameObject.AddComponent<AudioSource>(); _music[k].loop = true; _music[k].volume = 0;
                 _ambient[k] = gameObject.AddComponent<AudioSource>(); _ambient[k].loop = true; _ambient[k].volume = 0;
             }
-            // the open-world music and birdsong are ready now, so the game starts with sound; the rest on first need
+            // the open-world music and the quiet bed are ready now, so the game starts with sound; the rest on first need
             _loops["m:" + MusicSynth.Wilds.Id] = Recorded("m:", MusicSynth.Wilds.Id) ?? Make("m:wilds", MusicSynth.Render(MusicSynth.Wilds));
-            _loops["a:birds"] = Recorded("a:", "birds") ?? Make("a:birds", AmbientSynth.Render("birds"));
+            _loops["a:" + Soundscape.Quiet] = Make("a:quiet", new float[Rate]);   // no bed: a second of silence, so changing to it fades out
+
         }
 
         static AudioClip Make(string name, float[] d) { var c = AudioClip.Create(name, d.Length, 1, Rate, false); c.SetData(d, 0); return c; }

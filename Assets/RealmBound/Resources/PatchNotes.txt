@@ -5,9 +5,9 @@ Newest changes first.
 ## Build 70: sound and music
 • New music for the whole realm: a dark, driving theme for the wilds, and its own theme for each city (Highcrown, Rimehold, Corvane, Goldhallow, Zarathel), for delves and for camps. Each one loops smoothly.
 • Boss fights have their own music: one theme for lairs and raids, another for delve bosses.
-• New sound effects for nearly everything: pickaxes on rock, axes in wood, hammer on anvil, sizzling pans, furnaces, sawing, fletching, runes, wisps, traps, prayer, sword hits, misses, bowstrings, spells, and monster growls, shrieks, groans, roars and squawks. Each sound has two to four takes, and the same take never plays twice in a row.
+• New sound effects for nearly everything: a stony crunch when you mine, a crisp knock when you chop, a light tink on the anvil, sizzling pans, furnaces, sawing, fletching, runes, wisps, traps, prayer, sword hits, misses, bowstrings, spells, and monster growls, shrieks, groans, roars and squawks. Most sounds have two to four takes, and the same take never plays twice in a row.
 • You can hear the realm around you: other adventurers mining, chopping, smithing and fighting nearby, quieter with distance and silent past about 30 metres. Monsters cry out when they fight.
-• New background sounds: birdsong, town bustle, forest, rivers, the coast, mines, mountain wind, night, caves, camps and the lava fields.
+• New background sounds by rivers, on the coast, in mines and caves, and in the lava fields; camps crackle with fire. Elsewhere the music plays on its own (no more birdsong).
 • Opening a window turns a page.
 
 ## Build 69: buildings and walls

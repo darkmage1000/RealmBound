@@ -19,8 +19,8 @@ SFX = {
     "pm":      (2.0, 2, "A gentle two-note notification chime played on small bells, soft and pleasant, very short."),
     "page":    (1.5, 3, "An old leather-bound book being opened, a single page turning, soft paper rustle, close up."),
     # ---- gathering ----
-    "mine":    (2.0, 4, "A steel pickaxe striking hard rock once, a sharp ringing clink with small rock chips falling, inside a quiet mine."),
-    "chop":    (2.0, 4, "A steel axe chopping into a thick tree trunk once, a solid deep wooden thunk with a slight crack, outdoors in a forest."),
+    "mine":    (2.0, 4, "A pickaxe biting into a rough rock face once, a dull heavy stony crunch and crack, chunks of stone and gravel breaking off and tumbling down, no metallic ringing, outdoors."),
+    "chop":    (2.0, 4, "An axe striking a dry tree trunk once, a crisp sharp hollow wooden knock like knocking hard on a wooden door, short and bright, a few wood chips, outdoors in a quiet forest."),
     "splash":  (2.0, 3, "A fishing line and lure plopping into a calm river, a small water splash and ripple, outdoors."),
     "reel":    (2.5, 2, "A wooden fishing reel winding line quickly, ratcheting clicks, a fish splashing as it is pulled from the water."),
     "farm":    (2.0, 3, "A garden spade digging into soft damp soil once, scraping earth, outdoors."),
@@ -31,7 +31,7 @@ SFX = {
     "wisp":    (3.0, 2, "A glowing magical wisp being caught: a soft airy whoosh and a delicate glassy sparkle."),
     "trap":    (2.0, 3, "A wooden box trap snapping shut, a sharp wooden clack and a rustle of leaves."),
     # ---- making ----
-    "smith":   (2.5, 4, "A blacksmith's hammer striking hot iron on an anvil once, a bright ringing metallic clang that decays, in a forge."),
+    "smith":   (1.5, 4, "A small smithing hammer tapping hot metal on an anvil once, a light high crisp tink, short and delicate with almost no ring, not a heavy clang, in a forge."),
     "cook":    (3.0, 3, "Meat sizzling in a hot iron pan over a fire, crackling fat, close up."),
     "fire":    (3.0, 3, "A furnace roaring as bellows pump air, a whoosh of flame and crackling coals, molten metal hissing."),
     "fletch":  (2.0, 3, "A small knife whittling and shaving a wooden stick, three quick scraping strokes, close up."),
@@ -58,17 +58,18 @@ SFX = {
 }
 
 # background beds: (prompt) -> 30 s takes, looped by finish.py with a long crossfade
+# The owner kept only water, coast, mine, cave and ember (2026-12-17); the rest were annoying or pointless.
 BEDS = {
-    "birds":  "A peaceful sunny meadow in the countryside: gentle breeze through grass, a few songbirds singing in the distance, calm. No people, no music.",
-    "town":   "A small medieval market town square by day: distant murmur of a crowd, footsteps on cobbles, a far-off blacksmith hammering now and then, a cart rolling by. No music.",
-    "forest": "Inside a quiet old forest: leaves rustling in a soft wind, birds calling high in the trees, a woodpecker in the distance. No people, no music.",
+    # "birds":  "A peaceful sunny meadow in the countryside: gentle breeze through grass, a few songbirds singing in the distance, calm. No people, no music.",
+    # "town":   "A small medieval market town square by day: distant murmur of a crowd, footsteps on cobbles, a far-off blacksmith hammering now and then, a cart rolling by. No music.",
+    # "forest": "Inside a quiet old forest: leaves rustling in a soft wind, birds calling high in the trees, a woodpecker in the distance. No people, no music.",
     "water":  "A gentle river flowing over stones, babbling water, a few birds nearby. Calm and steady. No people, no music.",
     "coast":  "A rocky seashore: waves rolling in and breaking softly, gulls calling in the distance, wind off the sea. No people, no music.",
     "mine":   "Deep inside a mine tunnel: low rumbling, water dripping, distant echoing pickaxe strikes, a faint draught. No music.",
-    "wind":   "Cold wind blowing over a high snowy mountain ridge, gusting and howling softly, lonely and wide. No music.",
-    "night":  "A calm summer night in the countryside: crickets chirping, a soft breeze, an owl hooting far away. No people, no music.",
+    # "wind":   "Cold wind blowing over a high snowy mountain ridge, gusting and howling softly, lonely and wide. No music.",
+    # "night":  "A calm summer night in the countryside: crickets chirping, a soft breeze, an owl hooting far away. No people, no music.",
     "cave":   "A dark damp cave: slow water drips echoing, a low distant rumble, eerie stillness. No music.",
-    "camp":   "An outlaw camp at dusk: a campfire crackling, wood popping, distant rough voices murmuring, wind in the trees. No music.",
+    # "camp":   "An outlaw camp at dusk: a campfire crackling, wood popping, distant rough voices murmuring, wind in the trees. No music.",
     "ember":  "A volcanic wasteland: deep rumbling of lava, hissing vents of steam, crackling embers, hot wind. No music.",
 }
 

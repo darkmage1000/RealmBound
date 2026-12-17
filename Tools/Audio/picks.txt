@@ -10,3 +10,7 @@ camp 1
 wilds 2
 boss 1         # wilds take 3, copied to out/music/boss/1.wav
 boss_delve 1   # zarathel take 2, copied to out/music/boss_delve/1.wav
+hit 4          # owner: the third preview of the first batch is the one
+mine 9         # owner: the stony one (4th preview, take 9)
+chop 10        # owner: "chop 4" (4th preview, take 10), the crisp knock
+smith 1        # owner: "smith 10" (10th preview, take 1), the light tink

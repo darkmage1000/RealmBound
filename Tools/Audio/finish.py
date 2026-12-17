@@ -27,7 +27,9 @@ RATE = 44100
 LEVEL = {"click": -24, "page": -24, "pm": -22, "coins": -20, "levelup": -19, "quest": -19, "death": -20}
 DEFAULT_LEVEL = -18
 # one blow each: the take is cut at the first gap of silence after the sound starts (the model likes to repeat a chop)
-ONE_SHOT = {"click", "mine", "chop", "smith", "hit", "miss", "hurt", "trap", "agility", "page", "coins"}
+# at most this long, faded out over the last 150 ms: the stony mining strike keeps its gravel tumbling, then stops
+CAP = {"mine": 0.9}
+ONE_SHOT = {"click", "chop", "smith", "hit", "miss", "hurt", "trap", "agility", "page", "coins"}
 
 
 def load(f, mono=True):
@@ -68,6 +70,13 @@ def trim(x, secs, one_shot=False):
     y = x[a:b].copy()
     fi, fo = int(0.004 * RATE), min(int(0.06 * RATE), len(y) // 3)
     y[:fi] *= np.linspace(0, 1, fi); y[-fo:] *= np.linspace(1, 0, fo) ** 2
+    return y
+
+
+def cap(y, secs):
+    if len(y) <= secs * RATE: return y
+    y = y[:int(secs * RATE)].copy(); fo = int(0.15 * RATE)
+    y[-fo:] *= np.linspace(1, 0, fo) ** 2
     return y
 
 
@@ -114,6 +123,8 @@ def write(path, y, stereo=False):
 
 def clear(folder, sid):
     for f in folder.glob(f"{sid}_*.ogg"): f.unlink()
+    for f in folder.glob(f"{sid}_*.ogg.meta"):           # Unity's import settings for takes no longer there
+        if not f.with_suffix("").exists(): f.unlink()
 
 
 def do_sfx(only, report, preview=False):
@@ -125,6 +136,7 @@ def do_sfx(only, report, preview=False):
         rows = []
         for f in takes:
             x = load(f); y = trim(x, secs, sid in ONE_SHOT)
+            if y is not None and sid in CAP: y = cap(y, CAP[sid])
             if y is None or len(y) < RATE * 0.05: continue
             s, on, dur = score(x, y, secs)
             rows.append((s, int(f.stem), y, on, dur))
@@ -174,7 +186,7 @@ def do_beds(only, report):
         if only and sid not in only: continue
         takes = sorted((OUT / "beds" / sid).glob("*.wav"), key=lambda f: int(f.stem))
         if len(takes) < 2: continue
-        order = chosen.get("bed:" + sid, [int(f.stem) for f in takes])[:2]   # picks.txt: "bed:camp 2 3" ("camp" is the music)
+        order = chosen.get("bed:" + sid, [int(f.stem) for f in takes])[:2]   # picks.txt: "bed:camp 2,3" ("camp" is the music)
         a, b = (stereo(OUT / "beds" / sid / f"{k}.wav") for k in order)
         trim_ = int(0.5 * RATE); a, b = a[:, trim_:-trim_], b[:, trim_:-trim_]   # the model's fade in and out
         y = rms_to(loop(join(a, b, 4.0), 4.0), -26)
