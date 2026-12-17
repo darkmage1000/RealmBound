@@ -32,6 +32,16 @@ namespace RealmBound.Game.World
             return ok;
         }
 
+        /// <summary>Appends a wisp, dig site, course or delve part modelled in Blender (Tools/Blender/sites.py).</summary>
+        public static bool Site(MeshBuilder b, string name, Vector3 at, float yaw, float size = 1f, System.Func<string, Color?> zone = null)
+        {
+            var old = b.M;
+            b.M = old * Matrix4x4.TRS(at, Quaternion.Euler(0, yaw, 0), Vector3.one * size);
+            bool ok = ModelLib.Append(b, "Sites/" + name, zone);
+            b.M = old;
+            return ok;
+        }
+
         /// <summary>A tree modelled in Blender: two shapes of each kind, each tree its own size, turn and shade of green.</summary>
         static bool TreeModel(MeshBuilder b, string kind, int seed, float s, System.Random r)
         {
@@ -770,6 +780,19 @@ namespace RealmBound.Game.World
             b.Box(new Vector3(0, 0.2f, 0), new Vector3(0.7f, 0.4f, 0.5f), col * 0.8f);
             if (set) { b.Box(new Vector3(0, 0.45f, 0), new Vector3(0.06f, 0.5f, 0.06f), Timber); b.Box(new Vector3(0, 0.7f, 0.2f), new Vector3(0.5f, 0.04f, 0.04f), C("#d8c8a0")); }
             b.Sphere(new Vector3(0.7f, 0.25f, 0.2f), new Vector3(0.6f, 0.4f, 0.5f), 3, 6, C("#4a8a38"));
+        }
+
+        /// <summary>A delve's way in (a doorway into a hillside, or a gatehouse for the gauntlets), or an agility course:
+        /// timber obstacles in the village, crags and a rope bridge on the ridges and cliffs, decks in the canopy.</summary>
+        public static void Course(MeshBuilder b, Core.Content.ResourceNodeDef def, Color col)
+        {
+            string id = def.Id;
+            bool delve = def.Skill == "delving";
+            string part = delve ? (id.Contains("gate") ? "delve_gate" : "delve_mouth")
+                        : id.Contains("village") ? "course_village" : id.Contains("canopy") ? "course_canopy" : "course_cliff";
+            var flag = Color.Lerp(col, C("#c0392b"), 0.35f);
+            System.Func<string, Color?> zone = z => z == "rock" || (delve && z == "stone") ? col : z == "flag" ? flag : (Color?)null;
+            if (!Site(b, part, Vector3.zero, 0, 1f, zone)) Course(b);
         }
 
         public static void Course(MeshBuilder b)

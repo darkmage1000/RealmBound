@@ -480,6 +480,8 @@ namespace RealmBound.Game.World
         {
             var a = new NodeArt { Moving = new MeshBuilder(), Motion = NodeMotion.Orbit, MovingAt = new Vector3(0, 1.4f, 0), Glow = col * 0.55f };
             var b = a.Full; var core = Color.Lerp(col, Color.white, 0.45f); var c = new Vector3(0, 1.4f, 0);
+            bool modelled = Props.Site(b, id, Vector3.zero, 0, 1f, z => z == "core" ? core : z == "wisp" ? col : (Color?)null);
+            if (!modelled)
             switch (id)
             {
                 case "pale_wisp":   // a soft round puff
@@ -521,12 +523,25 @@ namespace RealmBound.Game.World
                 else a.Moving.Sphere(p, Vector3.one * 0.07f, 2, 5, core);
             }
             var husk = Color.Lerp(col, Color.gray, 0.65f);
+            if (Props.Site(a.Empty, "wisp_husk", Vector3.zero, 0, 1f, z => z == "husk" ? husk : (Color?)null)) return a;
             a.Empty.Sphere(c, Vector3.one * 0.22f, 4, 7, husk);
             a.Empty.Sphere(c, Vector3.one * 0.32f, 4, 7, husk * 0.8f, null, 0.2f, seed);
             return a;
         }
 
         // ===================== archaeology =====================
+
+        /// <summary>A dig modelled in Blender (Tools/Blender/sites.py): the pegged trench with its spoil heap, spade, bucket
+        /// and sieve; the ruin it is cut into; and the finds lying in it until they are dug out.</summary>
+        static bool DigModel(MeshBuilder b, string id, Color col, bool finds)
+        {
+            string site = id == "barrow_spoil" ? "barrow" : id == "bandit_dig" ? "bandit" : id == "stones_dig" ? "stones" : id == "delver_dig" ? "delver"
+                        : id == "sunking_dig" ? "sunking" : id == "warden_dig" ? "warden" : null;
+            if (site == null || !Props.Site(b, "dig_trench", Vector3.zero, 0)) return false;
+            Props.Site(b, "ruin_" + site, Vector3.zero, 0);
+            if (finds) Props.Site(b, "find_" + site, Vector3.zero, 0, 1f, z => z == "find" ? col : (Color?)null);
+            return true;
+        }
 
         /// <summary>A dig: a pegged trench with a spoil heap and a spade, the ruin it's cut into, and its finds lying in the trench until dug out.</summary>
         public static NodeArt Dig(string id, Color col, int seed)
@@ -536,6 +551,7 @@ namespace RealmBound.Game.World
             {
                 var b = k == 0 ? a.Full : a.Empty; bool finds = k == 0;
                 var r = new System.Random(seed);
+                if (DigModel(b, id, col, finds)) continue;
                 // trench, pegs and string, spoil heap, spade
                 b.Box(new Vector3(0, 0.02f, 0.3f), new Vector3(2.0f, 0.04f, 1.5f), C("#3e2e1e"));
                 foreach (var x in new[] { -1.05f, 1.05f }) b.Box(new Vector3(x, 0.1f, 0.3f), new Vector3(0.12f, 0.2f, 1.6f), C("#6a4a2e"));

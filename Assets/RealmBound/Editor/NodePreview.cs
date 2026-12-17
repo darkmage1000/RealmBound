@@ -44,6 +44,10 @@ namespace RealmBound.EditorTools
             Mesh("chest_robbed", b => Props.ThiefStall(b, new[] { "coins", "thread" }, MeshKit.Hex("#8a6a3a") * 0.7f, 3, false));
             foreach (var trap in new[] { "bird_snare_spot", "grouse_run", "rabbit_burrow", "fox_den", "lynx_den", "salamander_pool" })
                 Mesh("trap_caught_" + trap, b => { var e = GatherArt.Hunt(trap, 3).Empty; b.Append(e.V.ToArray(), e.N.ToArray(), e.C.ToArray(), e.T.ToArray()); });
+            foreach (var w in new[] { "pale_wisp", "flickering_wisp", "glowing_wisp", "radiant_wisp", "starlit_wisp" })
+                Mesh("wisp_drained_" + w, b => { var e = GatherArt.Wisp(w, MeshKit.Hex("#c0a0ff"), 3).Empty; b.Append(e.V.ToArray(), e.N.ToArray(), e.C.ToArray(), e.T.ToArray()); });
+            foreach (var d in new[] { "barrow_spoil", "bandit_dig", "stones_dig", "delver_dig", "sunking_dig", "warden_dig" })
+                Mesh("dig_dug_" + d, b => { var e = GatherArt.Dig(d, MeshKit.Hex("#a08040"), 3).Empty; b.Append(e.V.ToArray(), e.N.ToArray(), e.C.ToArray(), e.T.ToArray()); });
             Mesh("fish_trout", b => GatherArt.Fish(b, 0.6f, MeshKit.Hex("#7a8a50"), MeshKit.Hex("#e8d8b0"), MeshKit.Hex("#6a7040"), spots: true));
             Mesh("fish_swordfish", b => GatherArt.Fish(b, 1.5f, MeshKit.Hex("#2a4a6a"), MeshKit.Hex("#c8d0d8"), MeshKit.Hex("#1a2a3a"), bill: true));
             Mesh("fish_eel", b => GatherArt.Fish(b, 1.1f, MeshKit.Hex("#2a2a3a"), MeshKit.Hex("#4a4a5a"), MeshKit.Hex("#1a1a2a"), eel: true));

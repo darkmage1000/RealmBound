@@ -7,6 +7,10 @@ Newest changes first.
 • Market stalls have plank counters, posts and a sagging striped awning with a pointed edge. The goods are modelled: loaves, iced cakes and a basket of rolls; bolts and drapes of silk; cut gems on gold stands; sacks and bowls of spice with chillies drying overhead.
 • The practice chest and the Velmora strongbox are chests now, lids open and heaped with gold until robbed (the strongbox is iron-clad with brass).
 • Traps are remade: a bent sapling snare with a robin by it, a grouse run through grass and heather, a burrow mound with a box trap once the rabbit's caught, a fox den under roots, a lynx on a snowy rock shelter and a salamander on its lava pool. The animals are new too.
+• Delve entrances look like ways into the dark at last: a torch-lit stone doorway into a hillside for each delve (in its own stone), and a towered gatehouse with a portcullis for the Ironhall Gauntlet and the Proving Pit. They used to show the agility course.
+• Agility courses have three looks: timber obstacles with a rope swing and bunting in the village, crags, stepping posts and a rope bridge on the ridges and cliffs, and tree decks joined by a rope bridge in the Elderwood canopy.
+• Dig sites have a proper trench with a spoil heap, spade, bucket and sieve, and real ruins: a barrow with a stone doorway, a collapsed waystation with a broken cart wheel, glyph-cut standing stones, a dark arch over stairs, a sandstone tomb shaft with an obelisk and fluted pillars. Their finds (urns and bones, coins, glowing shards, a stone idol, a gold mask, a shield and sword) lie in the trench until dug out.
+• Wisps are remade: trailing puffs, a flickering flame, an orb with rings, a spiked sun and a crossed star. A drained wisp is a small cracked husk.
 • A crowd coming into view no longer makes the game stutter: people appear over half a second, nearest first.
 
 ## Build 67: trees, rocks and fishing spots

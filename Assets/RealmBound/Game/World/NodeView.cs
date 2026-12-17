@@ -77,7 +77,7 @@ namespace RealmBound.Game.World
                 }
                 Props.OreRock(empty, what, ore, seed, true);
             }
-            else if (def.Model == "course") { Props.Course(full); Props.Course(empty); }
+            else if (def.Model == "course") { Props.Course(full, def, ore); Props.Course(empty, def, ore); }
             else if (def.Model == "stall") { Props.ThiefStall(full, def.Products, ore, seed, true); Props.ThiefStall(empty, def.Products, ore * 0.7f, seed, false); }
             else if (def.Model == "npc") { Props.Person(full, ore); Props.Person(empty, ore * 0.7f); }
             else if (def.Model == "guard") { Props.Guard(full, ore); Props.Guard(empty, ore * 0.7f); }
