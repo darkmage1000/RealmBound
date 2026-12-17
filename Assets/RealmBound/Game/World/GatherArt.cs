@@ -168,6 +168,7 @@ namespace RealmBound.Game.World
             var r = new System.Random(seed);
             bool frost = product == "frostcap", marsh = product == "marshwort", ember = product == "emberroot";
             var top = frost ? C("#b8c8d0") : marsh ? C("#3a3022") : ember ? C("#4a2a1a") : Soil;
+            if (CropModel(b, product, stage, top, r, marsh)) return;
             b.Box(new Vector3(0, 0.08f, 0), new Vector3(2.4f, 0.16f, 2.4f), SoilDark, top);
             foreach (var x in new[] { -1.25f, 1.25f }) b.Box(new Vector3(x, 0.15f, 0), new Vector3(0.12f, 0.3f, 2.6f), Timber);
             foreach (var x in new[] { -0.75f, 0f, 0.75f }) b.Box(new Vector3(x, 0.19f, 0), new Vector3(0.42f, 0.06f, 2.2f), SoilDark * 1.1f, top * 1.12f);   // rows
@@ -190,6 +191,26 @@ namespace RealmBound.Game.World
                 }
                 At(b, p, new Vector3(0, yaw, 0), 1.55f, () => Plant(b, product, g, ripe, r));
             }
+        }
+
+        static readonly System.Collections.Generic.HashSet<string> Modelled = new System.Collections.Generic.HashSet<string>
+            { "potato", "wheat", "flax", "brightleaf", "marshwort", "emberroot", "frostcap", "starbloom", "voidmoss" };
+
+        /// <summary>The bed and its plants modelled in Blender (Tools/Blender/farm.py): seedlings, then the young plant,
+        /// then the crop ready to pick, each plant its own turn, size and shade.</summary>
+        static bool CropModel(MeshBuilder b, string product, int stage, Color soil, System.Random r, bool marsh)
+        {
+            if (!Modelled.Contains(product) || !Props.Farm(b, "bed", Vector3.zero, 0, 1f, z => z == "soil" ? soil : (Color?)null)) return false;
+            if (marsh) b.Box(new Vector3(0, 0.23f, 0), new Vector3(2.3f, 0.02f, 2.3f), C("#3a5a5a"));   // standing water
+            if (stage == 0) return true;
+            string part = stage == 1 ? "sprout" : product + (stage == 3 ? "_ripe" : "_young");
+            for (int i = 0; i < 9; i++)
+            {
+                var p = new Vector3(-0.75f + (i % 3) * 0.75f, 0.21f, -0.75f + (i / 3) * 0.75f) + new Vector3((float)(r.NextDouble() - 0.5) * 0.12f, 0, (float)(r.NextDouble() - 0.5) * 0.12f);
+                float yaw = (float)r.NextDouble() * 360, size = 0.88f + (float)r.NextDouble() * 0.24f, shade = 0.9f + (float)r.NextDouble() * 0.18f;
+                Props.Farm(b, part, p, yaw, size, null, (pos, c) => c * shade);
+            }
+            return true;
         }
 
         static void Plant(MeshBuilder b, string product, float g, bool ripe, System.Random r)
@@ -351,6 +372,7 @@ namespace RealmBound.Game.World
             for (int k = 0; k < 2; k++)
             {
                 var b = k == 0 ? a.Full : a.Empty; bool there = k == 0;
+                if (HuntModel(b, id, there)) continue;
                 switch (id)
                 {
                     case "bird_snare_spot":   // a bent sapling holding a noose over a stone scattered with seed
@@ -409,6 +431,46 @@ namespace RealmBound.Game.World
                 }
             }
             return a;
+        }
+
+        static void Feathers(MeshBuilder b) { for (int i = 0; i < 3; i++) b.Box(new Vector3(0.1f + i * 0.12f, 0.12f, 0.1f * i), new Vector3(0.02f, 0.005f, 0.09f), C("#a07a50")); }
+
+        /// <summary>A trap modelled in Blender (Tools/Blender/farm.py): the snare, burrow, den or pool, with its animal
+        /// there until it's caught and what's left once it has been.</summary>
+        static bool HuntModel(MeshBuilder b, string id, bool there)
+        {
+            switch (id)
+            {
+                case "bird_snare_spot":
+                    if (!Props.Farm(b, there ? "snare_bent" : "snare_up", Vector3.zero, 0)) return false;
+                    if (there) Props.Farm(b, "songbird", new Vector3(0.5f, 0, 0.22f), -110); else Feathers(b);
+                    return true;
+                case "grouse_run":
+                    if (!Props.Farm(b, "grouse_run", Vector3.zero, 0)) return false;
+                    if (there) Props.Farm(b, "grouse", new Vector3(0.15f, 0, 0.02f), 75, 1.35f); else Feathers(b);
+                    return true;
+                case "rabbit_burrow":
+                    if (!Props.Farm(b, "burrow", Vector3.zero, 0)) return false;
+                    if (there) Props.Farm(b, "rabbit", new Vector3(0.72f, 0, 0.82f), 40); else Props.Farm(b, "box_trap", new Vector3(0.65f, 0, 0.75f), 35);
+                    return true;
+                case "fox_den":
+                    if (!Props.Farm(b, "den", Vector3.zero, 0)) return false;
+                    if (there) Props.Farm(b, "fox", new Vector3(0.45f, 0, 1.05f), 70);
+                    else for (int i = 0; i < 3; i++) b.Box(new Vector3(0.3f + i * 0.2f, 0.03f, 1.0f + (i % 2) * 0.1f), new Vector3(0.03f, 0.03f, 0.18f), C("#e8e0c8"));   // gnawed bones
+                    return true;
+                case "lynx_den":
+                    if (!Props.Farm(b, "rock_shelter", Vector3.zero, 0)) return false;
+                    if (there) Props.Farm(b, "lynx", new Vector3(0, 0.98f, -0.45f), 160);
+                    else for (int i = 0; i < 5; i++) Flat(b, new Vector3(0.2f + i * 0.22f, 0.02f, 0.6f + (i % 2) * 0.14f), 0.06f, 0.07f, C("#6a7078"), 7);   // tracks
+                    return true;
+                case "salamander_pool":
+                    if (!Props.Farm(b, "lava_ring", Vector3.zero, 0)) return false;
+                    Flat(b, new Vector3(0, 0.06f, 0), 0.85f, 0.7f, there ? C("#ff7a2a") : C("#a04a20"));
+                    Flat(b, new Vector3(0, 0.07f, 0), 0.45f, 0.35f, there ? C("#ffd060") : C("#c06a30"));
+                    if (there) Props.Farm(b, "salamander", new Vector3(0.95f, 0.24f, 0.2f), -60);
+                    return true;
+            }
+            return false;
         }
 
         // ===================== divination =====================

@@ -2,6 +2,13 @@
 
 Newest changes first.
 
+## Build 68: crops, stalls and traps
+• Crop patches are proper raised beds with mounded rows and plank sides. Every crop has its own plants from seedling to harvest: bushy potatoes with white flowers and tubers in the soil, wheat with heavy golden ears, blue-flowered flax, shiny brightleaf rosettes, reeds and cattails in the marsh beds, red feathery emberroot over a glowing root, icy frostcap mushrooms, starblooms and glowing voidmoss. Each plant has its own turn, size and shade.
+• Market stalls have plank counters, posts and a sagging striped awning with a pointed edge. The goods are modelled: loaves, iced cakes and a basket of rolls; bolts and drapes of silk; cut gems on gold stands; sacks and bowls of spice with chillies drying overhead.
+• The practice chest and the Velmora strongbox are chests now, lids open and heaped with gold until robbed (the strongbox is iron-clad with brass).
+• Traps are remade: a bent sapling snare with a robin by it, a grouse run through grass and heather, a burrow mound with a box trap once the rabbit's caught, a fox den under roots, a lynx on a snowy rock shelter and a salamander on its lava pool. The animals are new too.
+• A crowd coming into view no longer makes the game stutter: people appear over half a second, nearest first.
+
 ## Build 67: trees, rocks and fishing spots
 • Every tree is remade: leafy crowns of carved facets on trunks with roots and branches, broad oaks, willows with hanging fronds, maples in two autumn colours, tall layered elders, pale spiritbarks with dark bands, tiered pines and twisted dead trees. Each kind comes in two shapes, and every tree has its own size, turn and shade.
 • Felled trees leave a proper stump with a torn cut, growth rings and roots.

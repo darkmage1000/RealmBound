@@ -22,6 +22,16 @@ namespace RealmBound.Game.World
             return ok;
         }
 
+        /// <summary>Appends a crop, stall, chest or trap part modelled in Blender (Tools/Blender/farm.py) at a spot.</summary>
+        public static bool Farm(MeshBuilder b, string name, Vector3 at, float yaw, float size = 1f, System.Func<string, Color?> zone = null, System.Func<Vector3, Color, Color> perVertex = null)
+        {
+            var old = b.M;
+            b.M = old * Matrix4x4.TRS(at, Quaternion.Euler(0, yaw, 0), Vector3.one * size);
+            bool ok = ModelLib.Append(b, "Farm/" + name, zone, perVertex);
+            b.M = old;
+            return ok;
+        }
+
         /// <summary>A tree modelled in Blender: two shapes of each kind, each tree its own size, turn and shade of green.</summary>
         static bool TreeModel(MeshBuilder b, string kind, int seed, float s, System.Random r)
         {
@@ -412,6 +422,19 @@ namespace RealmBound.Game.World
                         : goods.Contains("sapphire") || goods.Contains("ruby") || goods.Contains("emerald") ? "gems" : "other";
             var cream = C("#efe6d0");
             Color top = kind == "gems" ? C("#3a1f4a") : kind == "silk" ? C("#d8d0e0") : C("#a07a4a");
+            if (goods.Contains("coins"))
+            {
+                // a treasure chest, lid flung open: gold heaped inside until it's robbed. A city strongbox is iron-clad with brass.
+                bool strong = goods.Contains("diamond");
+                System.Func<string, Color?> cz = z => z == "wood" ? (strong ? C("#4a4c52") : cloth) : z == "band" ? (strong ? C("#b08a3a") : (Color?)null) : null;
+                if (Farm(b, "chest", Vector3.zero, 0, strong ? 1.1f : 1f, cz)) { if (stocked) Farm(b, "chest_loot", Vector3.zero, 0, strong ? 1.1f : 1f); return; }
+            }
+            else if (Farm(b, "stall", Vector3.zero, 0, 1f, z => z == "cloth" ? cloth : z == "top" ? top : z == "trim" && kind == "gems" ? Gold : (Color?)null))
+            {
+                SignPicture(b, kind, new Vector3(0, 2.18f, 0.65f));
+                if (stocked) Farm(b, "goods_" + (kind == "other" ? "spice" : kind), Vector3.zero, 0);
+                return;
+            }
             b.Box(new Vector3(0, 0.5f, 0), new Vector3(2.6f, 1, 1.1f), Timber, top);                       // counter
             b.Box(new Vector3(0, 0.98f, 0.56f), new Vector3(2.62f, 0.06f, 0.02f), kind == "gems" ? Gold : Timber);   // front trim
             foreach (var x in new[] { -1.25f, 1.25f })
@@ -429,27 +452,7 @@ namespace RealmBound.Game.World
             b.Box(new Vector3(0, 2.18f, 0.6f), new Vector3(0.95f, 0.5f, 0.06f), C("#5a3d22"));
             b.Box(new Vector3(-0.3f, 2.5f, 0.6f), new Vector3(0.03f, 0.2f, 0.03f), C("#2e2e30"));
             b.Box(new Vector3(0.3f, 2.5f, 0.6f), new Vector3(0.03f, 0.2f, 0.03f), C("#2e2e30"));
-            var face = new Vector3(0, 2.18f, 0.65f);
-            switch (kind)
-            {
-                case "bakery":
-                    b.Sphere(face, new Vector3(0.3f, 0.13f, 0.05f), 4, 8, C("#c88a3e"));
-                    for (int i = -1; i <= 1; i++) b.Box(face + new Vector3(i * 0.12f, 0.06f, 0.04f), new Vector3(0.03f, 0.1f, 0.02f), C("#f0d8a0"));
-                    break;
-                case "silk":
-                    b.Box(face + new Vector3(0, 0, 0.02f), new Vector3(0.14f, 0.36f, 0.04f), C("#b85ac8"));
-                    b.Box(face + new Vector3(0, 0.17f, 0.03f), new Vector3(0.3f, 0.05f, 0.05f), C("#8a6a4a"));
-                    b.Box(face + new Vector3(0, -0.17f, 0.03f), new Vector3(0.3f, 0.05f, 0.05f), C("#8a6a4a"));
-                    break;
-                case "gems":
-                    var gb = b.M;
-                    b.M = gb * Matrix4x4.TRS(face + new Vector3(0, 0, 0.03f), Quaternion.Euler(90, 0, 0), new Vector3(1, 1, 0.3f));
-                    b.Cone(Vector3.zero, 0.2f, 0.18f, 6, C("#4a8aff"));
-                    b.M = gb * Matrix4x4.TRS(face + new Vector3(0, 0, 0.03f), Quaternion.Euler(-90, 0, 0), new Vector3(1, 1, 0.3f));
-                    b.Cone(Vector3.zero, 0.2f, 0.12f, 6, C("#7ab0ff"));
-                    b.M = gb;
-                    break;
-            }
+            SignPicture(b, kind, new Vector3(0, 2.18f, 0.65f));
             if (!stocked) return;
             switch (kind)
             {
@@ -504,6 +507,35 @@ namespace RealmBound.Game.World
                     break;
                 default:
                     for (int i = 0; i < 5; i++) b.Box(new Vector3(-1f + i * 0.5f, 1.1f, 0.1f), Vector3.one * 0.25f, MeshKit.Vary(C("#c8a050"), r, 0.4f));
+                    break;
+            }
+        }
+
+        /// <summary>The picture on a stall's hanging sign: a loaf, a bolt of cloth, a cut gem or a heap of spice.</summary>
+        static void SignPicture(MeshBuilder b, string kind, Vector3 face)
+        {
+            switch (kind)
+            {
+                case "bakery":
+                    b.Sphere(face, new Vector3(0.3f, 0.13f, 0.05f), 4, 8, C("#c88a3e"));
+                    for (int i = -1; i <= 1; i++) b.Box(face + new Vector3(i * 0.12f, 0.06f, 0.04f), new Vector3(0.03f, 0.1f, 0.02f), C("#f0d8a0"));
+                    break;
+                case "silk":
+                    b.Box(face + new Vector3(0, 0, 0.02f), new Vector3(0.14f, 0.36f, 0.04f), C("#b85ac8"));
+                    b.Box(face + new Vector3(0, 0.17f, 0.03f), new Vector3(0.3f, 0.05f, 0.05f), C("#8a6a4a"));
+                    b.Box(face + new Vector3(0, -0.17f, 0.03f), new Vector3(0.3f, 0.05f, 0.05f), C("#8a6a4a"));
+                    break;
+                case "other":   // a heap of red and gold spice
+                    b.Sphere(face + new Vector3(0, -0.04f, 0.03f), new Vector3(0.26f, 0.14f, 0.05f), 4, 8, C("#c8402a"));
+                    b.Sphere(face + new Vector3(0.12f, 0.08f, 0.04f), new Vector3(0.1f, 0.06f, 0.04f), 3, 6, C("#e0a830"));
+                    break;
+                case "gems":
+                    var gb = b.M;
+                    b.M = gb * Matrix4x4.TRS(face + new Vector3(0, 0, 0.03f), Quaternion.Euler(90, 0, 0), new Vector3(1, 1, 0.3f));
+                    b.Cone(Vector3.zero, 0.2f, 0.18f, 6, C("#4a8aff"));
+                    b.M = gb * Matrix4x4.TRS(face + new Vector3(0, 0, 0.03f), Quaternion.Euler(-90, 0, 0), new Vector3(1, 1, 0.3f));
+                    b.Cone(Vector3.zero, 0.2f, 0.12f, 6, C("#7ab0ff"));
+                    b.M = gb;
                     break;
             }
         }

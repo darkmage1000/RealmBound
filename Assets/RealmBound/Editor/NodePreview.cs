@@ -37,6 +37,13 @@ namespace RealmBound.EditorTools
                 list.Add(("node_" + def.Model + "_" + def.Id, t => { var go = new GameObject(def.Id); go.transform.SetParent(t, false); go.AddComponent<NodeView>().Init(null, "preview", def, 0); }));
                 if (def.Model == "rock") list.Add(("node_rock_" + def.Id + "_mined", t => { var b = new MeshBuilder(); Props.OreRock(b, def.Products.Count > 0 ? def.Products[0] : def.Id, MeshKit.Hex(def.Color), ("preview" + def.Id + 0).GetHashCode(), true); MeshKit.Spawn("m", b.Build("m"), t, t.position); }));
             }
+            foreach (var crop in new[] { "potato", "wheat", "flax", "brightleaf", "marshwort", "emberroot", "frostcap", "starbloom", "voidmoss" })
+                Mesh("crop_young_" + crop, b => GatherArt.Crop(b, crop, 2, 5));
+            Mesh("crop_sprout", b => GatherArt.Crop(b, "potato", 1, 5));
+            Mesh("stall_robbed", b => Props.ThiefStall(b, new[] { "bread", "cake" }, MeshKit.Hex("#d9a066") * 0.7f, 3, false));
+            Mesh("chest_robbed", b => Props.ThiefStall(b, new[] { "coins", "thread" }, MeshKit.Hex("#8a6a3a") * 0.7f, 3, false));
+            foreach (var trap in new[] { "bird_snare_spot", "grouse_run", "rabbit_burrow", "fox_den", "lynx_den", "salamander_pool" })
+                Mesh("trap_caught_" + trap, b => { var e = GatherArt.Hunt(trap, 3).Empty; b.Append(e.V.ToArray(), e.N.ToArray(), e.C.ToArray(), e.T.ToArray()); });
             Mesh("fish_trout", b => GatherArt.Fish(b, 0.6f, MeshKit.Hex("#7a8a50"), MeshKit.Hex("#e8d8b0"), MeshKit.Hex("#6a7040"), spots: true));
             Mesh("fish_swordfish", b => GatherArt.Fish(b, 1.5f, MeshKit.Hex("#2a4a6a"), MeshKit.Hex("#c8d0d8"), MeshKit.Hex("#1a2a3a"), bill: true));
             Mesh("fish_eel", b => GatherArt.Fish(b, 1.1f, MeshKit.Hex("#2a2a3a"), MeshKit.Hex("#4a4a5a"), MeshKit.Hex("#1a1a2a"), eel: true));
