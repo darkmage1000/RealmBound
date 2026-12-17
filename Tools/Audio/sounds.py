@@ -1,0 +1,89 @@
+"""The game's sound list: every effect, background bed and music theme, with the text each AI model is given.
+
+Effects and beds are made by MOSS-SoundEffect v2.0 (Apache-2.0), music by ACE-Step 1.5 (MIT), both run locally
+(see Tools/Audio/README.md). make_sfx.py and make_music.py read this file; finish.py trims, levels and loops the
+takes and writes the kept ones to Assets/RealmBound/Resources/Audio as Ogg Vorbis.
+
+An effect id matches the name the game plays (Sfx.Play("mine")); takes are saved as id_1.ogg, id_2.ogg... and the
+game picks one at random each time, so a sound repeated a hundred times doesn't sound like a loop.
+"""
+
+# id: (seconds asked for, takes kept, prompt)
+SFX = {
+    # ---- interface ----
+    "click":   (1.0, 3, "A single soft wooden button click, a short dry tap on a wooden table, very short, no reverb."),
+    "coins":   (2.0, 3, "A small handful of gold coins dropped into a leather pouch, bright metallic clinking, close up."),
+    "levelup": (4.0, 2, "A short bright magical fantasy game level-up jingle: a rising harp glissando and sparkling bells, triumphant, clean."),
+    "quest":   (5.0, 2, "A short triumphant medieval fantasy fanfare for completing a quest: brass horns and a timpani roll, bright and joyful."),
+    "death":   (4.0, 2, "A short sad descending fantasy game defeat jingle on low strings and a soft gong, slow and somber."),
+    "pm":      (2.0, 2, "A gentle two-note notification chime played on small bells, soft and pleasant, very short."),
+    "page":    (1.5, 3, "An old leather-bound book being opened, a single page turning, soft paper rustle, close up."),
+    # ---- gathering ----
+    "mine":    (2.0, 4, "A steel pickaxe striking hard rock once, a sharp ringing clink with small rock chips falling, inside a quiet mine."),
+    "chop":    (2.0, 4, "A steel axe chopping into a thick tree trunk once, a solid deep wooden thunk with a slight crack, outdoors in a forest."),
+    "splash":  (2.0, 3, "A fishing line and lure plopping into a calm river, a small water splash and ripple, outdoors."),
+    "reel":    (2.5, 2, "A wooden fishing reel winding line quickly, ratcheting clicks, a fish splashing as it is pulled from the water."),
+    "farm":    (2.0, 3, "A garden spade digging into soft damp soil once, scraping earth, outdoors."),
+    "thieve":  (2.0, 3, "Quietly lifting a coin purse from a market stall, a soft jingle of coins and a rustle of cloth, sneaky."),
+    "agility": (2.0, 3, "A person in boots landing on wooden planks after a jump, a soft heavy thud and creak of wood."),
+    "rune":    (3.0, 3, "A mystical arcane altar humming and shimmering, a rising magical tone with sparkling crystal chimes."),
+    "dig":     (2.0, 3, "A small trowel scraping dry earth and pebbles at an archaeological dig, gentle brushing of dust."),
+    "wisp":    (3.0, 2, "A glowing magical wisp being caught: a soft airy whoosh and a delicate glassy sparkle."),
+    "trap":    (2.0, 3, "A wooden box trap snapping shut, a sharp wooden clack and a rustle of leaves."),
+    # ---- making ----
+    "smith":   (2.5, 4, "A blacksmith's hammer striking hot iron on an anvil once, a bright ringing metallic clang that decays, in a forge."),
+    "cook":    (3.0, 3, "Meat sizzling in a hot iron pan over a fire, crackling fat, close up."),
+    "fire":    (3.0, 3, "A furnace roaring as bellows pump air, a whoosh of flame and crackling coals, molten metal hissing."),
+    "fletch":  (2.0, 3, "A small knife whittling and shaving a wooden stick, three quick scraping strokes, close up."),
+    "craft":   (2.5, 3, "A leatherworker stitching leather with a needle and pulling thread, soft leather creak and cloth rustle at a wooden bench."),
+    "eat":     (2.0, 3, "A person taking one bite of crusty bread and chewing, crunchy, close up."),
+    "pray":    (3.0, 2, "A soft heavenly choir holding one warm chord with a gentle shimmer, short and peaceful."),
+    "saw":     (2.5, 3, "A carpenter sawing a wooden plank with a hand saw, three rhythmic strokes, then a hammer tapping a nail."),
+    "tinker":  (2.0, 3, "Small brass gears and springs clicking as a tinkerer assembles a clockwork gadget, a tiny ratchet and a click."),
+    "grind":   (2.0, 3, "Dried herbs being ground in a stone mortar and pestle, gritty grinding, close up."),
+    "light":   (2.5, 3, "Striking a flint and steel to light a pile of kindling, sparks and a soft whoosh as small flames catch and crackle."),
+    "summon":  (2.5, 2, "A familiar spirit being summoned: a deep magical swirl rising into a bright shimmering pop."),
+    "dark":    (2.5, 3, "A dark necromantic spell: a low eerie whoosh with ghostly whispers and a cold crackle."),
+    # ---- combat ----
+    "hit":     (1.5, 4, "A sword slashing and hitting leather armour, a meaty impact thud, close up, no voice."),
+    "miss":    (1.2, 4, "A sword swung hard through empty air, a fast sharp whoosh, no impact."),
+    "bow":     (1.5, 4, "A wooden longbow releasing an arrow, a taut string twang followed by a short arrow whoosh."),
+    "spell":   (2.0, 4, "A fantasy magic spell being cast, a crackling burst of arcane energy with a rising whoosh."),
+    "hurt":    (1.2, 4, "A heavy blunt blow landing on a person wearing armour, a dull thump and rattle of mail, no voice."),
+    "growl":   (2.0, 4, "A wild beast growling aggressively, a short deep snarl, close up."),
+    "shriek":  (2.0, 3, "A giant insect or spider hissing and clicking aggressively, a short chittering shriek."),
+    "groan":   (2.0, 3, "An undead skeleton rattling its bones and a hollow ghostly moan, short, eerie."),
+    "roar":    (2.5, 3, "A huge monster, a troll or giant, roaring in anger, deep and powerful, short."),
+    "squawk":  (1.5, 3, "A large angry bird squawking and flapping its wings, short."),
+}
+
+# background beds: (prompt) -> 30 s takes, looped by finish.py with a long crossfade
+BEDS = {
+    "birds":  "A peaceful sunny meadow in the countryside: gentle breeze through grass, a few songbirds singing in the distance, calm. No people, no music.",
+    "town":   "A small medieval market town square by day: distant murmur of a crowd, footsteps on cobbles, a far-off blacksmith hammering now and then, a cart rolling by. No music.",
+    "forest": "Inside a quiet old forest: leaves rustling in a soft wind, birds calling high in the trees, a woodpecker in the distance. No people, no music.",
+    "water":  "A gentle river flowing over stones, babbling water, a few birds nearby. Calm and steady. No people, no music.",
+    "coast":  "A rocky seashore: waves rolling in and breaking softly, gulls calling in the distance, wind off the sea. No people, no music.",
+    "mine":   "Deep inside a mine tunnel: low rumbling, water dripping, distant echoing pickaxe strikes, a faint draught. No music.",
+    "wind":   "Cold wind blowing over a high snowy mountain ridge, gusting and howling softly, lonely and wide. No music.",
+    "night":  "A calm summer night in the countryside: crickets chirping, a soft breeze, an owl hooting far away. No people, no music.",
+    "cave":   "A dark damp cave: slow water drips echoing, a low distant rumble, eerie stillness. No music.",
+    "camp":   "An outlaw camp at dusk: a campfire crackling, wood popping, distant rough voices murmuring, wind in the trees. No music.",
+    "ember":  "A volcanic wasteland: deep rumbling of lava, hissing vents of steam, crackling embers, hot wind. No music.",
+}
+
+# music themes: (seconds, caption). The ids match MusicSynth's themes; all instrumental, made to loop.
+MUSIC = {
+    "wilds":      (150, "Epic dark fantasy adventure music, driving low strings and ominous brass over pounding war drums, a heroic horn melody with tension and threat, minor key, building and relentless, cinematic instrumental RPG overworld soundtrack."),
+    "highcrown":  (150, "Stately medieval royal capital city music, noble brass and strings over a slow march with snare drum, grand and bright, C major, instrumental fantasy RPG soundtrack."),
+    "rimehold":   (150, "Cold northern fantasy town music, slow Dorian melody on bells and celesta over soft airy pads, spacious and wintry, no drums, instrumental RPG soundtrack."),
+    "corvane":    (150, "Lively seaside port town music in 3/4 time, a cheerful lute and fiddle jig over soft hand drums, Mixolydian, instrumental fantasy tavern feel."),
+    "goldhallow": (150, "Shimmering jewellers' city music, flowing Lydian harp arpeggios and soft strings, elegant and magical, light percussion, instrumental fantasy RPG soundtrack."),
+    "zarathel":   (150, "Desert city music, a winding oud and ney flute melody in the Hijaz mode over frame drums and plucked strings, warm and swaying, instrumental fantasy soundtrack."),
+    "dungeon":    (150, "Dark dungeon ambience music, low droning cello and choir, sparse deep bells, slow heartbeat drum, Phrygian, tense and mysterious, instrumental RPG soundtrack."),
+    "camp":       (120, "Tense bandit camp battle-ready music, harmonic minor melody on a rough reed instrument over pounding war drums, menacing, instrumental fantasy RPG soundtrack."),
+    # boss fights, picked by the owner from other themes' takes (out/music/boss/1.wav is wilds take 3, out/music/boss_delve/1.wav
+    # zarathel take 2): a lair's monster gets "boss", a delve's last foe "boss_delve"
+    "boss":       (150, "Epic dark fantasy adventure music, driving low strings and ominous brass over pounding war drums, a heroic horn melody with tension and threat, minor key, building and relentless, cinematic instrumental RPG overworld soundtrack."),
+    "boss_delve": (150, "Desert city music, a winding oud and ney flute melody in the Hijaz mode over frame drums and plucked strings, warm and swaying, instrumental fantasy soundtrack."),
+}

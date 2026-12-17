@@ -8,6 +8,7 @@ using RealmBound.Game.World;
 using UnityEngine;
 using UnityEngine.AI;
 using RealmBound.Game.App;
+using RealmBound.Game.Audio;
 
 namespace RealmBound.Game.Characters
 {
@@ -257,7 +258,7 @@ namespace RealmBound.Game.Characters
         TextMesh _name, _bubble;
         float _bubbleUntil;
         string _gearSig;
-        long _lastAttack;
+        long _lastAttack; int _lastDone;
         Vector3 _vel;
         Interactable _it;
         NavMeshAgent _fieldWalker;
@@ -440,6 +441,7 @@ namespace RealmBound.Game.Characters
                     ra = ActivityAnim.ForNode(nd, out tool, out bool laps);
                     if (laps) _rig.Speed = 5f;
                     _rig.ActionRate = 1f / (nd.AttemptTicks * Simulation.TickSeconds);
+                    if (act.Done != _lastDone) { if (act.Done > _lastDone && (_lastDone != 0 || act.Done == 1)) Sfx.World(SoundOf.Node(nd), transform.position); _lastDone = act.Done; }
                     break;
                 case ActionKind.Craft:
                     if (!arrived) break;
@@ -447,6 +449,7 @@ namespace RealmBound.Game.Characters
                     ra = ActivityAnim.ForRecipe(rc, out tool);
                     if (tool != null) toolCol = MeshKit.Hex(tool == "hammer" ? "#7f8c8d" : "#bdc3c7");
                     _rig.ActionRate = 1f / (rc.Ticks * Simulation.TickSeconds);
+                    if (act.Done != _lastDone) { if (act.Done > _lastDone && (_lastDone != 0 || act.Done == 1)) Sfx.World(SoundOf.Recipe(rc), transform.position); _lastDone = act.Done; }
                     break;
                 case ActionKind.Fight:
                     if (act.NodeIndex < 0) break;
@@ -456,6 +459,7 @@ namespace RealmBound.Game.Characters
                     {
                         _lastAttack = act.LastAttackTick;
                         _rig.Strike();
+                        Sfx.World(SoundOf.Strike(style, act.Price), transform.position);
                         var mv = _P.FindMonster(A.World, act.Location, act.Target, act.NodeIndex);
                         if (mv != null) { mv.TakeHit(act.Price); if (style != CombatStyle.Melee) Projectile.Fire(transform.position + Vector3.up * 1.4f, mv.transform.position + Vector3.up, style == CombatStyle.Magic ? MeshKit.Hex("#9ad0ff") : MeshKit.Hex("#c8a165")); }
                     }
@@ -475,6 +479,7 @@ namespace RealmBound.Game.Characters
                         {
                             _lastAttack = swing;
                             _rig.Strike();
+                            Sfx.World(SoundOf.Strike(cs, 1), transform.position, 0.6f);
                             if (cs != CombatStyle.Melee) Projectile.Fire(transform.position + Vector3.up * 1.4f, face + Vector3.up, cs == CombatStyle.Magic ? MeshKit.Hex("#9ad0ff") : MeshKit.Hex("#c8a165"));
                         }
                     }
@@ -658,6 +663,9 @@ namespace RealmBound.Game.Characters
                     _lastAttack = attacker.Action.LastMonsterAttackTick;
                     if (human) human.Strike(); if (creature) creature.Strike();
                     HitSplat.Spawn(ap + Vector3.up * 1.8f, attacker.Action.MonsterHp, true);
+                    // the blow lands on the player (heard close) or on someone near them; now and then the monster cries out
+                    if (attacker == _sim.Human) Sfx.Play("hurt", 0.55f); else Sfx.World("hurt", ap, 0.7f);
+                    if (Random.value < 0.3f) Sfx.World(SoundOf.Voice(_def), transform.position, 0.9f);
                 }
                 _hpShowUntil = Time.time + 3f;
             }

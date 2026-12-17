@@ -1,6 +1,14 @@
-# RealmBound 0.5.0, build 69
+# RealmBound 0.5.0, build 70
 
 Newest changes first.
+
+## Build 70: sound and music
+• New music for the whole realm: a dark, driving theme for the wilds, and its own theme for each city (Highcrown, Rimehold, Corvane, Goldhallow, Zarathel), for delves and for camps. Each one loops smoothly.
+• Boss fights have their own music: one theme for lairs and raids, another for delve bosses.
+• New sound effects for nearly everything: pickaxes on rock, axes in wood, hammer on anvil, sizzling pans, furnaces, sawing, fletching, runes, wisps, traps, prayer, sword hits, misses, bowstrings, spells, and monster growls, shrieks, groans, roars and squawks. Each sound has two to four takes, and the same take never plays twice in a row.
+• You can hear the realm around you: other adventurers mining, chopping, smithing and fighting nearby, quieter with distance and silent past about 30 metres. Monsters cry out when they fight.
+• New background sounds: birdsong, town bustle, forest, rivers, the coast, mines, mountain wind, night, caves, camps and the lava fields.
+• Opening a window turns a page.
 
 ## Build 69: buildings and walls
 • Houses are rebuilt. Roofs are clay tiles in courses, overlapping slates or thick thatch with a stitched ridge, with an overhang, bargeboards and a ridge cap. Walls have timber framing with corner braces (or stone quoins in the north), gables filled in under the roof, planked doors with iron straps and a step (some under a little hood), shuttered windows with sills (flower boxes on some), and stone chimneys with clay pots. Tall houses get a second row of windows. Shops, banks and inns you walk into have the same roofs.

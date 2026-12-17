@@ -4,13 +4,24 @@ using UnityEngine;
 
 namespace RealmBound.Game.Audio
 {
-    /// <summary>All sound is synthesised in code: no audio files. Effects are made at startup; music themes (<see cref="MusicSynth"/>)
-    /// and background beds (<see cref="AmbientSynth"/>) are made on a worker thread the first time they're needed, then kept.
-    /// <see cref="SetScene"/> picks what plays (see <see cref="Soundscape"/>); changes crossfade over a few seconds.</summary>
+    /// <summary>The game's sound. Effects, background beds and music themes are recorded files made offline with local AI
+    /// models (Tools/Audio: MOSS-SoundEffect for effects and beds, ACE-Step for music) in Resources/Audio; anything without a
+    /// file falls back to sound made in code: effects at startup, music themes (<see cref="MusicSynth"/>) and beds
+    /// (<see cref="AmbientSynth"/>) on a worker thread the first time they're needed. An effect has several takes and a
+    /// different one plays each time. <see cref="World"/> plays the sounds of adventurers working and fighting near the
+    /// player. <see cref="SetScene"/> picks what plays (see <see cref="Soundscape"/>); changes crossfade over a few seconds.</summary>
     public class Sfx : MonoBehaviour
     {
         static Sfx _i;
         readonly Dictionary<string, AudioClip> _clips = new Dictionary<string, AudioClip>();
+        readonly Dictionary<string, AudioClip[]> _takes = new Dictionary<string, AudioClip[]>();
+        readonly Dictionary<string, int> _lastTake = new Dictionary<string, int>();
+        readonly List<AudioSource> _near = new List<AudioSource>();
+        float _nearBudget = WorldPerSecond;
+        /// <summary>Where the player hears from (the player's character); world sounds fade with distance from here.</summary>
+        public static Transform Ear;
+        /// <summary>World sounds: heard up to this far, at most this many a second, through this many voices at once.</summary>
+        public const float WorldRange = 30f, WorldPerSecond = 6f; const int WorldVoices = 10;
         AudioSource _ui;
         readonly AudioSource[] _music = new AudioSource[2], _ambient = new AudioSource[2];
         int _musicCur, _ambientCur;
@@ -32,18 +43,53 @@ namespace RealmBound.Game.Audio
             _i.Build();
         }
 
+        /// <summary>An effect for the player (interface, their own work and fights), at full presence.</summary>
         public static void Play(string id, float vol = 1f, float pitch = 1f)
         {
-            if (_i == null || !_i._clips.TryGetValue(id, out var c)) return;
-            _i._ui.pitch = pitch * Random.Range(0.95f, 1.05f);
+            if (_i == null) return;
+            var c = _i.Clip(id, out bool recorded);
+            if (c == null) return;
+            _i._ui.pitch = pitch * (recorded ? Random.Range(0.97f, 1.03f) : Random.Range(0.95f, 1.05f));
             _i._ui.PlayOneShot(c, vol * SfxVolume);
         }
 
-        public static void PlayAt(string id, Vector3 pos, float vol = 1f)
+        /// <summary>A sound from the world around the player: someone else mining, smithing or fighting nearby. Quieter with
+        /// distance and silent past <see cref="WorldRange"/>; a crowd is thinned so it never turns into a din.</summary>
+        public static void World(string id, Vector3 pos, float vol = 1f)
         {
-            if (_i == null || !_i._clips.TryGetValue(id, out var c)) return;
-            AudioSource.PlayClipAtPoint(c, pos, vol * SfxVolume);
+            if (_i == null || Ear == null || id == null || _i._nearBudget < 1f || SfxVolume <= 0) return;
+            float d = Vector3.Distance(Ear.position, pos);
+            if (d > WorldRange) return;
+            var c = _i.Clip(id, out _);
+            if (c == null) return;
+            AudioSource src = null;
+            foreach (var s in _i._near) if (!s.isPlaying) { src = s; break; }
+            if (src == null) return;                     // every voice busy: this one goes unheard
+            _i._nearBudget -= 1f;
+            float near = Mathf.Clamp01(1f - Mathf.Max(0, d - 4f) / (WorldRange - 4f));
+            src.transform.position = pos;
+            src.clip = c;
+            src.pitch = Random.Range(0.94f, 1.06f);
+            src.volume = vol * SfxVolume * 0.55f * near * near;
+            src.Play();
         }
+
+        /// <summary>A take of the effect: a recorded one (never the same one twice running), else the code-made one.</summary>
+        AudioClip Clip(string id, out bool recorded)
+        {
+            recorded = false;
+            if (_takes.TryGetValue(id, out var set))
+            {
+                _lastTake.TryGetValue(id, out int last);
+                int k = set.Length == 1 ? 0 : (last + 1 + Random.Range(0, set.Length - 1)) % set.Length;
+                _lastTake[id] = k; recorded = true;
+                return set[k];
+            }
+            return _clips.TryGetValue(id, out var c) ? c : null;
+        }
+
+        /// <summary>The recorded takes of an effect (id_1, id_2...), or none.</summary>
+        public static int Takes(string id) => _i != null && _i._takes.TryGetValue(id, out var set) ? set.Length : 0;
 
         public static void SetMusic(bool on)
         {
@@ -66,6 +112,7 @@ namespace RealmBound.Game.Audio
 
         void Update()
         {
+            _nearBudget = Mathf.Min(WorldPerSecond, _nearBudget + Time.unscaledDeltaTime * WorldPerSecond);
             // loops built on the worker thread become clips here (clips must be made on the main thread)
             if (_building.Count > 0)
                 foreach (var key in new List<string>(_building.Keys))
@@ -99,7 +146,8 @@ namespace RealmBound.Game.Audio
         void Switch(AudioSource[] src, ref int cur, ref float fade, ref string have, string prefix, string id, System.Func<float[]> make, bool play)
         {
             string key = prefix + id;
-            if (!_loops.TryGetValue(key, out var clip))
+            if (!_loops.TryGetValue(key, out var clip) && Recorded(prefix, id) is AudioClip rec) _loops[key] = clip = rec;
+            if (clip == null)
             {
                 if (!_building.ContainsKey(key)) _building[key] = Task.Run(make);
                 return;                             // keep the current loop until the new one is ready
@@ -110,6 +158,9 @@ namespace RealmBound.Game.Audio
             if (have != null) { cur = next; fade = 0; } else src[next].volume = 0;
             have = id;
         }
+
+        /// <summary>A recorded music theme or bed, if there is one (Resources/Audio/Music or Beds).</summary>
+        static AudioClip Recorded(string prefix, string id) => Resources.Load<AudioClip>((prefix == "m:" ? "Audio/Music/" : "Audio/Beds/") + id);
 
         static void Mix(AudioSource[] src, int cur, float fade, float vol)
         {
@@ -135,14 +186,33 @@ namespace RealmBound.Game.Audio
             _clips["quest"] = Arp(new[] { 392f, 523f, 659f, 784f, 1046f, 1318f }, 0.16f);
             _clips["death"] = Arp(new[] { 392f, 330f, 262f, 196f }, 0.22f);
             _clips["pm"] = Arp(new[] { 784f, 1046f }, 0.08f);
+            // the recorded takes: Resources/Audio/Sfx/<id>_<n>
+            var byId = new Dictionary<string, List<AudioClip>>();
+            foreach (var c in Resources.LoadAll<AudioClip>("Audio/Sfx"))
+            {
+                int us = c.name.LastIndexOf('_');
+                if (us <= 0) continue;
+                string id = c.name.Substring(0, us);
+                if (!byId.TryGetValue(id, out var l)) byId[id] = l = new List<AudioClip>();
+                l.Add(c);
+            }
+            foreach (var kv in byId) { kv.Value.Sort((a, b) => string.CompareOrdinal(a.name, b.name)); _takes[kv.Key] = kv.Value.ToArray(); }
+            for (int k = 0; k < WorldVoices; k++)
+            {
+                var go = new GameObject("near" + k); go.transform.SetParent(transform, false);
+                var s = go.AddComponent<AudioSource>();
+                s.playOnAwake = false; s.spatialBlend = 0.6f;            // heard from its side, but the fade with distance is ours
+                s.rolloffMode = AudioRolloffMode.Linear; s.minDistance = 500; s.maxDistance = 501; s.dopplerLevel = 0;
+                _near.Add(s);
+            }
             for (int k = 0; k < 2; k++)
             {
                 _music[k] = gameObject.AddComponent<AudioSource>(); _music[k].loop = true; _music[k].volume = 0;
                 _ambient[k] = gameObject.AddComponent<AudioSource>(); _ambient[k].loop = true; _ambient[k].volume = 0;
             }
-            // the open-world music and birdsong are made now, so the game starts with sound; the rest on first need
-            _loops["m:" + MusicSynth.Wilds.Id] = Make("m:wilds", MusicSynth.Render(MusicSynth.Wilds));
-            _loops["a:birds"] = Make("a:birds", AmbientSynth.Render("birds"));
+            // the open-world music and birdsong are ready now, so the game starts with sound; the rest on first need
+            _loops["m:" + MusicSynth.Wilds.Id] = Recorded("m:", MusicSynth.Wilds.Id) ?? Make("m:wilds", MusicSynth.Render(MusicSynth.Wilds));
+            _loops["a:birds"] = Recorded("a:", "birds") ?? Make("a:birds", AmbientSynth.Render("birds"));
         }
 
         static AudioClip Make(string name, float[] d) { var c = AudioClip.Create(name, d.Length, 1, Rate, false); c.SetData(d, 0); return c; }

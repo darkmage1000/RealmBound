@@ -15,8 +15,12 @@ namespace RealmBound.Game.Audio
     /// </summary>
     public static class Soundscape
     {
-        public static (string music, string bed) Pick(ContentDb db, LocationDef loc, bool night, bool inDelve)
+        /// <summary>The music for a boss fight: a lair's monster (<see cref="Boss"/>), or the boss at the end of a delve (<see cref="DelveBoss"/>).</summary>
+        public const string Boss = "boss", DelveBoss = "boss_delve";
+
+        public static (string music, string bed) Pick(ContentDb db, LocationDef loc, bool night, bool inDelve, bool bossFight = false)
         {
+            if (bossFight) return (inDelve ? DelveBoss : Boss, inDelve ? "cave" : loc == null ? (night ? "night" : "birds") : Bed(loc, night));
             if (inDelve) return (MusicSynth.Dungeon.Id, "cave");
             if (loc == null) return (MusicSynth.Wilds.Id, night ? "night" : "birds");
             if (loc.Kind == LocationKind.Dungeon || loc.Underground) return (MusicSynth.Dungeon.Id, "cave");

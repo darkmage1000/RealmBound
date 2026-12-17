@@ -20,6 +20,7 @@ namespace RealmBound.Game.UI
 
         void OpenWindow(string title, Vector2 size, Action<RectTransform> build, Action refresh = null)
         {
+            if (!_window) Sfx.Play("page", 0.5f);   // a fresh window, not one rebuilt in place
             CloseAllWindows();
             var body = UiKit.Window(_canvas, title, size, out _, CloseAllWindows);
             _window = (RectTransform)body.parent;

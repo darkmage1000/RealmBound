@@ -639,6 +639,7 @@ namespace RealmBound.Game.Player
 
         void Animate()
         {
+            Sfx.Ear = transform;   // world sounds fade with distance from the player
             var act = H.Action;
             var db = _sim.Db;
             float speed = _agent.enabled ? _agent.velocity.magnitude : 0f;
@@ -653,14 +654,14 @@ namespace RealmBound.Game.Player
                     ra = ActivityAnim.ForNode(nd, out tool, out bool laps);
                     if (laps) Rig.Speed = 5f;   // running the course
                     Rig.ActionRate = 1f / (nd.AttemptTicks * Simulation.TickSeconds);
-                    if (act.Done != _lastDone) { _lastDone = act.Done; Sfx.Play(nd.Skill == "mining" ? "mine" : nd.Skill == "woodcutting" ? "chop" : nd.Skill == "fishing" ? "splash" : nd.Skill == "thieving" ? "coins" : "click", 0.7f); }
+                    if (act.Done != _lastDone) { _lastDone = act.Done; Sfx.Play(SoundOf.Node(nd), 0.7f); }
                     break;
                 case ActionKind.Craft:
                     var rc = db.Recipes[act.Target];
                     ra = rc.Station == "anvil" ? RigAction.Smith : rc.Skill == "cooking" || rc.Station == "furnace" ? RigAction.Cook : rc.Skill == "fletching" ? RigAction.Fletch : RigAction.Craft;
                     if (ra == RigAction.Smith) { tool = "hammer"; tc = MeshKit.Hex("#7f8c8d"); }
                     Rig.ActionRate = 1f / (rc.Ticks * Simulation.TickSeconds);
-                    if (act.Done != _lastDone) { _lastDone = act.Done; Sfx.Play(ra == RigAction.Smith ? "smith" : "fire", 0.5f); }
+                    if (act.Done != _lastDone) { _lastDone = act.Done; Sfx.Play(SoundOf.Recipe(rc), 0.6f); }
                     break;
                 case ActionKind.Fight:
                     var style = GameRules.StyleOf(db, H);
@@ -676,7 +677,7 @@ namespace RealmBound.Game.Player
                             mv.TakeHit(act.Price);
                             if (style != CombatStyle.Melee) Projectile.Fire(transform.position + Vector3.up * 1.4f, mv.transform.position + Vector3.up, style == CombatStyle.Magic ? MeshKit.Hex("#9ad0ff") : MeshKit.Hex("#c8a165"));
                         }
-                        Sfx.Play(act.Price > 0 ? "hit" : "miss", 0.6f);
+                        Sfx.Play(SoundOf.Strike(style, act.Price), 0.6f);
                     }
                     break;
                 default: _lastDone = 0; break;

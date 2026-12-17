@@ -80,6 +80,10 @@ Other people play the GitHub release, so an update must never break or lose a re
 - Wisps, dig sites, agility courses and delve entrances (build 68): `Tools/Blender/sites.py` into `Resources/Models/Sites`, appended by `Props.Site`. Node `Model: "course"` covers both agility courses and delve entrances; `Props.Course(b, def, col)` picks the part by `Skill` and id.
 - Buildings and walls (build 69): `Tools/Blender/buildings.py` into `Resources/Models/Buildings`, appended by `Props.Building` (non-uniform scale is fine: `MeshBuilder.Append` fixes normals). Roofs and wall runs are stretched to fit; houses are assembled in `Props.HouseModel`. `Editor/TownPreview.Shots(path, "place_id:dist:yaw:pitch")` photographs towns in edit mode and prints the world's triangles per group.
 
+## Sound and music (build 70)
+- Music, effects and background beds are recorded clips in `Resources/Audio/{Music,Sfx,Beds}` made by local AI models on the PC (installs, caches and raw takes live in `D:/AI-Audio`; see `Tools/Audio/README.md`). Prompts are in `Tools/Audio/sounds.py`; `make_music.py` (ACE-Step) and `make_sfx.py` (MOSS, `--beds` for beds) make takes; `finish.py sfx|beds|music` trims, levels, loops and writes them into the game (`--preview` for listening copies, `--report` for scores). The owner picks music takes by ear in `Tools/Audio/picks.txt` (`bed:<id>` for beds). Run one model at a time (12 GB GPU).
+- Effect takes are `<id>_<n>.ogg`; `Sfx.Play(id)` rotates them and falls back to the synth if there are none. `Sfx.World(id, pos)` is for sounds made by others; `SoundOf` maps nodes, recipes, combat style and monsters to ids.
+
 ## Rules of the road
 - Never let AI bypass rules or fabricate items/coins/xp/news/player counts.
 - New content must be plannable by the AI and registered by the director automatically (it is, if it goes through ContentDb). Check new quests with `--quests` (AI planning only follows quest prerequisite chains about three deep). Every new item needs a use (EveryItemHasAUse test).

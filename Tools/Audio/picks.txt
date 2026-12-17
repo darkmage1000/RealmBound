@@ -1,0 +1,12 @@
+# The owner's picks, by ear. "<id> n" keeps take n of a music theme (music:<id> for D:/AI-Audio/out/music,
+# music_xl:<id> for the XL model's takes); for effects, "<id> 3,5,1" keeps those takes in that order.
+highcrown 1
+rimehold 1
+corvane 2
+goldhallow 1
+zarathel 1
+dungeon 2
+camp 1
+wilds 2
+boss 1         # wilds take 3, copied to out/music/boss/1.wav
+boss_delve 1   # zarathel take 2, copied to out/music/boss_delve/1.wav

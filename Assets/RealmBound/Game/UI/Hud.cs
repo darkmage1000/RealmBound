@@ -886,8 +886,19 @@ namespace RealmBound.Game.UI
             float hour = _dayNightRef ? _dayNightRef.Hour : 12f;
             bool night = hour < 5.5f || hour >= 20.5f;
             Db.Locations.TryGetValue(_sim.Human?.Location ?? "", out var loc);
-            var (music, bed) = Audio.Soundscape.Pick(Db, loc, night, World.DungeonView.I != null && World.DungeonView.I.Inside);
+            bool inDelve = World.DungeonView.I != null && World.DungeonView.I.Inside;
+            var (music, bed) = Audio.Soundscape.Pick(Db, loc, night, inDelve, BossFight());
             Audio.Sfx.SetScene(music, bed);
+        }
+
+        /// <summary>The player is fighting a boss: a lair's monster (a place that needs a party) or a delve's final foe.</summary>
+        bool BossFight()
+        {
+            var h = _sim.Human;
+            if (h == null || h.Action.Kind != Core.Model.ActionKind.Fight) return false;
+            if (Core.Sim.Delving.IsDelve(h.Action))
+                return h.Delve != null && h.Action.NodeIndex >= 0 && h.Action.NodeIndex < h.Delve.Foes.Count && h.Delve.Foes[h.Action.NodeIndex].Boss;
+            return Core.Sim.Raids.IsLair(Db, h.Action.Location);
         }
 
         public void CloseContextMenu() { if (_ctx) Destroy(_ctx.gameObject); _ctx = null; }
