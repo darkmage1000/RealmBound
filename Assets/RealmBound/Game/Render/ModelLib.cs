@@ -70,6 +70,40 @@ namespace RealmBound.Game.Render
 
         public static bool Has(string path) => Enabled && Load(path) != null;
 
+        /// <summary>
+        /// Appends the part into a merged mesh at the builder's current matrix, coloured by zone (zone colours as in
+        /// <see cref="Get"/>; a null colour keeps the model's own), and optionally per vertex: perVertex(local position,
+        /// colour) for veins in a rock. Nothing is cached per colour, so every tree in a forest can have its own green.
+        /// False (and nothing added) if there is no such model.
+        /// </summary>
+        public static bool Append(MeshBuilder b, string path, System.Func<string, Color?> zone = null, System.Func<Vector3, Color, Color> perVertex = null)
+        {
+            if (!Enabled) return false;
+            var m = Load(path);
+            if (m == null) return false;
+            var col = new Color[m.Zone.Length];
+            for (int i = 0; i < col.Length; i++)
+            {
+                var exact = zone?.Invoke(m.Zone[i]);
+                if (exact.HasValue) { col[i] = exact.Value; continue; }
+                var baseCol = m.Base[i] != m.Zone[i] ? zone?.Invoke(m.Base[i]) : null;
+                if (baseCol.HasValue) { var c = baseCol.Value * m.Mult[i]; col[i] = new Color(Mathf.Min(c.r, 1f), Mathf.Min(c.g, 1f), Mathf.Min(c.b, 1f), 1f); }
+                else col[i] = m.Default[i];
+            }
+            var colors = new Color[m.V.Length];
+            for (int i = 0; i < colors.Length; i++) colors[i] = col[m.Z[i] < col.Length ? m.Z[i] : 0];
+            if (perVertex != null)   // coloured by each face's middle, so a faceted rock's veins follow its facets
+                for (int t = 0; t < m.T.Length; t += 3)
+                {
+                    int a = m.T[t], b2 = m.T[t + 1], c3 = m.T[t + 2];
+                    var c = perVertex((m.V[a] + m.V[b2] + m.V[c3]) / 3f, colors[a]);
+                    colors[a] = colors[b2] = colors[c3] = c;
+                }
+            for (int i = 0; i < colors.Length; i++) { var c = colors[i] * m.Shade[i]; c.a = 1; colors[i] = c; }
+            b.Append(m.V, m.N, colors, m.T);
+            return true;
+        }
+
         /// <summary>The part coloured by zone: each (zone, colour) pair sets a zone; "zone*k" zones follow their base
         /// zone's colour times k unless set themselves; any zone not mentioned keeps the model's own colour.</summary>
         public static Mesh Get(string path, params (string zone, Color c)[] zones)

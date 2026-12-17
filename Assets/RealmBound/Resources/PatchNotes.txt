@@ -1,6 +1,14 @@
-# RealmBound 0.5.0, build 66
+# RealmBound 0.5.0, build 67
 
 Newest changes first.
+
+## Build 67: trees, rocks and fishing spots
+• Every tree is remade: leafy crowns of carved facets on trunks with roots and branches, broad oaks, willows with hanging fronds, maples in two autumn colours, tall layered elders, pale spiritbarks with dark bands, tiered pines and twisted dead trees. Each kind comes in two shapes, and every tree has its own size, turn and shade.
+• Felled trees leave a proper stump with a torn cut, growth rings and roots.
+• Rocks are rough stone with flat broken faces instead of smooth eggs. Ore shows as veins and patches on the facets, and gem, quartz, verdite and starmetal rocks bristle with six-sided crystals.
+• Fish are remade with fins and tails: you'll see trout, salmon and swordfish leaping at fishing spots, and eels with yellow eyes.
+• Furnaces are stone, with an arched mouth, a fire, coals and bellows. Anvils sit on a banded log with tongs and a hammer, and cooking ranges have a fire, a pot of stew and a pan.
+• The people you pick pockets from look like everyone else now: a guard with a spear and shield, a farmer in an apron, nobles with circlets and capes.
 
 ## Build 66: monsters and bad guys
 • Every animal is remade: wolves, jackals and hounds with snouts and bushy tails, tusked boars, bears, cows with patches and horns, woolly sheep, bearded goats, rats, toads, chickens, crows and long-legged herons. Before, every four-legged beast shared the same body.

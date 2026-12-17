@@ -12,10 +12,42 @@ namespace RealmBound.Game.World
             Plaster = C("#e8dcc2"), Timber = C("#5a3d26"), RoofRed = C("#9c4a32"), RoofBlue = C("#3d5a80"), RoofSlate = C("#55606b"),
             Thatch = C("#c9a45c"), Glass = C("#2f4a63"), Gold = C("#d9b44a"), Cloth = C("#b03a2e");
 
+        /// <summary>Adds a model from Tools/Blender/nature.py at the builder's matrix times (yaw, size); false if it's missing.</summary>
+        static bool Model(MeshBuilder b, string name, Vector3 at, float yaw, Vector3 size, System.Func<string, Color?> zone, System.Func<Vector3, Color, Color> perVertex = null)
+        {
+            var old = b.M;
+            b.M = old * Matrix4x4.TRS(at, Quaternion.Euler(0, yaw, 0), size);
+            bool ok = ModelLib.Append(b, "Nature/" + name, zone, perVertex);
+            b.M = old;
+            return ok;
+        }
+
+        /// <summary>A tree modelled in Blender: two shapes of each kind, each tree its own size, turn and shade of green.</summary>
+        static bool TreeModel(MeshBuilder b, string kind, int seed, float s, System.Random r)
+        {
+            Color bark = Bark, leaf, leaf2 = MapleLeaf2; Color? band = null;
+            switch (kind)
+            {
+                case "oak": leaf = MeshKit.Vary(OakLeaf, r, 0.08f); break;
+                case "willow": leaf = MeshKit.Vary(WillowLeaf, r); break;
+                case "maple": bark = DarkBark; leaf = MeshKit.Vary(MapleLeaf, r); leaf2 = MeshKit.Vary(MapleLeaf2, r); break;
+                case "elder": bark = DarkBark; leaf = MeshKit.Vary(C("#2f5a4a"), r, 0.08f); break;
+                case "spiritbark": bark = C("#d8dce8"); band = C("#3a3a48"); leaf = MeshKit.Vary(C("#8a9ae8"), r, 0.06f); leaf2 = MeshKit.Vary(C("#b8a0f0"), r, 0.06f); break;
+                case "pine": leaf = MeshKit.Vary(C("#2f6b3a"), r); break;
+                case "dead": bark = C("#5b5148"); leaf = bark; break;
+                case "normal": leaf = MeshKit.Vary(Leaf, r); break;
+                default: return false;
+            }
+            int v = (seed >> 3) & 1;
+            return Model(b, "tree_" + kind + "_" + v, Vector3.zero, (seed & 0xff) * 1.41f, Vector3.one * s,
+                z => z == "bark" ? bark : z == "leaf" ? leaf : z == "leaf2" ? leaf2 : z == "bark*0.75" ? band : (Color?)null);
+        }
+
         public static void Tree(MeshBuilder b, string kind, int seed, float scale = 1f)
         {
             var r = new System.Random(seed);
             float s = scale * (0.85f + (float)r.NextDouble() * 0.35f);
+            if (TreeModel(b, kind, seed, s, r)) return;
             switch (kind)
             {
                 case "oak":   // short, thick trunk with heavy limbs and a broad, dark, spreading crown
@@ -97,6 +129,12 @@ namespace RealmBound.Game.World
                 case "elder": rad = 0.7f; h = 0.75f; bark = DarkBark; wood = C("#8a5a4a"); leaf = C("#2f5a4a"); break;
                 case "spiritbark": rad = 0.5f; h = 0.6f; bark = C("#d8dce8"); wood = C("#e8e4f8"); leaf = C("#8a9ae8"); break;
             }
+            if (Model(b, "stump", Vector3.zero, (seed & 0xff) * 1.41f, new Vector3(rad, h, rad), z => z == "bark" ? bark : z == "wood" ? wood : (Color?)null))
+            {
+                for (int i = 0; i < 6; i++)
+                    b.Sphere(new Vector3((float)(r.NextDouble() - 0.5) * 2.2f, 0.02f, (float)(r.NextDouble() - 0.5) * 2.2f), new Vector3(0.12f, 0.02f, 0.09f), 2, 5, MeshKit.Vary(leaf, r, 0.1f));
+                return;
+            }
             b.Cylinder(Vector3.zero, rad, rad * 0.9f, h, 8, bark, true, wood);
             b.Cylinder(new Vector3(0, h, 0), rad * 0.45f, rad * 0.45f, 0.005f, 8, Color.Lerp(wood, Color.black, 0.2f), true, Color.Lerp(wood, Color.black, 0.2f));   // growth rings
             for (int i = 0; i < 3; i++)
@@ -115,8 +153,16 @@ namespace RealmBound.Game.World
             var r = new System.Random(seed);
             var stone = MeshKit.Vary(Stone, r, 0.06f);
             float s = scale * (depleted ? 0.7f : 1f);
-            b.Sphere(new Vector3(0, 0.45f * s, 0), new Vector3(1.3f, 0.95f, 1.15f) * s, 5, 8, stone,
-                d => (!depleted && Mathf.PerlinNoise(d.x * 3 + seed % 97, d.z * 3 + d.y * 2) > 0.58f) ? ore : stone * (0.9f + d.y * 0.15f), 0.18f, seed);
+            Lump(b, new Vector3(0, 0.45f * s, 0), new Vector3(1.3f, 0.95f, 1.15f) * s, seed, stone,
+                d => (!depleted && Mathf.PerlinNoise(d.x * 3 + seed % 97, d.z * 3 + d.y * 2) > 0.58f) ? ore : stone * (0.9f + d.y * 0.15f), 0.18f);
+        }
+
+        /// <summary>A boulder: one of the faceted rocks from Blender stretched to size (scenery boulders are plainer than ore rocks), coloured per vertex by colorFn
+        /// (given the direction from the centre, as on a sphere); a jittered sphere if the models are missing.</summary>
+        static void Lump(MeshBuilder b, Vector3 centre, Vector3 rad, int seed, Color col, System.Func<Vector3, Color> colorFn, float jitter, string model = "boulder")
+        {
+            if (Model(b, model + "_" + ((seed & 0x7fffffff) % 3), centre, (seed & 0xff) * 1.41f, rad, null, (p, c) => colorFn(p.normalized))) return;
+            b.Sphere(centre, rad, 5, 8, col, colorFn, jitter, seed);
         }
 
         /// <summary>
@@ -133,17 +179,19 @@ namespace RealmBound.Game.World
             var centre = new Vector3(0, 0.45f * s, 0);
             var rad = new Vector3(1.3f, 0.95f, 1.15f) * s;
             // a point on the boulder's skin, for nuggets, crystals and spikes
-            Vector3 Skin(float yawDeg, float up) { var d = Quaternion.Euler(-up, yawDeg, 0) * Vector3.forward; return centre + Vector3.Scale(d, rad) * 0.9f; }
+            Vector3 Skin(float yawDeg, float up) { var d = Quaternion.Euler(-up, yawDeg, 0) * Vector3.forward; return centre + Vector3.Scale(d, rad) * 0.8f; }
             void Spike(Vector3 at, Vector3 dir, float w, float h, Color c)
             {
-                var old = b.M; b.M = old * Matrix4x4.TRS(at, Quaternion.FromToRotation(Vector3.up, dir.normalized), Vector3.one);
-                b.Cone(Vector3.zero, w, h, 5, c); b.M = old;
+                var old = b.M; var rot = Quaternion.FromToRotation(Vector3.up, dir.normalized);
+                b.M = old * Matrix4x4.TRS(at, rot, new Vector3(w, h, w));   // the Blender crystal is radius 1, height 1
+                if (!ModelLib.Append(b, "Nature/crystal", z => z == "gem" ? c : (Color?)null)) { b.M = old * Matrix4x4.TRS(at, rot, Vector3.one); b.Cone(Vector3.zero, w, h, 5, c); }
+                b.M = old;
             }
             void Nugget(Vector3 at, float size, Color c) => b.Sphere(at, Vector3.one * size, 3, 5, c, null, 0.25f, seed);
             Color Dark(Color c, float k) => Color.Lerp(c, Color.black, k);
             Color Boulder(Color baseCol, Color vein, float veinCut, float scale = 3f)
             {
-                b.Sphere(centre, rad, 5, 8, baseCol, d => (!depleted && Mathf.PerlinNoise(d.x * scale + seed % 97, d.z * scale + d.y * 2) > veinCut + (1 - keep) * 0.2f) ? vein : baseCol * (0.9f + d.y * 0.15f), 0.18f, seed);
+                Lump(b, centre, rad, seed, baseCol, d => (!depleted && Mathf.PerlinNoise(d.x * scale + seed % 97, d.z * scale + d.y * 2) > veinCut + (1 - keep) * 0.2f) ? vein : baseCol * (0.9f + d.y * 0.15f), 0.18f, "ore_boulder");
                 return baseCol;
             }
             switch (product)
@@ -228,7 +276,9 @@ namespace RealmBound.Game.World
         public static void Bush(MeshBuilder b, int seed)
         {
             var r = new System.Random(seed);
-            b.Sphere(new Vector3(0, 0.45f, 0), new Vector3(0.9f, 0.6f, 0.9f), 4, 7, MeshKit.Vary(C("#4a8a38"), r, 0.12f), null, 0.15f, seed);
+            var leaf = MeshKit.Vary(C("#4a8a38"), r, 0.12f);
+            if (Model(b, "bush_" + ((seed >> 2) & 1), Vector3.zero, (seed & 0xff) * 1.41f, Vector3.one, z => z == "leaf" ? leaf : z == "leaf2" ? C("#c0304a") : (Color?)null)) return;
+            b.Sphere(new Vector3(0, 0.45f, 0), new Vector3(0.9f, 0.6f, 0.9f), 4, 7, leaf, null, 0.15f, seed);
         }
 
         public static void Flowers(MeshBuilder b, int seed)
@@ -305,6 +355,7 @@ namespace RealmBound.Game.World
 
         public static void Furnace(MeshBuilder b)
         {
+            if (Model(b, "furnace", Vector3.zero, 0, Vector3.one, null)) return;
             b.Box(new Vector3(0, 1.1f, 0), new Vector3(2.0f, 2.2f, 1.8f), DarkStone);
             b.Cylinder(new Vector3(0, 2.2f, -0.2f), 0.6f, 0.45f, 1.6f, 8, DarkStone);
             b.Box(new Vector3(0, 0.9f, 0.91f), new Vector3(0.9f, 0.7f, 0.05f), C("#ff7a1f"));
@@ -312,6 +363,7 @@ namespace RealmBound.Game.World
 
         public static void Anvil(MeshBuilder b)
         {
+            if (Model(b, "anvil", Vector3.zero, 0, Vector3.one, null)) return;
             b.Box(new Vector3(0, 0.35f, 0), new Vector3(0.7f, 0.7f, 0.7f), C("#5b4636"));
             b.Box(new Vector3(0, 0.85f, 0), new Vector3(1.2f, 0.3f, 0.45f), C("#3d3f44"));
             b.Box(new Vector3(0.65f, 0.9f, 0), new Vector3(0.4f, 0.18f, 0.25f), C("#3d3f44"));
@@ -319,6 +371,7 @@ namespace RealmBound.Game.World
 
         public static void Range(MeshBuilder b)
         {
+            if (Model(b, "range", Vector3.zero, 0, Vector3.one, null)) return;
             b.Box(new Vector3(0, 0.6f, 0), new Vector3(1.8f, 1.2f, 1.1f), C("#5d5a55"));
             b.Box(new Vector3(0, 0.55f, 0.56f), new Vector3(0.8f, 0.45f, 0.04f), C("#ff8a2a"));
             b.Cylinder(new Vector3(0.5f, 1.2f, -0.2f), 0.22f, 0.22f, 1.8f, 6, DarkStone);
@@ -636,7 +689,12 @@ namespace RealmBound.Game.World
             {
                 var old = b.M;
                 b.M = old * Matrix4x4.TRS(new Vector3((float)(r.NextDouble() - 0.5), 0, (float)(r.NextDouble() - 0.5)), Quaternion.Euler((float)(r.NextDouble() - 0.5) * 40, 0, (float)(r.NextDouble() - 0.5) * 40), Vector3.one);
-                b.Cone(Vector3.zero, 0.25f, 1.4f + (float)r.NextDouble(), 5, col ?? C("#45d08a"));
+                float h = 1.4f + (float)r.NextDouble();
+                var c = col ?? C("#45d08a");
+                var at = b.M; b.M = at * Matrix4x4.Scale(new Vector3(0.25f, h, 0.25f));
+                bool made = ModelLib.Append(b, "Nature/crystal", z => z == "gem" ? c : (Color?)null);
+                b.M = at;
+                if (!made) b.Cone(Vector3.zero, 0.25f, h, 5, c);
                 b.M = old;
             }
         }

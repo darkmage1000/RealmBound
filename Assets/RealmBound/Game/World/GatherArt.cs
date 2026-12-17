@@ -50,6 +50,10 @@ namespace RealmBound.Game.World
         public static void Fish(MeshBuilder b, float len, Color body, Color belly, Color fin, bool bill = false, bool eel = false, bool spots = false)
         {
             var dark = Color.Lerp(body, Color.black, 0.35f);
+            var at = b.M; b.M = at * Matrix4x4.Scale(Vector3.one * len);   // modelled in Blender (Tools/Blender/nature.py), length 1
+            bool made = ModelLib.Append(b, eel ? "Nature/eel" : "Nature/fish", z => z == "body" ? body : z == "belly" ? belly : z == "fin" ? fin : z == "spot" ? (spots ? dark : body) : (Color?)null);
+            b.M = at;
+            if (made) { if (bill) b.Box(new Vector3(0, len * 0.02f, len * 0.72f), new Vector3(len * 0.025f, len * 0.025f, len * 0.5f), dark); return; }
             if (eel)
             {
                 for (int i = 0; i < 6; i++)

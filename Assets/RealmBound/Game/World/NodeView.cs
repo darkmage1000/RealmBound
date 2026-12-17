@@ -1,4 +1,6 @@
 using RealmBound.Core.Content;
+using RealmBound.Core.Model;
+using RealmBound.Game.Characters;
 using RealmBound.Core.Sim;
 using RealmBound.Game.Render;
 using UnityEngine;
@@ -57,6 +59,12 @@ namespace RealmBound.Game.World
             else if (def.Model == "wisp") art = GatherArt.Wisp(def.Id, ore, seed);
             else if (def.Model == "digsite") art = GatherArt.Dig(def.Id, ore, seed);
             if (art != null) { Show(art, def, index); return; }
+            if (def.Model == "npc" || def.Model == "guard")
+            {
+                // a mark to pick: a real person (the same rig as everyone else), dressed for who they are; warier and duller while they watch their purse
+                _full = Mark(def, ore, 1f, seed); _empty = Mark(def, ore, 0.7f, seed); _empty.SetActive(false);
+                return;
+            }
             var full = new MeshBuilder(); var empty = new MeshBuilder();
             if (def.Model == "rock")
             {
@@ -84,6 +92,25 @@ namespace RealmBound.Game.World
             _empty = MeshKit.Spawn("depleted", empty.Build(def.Id + "_d"), transform, transform.position);
             _empty.transform.rotation = transform.rotation;
             _empty.SetActive(false);
+        }
+
+        GameObject Mark(ResourceNodeDef def, Color col, float k, int seed)
+        {
+            var holder = new GameObject(k < 1f ? "depleted" : "full");
+            holder.transform.SetParent(transform, false);
+            int h = seed & 0x7fffffff;
+            bool guard = def.Model == "guard", noble = def.Id.Contains("noble") || def.Id.Contains("guest");
+            var look = new Appearance { BodyType = guard ? 0 : h % 2, SkinTone = h % 4, HairStyle = 1 + h % 5, HairColor = (h / 7) % 6 };
+            var shirt = guard ? MeshKit.Hex("#8a8d91") : col * k;
+            var rig = CharacterRig.Build(holder.transform, look, def.Name, null, shirt, (guard ? MeshKit.Hex("#3c3a40") : col * 0.55f) * k);
+            if (guard)
+            {
+                rig.SetArmour(MeshKit.Hex("#8a8d91") * k, false); rig.SetApron(col * k); rig.SetLegs(MeshKit.Hex("#5a5e66") * k);
+                rig.SetHelm("helm", MeshKit.Hex("#b4b8be") * k); rig.SetWeapon("spear", MeshKit.Hex("#b4b8be")); rig.SetShield(col * k);
+            }
+            else if (noble) { rig.SetCape(Color.Lerp(col, Props.Gold, 0.3f) * k); rig.SetHelm("circlet", Props.Gold); }
+            else rig.SetApron(MeshKit.Hex("#8a6a40") * k);
+            return holder;
         }
 
         GameObject Part(string name, MeshBuilder b, Transform parent, Material mat = null)

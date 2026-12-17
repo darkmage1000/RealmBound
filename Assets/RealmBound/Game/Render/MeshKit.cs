@@ -120,6 +120,21 @@ namespace RealmBound.Game.Render
 
         public void Cone(Vector3 bottom, float r, float h, int seg, Color col) => Cylinder(bottom, r, 0.0001f, h, seg, col, true);
 
+        /// <summary>Appends a whole mesh (vertices, normals, colours, triangles) at the current matrix.</summary>
+        public void Append(Vector3[] v, Vector3[] n, Color[] c, int[] t)
+        {
+            int start = V.Count;
+            // a mirroring matrix turns the faces inside out; wind them the other way to keep them facing out
+            bool flip = M.determinant < 0;
+            for (int i = 0; i < v.Length; i++) Vert(v[i], n[i], c[i]);
+            for (int i = 0; i < t.Length; i += 3)
+            {
+                T.Add(start + t[i]);
+                if (flip) { T.Add(start + t[i + 2]); T.Add(start + t[i + 1]); }
+                else { T.Add(start + t[i + 1]); T.Add(start + t[i + 2]); }
+            }
+        }
+
         public Mesh Build(string name = "rb_mesh", bool recalcNormals = false)
         {
             var m = new Mesh { name = name };
