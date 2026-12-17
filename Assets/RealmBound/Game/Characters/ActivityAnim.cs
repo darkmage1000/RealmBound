@@ -37,7 +37,17 @@ namespace RealmBound.Game.Characters
             switch (m.Model)
             {
                 case "golem": front = 0.4f; break;
-                case "quadruped": case "spider": front = 1.2f; break;
+                case "quadruped":   // the tip of the snout on each beast's model (Tools/Blender/creatures.py)
+                    switch (CreatureRig.SpeciesOf(m))
+                    {
+                        case "cow": front = 1.2f; break;
+                        case "bear": front = 1.05f; break;
+                        case "toad": front = 0.65f; break;
+                        case "sheep": case "goat": case "rat": front = 0.9f; break;
+                        default: front = 0.95f; break;   // wolves, boars
+                    }
+                    break;
+                case "spider": front = 1.2f; break;
                 case "crab": front = 1.1f; break;
                 case "serpent": front = 1.3f; break;
                 case "wyrm": front = 1.75f; break;

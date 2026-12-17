@@ -17,11 +17,47 @@ namespace RealmBound.Game.Characters
 
         public void Strike() => _strike = 1f;
 
+        static bool Any(string id, params string[] words) { foreach (var w in words) if (id.Contains(w)) return true; return false; }
+
+        /// <summary>Which animal a four-legged beast or a bird is drawn as, from its id.</summary>
+        public static string SpeciesOf(MonsterDef m)
+        {
+            var id = m.Id;
+            if (m.Model == "bird") return Any(id, "strider", "heron", "crane", "stork") ? "heron" : Any(id, "chicken", "hen", "rooster") ? "chicken" : "crow";
+            if (m.Model != "quadruped") return "";
+            if (Any(id, "wolf", "jackal", "hound", "dog", "fox")) return "wolf";
+            if (Any(id, "boar", "pig", "hog")) return "boar";
+            if (Any(id, "bear")) return "bear";
+            if (Any(id, "cow", "bull", "ox")) return "cow";
+            if (Any(id, "sheep", "ram", "lamb")) return "sheep";
+            if (Any(id, "goat")) return "goat";
+            if (Any(id, "rat", "mouse")) return "rat";
+            if (Any(id, "toad", "frog")) return "toad";
+            return "wolf";
+        }
+
+        /// <summary>What a people-shaped foe looks like under its clothes (null: an ordinary person in the monster's colours).</summary>
+        public static string LookOf(MonsterDef m)
+        {
+            if (m.Model != "humanoid") return null;
+            var id = m.Id;
+            if (Any(id, "goblin", "mudtooth", "krugg", "mudking")) return "goblin";
+            if (Any(id, "skeleton", "hollow_", "sentinel", "pale_foreman", "bell_warden")) return "skeleton";
+            if (Any(id, "ghoul", "ghast", "abbot", "bastion_tyrant", "drowned")) return "ghoul";
+            if (Any(id, "wight", "shade", "wraith")) return "wraith";
+            if (Any(id, "snowmaw", "hoarwarden")) return "yeti";
+            if (Any(id, "troll", "ogre", "brute")) return "troll";
+            if (Any(id, "giant", "warden", "tyrant")) return "giant";
+            if (Any(id, "mirefolk", "lurker")) return "fishfolk";
+            if (Any(id, "straw")) return "scarecrow";
+            return null;
+        }
+
         public static MonoBehaviour BuildMonster(Transform parent, MonsterDef m, string tint = null)
         {
             var col = MeshKit.Hex(string.IsNullOrEmpty(tint) ? m.Color : tint);   // a city dresses its guards in its own colours
             if (m.Model == "quadruped" || m.Model == "bird")
-                return Build(parent, m.Model == "bird", col, m.Scale, m.Id);
+                return (MonoBehaviour)BuildBeast(parent, m, col) ?? Build(parent, m.Model == "bird", col, m.Scale, m.Id);
             if (Shapes.Contains(m.Model)) return BuildShape(parent, m, col);
             // humanoid monsters reuse the character rig with their own palette
             var look = new Appearance { BodyType = m.Id == "mossback_ogre" ? 2 : 0, HairStyle = m.Id == "bandit" ? 1 : 0, HairColor = 0, Height = 1 };
@@ -36,6 +72,17 @@ namespace RealmBound.Game.Characters
             bool outlaw = m.Model == "outlaw";   // a person in the monster's colours, armed for how it fights
             if (wizard || outlaw) { skin = Palette.Skin[(m.Id.Length + m.Name.Length) % 4]; shirt = col; pants = col * 0.6f; look.HairStyle = 1 + m.Id.Length % 5; look.HairColor = m.Id.Length % 6; }
             if (outlaw && m.Scale >= 1.15f) look.BodyType = 2;
+            string foe = LookOf(m);   // a skeleton, troll, giant, yeti, fish-folk, ghoul, wraith, scarecrow or goblin
+            switch (foe)
+            {
+                case "troll": case "yeti": look.BodyType = 2; break;
+                case "giant": look.BodyType = 2; skin = Palette.Skin[m.Id.Length % 4]; shirt = col; pants = col * 0.6f; look.HairStyle = 4 + m.Id.Length % 2 * 2; look.HairColor = new[] { 1, 2, 3, 6, 7 }[m.Id.Length % 5]; break;
+                case "fishfolk": pants = MeshKit.Hex("#4a3424"); break;
+                case "ghoul": shirt = MeshKit.Hex("#4a4640"); pants = MeshKit.Hex("#3a3632"); break;
+                case "scarecrow": skin = MeshKit.Hex("#b89a6a"); shirt = col; pants = MeshKit.Hex("#4a5a7a"); break;
+                case "wraith": shirt = col; pants = col * 0.8f; break;
+                case "goblin": shirt = MeshKit.Hex("#5a4a2a"); pants = MeshKit.Hex("#4a3a22"); break;
+            }
             bool guard = m.Model == "guard";     // a city guard: mail, a tabard in the monster's colour, helm, spear and shield
             if (guard) { skin = Palette.Skin[1]; shirt = MeshKit.Hex("#8a8d91"); pants = MeshKit.Hex("#3c3a40"); look.HairStyle = 1; look.HairColor = 2; }
             var rig = CharacterRig.Build(parent, look, m.Name, skin, shirt, pants, m.Scale);
@@ -54,7 +101,10 @@ namespace RealmBound.Game.Characters
             {
                 if (m.AttackStyle == CombatStyle.Ranged) rig.SetWeapon("bow", MeshKit.Hex("#6b4a2f"));
                 else rig.SetWeapon(m.Hitpoints >= 65 ? "battleaxe" : m.Hitpoints >= 30 ? "sword" : "dagger", MeshKit.Hex(m.Hitpoints >= 60 ? "#3fa37a" : "#8a8d91"));
-                if (m.Scale >= 1.1f) rig.SetHelm("helm", MeshKit.Hex(m.Hitpoints >= 60 ? "#5a7a6a" : "#8a8d91")); else rig.SetHelm("cowl", col * 0.7f);
+                var gear = OutlawHead(m.Id);   // a hat or a mask takes the place of the cowl
+                if (gear == "wide_hat") { }
+                else if (m.Scale >= 1.1f || gear == "helm_horns") rig.SetHelm("helm", MeshKit.Hex(m.Hitpoints >= 60 ? "#5a7a6a" : "#8a8d91"));
+                else if (gear == null) rig.SetHelm("cowl", col * 0.7f);
             }
             switch (m.Id)
             {
@@ -64,7 +114,58 @@ namespace RealmBound.Game.Characters
                 case "mossback_ogre": rig.SetWeapon("hammer", MeshKit.Hex("#6b4a2f")); break;
                 case "deepdelver": rig.SetWeapon("battleaxe", MeshKit.Hex("#4db6ac")); rig.SetHelm("helm", MeshKit.Hex("#37474f")); break;
             }
+            if (outlaw) DressOutlaw(rig, m, col);
+            if (foe != null) ArmFoe(rig, m, foe, col);
+            rig.SetFoe(mummy ? "mummy" : foe, foe == "skeleton" ? col : skin, Palette.Hair[look.HairColor % Palette.Hair.Length], foe == "skeleton" && Armoured(m));
             return rig;
+        }
+
+        /// <summary>A skeleton knight, king or sentinel: plate over the bones and a helm.</summary>
+        static bool Armoured(MonsterDef m) => m.Hitpoints >= 100 || m.Id.Contains("knight") || m.Id.Contains("sentinel") || m.Id.Contains("king");
+
+        static string Weapon(MonsterDef m, string light, string mid, string heavy) =>
+            m.AttackStyle == CombatStyle.Magic ? "staff" : m.AttackStyle == CombatStyle.Ranged ? "bow" : m.Hitpoints >= 60 ? heavy : m.Hitpoints >= 25 ? mid : light;
+
+        /// <summary>Outlaws by trade: raiders in horned helms, smugglers and highwaymen in wide hats, footpads and brigands masked.</summary>
+        static string OutlawHead(string id) =>
+            Any(id, "raider", "icebrand", "marauder", "berserker", "thane", "warchief") ? "helm_horns"
+            : Any(id, "smuggler", "wrecker", "highwayman", "captain", "bosun") ? "wide_hat"
+            : Any(id, "footpad", "brigand", "poacher", "jumper", "dunestalker", "deserter") ? "mask" : null;
+
+        static void DressOutlaw(CharacterRig rig, MonsterDef m, Color col)
+        {
+            var gear = OutlawHead(m.Id);
+            if (gear != null) rig.AddHeadPiece(gear, gear == "helm_horns" ? col : Shade(col, gear == "mask" ? 0.6f : 0.55f));
+        }
+
+        static void ArmFoe(CharacterRig rig, MonsterDef m, string foe, Color col)
+        {
+            var id = m.Id;
+            var iron = MeshKit.Hex("#7a8a8a"); var wood = MeshKit.Hex("#6b4a2f");
+            switch (foe)
+            {
+                case "goblin":
+                    if (Any(id, "shaman")) rig.SetWeapon("staff", MeshKit.Hex("#7ad04a"));
+                    else if (Any(id, "brute", "krugg", "mudking")) { rig.SetWeapon("hammer", wood); rig.SetHelm("helm", MeshKit.Hex("#6a5a44")); }
+                    else if (Any(id, "warrior", "scrapper", "tunneler")) { rig.SetWeapon(Any(id, "tunneler") ? "pickaxe" : "sword", iron); if (Any(id, "warrior")) rig.SetShield(MeshKit.Hex("#5a4a2a")); }
+                    else if (!Any(id, "goblin")) rig.SetWeapon("dagger", iron);
+                    break;
+                case "skeleton":
+                    if (m.Id != "skeleton") rig.SetWeapon(Weapon(m, "sword", "sword", "battleaxe"), m.AttackStyle == CombatStyle.Melee ? iron : wood);
+                    if (Armoured(m))
+                    {
+                        rig.SetArmour(Shade(col, 0.9f), true);
+                        rig.SetHelm(id.Contains("king") ? "circlet" : "helm", id.Contains("king") ? MeshKit.Hex("#d9b44a") : Shade(col, 0.95f));
+                        if (m.AttackStyle == CombatStyle.Melee && !id.Contains("king")) rig.SetShield(Shade(col, 0.7f));
+                    }
+                    break;
+                case "troll": if (m.Id != "mossback_ogre") rig.SetWeapon(m.AttackStyle == CombatStyle.Magic ? "staff" : "hammer", wood); break;
+                case "giant": rig.SetWeapon(m.Hitpoints >= 100 ? "battleaxe" : "hammer", m.Hitpoints >= 100 ? iron : wood); break;
+                case "fishfolk": rig.SetWeapon(Any(id, "spear") ? "spear" : Any(id, "elder", "shaman") ? "staff" : "dagger", Any(id, "elder") ? MeshKit.Hex("#5ad0b0") : MeshKit.Hex("#8a9a8a")); break;
+                case "ghoul": if (Any(id, "abbot", "tyrant")) { rig.SetRobe(Shade(col, 0.7f)); if (Any(id, "tyrant")) rig.SetWeapon("battleaxe", MeshKit.Hex("#3a6a7a")); } break;
+                case "wraith": rig.SetWeapon(m.AttackStyle == CombatStyle.Magic ? "staff" : "sword", MeshKit.Hex(m.AttackStyle == CombatStyle.Magic ? "#9ad0ff" : "#6a7a8a")); break;
+                case "scarecrow": rig.SetWeapon("spear", wood); break;
+            }
         }
 
         public static CreatureRig Build(Transform parent, bool bird, Color col, float scale, string kind)

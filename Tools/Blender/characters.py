@@ -449,6 +449,317 @@ cape()
 keep("goblin_nose", L.tube_along("goblin_nose", [(0, 0.13, 0.175), (0, 0.17, 0.15), (0, 0.205, 0.12), (0, 0.215, 0.095)], [0.022, 0.026, 0.018, 0.006], [SKIN], sides=7))
 keep("goblin_ear", L.tube_along("goblin_ear", [(0.12, -0.01, 0.16), (0.18, -0.02, 0.19), (0.25, -0.04, 0.23), (0.29, -0.05, 0.25)], [(0.045, 0.012), (0.04, 0.011), (0.025, 0.008), (0.004, 0.003)], [SKIN], sides=6))
 
+# ------------------------------------------------------------------ foes: what monsters shaped like people look like
+# Heads replace the head and face (same Head joint frame); bones and bare parts replace the limb they sit on.
+BONE = L.mat("bone", "#e6dfcb")
+BONE_D = L.mat("bone*0.78", "#b4ae9e")
+SOCKET = L.mat("socket", "#151012")
+GLOW = L.mat("glow", "#9ad0ff")
+TEETH = L.mat("teeth", "#efe6cc")
+TUSK = L.mat("tusk", "#efe4c4")
+HORN = L.mat("horn", "#d8ccb0")
+FUR = L.mat("fur", "#d8dce0")
+FUR_D = L.mat("fur*0.82", "#b1b4b8")
+FACE_D = L.mat("face", "#4a4a58")
+GILL = L.mat("skin*0.7", "#9c7860")
+EYE_Y = L.mat("eye_yellow", "#e8c040")
+STRAW = L.mat("straw", "#d8b850")
+SACK = L.mat("sack", "#b89a6a")
+STITCH = L.mat("stitch", "#3a2a1a")
+HAT = L.mat("hat", "#5a4a30")
+
+def bone(name, a, b, r, mat=BONE, knob=1.7):
+    """A long bone from a to b with knobbly ends."""
+    a, b = Vector(a), Vector(b)
+    pts = [a, a.lerp(b, 0.15), a.lerp(b, 0.5), a.lerp(b, 0.85), b]
+    return L.join(name, [L.tube_along(name, [tuple(p) for p in pts], [r * 1.2, r * 0.9, r * 0.75, r * 0.9, r * 1.2], [mat], sides=7),
+                         L.blob("knob", tuple(a), (r * knob, r * knob, r * knob * 0.8), [mat], seg=8, rings=5),
+                         L.blob("knob", tuple(b), (r * knob, r * knob, r * knob * 0.8), [mat], seg=8, rings=5)])
+
+# ---------------- skeleton
+def skull():
+    def shape(p):
+        q = head_shape(p)
+        if q.z < -0.2: q.x *= 0.82; q.y *= 0.9            # the cheeks fall in under the cheekbones
+        return q
+    cran = L.blob("cranium", tuple(HEAD_C + Vector((0, -0.005, 0.01))), (0.118, 0.132, 0.13), [BONE], seg=18, rings=12, deform=shape)
+    L.delete_faces(cran, lambda c: not (c.z < 0.075 and c.y > -0.02))   # open underneath for the jaw
+    bits = [cran]
+    for sx in (-1, 1):
+        bits.append(L.blob("socket", (sx * 0.046, 0.108, 0.168), (0.034, 0.03, 0.03), [SOCKET], seg=10, rings=6))
+        bits.append(L.blob("glow", (sx * 0.046, 0.128, 0.166), (0.011, 0.006, 0.011), [GLOW], seg=6, rings=4))
+        bits.append(L.tube_along("cheekbone", [(sx * 0.09, 0.06, 0.13), (sx * 0.07, 0.1, 0.125), (sx * 0.03, 0.12, 0.118)], 0.012, [BONE], sides=5))
+    bits.append(L.blob("nosehole", (0, 0.13, 0.122), (0.015, 0.012, 0.022), [SOCKET], seg=6, rings=4))
+    jaw = L.tube_along("jaw", [(-0.08, -0.005, 0.12), (-0.07, 0.05, 0.06), (-0.035, 0.105, 0.045), (0.035, 0.105, 0.045), (0.07, 0.05, 0.06), (0.08, -0.005, 0.12)],
+                       [0.014, 0.017, 0.02, 0.02, 0.017, 0.014], [BONE_D], sides=6)
+    bits.append(jaw)
+    for i in range(8):
+        a = -0.75 + i * (1.5 / 7)
+        x, y = math.sin(a) * 0.055, 0.075 + math.cos(a) * 0.045
+        bits.append(L.box("tooth", (x, y, 0.09), (0.011, 0.008, 0.016), [TEETH]))
+        bits.append(L.box("tooth", (x, y - 0.004, 0.066), (0.01, 0.008, 0.013), [TEETH]))
+    return keep("skull", L.join("skull", bits), shade=lambda c, n: 0.86 + 0.2 * max(0.0, n.z))
+skull()
+
+def ribcage():
+    bits = [L.tube_along("spine", [(0, -0.07, -0.04), (0, -0.085, 0.12), (0, -0.075, 0.3), (0, -0.06, 0.5)], [0.024, 0.022, 0.022, 0.02], [BONE_D], sides=6)]
+    for k in range(10):   # vertebrae knobs down the back
+        bits.append(L.blob("vert", (0, -0.1 + 0.005 * math.sin(k), -0.02 + k * 0.055), (0.02, 0.016, 0.014), [BONE], seg=6, rings=4))
+    for k in range(6):
+        z = 0.14 + k * 0.058
+        rx = 0.13 + 0.05 * math.sin(math.pi * (k + 1) / 7.5)
+        for sx in (-1, 1):
+            pts = [(sx * 0.02, -0.08, z + 0.01), (sx * rx * 0.75, -0.07, z - 0.005), (sx * rx, 0.0, z - 0.025), (sx * rx * 0.82, 0.075, z - 0.045), (sx * 0.035, 0.1, z - 0.04)]
+            bits.append(L.tube_along("rib", pts, [0.012, 0.012, 0.012, 0.011, 0.009], [BONE], sides=5))
+    bits.append(L.tube_along("sternum", [(0, 0.1, 0.16), (0, 0.11, 0.3), (0, 0.1, 0.43)], [0.016, 0.02, 0.018], [BONE], sides=6))
+    for sx in (-1, 1):
+        bits.append(L.tube_along("collarbone", [(sx * 0.02, 0.09, 0.45), (sx * 0.13, 0.06, 0.47), (sx * 0.23, 0.0, 0.45)], [0.013, 0.014, 0.016], [BONE], sides=5))
+        bits.append(L.blob("shoulderblade", (sx * 0.12, -0.1, 0.37), (0.065, 0.015, 0.08), [BONE_D], seg=8, rings=5))
+    return keep("ribcage", L.join("ribcage", bits))
+ribcage()
+
+keep("bone_pelvis", L.join("bone_pelvis", [L.blob("hip", (sx * 0.07, -0.01, 0.0), (0.07, 0.04, 0.065), [BONE], seg=10, rings=6) for sx in (-1, 1)]
+                                         + [L.blob("sacrum", (0, -0.05, 0.02), (0.04, 0.03, 0.06), [BONE_D], seg=8, rings=5)]))
+keep("bone_neck", L.join("bone_neck", [L.blob("vert", (0, -0.01, -0.04 + k * 0.03), (0.022, 0.02, 0.012), [BONE], seg=6, rings=4) for k in range(4)]))
+keep("bone_upper", bone("bone_upper", (0, 0, 0.0), (0, 0, -0.285), 0.022))
+keep("bone_fore", L.join("bone_fore", [bone("radius", (0.01, 0.0, 0.0), (0.012, 0.008, -0.27), 0.014), bone("ulna", (-0.012, -0.004, 0.0), (-0.012, -0.006, -0.27), 0.013)]))
+def bone_hand():
+    bits = [L.box("palm", (0, 0.004, -0.03), (0.018, 0.06, 0.055), [BONE_D], bevel=0.006)]
+    for k in range(4):
+        y = -0.026 + k * 0.018
+        bits.append(L.tube_along("finger", [(0, y, -0.055), (0, y, -0.085), (-0.016, y, -0.1), (-0.03, y, -0.09)], 0.0065, [BONE], sides=4))
+    bits.append(L.tube_along("thumb", [(-0.01, 0.03, -0.01), (-0.022, 0.05, -0.035), (-0.03, 0.045, -0.055)], 0.007, [BONE], sides=4))
+    return keep("bone_hand", L.join("bone_hand", bits))
+bone_hand()
+keep("bone_thigh", bone("bone_thigh", (0, 0, 0.0), (0, 0.01, -0.42), 0.03))
+keep("bone_shin", L.join("bone_shin", [bone("tibia", (0.01, 0.0, 0.0), (0.01, 0.0, -0.41), 0.022), bone("fibula", (-0.022, -0.01, -0.01), (-0.02, -0.01, -0.4), 0.012)]))
+def bone_foot():
+    bits = [L.blob("heel", (0, -0.03, -0.445), (0.03, 0.04, 0.025), [BONE], seg=8, rings=5)]
+    for k in range(4):
+        x = -0.03 + k * 0.02
+        bits.append(L.tube_along("toe", [(x * 0.5, 0.0, -0.44), (x, 0.08, -0.455), (x * 1.1, 0.14, -0.465)], [0.009, 0.007, 0.006], [BONE], sides=4))
+    return keep("bone_foot", L.join("bone_foot", bits))
+bone_foot()
+
+# ---------------- bare chest and feet (trolls, yetis, ghouls, fish-folk)
+def torso_bare():
+    ob = L.loft("bare_body", torso_rings(False), [SKIN], cap_bottom=True, cap_top=True)
+    bits = [ob]
+    for sx in (-1, 1):
+        bits.append(L.blob("pec", (sx * 0.08, 0.1, 0.34), (0.085, 0.045, 0.06), [SKIN], seg=10, rings=6))
+        for k in range(3):
+            bits.append(L.blob("ab", (sx * 0.038, 0.1, 0.07 + k * 0.065), (0.035, 0.022, 0.028), [SKIN_D], seg=6, rings=4))
+    bits.append(L.blob("navel", (0, 0.112, 0.02), (0.008, 0.004, 0.01), [MOUTH], seg=5, rings=3))
+    return keep("torso_bare", L.join("torso_bare", bits))
+torso_bare()
+
+def bare_foot():
+    ankle = L.loft("ankle", [L.ring(10, 0.058, 0.056, z=-0.42), L.ring(10, 0.062, 0.06, z=-0.33), L.ring(10, 0.065, 0.063, z=-0.27)], [SKIN], cap_top=False, cap_bottom=False)
+    foot = L.blob("foot", (0, 0.03, -0.44), (0.07, 0.12, 0.04), [SKIN], seg=12, rings=7, deform=lambda p: Vector((p.x * (1 + 0.15 * max(0, p.y)), p.y, max(p.z, -0.6))))
+    toes = [L.blob("toe", (-0.045 + k * 0.03, 0.15, -0.455), (0.017, 0.024, 0.017), [SKIN_D], seg=6, rings=4) for k in range(4)]
+    nails = [L.blob("nail", (-0.045 + k * 0.03, 0.172, -0.448), (0.01, 0.008, 0.006), [TUSK], seg=5, rings=3) for k in range(4)]
+    return keep("bare_foot", L.join("bare_foot", [ankle, foot] + toes + nails))
+bare_foot()
+
+# ---------------- troll: a long drooping nose, a heavy jaw with tusks, a low brow, pointed ears
+def troll_head():
+    def shape(p):
+        q = head_shape(p)
+        if q.z < 0: q.x *= 1.25 + 0.2 * (-q.z); q.y *= 1.1        # a wide, heavy jaw
+        if q.z > 0.45: q.z = 0.45 + (q.z - 0.45) * 0.6           # a low, flat skull
+        return q
+    h = L.blob("troll_skull", tuple(HEAD_C), HEAD_R, [SKIN], seg=20, rings=13, deform=shape)
+    bits = [h,
+            L.tube_along("brow", [(-0.1, 0.1, 0.21), (-0.04, 0.135, 0.205), (0.04, 0.135, 0.205), (0.1, 0.1, 0.21)], [0.025, 0.03, 0.03, 0.025], [SKIN_D], sides=6),
+            L.tube_along("nose", [(0, 0.13, 0.19), (0, 0.17, 0.15), (0, 0.205, 0.1), (0, 0.205, 0.06), (0, 0.19, 0.045)], [0.024, 0.03, 0.036, 0.032, 0.018], [SKIN], sides=8),
+            L.tube_along("lip", [(-0.075, 0.12, 0.06), (0, 0.155, 0.052), (0.075, 0.12, 0.06)], [0.014, 0.02, 0.014], [SKIN_D], sides=6)]
+    for sx in (-1, 1):
+        bits.append(L.blob("eye", (sx * 0.05, 0.118, 0.17), (0.017, 0.008, 0.012), [EYE_Y], seg=6, rings=4))
+        bits.append(L.blob("pupil", (sx * 0.05, 0.125, 0.17), (0.006, 0.003, 0.008), [IRIS], seg=5, rings=3))
+        bits.append(L.tube_along("tusk", [(sx * 0.06, 0.13, 0.04), (sx * 0.07, 0.15, 0.08), (sx * 0.08, 0.14, 0.12)], [0.014, 0.011, 0.002], [TUSK], sides=6))
+        bits.append(L.tube_along("ear", [(sx * 0.12, -0.01, 0.17), (sx * 0.18, -0.03, 0.2), (sx * 0.23, -0.06, 0.24)], [(0.035, 0.012), (0.028, 0.01), (0.003, 0.003)], [SKIN_D], sides=6))
+        bits.append(L.blob("wart", (sx * 0.08, 0.13, 0.1), (0.012, 0.01, 0.012), [SKIN_D], seg=5, rings=3))
+    return keep("troll_head", L.join("troll_head", bits))
+troll_head()
+
+# ---------------- giant: a great braided beard and heavy brows over an ordinary face
+def giant_beard():
+    beard = shell("giant_beard_s", beard_amt, 0.02, HAIR, extra=lambda co: 0.06 * max(0.0, (0.1 - co.z) / 0.1))
+    bits = [beard,
+            L.tube_along("tache", [(-0.07, 0.12, 0.07), (-0.03, 0.155, 0.098), (0.03, 0.155, 0.098), (0.07, 0.12, 0.07)], [0.012, 0.016, 0.016, 0.012], [HAIR], sides=6)]
+    for sx in (-1, 1):
+        bits.append(L.tube_along("braid", [(sx * 0.04, 0.12, 0.0), (sx * 0.05, 0.13, -0.08), (sx * 0.05, 0.12, -0.17)], [0.022, 0.018, 0.012], [HAIR_D], sides=6))
+        bits.append(L.blob("bead", (sx * 0.05, 0.124, -0.15), (0.016, 0.016, 0.014), [BUCKLE], seg=6, rings=4))
+        bits.append(L.tube_along("brow", [(sx * 0.02, 0.138, 0.205), (sx * 0.05, 0.14, 0.212), (sx * 0.085, 0.12, 0.205)], [0.012, 0.014, 0.01], [HAIR], sides=5))
+    return keep("giant_beard", L.join("giant_beard", bits), shade=hair_shade)
+giant_beard()
+
+def fur_mantle():
+    noise = lambda a, z: 1 + 0.06 * math.sin(a * 9 + z * 30)
+    rows = [L.ring(22, 0.11, 0.1, z=0.53, shape=lambda a: noise(a, 0.53)), L.ring(22, 0.2, 0.15, z=0.5, shape=lambda a: noise(a, 0.5)),
+            L.ring(22, 0.3, 0.17, square=0.2, z=0.43, shape=lambda a: noise(a, 0.43)), L.ring(22, 0.32, 0.17, square=0.25, z=0.36, shape=lambda a: noise(a, 0.36))]
+    ob = L.loft("mantle", rows, [FUR], cap_top=False, cap_bottom=False)
+    L.solidify(ob, 0.03)
+    tufts = [L.blob("tuft", (0.3 * math.cos(a), 0.17 * math.sin(a), 0.36), (0.05, 0.04, 0.05), [FUR_D], seg=6, rings=4) for a in [i * TAU / 12 for i in range(12)]]
+    return keep("fur_mantle", L.join("fur_mantle", [ob] + tufts))
+fur_mantle()
+
+# ---------------- yeti: a shaggy head with horns and fangs (skin zone = fur colour)
+def yeti_head():
+    shag = lambda p: head_shape(p) * (1.18 + 0.05 * math.sin(p.x * 13) * math.sin(p.z * 11 + 1))
+    h = L.blob("yeti_skull", tuple(HEAD_C), HEAD_R, [SKIN], seg=20, rings=13, deform=shag)
+    face = L.blob("yeti_face", (0, 0.1, 0.13), (0.085, 0.07, 0.085), [FACE_D], seg=12, rings=8)
+    bits = [h, face, L.tube_along("mouth", [(-0.045, 0.16, 0.085), (0, 0.172, 0.078), (0.045, 0.16, 0.085)], 0.008, [SOCKET], sides=4)]
+    for sx in (-1, 1):
+        bits.append(L.blob("eye", (sx * 0.035, 0.165, 0.155), (0.012, 0.006, 0.01), [GLOW], seg=6, rings=4))
+        bits.append(L.tube_along("fang", [(sx * 0.03, 0.168, 0.09), (sx * 0.03, 0.17, 0.06), (sx * 0.028, 0.162, 0.045)], [0.008, 0.006, 0.001], [TEETH], sides=5))
+        bits.append(L.tube_along("horn", [(sx * 0.1, 0.02, 0.27), (sx * 0.18, 0.0, 0.31), (sx * 0.22, 0.06, 0.26), (sx * 0.2, 0.11, 0.2)], [0.03, 0.025, 0.017, 0.003], [HORN], sides=7))
+    return keep("yeti_head", L.join("yeti_head", bits))
+yeti_head()
+
+# ---------------- fish-folk: a wide flat head, a wide mouth, eyes on the sides, a fin along the crown, gills
+def fish_head():
+    def shape(p):
+        q = head_shape(p)
+        q.x *= 1.12; q.y *= 1.05
+        if q.z > 0.3: q.z = 0.3 + (q.z - 0.3) * 0.7
+        return q
+    h = L.blob("fish_skull", tuple(HEAD_C), HEAD_R, [SKIN], seg=20, rings=13, deform=shape)
+    bits = [h, L.tube_along("mouth", [(-0.1, 0.09, 0.085), (-0.05, 0.135, 0.075), (0, 0.145, 0.072), (0.05, 0.135, 0.075), (0.1, 0.09, 0.085)], [0.007, 0.009, 0.01, 0.009, 0.007], [MOUTH], sides=4)]
+    for sx in (-1, 1):
+        bits.append(L.blob("eyeball", (sx * 0.1, 0.075, 0.18), (0.04, 0.042, 0.04), [EYE_Y], seg=10, rings=6))
+        bits.append(L.blob("pupil", (sx * 0.125, 0.1, 0.183), (0.012, 0.016, 0.02), [IRIS], seg=6, rings=4))
+        for k in range(3):
+            bits.append(L.tube_along("gill", [(sx * 0.125, 0.02 - k * 0.025, 0.1), (sx * 0.13, 0.01 - k * 0.025, 0.06)], 0.005, [GILL], sides=4))
+    fin = []
+    for k in range(5):
+        t = k / 4
+        fin.append(L.blob("fin", (0, 0.1 - t * 0.24, 0.31 - 0.12 * t * t), (0.008, 0.035, 0.06 - 0.02 * t), [GILL], seg=6, rings=4))
+    for sx in (-1, 1):
+        fin.append(L.blob("cheekfin", (sx * 0.14, -0.03, 0.13), (0.008, 0.05, 0.035), [GILL], seg=6, rings=4))
+    return keep("fish_head", L.join("fish_head", bits + fin))
+fish_head()
+
+# ---------------- ghoul: gaunt, grey, with sunken glowing eyes, bare teeth and thin hair
+def ghoul_head():
+    def shape(p):
+        q = head_shape(p)
+        if q.z < 0.2 and q.y > -0.2: q.x *= 0.84                  # hollow cheeks
+        if q.z < -0.5: q.z -= 0.12; q.y *= 1.05                    # a long jaw
+        return q
+    h = L.blob("ghoul_skull", tuple(HEAD_C), HEAD_R, [SKIN], seg=20, rings=13, deform=shape)
+    bits = [h]
+    for sx in (-1, 1):
+        bits.append(L.blob("socket", (sx * 0.046, 0.108, 0.17), (0.03, 0.02, 0.026), [SOCKET], seg=8, rings=5))
+        bits.append(L.blob("glow", (sx * 0.046, 0.122, 0.168), (0.01, 0.005, 0.009), [GLOW], seg=6, rings=4))
+    for i in range(7):
+        a = -0.6 + i * 0.2
+        bits.append(L.box("tooth", (math.sin(a) * 0.05, 0.11 + math.cos(a) * 0.025, 0.065), (0.01, 0.007, 0.022), [TEETH]))
+    bits.append(L.tube_along("gums", [(-0.05, 0.12, 0.05), (0, 0.142, 0.046), (0.05, 0.12, 0.05)], 0.008, [MOUTH], sides=4))
+    for k in range(6):
+        a = -1.2 + k * 0.48
+        x, y = math.sin(a) * 0.12, math.cos(a) * -0.1 - 0.02
+        bits.append(L.tube_along("strand", [(x * 0.7, y * 0.6, 0.31), (x, y, 0.24), (x * 1.1, y * 1.15, 0.12), (x * 1.05, y * 1.2, 0.02)], [0.009, 0.008, 0.006, 0.002], [HAIR], sides=4))
+    return keep("ghoul_head", L.join("ghoul_head", bits))
+ghoul_head()
+
+# ---------------- wraith: a deep hood with nothing inside but two lights, and robes torn to rags
+def wraith_hood():
+    def opening(c):
+        e = (c.x / 0.1) ** 2 + ((c.z - 0.14) / 0.14) ** 2
+        return smooth(1.05, 0.9, e) * smooth(0.0, 0.05, c.y)
+    def amt(c):
+        o = opening(c)
+        return (1 - o) * (1 + 0.6 * 4 * o * (1 - o))
+    sh = shell("wraith_shell", amt, 0.05, CLOTH, extra=lambda co: 0.02 * max(0.0, (co.z - 0.18) / 0.1) + 0.03 * max(0.0, -co.y / 0.14))
+    void = L.blob("void", (0, 0.04, 0.15), (0.105, 0.1, 0.13), [SOCKET], seg=12, rings=8)
+    drape = L.loft("drape", [L.ring(18, 0.12, 0, front=0.115, back=0.14, z=0.05), L.ring(18, 0.15, 0, front=0.125, back=0.16, z=-0.03), L.ring(18, 0.22, 0, front=0.14, back=0.16, square=0.3, z=-0.1), L.ring(18, 0.26, 0, front=0.14, back=0.16, square=0.35, z=-0.16)], [CLOTH], cap_top=False, cap_bottom=False)
+    L.solidify(drape, 0.01)
+    point = L.tube_along("hood_point", [(0, -0.16, 0.26), (0, -0.24, 0.2), (0, -0.29, 0.1)], [0.05, 0.03, 0.006], [CLOTH], sides=7)
+    eyes_ = [L.blob("glow", (sx * 0.04, 0.12, 0.16), (0.016, 0.006, 0.012), [GLOW], seg=6, rings=4) for sx in (-1, 1)]
+    return keep("wraith_hood", L.join("wraith_hood", [sh, void, drape, point] + eyes_))
+wraith_hood()
+
+def tatters():
+    rings_ = []
+    steps, sides, length = 6, 28, 0.9
+    for i in range(-1, steps + 1):
+        t = max(0.0, i / steps)
+        z0 = 0.0 if i < 0 else -0.07 - (length - 0.07) * t
+        rx = 0.168 + 0.17 * t ** 1.2
+        front = 0.112 + 0.15 * t; back = 0.106 + 0.18 * t ** 0.9
+        amp = 0.05 * t
+        def ring_(z0=z0, rx=rx, front=front, back=back, amp=amp, last=(i == steps)):
+            pts = L.ring(sides, rx, 0, front=front, back=back, square=0.1, z=z0, phase=0.13, shape=lambda a: 1 + amp * math.sin(a * 8))
+            if last:   # ragged points along the hem
+                pts = [Vector((p.x, p.y, p.z - (0.12 if k % 2 == 0 else 0.0) - 0.05 * math.sin(k * 1.7))) for k, p in enumerate(pts)]
+            return pts
+        rings_.append(ring_())
+    ob = L.loft("tatters", rings_, [CLOTH], cap_top=False, cap_bottom=False)
+    L.solidify(ob, 0.012, inner_mat=1)
+    ob.data.materials.append(CLOTH_DD)
+    return keep("tatters", ob)
+tatters()
+
+# ---------------- scarecrow: a stitched sack for a head, straw sticking out, a floppy hat
+def sack_head():
+    wrinkle = lambda p: head_shape(p) * (1.06 + 0.03 * math.sin(p.x * 17) * math.sin(p.z * 13))
+    h = L.blob("sack", tuple(HEAD_C), HEAD_R, [SACK], seg=18, rings=12, deform=wrinkle)
+    bits = [h]
+    for sx in (-1, 1):
+        cx = sx * 0.05
+        bits.append(L.tube_along("x1", [(cx - 0.02, 0.15, 0.19), (cx + 0.02, 0.15, 0.15)], 0.005, [STITCH], sides=4))
+        bits.append(L.tube_along("x2", [(cx - 0.02, 0.15, 0.15), (cx + 0.02, 0.15, 0.19)], 0.005, [STITCH], sides=4))
+    bits.append(L.tube_along("mouth", [(-0.06 + k * 0.02, 0.14 + 0.01 * (1 - abs(-3 + k) / 3), 0.085 + (0.01 if k % 2 else -0.01)) for k in range(7)], 0.004, [STITCH], sides=4))
+    for k in range(10):
+        a = k * TAU / 10
+        bits.append(L.tube_along("straw", [(math.cos(a) * 0.08, math.sin(a) * 0.08 + 0.01, 0.02), (math.cos(a) * 0.13, math.sin(a) * 0.12, -0.02)], [0.008, 0.002], [STRAW], sides=3))
+    brim = L.loft("brim", [L.ring(18, 0.16, 0.16, z=0.25), L.ring(18, 0.26, 0.26, z=0.24, shape=lambda a: 1 + 0.05 * math.sin(a * 3)), L.ring(18, 0.27, 0.27, z=0.215, shape=lambda a: 1 + 0.05 * math.sin(a * 3))], [HAT], cap_top=False, cap_bottom=False)
+    L.solidify(brim, 0.012)
+    crown = L.tube_along("crown", [(0, -0.01, 0.24), (0, -0.02, 0.33), (0.02, -0.04, 0.38)], [0.15, 0.13, 0.08], [HAT], sides=12)
+    return keep("sack_head", L.join("sack_head", bits + [brim, crown]))
+sack_head()
+
+# ---------------- mummy: a head bound in cloth, one eye glowing through the wraps
+def mummy_head():
+    h = L.blob("wrapped", tuple(HEAD_C), tuple(r * 1.04 for r in HEAD_R), [CLOTH], seg=18, rings=12, deform=head_shape)
+    bits = [h]
+    for k in range(7):
+        z = 0.04 + k * 0.042
+        tilt = 0.025 * math.sin(k * 2.1)
+        pts = [(math.sin(a) * 0.14 * (1 - 0.25 * abs(z - 0.17) / 0.17), -0.004 + math.cos(a) * 0.155 * (1 - 0.2 * abs(z - 0.17) / 0.17), z + tilt * math.sin(a)) for a in [i * TAU / 14 for i in range(15)]]
+        bits.append(L.tube_along("band", pts, 0.012, [CLOTH_D], sides=4))
+    bits.append(L.blob("slit", (0.045, 0.142, 0.168), (0.03, 0.006, 0.009), [SOCKET], seg=8, rings=4))
+    bits.append(L.blob("glow", (0.045, 0.146, 0.168), (0.012, 0.004, 0.006), [GLOW], seg=6, rings=3))
+    return keep("mummy_head", L.join("mummy_head", bits))
+mummy_head()
+
+# ---------------- outlaw gear: a scarf over the lower face, horns for a helm, a wide hat
+def mask():
+    def amt(c):
+        return smooth(0.155, 0.13, c.z) * smooth(0.0, 0.035, c.z) * smooth(-0.04, 0.02, c.y)
+    sh = shell("mask_shell", amt, 0.014, CLOTH, extra=lambda co: 0.006 * max(0.0, co.y / 0.14))
+    knot = L.blob("knot", (0, -0.15, 0.1), (0.03, 0.025, 0.025), [CLOTH_D], seg=8, rings=5)
+    tails = [L.tube_along("tail", [(0, -0.16, 0.1), (sx * 0.02, -0.18, 0.04), (sx * 0.03, -0.17, -0.02)], [0.018, 0.014, 0.004], [CLOTH_D], sides=5) for sx in (-1, 1)]
+    return keep("mask", L.join("mask", [sh, knot] + tails))
+mask()
+
+keep("helm_horns", L.join("helm_horns", [L.tube_along("horn", [(sx * 0.14, 0.0, 0.25), (sx * 0.22, 0.02, 0.29), (sx * 0.28, 0.05, 0.37), (sx * 0.27, 0.08, 0.45)], [0.03, 0.026, 0.016, 0.003], [HORN], sides=8) for sx in (-1, 1)]))
+
+def wide_hat():
+    brim = L.loft("brim", [L.ring(22, 0.16, 0.17, z=0.225), L.ring(22, 0.3, 0.3, z=0.235, shape=lambda a: 1), L.ring(22, 0.31, 0.31, z=0.26, shape=lambda a: 1)], [CLOTH], cap_top=False, cap_bottom=False)
+    for v in brim.data.vertices:   # turn the brim up at three points
+        a = math.atan2(v.co.y, v.co.x)
+        r = math.hypot(v.co.x, v.co.y)
+        if r > 0.2: v.co.z += 0.07 * max(0.0, math.cos(3 * (a - math.pi / 2))) ** 2
+    brim.data.update()
+    L.solidify(brim, 0.012)
+    crown = L.loft("crown", [L.ring(16, 0.15, 0.155, z=0.225), L.ring(16, 0.14, 0.145, z=0.33), L.ring(16, 0.12, 0.125, z=0.37)], [CLOTH], cap_top=True, cap_bottom=False)
+    band = L.loft("band", [L.ring(16, 0.153, 0.158, z=0.235), L.ring(16, 0.148, 0.153, z=0.27)], [CLOTH_DD], cap_top=False, cap_bottom=False)
+    feather = L.tube_along("feather", [(0.12, -0.04, 0.26), (0.17, -0.1, 0.36), (0.16, -0.18, 0.44)], [(0.006, 0.025), (0.006, 0.03), (0.003, 0.004)], [PAINT], sides=4)
+    return keep("wide_hat", L.join("wide_hat", [brim, crown, band, feather]))
+wide_hat()
+
 # ------------------------------------------------------------------ export
 bpy.data.objects.remove(probe)
 total = {}

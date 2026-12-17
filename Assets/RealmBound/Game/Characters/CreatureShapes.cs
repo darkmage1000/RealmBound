@@ -34,7 +34,20 @@ namespace RealmBound.Game.Characters
             go.transform.localScale = Vector3.one * m.Scale;
             var root = go.transform;
             Color dark = Shade(col, 0.62f), light = Color.Lerp(col, Color.white, 0.3f);
-            switch (m.Model)
+            if (ShapeModelled(m.Model))
+                switch (m.Model)
+                {
+                    case "scorpion": r.ScorpionM(root, col, dark, true); break;
+                    case "crab": r.ScorpionM(root, col, dark, false); break;
+                    case "spider": r.SpiderM(root, col, dark); break;
+                    case "beetle": r.BeetleM(root, col, dark); break;
+                    case "serpent": r.SerpentM(root, col); break;
+                    case "wyrm": r.WyrmM(root, col); break;
+                    case "golem": r.GolemM(root, col); break;
+                    case "spirit": r.SpiritM(root, col, light); break;
+                    case "flyer": r.FlyerM(root, col); break;
+                }
+            else switch (m.Model)
             {
                 case "scorpion": r.Scorpion(root, col, dark, light, true); break;
                 case "crab": r.Scorpion(root, col, dark, light, false); break;

@@ -370,7 +370,7 @@ namespace RealmBound.Game.Characters
         }
 
         /// <summary>A goblin glamour: green skin, long pointed ears, no hair and a head shorter.</summary>
-        public void SetGoblin(bool on, Color c)
+        public void SetGoblin(bool on, Color c, bool shrink = true)
         {
             if (on == _goblin) return;
             _goblin = on;
@@ -400,7 +400,118 @@ namespace RealmBound.Game.Characters
                 _earR = MeshKit.Part("earR", Head, MeshKit.Box(skin), new Vector3(0.16f, 0.17f, -0.01f), new Vector3(0.16f, 0.05f, 0.05f), Quaternion.Euler(0, -15, 28));
             }
             if (_hair) _hair.SetActive(!on);
-            transform.localScale = Vector3.one * Scale * (on ? 0.8f : 1f);
+            transform.localScale = Vector3.one * Scale * (on && shrink ? 0.8f : 1f);
+        }
+
+        /// <summary>
+        /// Dresses the rig as a monster shaped like a person (<see cref="CreatureRig.LookOf"/>): a skull and bare
+        /// bones, a troll's or a yeti's head and bare hide, a fish-folk head, a ghoul, a hooded wraith in rags with no
+        /// legs, a scarecrow's sack, a mummy's wraps, or a goblin's ears and nose. Call it after the gear, since
+        /// armour and robes change the torso and sleeves. <paramref name="armoured"/> keeps the torso (plate on bones).
+        /// </summary>
+        public void SetFoe(string look, Color col, Color hair, bool armoured = false)
+        {
+            if (string.IsNullOrEmpty(look) || !_models) return;
+            void Swap(GameObject go, Mesh m) { if (go && m != null) go.GetComponent<MeshFilter>().sharedMesh = m; }
+            GameObject Child(Transform t, string n) { var c = t ? t.Find(n) : null; return c ? c.gameObject : null; }
+            void Pair(GameObject a, GameObject b, Mesh m) { Swap(a, m); Swap(b, m); }
+            var footL = Child(KneeL, "footL"); var footR = Child(KneeR, "footR"); var belt = Child(Torso, "belt");
+            void HideFace() { if (_nose) _nose.SetActive(false); if (_hair) _hair.SetActive(false); }
+            void Bare(Color skin, bool chest)   // bare hide: chest, arms, shins and feet
+            {
+                if (chest) { Swap(_torsoGo, Model("torso_bare", ("skin", skin), ("skin*0.93", skin * 0.9f))); if (_hem) _hem.SetActive(true); }
+                var arm = Model("sleeve", ("cloth", skin), ("cloth*0.8", skin));
+                Pair(_upperL, _upperR, arm);
+                Pair(_lowerL, _lowerR, ForearmMesh(skin));
+                Pair(_fistL, _fistR, HandMesh(skin));
+                Pair(_shinL, _shinR, Model("shin", ("cloth", skin)));
+                Pair(footL, footR, Model("bare_foot", ("skin", skin), ("skin*0.93", skin * 0.85f)));
+                Swap(_neck, NeckMesh(skin));
+            }
+            var leather = MeshKit.Hex("#4a3424");
+            switch (look)
+            {
+                case "goblin":
+                    SetGoblin(true, col, false);
+                    break;
+                case "skeleton":
+                {
+                    var bone = Color.Lerp(col, MeshKit.Hex("#e6dfcb"), 0.55f);
+                    (string, Color)[] Z() => new[] { ("bone", bone), ("bone*0.78", bone * 0.78f) };
+                    Swap(_face, Model("skull", Z())); HideFace();
+                    Swap(_neck, Model("bone_neck", Z()));
+                    Pair(_upperL, _upperR, Model("bone_upper", Z()));
+                    Pair(_lowerL, _lowerR, Model("bone_fore", Z()));
+                    Pair(_fistL, _fistR, Model("bone_hand", Z()));
+                    Pair(_shinL, _shinR, Model("bone_shin", Z()));
+                    Pair(footL, footR, Model("bone_foot", Z()));
+                    if (!armoured)
+                    {
+                        Swap(_torsoGo, Model("ribcage", Z()));
+                        Pair(_thighL, _thighR, Model("bone_thigh", Z()));
+                        Swap(_pelvis, Model("bone_pelvis", Z()));
+                        if (_hem) _hem.SetActive(false); if (belt) belt.SetActive(false);
+                    }
+                    break;
+                }
+                case "troll":
+                    Swap(_face, Model("troll_head", ("skin", col), ("skin*0.93", col * 0.85f))); HideFace();
+                    Bare(col, true);
+                    if (_hem) _hem.GetComponent<MeshFilter>().sharedMesh = HemMesh(leather, 0.14f);
+                    SetLegs(leather);
+                    Pair(_shinL, _shinR, Model("shin", ("cloth", col)));
+                    break;
+                case "yeti":
+                    Swap(_face, Model("yeti_head", ("skin", col))); HideFace();
+                    Bare(col, true);
+                    if (_hem) _hem.SetActive(false); if (belt) belt.SetActive(false);
+                    SetLegs(col * 0.95f);
+                    MeshKit.Part("mantle", Torso, Model("fur_mantle", ("fur", col * 0.92f)), new Vector3(0, 0.03f, 0), new Vector3(_wide, 1, _wide));
+                    break;
+                case "giant":
+                    MeshKit.Part("beard", Head, Model("giant_beard", ("hair", hair)), Vector3.zero, Vector3.one);
+                    MeshKit.Part("mantle", Torso, Model("fur_mantle", ("fur", MeshKit.Hex("#8a7058"))), new Vector3(0, 0.03f, 0), new Vector3(_wide, 1, _wide));
+                    break;
+                case "fishfolk":
+                    Swap(_face, Model("fish_head", ("skin", col), ("skin*0.7", col * 0.7f))); HideFace();
+                    Bare(col, _robe == null);
+                    if (_robe == null && _hem) _hem.GetComponent<MeshFilter>().sharedMesh = HemMesh(leather, 0.14f);
+                    break;
+                case "ghoul":
+                    Swap(_face, Model("ghoul_head", ("skin", col), ("hair", MeshKit.Hex("#3a3632")))); HideFace();
+                    Bare(col, _robe == null);
+                    break;
+                case "wraith":
+                {
+                    if (_face) _face.SetActive(false); HideFace();
+                    if (_neck) _neck.SetActive(false);
+                    if (_helm) Destroy(_helm);
+                    _helm = MeshKit.Part("hood", Head, Model("wraith_hood", ("cloth", col * 0.8f)), Vector3.zero, Vector3.one);
+                    var sleeve = Model("sleeve", ("cloth", col), ("cloth*0.8", col * 0.8f));
+                    Pair(_lowerL, _lowerR, sleeve);
+                    Pair(_fistL, _fistR, Model("bone_hand", ("bone", Color.Lerp(col, Color.white, 0.5f))));
+                    foreach (var g in new[] { _thighL, _thighR, _shinL, _shinR, footL, footR, _pelvis, _robe }) if (g) g.SetActive(false);
+                    if (_hem) _hem.SetActive(false); if (belt) belt.SetActive(false);
+                    MeshKit.Part("rags", Torso, Model("tatters", ("cloth", col)), new Vector3(0, 0.03f, 0), new Vector3(_wide * 1.05f, 1f, _wide * 1.05f));
+                    break;
+                }
+                case "scarecrow":
+                    Swap(_face, Model("sack_head")); HideFace();
+                    Pair(_fistL, _fistR, Model("hand", ("skin", MeshKit.Hex("#d8b850"))));
+                    break;
+                case "mummy":
+                    Swap(_face, Model("mummy_head", ("cloth", col), ("cloth*0.8", col * 0.82f))); HideFace();
+                    break;
+            }
+        }
+
+        /// <summary>An extra modelled piece on the head (a scarf mask, a helm's horns, a wide hat).</summary>
+        public void AddHeadPiece(string model, Color c)
+        {
+            var m = Model(model, ("cloth", c), ("metal", c), ("horn", MeshKit.Hex("#d8ccb0")));
+            if (m == null) return;
+            MeshKit.Part(model, Head, m, Vector3.zero, Vector3.one);
+            if (model == "wide_hat" && _hair) _hair.SetActive(false);
         }
 
         public void SetLegs(Color c)

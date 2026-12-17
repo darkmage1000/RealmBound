@@ -1,6 +1,13 @@
-# RealmBound 0.5.0, build 65
+# RealmBound 0.5.0, build 66
 
 Newest changes first.
+
+## Build 66: monsters and bad guys
+• Every animal is remade: wolves, jackals and hounds with snouts and bushy tails, tusked boars, bears, cows with patches and horns, woolly sheep, bearded goats, rats, toads, chickens, crows and long-legged herons. Before, every four-legged beast shared the same body.
+• Scorpions, crabs, spiders, beetles, serpents, wyrms, golems, spirits and flying things are remade too, with proper legs, claws, stings, shells, scales and wings.
+• Bad guys look like what they are. Skeletons are bones with a grinning skull (the knights and kings wear plate over them). Trolls have tusks and long noses, giants wear great beards and furs, yetis have shaggy horned heads, fish-folk have wide mouths and bulging eyes, ghouls are grey and gaunt, wraiths float in rags under an empty hood, the straw man has a stitched sack face and a hat, and mummies are wrapped head to foot.
+• Goblins have their ears and noses and carry daggers, swords, hammers, picks or a shaman's staff. Raiders wear horned helms, smugglers and highwaymen wide hats, and footpads, poachers and brigands hide their faces behind scarves.
+• Fighters stand closer to small beasts like toads and rats, so their blows reach.
 
 ## Build 65
 • A frame rate counter: switch on "Frame rate counter on screen" in Settings (in the launcher or in the game). It shows frames a second at the top of the screen, and the slowest recent frame so you can spot stutters.
