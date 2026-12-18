@@ -29,7 +29,7 @@ namespace RealmBound.Game.Audio
                 case "sailing": return "splash";
                 case "summoning": return "summon";
                 case "necromancy": return "dark";
-                case "prayer": return "pray";
+                case "prayer": return null;   // the owner wants praying silent
             }
             return nd.Model == "course" ? "agility" : "click";
         }
@@ -44,14 +44,14 @@ namespace RealmBound.Game.Audio
                 case "smithing": return "smith";
                 case "cooking": return "cook";
                 case "fletching": return "fletch";
-                case "construction": return "saw";
+                case "construction": return null;   // the owner wants building silent
                 case "invention": return "tinker";
                 case "herbalism": return "grind";
                 case "runebinding": return "rune";
                 case "summoning": return "summon";
                 case "necromancy": return "dark";
                 case "magic": return "spell";
-                case "prayer": return "pray";
+                case "prayer": return null;   // the owner wants praying silent
                 case "firemaking": return "light";
             }
             return "craft";

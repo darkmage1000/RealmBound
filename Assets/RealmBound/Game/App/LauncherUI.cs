@@ -67,6 +67,7 @@ namespace RealmBound.Game.App
         void Update()
         {
             if (!_root.gameObject.activeSelf) return;
+            Audio.Sfx.SetScene(Audio.Soundscape.Title, Audio.Soundscape.Quiet);   // the main theme; the HUD takes over in the world
             _busyPanel.gameObject.SetActive(App.Busy);
             if (App.Busy) { _busy.text = App.BusyText; UiKit.SetFill(_busyFill, App.BusyProgress); }
             if (Time.unscaledTime > _nextRefresh)

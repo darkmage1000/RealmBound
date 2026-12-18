@@ -412,8 +412,8 @@ namespace RealmBound.Game.UI
                     if (count > 1) opts.Add(($"Sell all ({count:N0})", () => SellFromPack(s.Id, count)));
                 }
             }
-            if (d.Heal > 0) opts.Add(($"Eat <color=#ff9040>{d.Name}</color>", () => { if (_sim.Player.Eat(s.Id)) Sfx.Play("eat"); Game(_sim.Player.Message); }));
-            if (GameRules.IsPotion(d)) opts.Add(($"{(d.Category == "pouch" ? "Summon" : d.Category == "scroll" ? "Conjure" : d.Category == "spikes" ? "Fit" : "Drink")} <color=#ff9040>{d.Name}</color>", () => { if (_sim.Player.Drink(s.Id)) Sfx.Play("eat"); Game(_sim.Player.Message); }));
+            if (d.Heal > 0) opts.Add(($"Eat <color=#ff9040>{d.Name}</color>", () => { _sim.Player.Eat(s.Id); Game(_sim.Player.Message); }));
+            if (GameRules.IsPotion(d)) opts.Add(($"{(d.Category == "pouch" ? "Summon" : d.Category == "scroll" ? "Conjure" : d.Category == "spikes" ? "Fit" : "Drink")} <color=#ff9040>{d.Name}</color>", () => { _sim.Player.Drink(s.Id); Game(_sim.Player.Message); }));
             if (d.Slot != EquipSlot.None) opts.Add(($"{(d.Slot == EquipSlot.Weapon ? "Wield" : "Wear")} <color=#ff9040>{d.Name}</color>", () => { if (!_sim.Player.Equip(s.Id)) Game(_sim.Player.Message); }));
             var uses = _sim.Player.RecipesAt(null, s.Id);
             if (uses.Count > 0) opts.Add(($"Use <color=#ff9040>{d.Name}</color>", () => OpenCraft(null, H.Location, s.Id)));

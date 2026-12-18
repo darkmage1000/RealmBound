@@ -17,6 +17,7 @@ META = {
     "wilds": (104, "D minor", "4"), "highcrown": (84, "C major", "4"), "rimehold": (60, "C# minor", "4"),
     "corvane": (104, "E major", "3"), "goldhallow": (76, "D# major", "4"), "zarathel": (88, "D minor", "4"),
     "dungeon": (52, "A minor", "4"), "camp": (96, "B minor", "4"), "boss": (104, "D minor", "4"), "boss_delve": (88, "D minor", "4"),
+    "title": (96, "D minor", "4"),
 }
 
 

@@ -24,11 +24,16 @@ OUT = Path("D:/AI-Audio/out")
 RATE = 44100
 
 # loudness each kind of effect is levelled to (RMS of the sounding part, dBFS); interface sounds sit under the world
-LEVEL = {"click": -24, "page": -24, "pm": -22, "coins": -20, "levelup": -19, "quest": -19, "death": -20}
+# dB RMS of the sounding part; the owner found the fishing splash and reel, the furnace and fletching too loud
+LEVEL = {"click": -24, "page": -24, "pm": -22, "coins": -20, "levelup": -19, "quest": -19, "death": -20, "splash": -26, "reel": -26, "fire": -26, "fletch": -25}
 DEFAULT_LEVEL = -18
-# one blow each: the take is cut at the first gap of silence after the sound starts (the model likes to repeat a chop)
 # at most this long, faded out over the last 150 ms: the stony mining strike keeps its gravel tumbling, then stops
 CAP = {"mine": 0.9}
+# played slower without changing pitch (librosa time stretch); the owner found a stretched tinker worse, so none for now
+SLOW = {}
+# everything above this many Hz removed: the model hears "magical" as a high fizz the owner found like nails on a chalkboard
+LOWPASS = {"rune": 5000}   # keeps some sparkle; the screech sat at 10 to 13 kHz
+# one blow each: the take is cut at the first gap of silence after the sound starts (the model likes to repeat a chop)
 ONE_SHOT = {"click", "chop", "smith", "hit", "miss", "hurt", "trap", "agility", "page", "coins"}
 
 
@@ -137,6 +142,13 @@ def do_sfx(only, report, preview=False):
         for f in takes:
             x = load(f); y = trim(x, secs, sid in ONE_SHOT)
             if y is not None and sid in CAP: y = cap(y, CAP[sid])
+            if y is not None and sid in LOWPASS:
+                w = torch.from_numpy(y.astype(np.float32))[None]
+                for _ in range(3): w = torchaudio.functional.lowpass_biquad(w, RATE, LOWPASS[sid])   # steep: three passes
+                y = w[0].numpy().astype(np.float64)
+            if y is not None and sid in SLOW:
+                import librosa
+                y = librosa.effects.time_stretch(y.astype(np.float32), rate=SLOW[sid]).astype(np.float64)
             if y is None or len(y) < RATE * 0.05: continue
             s, on, dur = score(x, y, secs)
             rows.append((s, int(f.stem), y, on, dur))

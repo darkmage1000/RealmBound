@@ -303,7 +303,7 @@ namespace RealmBound.Game.Player
                     o.Add(("Rest-by <color=#ffd060>Clan hall fire</color>", () => GoAndDo(it, () =>
                     {
                         H.Location = it.Location;
-                        if (_sim.Player.RestInClanHall()) Sfx.Play("eat", 0.6f);
+                        _sim.Player.RestInClanHall();
                         _hud.Game(_sim.Player.Message);
                     })));
                     o.Add(("Give-materials <color=#ffd060>Clan hall builders</color>", () => GoAndDo(it, () => { _sim.Player.GiveClanHallMaterials(); _hud.Game(_sim.Player.Message); })));

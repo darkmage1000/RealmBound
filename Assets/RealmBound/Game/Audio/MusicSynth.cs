@@ -79,7 +79,8 @@ namespace RealmBound.Game.Audio
         public static Theme Get(string id)
         {
             if (Named.TryGetValue(id, out var t)) return t;
-            if (id == Soundscape.Boss || id == Soundscape.DelveBoss) return Camp;   // boss fights have a recorded theme; without it, the camp's war drums
+            if (id == Soundscape.Boss || id == Soundscape.DelveBoss) return Camp;
+            if (id == Soundscape.Title) return Highcrown;   // the launcher has a recorded theme; without it, the capital's   // boss fights have a recorded theme; without it, the camp's war drums
             int h = StableHash(id);
             var r = new Random(h);
             int[][] modes = { Major, Dorian, Mixolydian, Lydian, Minor };

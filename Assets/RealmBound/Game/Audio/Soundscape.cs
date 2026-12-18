@@ -21,6 +21,9 @@ namespace RealmBound.Game.Audio
         /// <summary>The music for a boss fight: a lair's monster (<see cref="Boss"/>), or the boss at the end of a delve (<see cref="DelveBoss"/>).</summary>
         public const string Boss = "boss", DelveBoss = "boss_delve";
 
+        /// <summary>The launcher's main theme.</summary>
+        public const string Title = "title";
+
         /// <summary>No background bed: the music plays alone.</summary>
         public const string Quiet = "quiet";
 

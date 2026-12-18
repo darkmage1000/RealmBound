@@ -26,9 +26,9 @@ SFX = {
     "farm":    (2.0, 3, "A garden spade digging into soft damp soil once, scraping earth, outdoors."),
     "thieve":  (2.0, 3, "Quietly lifting a coin purse from a market stall, a soft jingle of coins and a rustle of cloth, sneaky."),
     "agility": (2.0, 3, "A person in boots landing on wooden planks after a jump, a soft heavy thud and creak of wood."),
-    "rune":    (3.0, 3, "A mystical arcane altar humming and shimmering, a rising magical tone with sparkling crystal chimes."),
-    "dig":     (2.0, 3, "A small trowel scraping dry earth and pebbles at an archaeological dig, gentle brushing of dust."),
-    "wisp":    (3.0, 2, "A glowing magical wisp being caught: a soft airy whoosh and a delicate glassy sparkle."),
+    "rune":    (2.0, 3, "A wizard casting a spell: a warm magical whoosh that swells into a soft resonant bloom of energy, like a fantasy game spell sound, smooth and pleasant, mid and low tones, no grinding, no scraping, no hiss, no shrill high-pitched ringing."),
+    "dig":     (1.5, 3, "A small hand trowel scooping into loose dry soil once, a soft gritty crunch and a little soil falling, outdoors, quiet."),
+    "wisp":    (2.0, 2, "A gentle soft breath of wind, a calm airy hush that swells and fades, soothing and quiet, no ringing, no sparkle, no high tones."),
     "trap":    (2.0, 3, "A wooden box trap snapping shut, a sharp wooden clack and a rustle of leaves."),
     # ---- making ----
     "smith":   (1.5, 4, "A small smithing hammer tapping hot metal on an anvil once, a light high crisp tink, short and delicate with almost no ring, not a heavy clang, in a forge."),
@@ -36,13 +36,13 @@ SFX = {
     "fire":    (3.0, 3, "A furnace roaring as bellows pump air, a whoosh of flame and crackling coals, molten metal hissing."),
     "fletch":  (2.0, 3, "A small knife whittling and shaving a wooden stick, three quick scraping strokes, close up."),
     "craft":   (2.5, 3, "A leatherworker stitching leather with a needle and pulling thread, soft leather creak and cloth rustle at a wooden bench."),
-    "eat":     (2.0, 3, "A person taking one bite of crusty bread and chewing, crunchy, close up."),
-    "pray":    (3.0, 2, "A soft heavenly choir holding one warm chord with a gentle shimmer, short and peaceful."),
-    "saw":     (2.5, 3, "A carpenter sawing a wooden plank with a hand saw, three rhythmic strokes, then a hammer tapping a nail."),
-    "tinker":  (2.0, 3, "Small brass gears and springs clicking as a tinkerer assembles a clockwork gadget, a tiny ratchet and a click."),
+    # "eat":     (2.0, 3, "A person taking one bite of crusty bread and chewing, crunchy, close up."),   # owner: no sound for this
+    # "pray":    (3.0, 2, "A soft heavenly choir holding one warm chord with a gentle shimmer, short and peaceful."),   # owner: no sound for this
+    # "saw":     (2.5, 3, "A carpenter sawing a wooden plank with a hand saw, three rhythmic strokes, then a hammer tapping a nail."),   # owner: no sound for this
+    "tinker":  (3.0, 3, "A tinkerer slowly and carefully working on a small brass gadget at a quiet workbench: a few unhurried soft clicks of a screwdriver and a gear, with pauses between them, calm and gentle."),
     "grind":   (2.0, 3, "Dried herbs being ground in a stone mortar and pestle, gritty grinding, close up."),
     "light":   (2.5, 3, "Striking a flint and steel to light a pile of kindling, sparks and a soft whoosh as small flames catch and crackle."),
-    "summon":  (2.5, 2, "A familiar spirit being summoned: a deep magical swirl rising into a bright shimmering pop."),
+    "summon":  (2.0, 2, "A small familiar creature appearing beside you: a short soft magical puff of smoke, then the little creature chirps and shakes itself, gentle and close, no portal, no whoosh."),
     "dark":    (2.5, 3, "A dark necromantic spell: a low eerie whoosh with ghostly whispers and a cold crackle."),
     # ---- combat ----
     "hit":     (1.5, 4, "A sword slashing and hitting leather armour, a meaty impact thud, close up, no voice."),
@@ -75,6 +75,8 @@ BEDS = {
 
 # music themes: (seconds, caption). The ids match MusicSynth's themes; all instrumental, made to loop.
 MUSIC = {
+    # the launcher's main theme: catchy, one melody that comes back again and again; the owner wanted it darker and less playful
+    "title":      (150, "Epic dark fantasy adventure main theme for an RPG title screen. A memorable heroic melody on French horns and low strings in a minor key, stated, repeated and answered, over a driving cello and string ostinato that never stops. Pounding taiko and timpani, deep male choir swells, a sense of danger and a long journey ahead. The hook returns every eight bars, darker at first and then rising to a triumphant, defiant climax with full brass. Serious and grand, not playful, instrumental."),
     "wilds":      (150, "Epic dark fantasy adventure music, driving low strings and ominous brass over pounding war drums, a heroic horn melody with tension and threat, minor key, building and relentless, cinematic instrumental RPG overworld soundtrack."),
     "highcrown":  (150, "Stately medieval royal capital city music, noble brass and strings over a slow march with snare drum, grand and bright, C major, instrumental fantasy RPG soundtrack."),
     "rimehold":   (150, "Cold northern fantasy town music, slow Dorian melody on bells and celesta over soft airy pads, spacious and wintry, no drums, instrumental RPG soundtrack."),

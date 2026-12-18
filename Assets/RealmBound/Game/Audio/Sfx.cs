@@ -26,7 +26,7 @@ namespace RealmBound.Game.Audio
         readonly AudioSource[] _music = new AudioSource[2], _ambient = new AudioSource[2];
         int _musicCur, _ambientCur;
         float _musicFade = 1, _ambientFade = 1;               // 0→1 as the newer source takes over
-        string _musicWant = MusicSynth.Wilds.Id, _ambientWant = Soundscape.Quiet, _musicHave, _ambientHave;
+        string _musicWant = Soundscape.Title, _ambientWant = Soundscape.Quiet, _musicHave, _ambientHave;
         bool _musicOn = true;
         readonly Dictionary<string, AudioClip> _loops = new Dictionary<string, AudioClip>();
         readonly Dictionary<string, Task<float[]>> _building = new Dictionary<string, Task<float[]>>();
@@ -46,7 +46,7 @@ namespace RealmBound.Game.Audio
         /// <summary>An effect for the player (interface, their own work and fights), at full presence.</summary>
         public static void Play(string id, float vol = 1f, float pitch = 1f)
         {
-            if (_i == null) return;
+            if (_i == null || string.IsNullOrEmpty(id)) return;   // null: an action with no sound
             var c = _i.Clip(id, out bool recorded);
             if (c == null) return;
             _i._ui.pitch = pitch * (recorded ? Random.Range(0.97f, 1.03f) : Random.Range(0.95f, 1.05f));
@@ -178,7 +178,6 @@ namespace RealmBound.Game.Audio
             _clips["splash"] = Noise(0.35f, 0.4f, 0.2f);
             _clips["hit"] = Thud(0.12f, 120, 0.6f);
             _clips["miss"] = Noise(0.12f, 0.25f, 0.6f);
-            _clips["eat"] = Noise(0.2f, 0.25f, 0.9f);
             _clips["coins"] = Clink(2600, 0.25f);
             _clips["smith"] = Clink(1200, 0.3f);
             _clips["fire"] = Noise(0.4f, 0.2f, 0.3f);
@@ -210,8 +209,8 @@ namespace RealmBound.Game.Audio
                 _music[k] = gameObject.AddComponent<AudioSource>(); _music[k].loop = true; _music[k].volume = 0;
                 _ambient[k] = gameObject.AddComponent<AudioSource>(); _ambient[k].loop = true; _ambient[k].volume = 0;
             }
-            // the open-world music and the quiet bed are ready now, so the game starts with sound; the rest on first need
-            _loops["m:" + MusicSynth.Wilds.Id] = Recorded("m:", MusicSynth.Wilds.Id) ?? Make("m:wilds", MusicSynth.Render(MusicSynth.Wilds));
+            // the launcher theme and the quiet bed are ready now, so the game starts with sound; the rest on first need
+            _loops["m:" + Soundscape.Title] = Recorded("m:", Soundscape.Title) ?? Make("m:title", MusicSynth.Render(MusicSynth.Get(Soundscape.Title)));   // the launcher comes first
             _loops["a:" + Soundscape.Quiet] = Make("a:quiet", new float[Rate]);   // no bed: a second of silence, so changing to it fades out
 
         }

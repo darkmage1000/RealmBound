@@ -9,6 +9,8 @@ Newest changes first.
 • You can hear the realm around you: other adventurers mining, chopping, smithing and fighting nearby, quieter with distance and silent past about 30 metres. Monsters cry out when they fight.
 • New background sounds by rivers, on the coast, in mines and caves, and in the lava fields; camps crackle with fire. Elsewhere the music plays on its own (no more birdsong).
 • Opening a window turns a page.
+• Eating, drinking, praying and building are quiet now; fishing, the furnace and fletching are softer.
+• The launcher plays its own main theme.
 
 ## Build 69: buildings and walls
 • Houses are rebuilt. Roofs are clay tiles in courses, overlapping slates or thick thatch with a stitched ridge, with an overhang, bargeboards and a ridge cap. Walls have timber framing with corner braces (or stone quoins in the north), gables filled in under the roof, planked doors with iron straps and a step (some under a little hood), shuttered windows with sills (flower boxes on some), and stone chimneys with clay pots. Tall houses get a second row of windows. Shops, banks and inns you walk into have the same roofs.

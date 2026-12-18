@@ -14,3 +14,14 @@ hit 4          # owner: the third preview of the first batch is the one
 mine 9         # owner: the stony one (4th preview, take 9)
 chop 10        # owner: "chop 4" (4th preview, take 10), the crisp knock
 smith 1        # owner: "smith 10" (10th preview, take 1), the light tink
+farm 5         # owner: good
+thieve 1       # owner: good
+trap 2         # owner: fine
+cook 5         # owner: good
+fire 5         # owner: fine, quieter
+fletch 2       # owner: fine, quieter
+dark 6         # owner: fine
+tinker 4       # owner: fine (remade slower)
+summon 3       # owner: "summon 4" (the close one, take 3)
+wisp 4         # owner: "wisp 1" (take 4)
+dig 2          # owner: "dig 2" (take 2)
