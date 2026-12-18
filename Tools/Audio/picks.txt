@@ -25,3 +25,5 @@ tinker 4       # owner: fine (remade slower)
 summon 3       # owner: "summon 4" (the close one, take 3)
 wisp 4         # owner: "wisp 1" (take 4)
 dig 2          # owner: "dig 2" (take 2)
+title 4        # owner: the darker launcher theme, take 4
+rune 14        # owner: the spell-like one (low-passed at 5 kHz)
