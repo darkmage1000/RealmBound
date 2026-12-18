@@ -13,11 +13,11 @@ SFX = {
     # ---- interface ----
     "click":   (1.0, 3, "A single soft wooden button click, a short dry tap on a wooden table, very short, no reverb."),
     "coins":   (2.0, 3, "A small handful of gold coins dropped into a leather pouch, bright metallic clinking, close up."),
-    "levelup": (4.0, 2, "A short bright magical fantasy game level-up jingle: a rising harp glissando and sparkling bells, triumphant, clean."),
+    # "levelup": (4.0, 2, "A short bright magical fantasy game level-up jingle: a rising harp glissando and sparkling bells, triumphant, clean."),   # owner prefers the code-made fanfare
     "quest":   (5.0, 2, "A short triumphant medieval fantasy fanfare for completing a quest: brass horns and a timpani roll, bright and joyful."),
-    "death":   (4.0, 2, "A short sad descending fantasy game defeat jingle on low strings and a soft gong, slow and somber."),
+    "death":   (3.0, 2, "A fallen hero in a fantasy RPG: a single deep heavy drum hit and a low dark choir chord that fades, short, solemn and dramatic, no melody."),
     "pm":      (2.0, 2, "A gentle two-note notification chime played on small bells, soft and pleasant, very short."),
-    "page":    (1.5, 3, "An old leather-bound book being opened, a single page turning, soft paper rustle, close up."),
+    # "page":    (1.5, 3, "An old leather-bound book being opened, a single page turning, soft paper rustle, close up."),   # owner: no need
     # ---- gathering ----
     "mine":    (2.0, 4, "A pickaxe biting into a rough rock face once, a dull heavy stony crunch and crack, chunks of stone and gravel breaking off and tumbling down, no metallic ringing, outdoors."),
     "chop":    (2.0, 4, "An axe striking a dry tree trunk once, a crisp sharp hollow wooden knock like knocking hard on a wooden door, short and bright, a few wood chips, outdoors in a quiet forest."),
@@ -47,10 +47,10 @@ SFX = {
     # ---- combat ----
     "hit":     (1.5, 4, "A sword slashing and hitting leather armour, a meaty impact thud, close up, no voice."),
     "miss":    (1.2, 4, "A sword swung hard through empty air, a fast sharp whoosh, no impact."),
-    "bow":     (1.5, 4, "A wooden longbow releasing an arrow, a taut string twang followed by a short arrow whoosh."),
-    "spell":   (2.0, 4, "A fantasy magic spell being cast, a crackling burst of arcane energy with a rising whoosh."),
-    "hurt":    (1.2, 4, "A heavy blunt blow landing on a person wearing armour, a dull thump and rattle of mail, no voice."),
-    "growl":   (2.0, 4, "A wild beast growling aggressively, a short deep snarl, close up."),
+    "bow":     (1.5, 4, "An archer loosing an arrow from a recurve bow: a crisp sharp bowstring snap and twang, then the arrow zipping quickly away through the air, clear and punchy, outdoors."),
+    "spell":   (2.0, 4, "A generic fantasy magic spell being cast: a quick soft magical whoosh and a gentle release of energy, neutral, not fire, not water, not wind, smooth, mid tones, no hiss, no crackle, no shrill tones."),
+    "hurt":    (1.0, 4, "A sword strike landing on a fighter's padded leather armour in battle: a quick sharp smack and crunch of the impact, short and punchy, no metal ringing, no clank, no voice."),
+    "growl":   (2.0, 4, "A wolf snarling and growling aggressively, baring its teeth, a short fierce animal snarl, close up, natural animal, not a monster or zombie."),
     "shriek":  (2.0, 3, "A giant insect or spider hissing and clicking aggressively, a short chittering shriek."),
     "groan":   (2.0, 3, "An undead skeleton rattling its bones and a hollow ghostly moan, short, eerie."),
     "roar":    (2.5, 3, "A huge monster, a troll or giant, roaring in anger, deep and powerful, short."),

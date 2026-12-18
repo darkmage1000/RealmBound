@@ -27,3 +27,17 @@ wisp 4         # owner: "wisp 1" (take 4)
 dig 2          # owner: "dig 2" (take 2)
 title 4        # owner: the darker launcher theme, take 4
 rune 14        # owner: the spell-like one (low-passed at 5 kHz)
+miss 3         # owner: fine
+groan 5        # owner: zombie, right for the undead
+roar 6         # owner: fine
+squawk 5       # owner: fine
+shriek 1       # owner: "scared me a bit" (spiders and the like; kept)
+click 2        # owner: fine
+coins 2        # owner: "coins 3" (take 2)
+quest 3        # owner: only its opening (CAP 1 s, gentle fade)
+pm 1           # the one sent; the owner didn't object
+bow 3          # owner: "bow 2" (take 3)
+growl 8        # owner: "growl 2" (take 8), a real wolf
+death 6        # owner: "death 3" (take 6), drum and dark choir
+spell 8        # owner: "spell 2" (take 8), a neutral magic cast
+hurt 3         # owner: "hurt 2" (take 3), a hit on padded leather

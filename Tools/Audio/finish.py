@@ -28,11 +28,11 @@ RATE = 44100
 LEVEL = {"click": -24, "page": -24, "pm": -22, "coins": -20, "levelup": -19, "quest": -19, "death": -20, "splash": -26, "reel": -26, "fire": -26, "fletch": -25}
 DEFAULT_LEVEL = -18
 # at most this long, faded out over the last 150 ms: the stony mining strike keeps its gravel tumbling, then stops
-CAP = {"mine": 0.9}
+CAP = {"mine": 0.9, "quest": (1.0, 0.4)}   # (seconds, fade): quest keeps its opening and fades gently instead of stopping short
 # played slower without changing pitch (librosa time stretch); the owner found a stretched tinker worse, so none for now
 SLOW = {}
 # everything above this many Hz removed: the model hears "magical" as a high fizz the owner found like nails on a chalkboard
-LOWPASS = {"rune": 5000}   # keeps some sparkle; the screech sat at 10 to 13 kHz
+LOWPASS = {"rune": 5000, "spell": 6000}   # keeps some sparkle; the screech sat at 10 to 13 kHz
 # one blow each: the take is cut at the first gap of silence after the sound starts (the model likes to repeat a chop)
 ONE_SHOT = {"click", "chop", "smith", "hit", "miss", "hurt", "trap", "agility", "page", "coins"}
 
@@ -78,9 +78,10 @@ def trim(x, secs, one_shot=False):
     return y
 
 
-def cap(y, secs):
+def cap(y, secs, fade=0.15):
+    if isinstance(secs, tuple): secs, fade = secs
     if len(y) <= secs * RATE: return y
-    y = y[:int(secs * RATE)].copy(); fo = int(0.15 * RATE)
+    y = y[:int(secs * RATE)].copy(); fo = int(fade * RATE)
     y[-fo:] *= np.linspace(1, 0, fo) ** 2
     return y
 
